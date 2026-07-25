@@ -27,6 +27,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.2.0",
     "sass": "^1.102.0",
     "tailwindcss": "^4",
     "typescript": "^5"
