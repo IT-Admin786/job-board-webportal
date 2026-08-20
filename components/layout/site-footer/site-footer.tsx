@@ -2,17 +2,17 @@ import Link from "next/link";
 
 import { Logo } from "@/components/layout/logo";
 
-export interface FooterLink {
+interface FooterLink {
   label: string;
   href: string;
 }
 
-export interface FooterColumn {
+interface FooterColumn {
   title: string;
   links: FooterLink[];
 }
 
-export interface SiteFooterProps {
+interface SiteFooterProps {
   tagline?: string;
   columns?: FooterColumn[];
   copyright?: string;

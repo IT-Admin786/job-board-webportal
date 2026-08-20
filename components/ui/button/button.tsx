@@ -30,7 +30,7 @@ interface ButtonAsLinkProps
   href: Route;
 }
 
-export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
+type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 /**
  * Renders as a `<Link>` when `href` is passed, otherwise a `<button>`.

@@ -3,7 +3,7 @@ import type { Route } from "next";
 
 import { cn } from "@/lib/utils";
 
-export interface LogoProps {
+interface LogoProps {
   /** Product/brand name shown as the wordmark. */
   brandName?: string;
   href?: Route;

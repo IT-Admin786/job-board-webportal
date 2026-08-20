@@ -1,7 +1,7 @@
 import { cn, initialsFromName } from "@/lib/utils";
 import { avatarVariants } from "./avatar-variants";
 
-export interface AvatarProps {
+interface AvatarProps {
   /** Name used both for the initials placeholder and the accessible label. */
   name: string;
   /**

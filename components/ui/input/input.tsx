@@ -3,7 +3,7 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { controlVariants, type ControlVariantsProps } from "./control-variants";
 
-export interface InputProps
+interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
     Pick<ControlVariantsProps, "size"> {
   /** Decorative leading icon (label comes from the associated <label>). */

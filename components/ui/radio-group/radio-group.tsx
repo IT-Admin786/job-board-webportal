@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 import { radioGroupVariants } from "./radio-group-variants";
 
-export interface RadioOption {
+interface RadioOption {
   value: string;
   label: string;
 }
 
-export interface RadioGroupProps {
+interface RadioGroupProps {
   /** Shared `name` for the native radio inputs (one selection per group). */
   name: string;
   options: RadioOption[];

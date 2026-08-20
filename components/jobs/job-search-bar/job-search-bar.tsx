@@ -9,18 +9,18 @@ import {
   SearchIcon,
   LocationIcon,
 } from "@/components/ui";
-import type { SelectOption } from "@/components/ui";
 
 import { cn } from "@/lib/utils";
+import { SelectOption } from "@/lib/types";
 
-export interface JobSearchValues {
+interface JobSearchValues {
   keywords: string;
   category: string;
   location: string;
   radius: string;
 }
 
-export interface JobSearchBarProps {
+interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
   categoryOptions?: SelectOption[];
   radiusOptions?: SelectOption[];

@@ -4,7 +4,7 @@ import { CheckIcon } from "@/components/ui/icon";
 
 import { cn } from "@/lib/utils";
 
-export interface CheckboxProps
+interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
   /** Visible label text rendered next to the box. */
   label: string;

@@ -7,15 +7,13 @@ import {
   ArrowRightIcon,
   Button,
   Card,
+  CardHeader,
   Input,
   LocationIcon,
   SearchIcon,
 } from "@/components/ui";
 import type { HomeStat, HomeCategory } from "@/lib/types/home";
 import type { JobSummary } from "@/lib/types";
-
-const sectionClassName =
-  "mx-auto flex w-full max-w-content flex-col gap-4 px-4 py-6 md:px-6 md:py-8";
 
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Presentational only:
@@ -91,7 +89,14 @@ export default function HomeScreen() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <section className="bg-primary px-4 py-8 md:px-6 md:py-10" aria-label="Job search">
+      <Card
+        as="section"
+        padded={false}
+        edge="flush"
+        tone="primary"
+        layout="banner"
+        aria-label="Job search"
+      >
         <div className="mx-auto flex w-full max-w-content flex-col gap-4 lg:items-center lg:text-center">
           <h1 className="text-heading-lg font-bold text-primary-foreground">
             Find work close to home
@@ -128,12 +133,17 @@ export default function HomeScreen() {
             </Button>
           </form>
         </div>
-      </section>
+      </Card>
 
-      <section className={sectionClassName} aria-label="Popular searches">
-        <h2 className="text-heading-sm font-bold text-foreground">
-          Popular Searches
-        </h2>
+      <Card
+        as="section"
+        padded={false}
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Popular searches"
+      >
+        <CardHeader>Popular Searches</CardHeader>
         <ul className="flex flex-wrap gap-2" role="list">
           {categories.map((category) => (
             <li key={category.id}>
@@ -145,13 +155,18 @@ export default function HomeScreen() {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
 
-      <section className={sectionClassName} aria-label="Featured jobs">
+      <Card
+        as="section"
+        padded={false}
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Featured jobs"
+      >
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-heading-sm font-bold text-foreground">
-            Featured Jobs
-          </h2>
+          <CardHeader>Featured Jobs</CardHeader>
           <Button
             type="button"
             variant="link"
@@ -171,23 +186,27 @@ export default function HomeScreen() {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
 
       {homeStats.length > 0 ? (
-        <section className={sectionClassName} aria-label="Stats">
-            <h2 className="text-center text-heading-sm font-bold text-foreground">
-              Trusted by candidates and employers alike
-            </h2>
+        <Card
+          as="section"
+          padded={false}
+          edge="flush"
+          tone="transparent"
+          layout="container"
+          aria-label="Stats"
+        >
+          <CardHeader className="text-center">
+            Trusted by candidates and employers alike
+          </CardHeader>
           <ul
             className="grid grid-cols-1 gap-3 md:grid-cols-3"
             role="list"
           >
             {homeStats.map((stat) => (
               <li key={stat.id}>
-                <Card
-                  raised
-                  className="flex flex-col items-center gap-1 text-center"
-                >
+                <Card raised align="center">
                   <span className="text-heading-lg font-bold text-primary">
                     {stat.value}
                   </span>
@@ -198,20 +217,25 @@ export default function HomeScreen() {
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       ) : null}
 
-      <section className="bg-muted px-4 py-8 md:px-6 md:py-10" aria-label="For employers">
+      <Card
+        as="section"
+        padded={false}
+        edge="flush"
+        tone="muted"
+        layout="banner"
+        aria-label="For employers"
+      >
         <div className="mx-auto flex max-w-content flex-col items-center gap-3 text-center">
-          <h2 className="text-heading-sm font-bold text-foreground">
-            Hiring in Brooklyn?
-          </h2>
+          <CardHeader>Hiring in Brooklyn?</CardHeader>
           <p className="max-w-lg text-body-md text-muted-foreground">
             Reach thousands of local candidates actively searching for their next role.
           </p>
           <Button variant="secondary">Post a Job</Button>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

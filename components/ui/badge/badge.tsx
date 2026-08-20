@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { badgeVariants, type BadgeVariantsProps } from "./badge-variants";
 
-export type BadgeTone = NonNullable<BadgeVariantsProps["tone"]>;
+type BadgeTone = NonNullable<BadgeVariantsProps["tone"]>;
 
-export interface BadgeProps {
+interface BadgeProps {
   tone?: BadgeTone;
   /** Optional leading icon so status is not conveyed by color alone. */
   icon?: ReactNode;

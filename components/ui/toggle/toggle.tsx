@@ -2,7 +2,7 @@ import type { InputHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
-export interface ToggleProps
+interface ToggleProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
   /** Accessible label. Hidden visually when hideLabel is true. */
   label: string;

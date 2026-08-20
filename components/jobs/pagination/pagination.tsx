@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { paginationItemVariants } from "./pagination-variants";
 
-export interface PaginationProps {
+interface PaginationProps {
   currentPage: number;
   totalPages: number;
   /** Explicit page items with ellipsis markers, computed by the caller. */

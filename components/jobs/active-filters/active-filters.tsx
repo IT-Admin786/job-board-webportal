@@ -1,12 +1,12 @@
 import { CloseIcon } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
-export interface ActiveFilter {
+interface ActiveFilter {
   id: string;
   label: string;
 }
 
-export interface ActiveFiltersProps {
+interface ActiveFiltersProps {
   filters: ActiveFilter[];
   onRemove?: (_id: string) => void;
   onClearAll?: () => void;

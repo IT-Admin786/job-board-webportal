@@ -1,2 +1,1 @@
-export { Badge } from "./badge";
-export type { BadgeProps, BadgeTone } from "./badge";
+export * from "./badge";

@@ -3,13 +3,9 @@ import type { ReactNode, SelectHTMLAttributes } from "react";
 import { ChevronDownIcon } from "@/components/ui/icon";
 import { controlVariants, type ControlVariantsProps } from "@/components/ui/input/control-variants";
 import { cn } from "@/lib/utils";
+import { SelectOption } from "@/lib/types";
 
-export interface SelectOption {
-  value: string;
-  label: string;
-}
-
-export interface SelectProps
+interface SelectProps
   extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size">,
     Pick<ControlVariantsProps, "size"> {
   options: SelectOption[];

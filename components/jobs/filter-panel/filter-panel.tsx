@@ -10,19 +10,19 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
-export interface FilterOption {
+interface FilterOption {
   id: string;
   label: string;
   checked?: boolean;
 }
 
-export interface FilterGroup {
+interface FilterGroup {
   id: string;
   title: string;
   options: FilterOption[];
 }
 
-export interface FilterPanelProps {
+interface FilterPanelProps {
   groups: FilterGroup[];
   /** Whether to render the salary min/max range group. */
   showSalaryRange?: boolean;

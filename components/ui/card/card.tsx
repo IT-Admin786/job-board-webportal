@@ -1,24 +1,28 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ElementType, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { cardVariants } from "./card-variants";
+import { cardVariants, type CardVariantsProps } from "./card-variants";
 
-export interface CardProps extends HTMLAttributes<HTMLElement> {
+interface CardProps extends HTMLAttributes<HTMLElement>, CardVariantsProps {
   /** Element to render. Defaults to a semantic <article>. */
   as?: ElementType;
-  padded?: boolean;
-  raised?: boolean;
-  interactive?: boolean;
-  selected?: boolean;
+  children: ReactNode;
+}
+
+interface CardHeaderProps extends HTMLAttributes<HTMLHeadingElement> {
   children: ReactNode;
 }
 
 export function Card({
   as: Tag = "article",
+  edge = "rounded",
+  tone = "surface",
   padded = true,
   raised = false,
   interactive = false,
   selected = false,
+  layout = "none",
+  align = "start",
   className,
   children,
   ...rest
@@ -26,12 +30,32 @@ export function Card({
   return (
     <Tag
       className={cn(
-        cardVariants({ padded, raised, interactive, selected }),
+        cardVariants({
+          edge,
+          tone,
+          padded,
+          raised,
+          interactive,
+          selected,
+          layout,
+          align,
+        }),
         className,
       )}
       {...rest}
     >
       {children}
     </Tag>
+  );
+}
+
+export function CardHeader({ className, children, ...rest }: CardHeaderProps) {
+  return (
+    <h2
+      className={cn("text-heading-sm font-bold text-foreground", className)}
+      {...rest}
+    >
+      {children}
+    </h2>
   );
 }

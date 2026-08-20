@@ -9,13 +9,13 @@ import { Logo } from "@/components/layout/logo";
 import { Button, MenuIcon, CloseIcon } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
-export interface NavLink {
+interface NavLink {
   label: string;
   href: string;
   isActive?: boolean;
 }
 
-export interface SiteHeaderProps {
+interface SiteHeaderProps {
   navLinks?: NavLink[];
   /** When true, shows candidate/employer account controls instead of auth CTAs. */
   isAuthenticated?: boolean;

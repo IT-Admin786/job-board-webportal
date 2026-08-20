@@ -1,26 +1,2 @@
-export { IconBase } from "./icon-base";
-export type { IconProps, IconBaseProps } from "./icon-base";
-export {
-  SearchIcon,
-  LocationIcon,
-  BookmarkIcon,
-  BookmarkFilledIcon,
-  ExternalLinkIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  CloseIcon,
-  PlusIcon,
-  MinusIcon,
-  CheckIcon,
-  CalendarIcon,
-  BriefcaseIcon,
-  BellIcon,
-  UserIcon,
-  MenuIcon,
-  UploadIcon,
-  MailIcon,
-  LockIcon,
-  ArrowRightIcon,
-  ArrowLeftIcon,
-  ClockIcon,
-} from "./icons";
+export * from "./icon-base";
+export * from "./icons";
