@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
-import { SiteHeader } from "@/components/layout";
+import { SiteFooter, SiteHeader } from "@/components/layout";
 
 import "./globals.css";
 
@@ -28,6 +28,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
           <SiteHeader />
           {children}
+          <SiteFooter />
       </body>
     </html>
   );
