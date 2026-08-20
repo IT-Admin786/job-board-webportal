@@ -9,3 +9,5 @@ export * from "./radio-group";
 export * from "./toggle";
 export * from "./card";
 export * from "./avatar";
+export * from "./label";
+export * from "./field";

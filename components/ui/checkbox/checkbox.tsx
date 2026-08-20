@@ -20,7 +20,7 @@ export function Checkbox({
   ...rest
 }: CheckboxProps) {
   return (
-    <label
+    <div
       className={cn(
         "inline-flex min-h-11 cursor-pointer items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
         className,
@@ -42,6 +42,6 @@ export function Checkbox({
       {hideLabel ? null : (
         <span className="text-body-md text-foreground">{label}</span>
       )}
-    </label>
+    </div>
   );
 }
