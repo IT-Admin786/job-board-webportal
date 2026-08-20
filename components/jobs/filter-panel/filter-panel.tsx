@@ -108,31 +108,21 @@ export function FilterPanel({
       ))}
 
       {showSalaryRange ? (
-        <div className="border-t border-border pt-4">
-          <span className="text-body-md font-semibold text-foreground">
+        <fieldset className="border-t border-border pt-4">
+          <legend className="text-body-md font-semibold text-foreground">
             Salary Range
-          </span>
+          </legend>
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="flex flex-col gap-1">
-              <label
-                className="text-caption text-muted-foreground"
-                htmlFor="salary-min"
-              >
-                Min ($)
-              </label>
-              <Input id="salary-min" type="number" placeholder="Min" min={0} />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label
-                className="text-caption text-muted-foreground"
-                htmlFor="salary-max"
-              >
-                Max ($)
-              </label>
-              <Input id="salary-max" type="number" placeholder="Max" min={0} />
-            </div>
+            <label className="flex flex-col gap-1 text-caption text-muted-foreground">
+              Min ($)
+              <Input type="number" placeholder="Min" min={0} />
+            </label>
+            <label className="flex flex-col gap-1 text-caption text-muted-foreground">
+              Max ($)
+              <Input type="number" placeholder="Max" min={0} />
+            </label>
           </div>
-        </div>
+        </fieldset>
       ) : null}
     </aside>
   );

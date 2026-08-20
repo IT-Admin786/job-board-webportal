@@ -16,11 +16,11 @@ import {
   JOB_TYPE_LABELS,
   WORK_MODE_LABELS,
   WORK_MODE_TONE,
-} from "@/components/jobs/common/job-labels";
+} from "@/lib/constants";
 import type { JobSummary } from "@/lib/types";
 import { cn, formatSalaryRange } from "@/lib/utils";
 
-export interface JobCardProps {
+interface JobCardProps {
   job: JobSummary;
   /** Highlights the card as the current selection (e.g. synced with the map). */
   selected?: boolean;
@@ -60,30 +60,34 @@ export function JobCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            disabled={Boolean(job.isSaved)}
-            onClick={() => onToggleSave?.(job.id)}
-            variant="ghost"
-            size="icon"
-            title={
+        <ul className="flex shrink-0 items-center gap-1" role="list">
+          <li>
+            <Button
+              disabled={Boolean(job.isSaved)}
+              onClick={() => onToggleSave?.(job.id)}
+              variant="ghost"
+              size="icon"
+              title={
 
-              job.isSaved
-                ? `Remove ${job.title} from saved jobs`
-                : `Save ${job.title}`
-            }
-          >
-            {job.isSaved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
-          </Button>
-          <Button
-            onClick={() => onOpenExternal?.(job.id)}
-            variant="ghost"
-            title={`Open ${job.title} in a new tab`}
-            size="icon"
-          >
-            <ExternalLinkIcon />
-          </Button>
-        </div>
+                job.isSaved
+                  ? `Remove ${job.title} from saved jobs`
+                  : `Save ${job.title}`
+              }
+            >
+              {job.isSaved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
+            </Button>
+          </li>
+          <li>
+            <Button
+              onClick={() => onOpenExternal?.(job.id)}
+              variant="ghost"
+              title={`Open ${job.title} in a new tab`}
+              size="icon"
+            >
+              <ExternalLinkIcon />
+            </Button>
+          </li>
+        </ul>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">

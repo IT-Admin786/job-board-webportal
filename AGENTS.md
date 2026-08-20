@@ -44,3 +44,4 @@ Follow these guidelines when generating or modifying code for this project.
 5. Use Tailwind CSS utility classes whenever possible.
 6. Do **not** use arbitrary Tailwind values such as `text-[32px]`, `z-[100]`, `grid-cols-[1fr_2fr]`, `bg-[#fff]`, `text-[#1A1A1A]`, `border-[#E5E7EB]`, `rgb(...)`, or `hsl(...)`,etc.
 7. Write self-explanatory code instead of relying on comments.
+8. In index.ts barell imports, export everything from a file do not export individual values for e.g. `export * from "./foo"` instead of `export { foo } from "./foo"`.

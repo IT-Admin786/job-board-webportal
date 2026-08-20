@@ -82,7 +82,7 @@ export function SiteFooter({
         </div>
 
         <div className="mt-8 flex flex-col items-start gap-4 border-t border-border pt-6 text-caption text-muted-foreground mobile:flex-row mobile:items-center mobile:justify-between">
-          <span>{copyright}</span>
+          <small>{copyright}</small>
         </div>
       </div>
     </footer>

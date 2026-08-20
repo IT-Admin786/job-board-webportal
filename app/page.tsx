@@ -88,7 +88,7 @@ export default function HomeScreen() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <main className="flex min-h-screen flex-col bg-background">
       <Card
         as="section"
         padded={false}
@@ -200,23 +200,24 @@ export default function HomeScreen() {
           <CardHeader className="text-center">
             Trusted by candidates and employers alike
           </CardHeader>
-          <ul
-            className="grid grid-cols-1 gap-3 md:grid-cols-3"
-            role="list"
-          >
+          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {homeStats.map((stat) => (
-              <li key={stat.id}>
-                <Card raised align="center">
-                  <span className="text-heading-lg font-bold text-primary">
-                    {stat.value}
-                  </span>
-                  <span className="text-body-sm text-muted-foreground">
-                    {stat.label}
-                  </span>
-                </Card>
-              </li>
+              <Card
+                key={stat.id}
+                as="div"
+                raised
+                align="center"
+                className="flex-col-reverse"
+              >
+                <dt className="text-body-sm text-muted-foreground">
+                  {stat.label}
+                </dt>
+                <dd className="text-heading-lg font-bold text-primary">
+                  {stat.value}
+                </dd>
+              </Card>
             ))}
-          </ul>
+          </dl>
         </Card>
       ) : null}
 
@@ -236,6 +237,6 @@ export default function HomeScreen() {
           <Button variant="secondary">Post a Job</Button>
         </div>
       </Card>
-    </div>
+    </main>
   );
 }
