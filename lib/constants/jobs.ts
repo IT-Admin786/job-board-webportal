@@ -1,5 +1,4 @@
-import type { BadgeTone } from "@/components/ui";
-import type { ExperienceLevel, JobType, WorkMode } from "@/lib/types";
+import type { BadgeTone, ExperienceLevel, JobType, WorkMode } from "@/lib/types";
 
 export const JOB_TYPE_LABELS: Record<JobType, string> = {
   "full-time": "Full-time",

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { paginationItemVariants } from "./pagination-variants";
+import { Button } from "@/components/ui";
 
 interface PaginationProps {
   currentPage: number;
@@ -22,14 +23,15 @@ export function Pagination({
       className={cn("flex items-center justify-center gap-2", className)}
       aria-label="Pagination"
     >
-      <button
+      <Button
         type="button"
         className={paginationItemVariants()}
         disabled={currentPage <= 1}
         onClick={() => onPageChange?.(currentPage - 1)}
+        variant="link"
       >
         Previous
-      </button>
+      </Button>
 
       {pages.map((page, index) =>
         page === "ellipsis" ? (
@@ -41,27 +43,29 @@ export function Pagination({
             …
           </span>
         ) : (
-          <button
+          <Button
             key={page}
             type="button"
             className={paginationItemVariants({ current: page === currentPage })}
             aria-current={page === currentPage ? "page" : undefined}
             aria-label={`Page ${page}`}
             onClick={() => onPageChange?.(page)}
+            variant="link"
           >
             {page}
-          </button>
+          </Button>
         ),
       )}
 
-      <button
+      <Button
         type="button"
         className={paginationItemVariants()}
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange?.(currentPage + 1)}
+        variant="link"
       >
         Next
-      </button>
+      </Button>
     </nav>
   );
 }

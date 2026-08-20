@@ -21,7 +21,7 @@ export function Input({
   ...rest
 }: InputProps) {
   return (
-    <span
+    <div
       className={cn(
         controlVariants({
           size,
@@ -42,6 +42,6 @@ export function Input({
         aria-invalid={invalid || undefined}
         {...rest}
       />
-    </span>
+    </div>
   );
 }

@@ -24,6 +24,7 @@ This skill is used to create a **new React component**. The component can be a *
 7. Prefer Server Components by default.
 8. Use the Next.js `Link` component for internal navigation.
 9. Use the Next.js `Image` component instead of `<img>` unless there is a specific reason not to, and add a mandatory `alt` attribute with value.
+10. Only export components out of the component file, don't export types, constants, or other values.
 
 ## Creating a Common Component
 
