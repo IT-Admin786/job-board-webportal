@@ -50,7 +50,6 @@ export function ActiveFilters({
       </ul>
       <Button
         type="button"
-        className="min-h-8 text-(length:--text-body-sm) font-semibold"
         onClick={onClearAll}
         variant="tertiary"
         size="sm"

@@ -1,17 +1,10 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { ArrowRight, MapPin, Search } from "lucide-react";
 
 import { JobCard } from "@/components/jobs";
-import {
-  ArrowRightIcon,
-  Button,
-  Card,
-  CardHeader,
-  Input,
-  LocationIcon,
-  SearchIcon,
-} from "@/components/ui";
+import { Button, Card, CardHeader, Input } from "@/components/ui";
 import type { HomeStat, HomeCategory } from "@/lib/types/home";
 import type { JobSummary } from "@/lib/types";
 
@@ -115,14 +108,14 @@ export default function HomeScreen() {
               name="keywords"
               aria-label="Job title or keyword"
               placeholder="Job title or keyword"
-              leadingIcon={<SearchIcon size={16} />}
+              leadingIcon={<Search size={16} />}
             />
             <Input
               className="flex-1"
               name="location"
               aria-label="City or ZIP code"
               placeholder="City or ZIP code"
-              leadingIcon={<LocationIcon size={16} />}
+              leadingIcon={<MapPin size={16} />}
             />
             <Button
               type="submit"
@@ -173,7 +166,7 @@ export default function HomeScreen() {
             className="font-semibold"
             href="/"
           >
-            View All <ArrowRightIcon />
+            View All <ArrowRight />
           </Button>
         </div>
         <ul

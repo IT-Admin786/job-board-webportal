@@ -43,7 +43,6 @@ export function FilterPanel({
         <h2 className="text-heading-lg font-bold text-foreground">Filters</h2>
         <Button
           type="button"
-          className="min-h-8 font-semibold text-primary"
           onClick={onReset}
           variant="tertiary"
           size="sm"

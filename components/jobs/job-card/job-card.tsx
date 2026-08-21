@@ -44,7 +44,7 @@ export function JobCard({
   );
 
   return (
-    <Card interactive selected={selected} layout="container" >
+    <Card interactive className={className} selected={selected} layout="container" >
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <Avatar name={job.companyName} imageUrl={job.companyLogoUrl} size={40} />
