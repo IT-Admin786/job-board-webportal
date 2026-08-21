@@ -13,11 +13,12 @@ export const buttonVariants = cva(
           "border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground",
         danger: "bg-destructive text-destructive-foreground hover:opacity-90",
         link: "border-transparent bg-transparent text-primary underline-offset-4 hover:underline",
+        transparent: "bg-transparent text-foreground hover:bg-transparent",
       },
       size: {
-        sm: "min-h-control-sm px-3 text-(length:--text-body-sm)",
-        md: "min-h-control-md px-4 text-(length:--text-body-md)",
-        lg: "min-h-control-lg px-6 text-(length:--text-heading-sm)",
+        sm: "min-h-control-sm px-3 text-body-sm",
+        md: "min-h-control-md px-4 text-body-md",
+        lg: "min-h-control-lg px-6 text-heading-sm",
         icon: "size-control-md p-0",
       },
       fullWidth: {

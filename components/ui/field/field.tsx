@@ -1,14 +1,14 @@
 import type { HTMLAttributes, LabelHTMLAttributes } from "react";
 
 import { Label } from "@/components/ui/label";
-
-import { cn } from "@/lib/utils";
 import {
   fieldVariants,
   fieldLegendVariants,
   type FieldVariantsProps,
   type FieldLegendVariantsProps,
-} from "./field-variants";
+} from "@/components/ui/field/field-variants";
+
+import { cn } from "@/lib/utils";
 
 export function FieldSet({
   className,

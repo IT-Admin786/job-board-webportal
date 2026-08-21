@@ -113,20 +113,20 @@
     Roboto, Helvetica, Arial, sans-serif;
 
   /* Typography — sizes / line-heights / weights (text/*) */
-  --font-size-heading-lg: 20px;
-  --line-height-heading-lg: 28px;
-  --font-size-heading-sm: 16px;
-  --line-height-heading-sm: 24px;
-  --font-size-body-md: 14px;
-  --line-height-body-md: 20px;
-  --font-size-body-sm: 13px;
-  --line-height-body-sm: 18px;
-  --font-size-label-md: 13px;
-  --line-height-label-md: 18px;
-  --font-size-label-sm: 12px;
-  --line-height-label-sm: 16px;
-  --font-size-caption: 12px;
-  --line-height-caption: 16px;
+  --font-size-heading-lg: 1.25rem;
+  --line-height-heading-lg: 1.75rem;
+  --font-size-heading-sm: 1rem;
+  --line-height-heading-sm: 1.5rem;
+  --font-size-body-md: 0.875rem;
+  --line-height-body-md: 1.25rem;
+  --font-size-body-sm: 0.8125rem;
+  --line-height-body-sm: 1.125rem;
+  --font-size-label-md: 0.8125rem;
+  --line-height-label-md: 1.125rem;
+  --font-size-label-sm: 0.75rem;
+  --line-height-label-sm: 1rem;
+  --font-size-caption: 0.75rem;
+  --line-height-caption: 1rem;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;

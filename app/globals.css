@@ -116,31 +116,6 @@
   --font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
 
-  /* Typography — sizes / line-heights / weights (text/*) */
-  --text-heading-lg: 1.25rem;
-  --line-height-heading-lg: 28px;
-  --text-heading-sm: 1rem;
-  --line-height-heading-sm: 24px;
-  --text-body-md: 0.875rem;
-  --line-height-body-md: 1.25rem;
-  --text-body-sm: 0.8125rem;
-  --line-height-body-sm: 1.125rem;
-  --text-label-md: 0.8125rem;
-  --line-height-label-md: 1.125rem;
-  --text-label-sm: 0.75rem;
-  --line-height-label-sm: 1rem;
-  --text-caption: 0.75rem;
-  --line-height-caption: 1rem;
-
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  --letter-spacing-heading-lg: -0.2px;
-  --letter-spacing-label-sm: 0.2px;
-  --letter-spacing-caption: 0.1px;
-
   /* Shadow */
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08),
