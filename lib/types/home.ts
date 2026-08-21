@@ -1,4 +1,4 @@
-import type { JobSummary } from "@/types";
+import type { JobSummary } from "@/lib/types";
 
 export interface HomeSearchValues {
   keywords: string;

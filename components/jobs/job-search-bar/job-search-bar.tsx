@@ -11,14 +11,7 @@ import {
 } from "@/components/ui";
 
 import { cn } from "@/lib/utils";
-import { SelectOption } from "@/lib/types";
-
-interface JobSearchValues {
-  keywords: string;
-  category: string;
-  location: string;
-  radius: string;
-}
+import type { JobSearchValues, SelectOption } from "@/lib/types";
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;

@@ -12,20 +12,21 @@ import {
   ClockIcon,
   CheckIcon,
 } from "@/components/ui";
+
 import {
   JOB_TYPE_LABELS,
   WORK_MODE_LABELS,
   WORK_MODE_TONE,
 } from "@/lib/constants";
 import type { JobSummary } from "@/lib/types";
-import { cn, formatSalaryRange } from "@/lib/utils";
+import {  formatSalaryRange } from "@/lib/utils";
 
 interface JobCardProps {
   job: JobSummary;
   /** Highlights the card as the current selection (e.g. synced with the map). */
   selected?: boolean;
-  onToggleSave?: (_jobId: string) => void;
-  onOpenExternal?: (_jobId: string) => void;
+  onToggleSave?: (jobId: string) => void;
+  onOpenExternal?: (jobId: string) => void;
   className?: string;
 }
 
@@ -43,7 +44,7 @@ export function JobCard({
   );
 
   return (
-    <Card interactive selected={selected} className={cn("flex flex-col gap-3", className)}>
+    <Card interactive className={className} selected={selected} layout="container" >
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <Avatar name={job.companyName} imageUrl={job.companyLogoUrl} size={40} />

@@ -52,6 +52,42 @@ export interface JobBreadcrumb {
   href?: string;
 }
 
+export interface JobSearchValues {
+  keywords: string;
+  category: string;
+  location: string;
+  radius: string;
+}
+
+export interface FilterOption {
+  id: string;
+  label: string;
+  checked?: boolean;
+}
+
+export interface FilterGroup {
+  id: string;
+  title: string;
+  options: FilterOption[];
+}
+
+export interface ActiveFilter {
+  id: string;
+  label: string;
+}
+
+export interface JobMapMarker {
+  id: string;
+  label: string;
+  /** Relative coordinates (0–1) within the map bounds. */
+  x: number;
+  y: number;
+  jobTitle: string;
+  companyName: string;
+  salaryLabel: string;
+  detailHref: string;
+}
+
 export interface JobDetail extends JobSummary {
   /** Company logo tint used behind the monogram when no image is supplied. */
   isCompanyVerified?: boolean;

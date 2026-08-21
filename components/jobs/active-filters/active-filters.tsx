@@ -1,10 +1,6 @@
 import { Button, CloseIcon } from "@/components/ui";
+import type { ActiveFilter } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-interface ActiveFilter {
-  id: string;
-  label: string;
-}
 
 interface ActiveFiltersProps {
   filters: ActiveFilter[];
@@ -42,9 +38,10 @@ export function ActiveFilters({
             {filter.label}
             <Button
               type="button"
-              className="inline-flex size-5 items-center justify-center rounded-full text-inherit hover:bg-primary-100"
+              className="inline-flex items-center justify-center rounded-full text-inherit hover:bg-primary-100 min-h-fit"
               aria-label={`Remove ${filter.label} filter`}
               onClick={() => onRemove?.(filter.id)}
+              variant="link"
             >
               <CloseIcon size={14} />
             </Button>
@@ -53,8 +50,9 @@ export function ActiveFilters({
       </ul>
       <Button
         type="button"
-        className="min-h-8 text-body-sm font-semibold text-primary"
         onClick={onClearAll}
+        variant="tertiary"
+        size="sm"
       >
         Clear all
       </Button>
