@@ -1,0 +1,89 @@
+"use client";
+
+import type { FormEvent } from "react";
+
+import { Button, Input, SearchIcon, LocationIcon } from "@/components/ui";
+
+import { cn } from "@/lib/utils";
+import type { JobSearchValues, SelectOption } from "@/lib/types";
+import { CommonSelect } from "@/components/common/common-select";
+
+interface JobSearchBarProps {
+  values?: Partial<JobSearchValues>;
+  categoryOptions?: SelectOption[];
+  radiusOptions?: SelectOption[];
+  onSubmit?: (_values: JobSearchValues) => void;
+  className?: string;
+}
+
+const DEFAULT_RADIUS: SelectOption[] = [
+  { value: "5", label: "5 miles" },
+  { value: "10", label: "10 miles" },
+  { value: "25", label: "25 miles" },
+  { value: "50", label: "50 miles" },
+];
+
+export function JobSearchBar({
+  values,
+  categoryOptions = [],
+  radiusOptions = DEFAULT_RADIUS,
+  onSubmit,
+  className,
+}: JobSearchBarProps) {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    onSubmit?.({
+      keywords: String(data.get("keywords") ?? ""),
+      category: String(data.get("category") ?? ""),
+      location: String(data.get("location") ?? ""),
+      radius: String(data.get("radius") ?? ""),
+    });
+  };
+
+  return (
+    <form
+      className={cn(
+        "flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:grid sm:grid-cols-2 sm:items-center lg:grid-cols-6 lg:items-center",
+        className,
+      )}
+      onSubmit={handleSubmit}
+      role="search"
+      aria-label="Job search"
+    >
+      <Input
+        className="lg:col-span-2"
+        name="keywords"
+        aria-label="Job title, keywords, or company"
+        placeholder="Job title, keywords, or company"
+        defaultValue={values?.keywords}
+        leadingIcon={<SearchIcon size={18} />}
+      />
+      <CommonSelect
+        name="category"
+        aria-label="Category"
+        className="w-full"
+        options={categoryOptions}
+        defaultValue={values?.category}
+      />
+      <Input
+        className="min-w-0 "
+        name="location"
+        aria-label="Location"
+        placeholder="City, state, or remote"
+        defaultValue={values?.location}
+        leadingIcon={<LocationIcon size={18} />}
+      />
+      <CommonSelect
+        name="radius"
+        aria-label="Search radius"
+        options={radiusOptions}
+        className="w-full"
+        defaultValue={values?.radius}
+      />
+      <Button type="submit" className="sm:col-span-2 lg:col-span-1">
+        Search Jobs
+      </Button>
+    </form>
+  );
+}
