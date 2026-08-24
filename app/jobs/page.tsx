@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { CommonSelect } from "@/components/common";
 // import { MapPlaceholder } from "@/components/common";
 import {
   ActiveFilters,
@@ -11,7 +12,7 @@ import {
   Pagination,
 } from "@/components/jobs";
 import { Card } from "@/components/ui";
-import { CommonSelect } from "@/components/common";
+
 import { getJobs } from "@/lib/api";
 import type {
   ActiveFilter,
@@ -20,6 +21,7 @@ import type {
   JobSearchValues,
   SelectOption,
 } from "@/lib/types";
+
 // import { formatSalaryRange, formatSalaryShort } from "@/lib/utils";
 
 const SEARCH_VALUES: Partial<JobSearchValues> = {

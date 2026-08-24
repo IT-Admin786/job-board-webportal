@@ -1,13 +1,13 @@
 "use client";
 
+import { MapPin, Search } from "lucide-react";
 import type { FormEvent } from "react";
 
+import { CommonSelect } from "@/components/common/common-select";
 import { Button, Input } from "@/components/ui";
 
-import { cn } from "@/lib/utils";
 import type { JobSearchValues, SelectOption } from "@/lib/types";
-import { CommonSelect } from "@/components/common/common-select";
-import { MapPin, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;

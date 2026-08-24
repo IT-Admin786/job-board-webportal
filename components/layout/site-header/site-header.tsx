@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import type { Route } from "next";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Menu, X } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
+import { useState } from "react";
 
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
+
 import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
 
 interface NavLink {
   label: string;
@@ -48,8 +49,7 @@ const navLinkVariants = cva(
   },
 );
 
-interface SiteHeaderNavLinkProps
-  extends VariantProps<typeof navLinkVariants> {
+interface SiteHeaderNavLinkProps extends VariantProps<typeof navLinkVariants> {
   className?: string;
 }
 
@@ -91,7 +91,10 @@ export function SiteHeader({
       <div className="mx-auto flex h-header max-w-app items-center justify-between gap-6 px-6">
         <div className="flex items-center gap-8">
           <Logo />
-          <nav className="hidden items-center gap-6 desktop-sm:flex" aria-label="Primary">
+          <nav
+            className="hidden items-center gap-6 desktop-sm:flex"
+            aria-label="Primary"
+          >
             {navLinks.map((link) => (
               <Link
                 key={link.href}

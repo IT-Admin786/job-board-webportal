@@ -1,12 +1,12 @@
 import type { HTMLAttributes, LabelHTMLAttributes } from "react";
 
-import { Label } from "@/components/ui/label";
 import {
-  fieldVariants,
   fieldLegendVariants,
-  type FieldVariantsProps,
+  fieldVariants,
   type FieldLegendVariantsProps,
+  type FieldVariantsProps,
 } from "@/components/ui/field/field-variants";
+import { Label } from "@/components/ui/label";
 
 import { cn } from "@/lib/utils";
 
@@ -24,8 +24,7 @@ export function FieldSet({
 }
 
 interface FieldLegendProps
-  extends HTMLAttributes<HTMLLegendElement>,
-    FieldLegendVariantsProps {}
+  extends HTMLAttributes<HTMLLegendElement>, FieldLegendVariantsProps {}
 
 export function FieldLegend({ className, variant, ...rest }: FieldLegendProps) {
   return (
@@ -38,7 +37,8 @@ export function FieldLegend({ className, variant, ...rest }: FieldLegendProps) {
   );
 }
 
-interface FieldProps extends HTMLAttributes<HTMLDivElement>, FieldVariantsProps {
+interface FieldProps
+  extends HTMLAttributes<HTMLDivElement>, FieldVariantsProps {
   invalid?: boolean;
 }
 
@@ -67,10 +67,7 @@ export function FieldLabel({
   return (
     <Label
       data-slot="field-label"
-      className={cn(
-        "group-data-[disabled=true]/field:opacity-50",
-        className,
-      )}
+      className={cn("group-data-[disabled=true]/field:opacity-50", className)}
       {...rest}
     />
   );

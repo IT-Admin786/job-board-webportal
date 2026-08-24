@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ElementType, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { cardVariants, type CardVariantsProps } from "./card-variants";

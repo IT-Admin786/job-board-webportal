@@ -1,9 +1,5 @@
 export type JobType =
-  | "full-time"
-  | "part-time"
-  | "contract"
-  | "internship"
-  | "temporary";
+  "full-time" | "part-time" | "contract" | "internship" | "temporary";
 
 export type WorkMode = "onsite" | "hybrid" | "remote";
 
@@ -111,4 +107,13 @@ export interface JobDetail extends JobSummary {
   salaryCaption: string;
   applicantsLabel: string;
   similarJobs: JobSummary[];
+}
+
+export interface JobDetailScreenProps {
+  job: JobDetail;
+  /** Intended destination for the "Apply Now" control (no navigation here). */
+  applyHref?: string;
+  onToggleSave?: (_jobId: string) => void;
+  onApply?: (_jobId: string) => void;
+  onShare?: (_jobId: string) => void;
 }

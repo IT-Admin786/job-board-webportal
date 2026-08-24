@@ -1,12 +1,13 @@
 "use client";
 
+import { MapPin } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
+import { Button } from "@/components/ui";
+
 import type { JobMapMarker } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { MapPin } from "lucide-react";
-import { Button } from "@/components/ui";
 
 interface MapPlaceholderProps {
   markers: JobMapMarker[];

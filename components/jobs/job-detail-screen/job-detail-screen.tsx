@@ -1,16 +1,31 @@
 "use client";
 
+import {
+  Bookmark,
+  BookmarkCheck,
+  Check,
+  ExternalLink,
+  MapPin,
+} from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import { Bookmark, BookmarkCheck, Check, ExternalLink, MapPin } from "lucide-react";
 
-import { JobCard } from "@/components/jobs/job-card";
 import { MapPlaceholder } from "@/components/common";
+import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import { WORK_MODE_LABELS, WORK_MODE_TONE } from "@/lib/constants";
-import type { JobDetailScreenProps } from "./job-detail-screen.types";
+import { JobDetail } from "@/lib/types";
+
+interface JobDetailScreenProps {
+  job: JobDetail;
+  /** Intended destination for the "Apply Now" control (no navigation here). */
+  applyHref?: string;
+  onToggleSave?: (_jobId: string) => void;
+  onApply?: (_jobId: string) => void;
+  onShare?: (_jobId: string) => void;
+}
 
 export function JobDetailScreen({
   job,
@@ -29,21 +44,24 @@ export function JobDetailScreen({
               <Fragment key={crumb.label}>
                 <li>
                   {crumb.href && !isLast ? (
-                    <Link href={crumb.href as Route} className="hover:text-foreground">
+                    <Link
+                      href={crumb.href as Route}
+                      className="hover:text-foreground"
+                    >
                       {crumb.label}
                     </Link>
                   ) : (
                     <span
                       aria-current={isLast ? "page" : undefined}
-                      className={isLast ? "font-medium text-foreground" : undefined}
+                      className={
+                        isLast ? "font-medium text-foreground" : undefined
+                      }
                     >
                       {crumb.label}
                     </span>
                   )}
                 </li>
-                {isLast ? null : (
-                  <li aria-hidden="true">/</li>
-                )}
+                {isLast ? null : <li aria-hidden="true">/</li>}
               </Fragment>
             );
           })}
@@ -53,13 +71,25 @@ export function JobDetailScreen({
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-app flex-col gap-4 px-6 py-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
-            <Avatar name={job.companyName} imageUrl={job.companyLogoUrl} size={64} />
+            <Avatar
+              name={job.companyName}
+              imageUrl={job.companyLogoUrl}
+              size={64}
+            />
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="text-heading-lg font-bold text-foreground">{job.title}</h1>
+              <h1 className="text-heading-lg font-bold text-foreground">
+                {job.title}
+              </h1>
               <div className="flex items-center gap-2">
-                <span className="text-heading-sm font-medium text-foreground">{job.companyName}</span>
+                <span className="text-heading-sm font-medium text-foreground">
+                  {job.companyName}
+                </span>
                 {job.isCompanyVerified ? (
-                  <Badge tone="info" icon={<Check size={14} />} className="text-label-sm">
+                  <Badge
+                    tone="info"
+                    icon={<Check size={14} />}
+                    className="text-label-sm"
+                  >
                     Verified
                   </Badge>
                 ) : null}
@@ -85,7 +115,13 @@ export function JobDetailScreen({
             <Button
               variant="secondary"
               size="sm"
-              leadingIcon={job.isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+              leadingIcon={
+                job.isSaved ? (
+                  <BookmarkCheck size={16} />
+                ) : (
+                  <Bookmark size={16} />
+                )
+              }
               onClick={() => onToggleSave?.(job.id)}
             >
               {job.isSaved ? "Saved" : "Save Job"}
@@ -105,16 +141,23 @@ export function JobDetailScreen({
       <div className="mx-auto flex w-full max-w-app flex-col gap-6 p-6 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <Card>
-            <h2 className="text-heading-sm font-semibold text-foreground">About the Role</h2>
+            <h2 className="text-heading-sm font-semibold text-foreground">
+              About the Role
+            </h2>
             {job.about.map((paragraph, index) => (
-              <p key={index} className="mt-3 text-body-md text-muted-foreground">
+              <p
+                key={index}
+                className="mt-3 text-body-md text-muted-foreground"
+              >
                 {paragraph}
               </p>
             ))}
           </Card>
 
           <Card>
-            <h2 className="text-heading-sm font-semibold text-foreground">Responsibilities</h2>
+            <h2 className="text-heading-sm font-semibold text-foreground">
+              Responsibilities
+            </h2>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-body-md text-muted-foreground">
               {job.responsibilities.map((item) => (
                 <li key={item}>{item}</li>
@@ -123,7 +166,9 @@ export function JobDetailScreen({
           </Card>
 
           <Card>
-            <h2 className="text-heading-sm font-semibold text-foreground">Requirements</h2>
+            <h2 className="text-heading-sm font-semibold text-foreground">
+              Requirements
+            </h2>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-body-md text-muted-foreground">
               {job.requirements.map((item) => (
                 <li key={item}>{item}</li>
@@ -146,10 +191,15 @@ export function JobDetailScreen({
 
           {job.benefits.length > 0 ? (
             <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">Benefits</h2>
+              <h2 className="text-heading-sm font-semibold text-foreground">
+                Benefits
+              </h2>
               <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {job.benefits.map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-body-md text-foreground">
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 text-body-md text-foreground"
+                  >
                     <Check size={16} className="shrink-0 text-success" />
                     {item}
                   </li>
@@ -159,15 +209,25 @@ export function JobDetailScreen({
           ) : null}
 
           <Card>
-            <h2 className="text-heading-sm font-semibold text-foreground">Work Schedule</h2>
-            <p className="mt-3 text-body-md text-muted-foreground">{job.workSchedule}</p>
+            <h2 className="text-heading-sm font-semibold text-foreground">
+              Work Schedule
+            </h2>
+            <p className="mt-3 text-body-md text-muted-foreground">
+              {job.workSchedule}
+            </p>
           </Card>
 
           <Card>
-            <h2 className="text-heading-sm font-semibold text-foreground">Workplace &amp; Location</h2>
+            <h2 className="text-heading-sm font-semibold text-foreground">
+              Workplace &amp; Location
+            </h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone={WORK_MODE_TONE[job.workMode]}>{WORK_MODE_LABELS[job.workMode]}</Badge>
-              <span className="text-body-md text-muted-foreground">{job.workplaceSummary}</span>
+              <Badge tone={WORK_MODE_TONE[job.workMode]}>
+                {WORK_MODE_LABELS[job.workMode]}
+              </Badge>
+              <span className="text-body-md text-muted-foreground">
+                {job.workplaceSummary}
+              </span>
             </div>
             <div className="mt-4">
               <MapPlaceholder
@@ -192,8 +252,12 @@ export function JobDetailScreen({
           </Card>
 
           <Card>
-            <h2 className="text-heading-sm font-semibold text-foreground">About {job.companyName}</h2>
-            <p className="mt-3 text-body-md text-muted-foreground">{job.aboutCompany}</p>
+            <h2 className="text-heading-sm font-semibold text-foreground">
+              About {job.companyName}
+            </h2>
+            <p className="mt-3 text-body-md text-muted-foreground">
+              {job.aboutCompany}
+            </p>
             {job.companyProfileHref ? (
               <Link
                 href={job.companyProfileHref as Route}
@@ -205,12 +269,21 @@ export function JobDetailScreen({
           </Card>
 
           {job.similarJobs.length > 0 ? (
-            <section aria-label="Similar jobs nearby" className="flex flex-col gap-3">
-              <h2 className="text-heading-sm font-semibold text-foreground">Similar Jobs Nearby</h2>
+            <section
+              aria-label="Similar jobs nearby"
+              className="flex flex-col gap-3"
+            >
+              <h2 className="text-heading-sm font-semibold text-foreground">
+                Similar Jobs Nearby
+              </h2>
               <ul className="flex flex-col gap-3" role="list">
                 {job.similarJobs.map((similar) => (
                   <li key={similar.id}>
-                    <JobCard job={similar} onToggleSave={() => undefined} onOpenExternal={() => undefined} />
+                    <JobCard
+                      job={similar}
+                      onToggleSave={() => undefined}
+                      onOpenExternal={() => undefined}
+                    />
                   </li>
                 ))}
               </ul>
@@ -218,14 +291,24 @@ export function JobDetailScreen({
           ) : null}
         </div>
 
-        <aside aria-label="Job summary" className="w-full lg:sticky lg:top-header lg:w-sm lg:shrink-0">
+        <aside
+          aria-label="Job summary"
+          className="w-full lg:sticky lg:top-header lg:w-sm lg:shrink-0"
+        >
           <Card>
-            <p className="text-heading-lg font-bold text-foreground">{job.salaryHeadline}</p>
-            <p className="text-body-sm text-muted-foreground">{job.salaryCaption}</p>
+            <p className="text-heading-lg font-bold text-foreground">
+              {job.salaryHeadline}
+            </p>
+            <p className="text-body-sm text-muted-foreground">
+              {job.salaryCaption}
+            </p>
 
             <dl className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
               {job.sidebarFacts.map((fact) => (
-                <div key={fact.label} className="flex items-center justify-between gap-2">
+                <div
+                  key={fact.label}
+                  className="flex items-center justify-between gap-2"
+                >
                   <dt className="text-muted-foreground">{fact.label}</dt>
                   <dd className="font-medium text-foreground">{fact.value}</dd>
                 </div>
@@ -233,20 +316,32 @@ export function JobDetailScreen({
             </dl>
 
             <div className="mt-4 flex flex-col gap-2">
-              <Button href={applyHref as Route} fullWidth onClick={() => onApply?.(job.id)}>
+              <Button
+                href={applyHref as Route}
+                fullWidth
+                onClick={() => onApply?.(job.id)}
+              >
                 Apply Now
               </Button>
               <Button
                 variant="secondary"
                 fullWidth
-                leadingIcon={job.isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+                leadingIcon={
+                  job.isSaved ? (
+                    <BookmarkCheck size={16} />
+                  ) : (
+                    <Bookmark size={16} />
+                  )
+                }
                 onClick={() => onToggleSave?.(job.id)}
               >
                 {job.isSaved ? "Saved" : "Save Job"}
               </Button>
             </div>
 
-            <p className="mt-4 text-body-sm text-muted-foreground">{job.applicantsLabel}</p>
+            <p className="mt-4 text-body-sm text-muted-foreground">
+              {job.applicantsLabel}
+            </p>
           </Card>
         </aside>
       </div>

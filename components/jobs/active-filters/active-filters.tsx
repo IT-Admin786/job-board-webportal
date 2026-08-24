@@ -1,7 +1,9 @@
+import { X } from "lucide-react";
+
 import { Button } from "@/components/ui";
+
 import type { ActiveFilter } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react";
 
 interface ActiveFiltersProps {
   filters: ActiveFilter[];
@@ -49,12 +51,7 @@ export function ActiveFilters({
           </li>
         ))}
       </ul>
-      <Button
-        type="button"
-        onClick={onClearAll}
-        variant="tertiary"
-        size="sm"
-      >
+      <Button type="button" onClick={onClearAll} variant="tertiary" size="sm">
         Clear all
       </Button>
     </div>

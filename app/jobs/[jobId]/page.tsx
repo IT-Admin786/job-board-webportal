@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JobDetailScreen } from "@/components/jobs";
+
 import { getJobById } from "@/lib/api";
 
 interface JobDetailPageProps {

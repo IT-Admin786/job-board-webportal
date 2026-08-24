@@ -1,20 +1,15 @@
+import {
+  BookmarkCheck,
+  BookmarkIcon,
+  CheckIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  MapPin,
+} from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
-import {
-  Avatar,
-  Badge,
-  Card,
-  Button,
-} from "@/components/ui";
-import {
-  BookmarkIcon,
-  ExternalLinkIcon,
-  ClockIcon,
-  CheckIcon,
-  BookmarkCheck,
-  MapPin,
-} from "lucide-react";
+import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import {
   JOB_TYPE_LABELS,
@@ -22,7 +17,7 @@ import {
   WORK_MODE_TONE,
 } from "@/lib/constants";
 import type { JobSummary } from "@/lib/types";
-import {  formatSalaryRange } from "@/lib/utils";
+import { formatSalaryRange } from "@/lib/utils";
 
 interface JobCardProps {
   job: JobSummary;
@@ -47,10 +42,19 @@ export function JobCard({
   );
 
   return (
-    <Card interactive className={className} selected={selected} layout="container" >
+    <Card
+      interactive
+      className={className}
+      selected={selected}
+      layout="container"
+    >
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Avatar name={job.companyName} imageUrl={job.companyLogoUrl} size={40} />
+          <Avatar
+            name={job.companyName}
+            imageUrl={job.companyLogoUrl}
+            size={40}
+          />
           <div className="flex min-w-0 flex-col gap-0.5">
             <Link
               href={`/jobs/${job.id}` as Route}
@@ -72,7 +76,6 @@ export function JobCard({
               variant="ghost"
               size="icon"
               title={
-
                 job.isSaved
                   ? `Remove ${job.title} from saved jobs`
                   : `Save ${job.title}`

@@ -1,10 +1,12 @@
+import { Check } from "lucide-react";
 import type { InputHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
 
-interface CheckboxProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
+interface CheckboxProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type"
+> {
   /** Visible label text rendered next to the box. */
   label: string;
   /** Keep the label for assistive tech but hide it visually. */
