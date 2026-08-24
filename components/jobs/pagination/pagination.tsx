@@ -1,6 +1,7 @@
+import { Button } from "@/components/ui";
+
 import { cn } from "@/lib/utils";
 import { paginationItemVariants } from "./pagination-variants";
-import { Button } from "@/components/ui";
 
 interface PaginationProps {
   currentPage: number;
@@ -46,7 +47,9 @@ export function Pagination({
           <Button
             key={page}
             type="button"
-            className={paginationItemVariants({ current: page === currentPage })}
+            className={paginationItemVariants({
+              current: page === currentPage,
+            })}
             aria-current={page === currentPage ? "page" : undefined}
             aria-label={`Page ${page}`}
             onClick={() => onPageChange?.(page)}

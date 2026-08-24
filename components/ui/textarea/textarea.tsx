@@ -1,10 +1,15 @@
 import type { TextareaHTMLAttributes } from "react";
 
-import { controlVariants, type ControlVariantsProps } from "@/components/ui/input/control-variants";
+import {
+  controlVariants,
+  type ControlVariantsProps,
+} from "@/components/ui/input/control-variants";
+
 import { cn } from "@/lib/utils";
 
 interface TextareaProps
-  extends TextareaHTMLAttributes<HTMLTextAreaElement>,
+  extends
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
     Pick<ControlVariantsProps, "size"> {
   invalid?: boolean;
 }

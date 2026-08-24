@@ -1,17 +1,15 @@
+import {
+  BookmarkCheck,
+  BookmarkIcon,
+  CheckIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  MapPin,
+} from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 
-import {
-  Avatar,
-  Badge,
-  Card,
-  Button,
-  BookmarkIcon,
-  BookmarkFilledIcon,
-  ExternalLinkIcon,
-  LocationIcon,
-  ClockIcon,
-  CheckIcon,
-} from "@/components/ui";
+import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import {
   JOB_TYPE_LABELS,
@@ -19,7 +17,7 @@ import {
   WORK_MODE_TONE,
 } from "@/lib/constants";
 import type { JobSummary } from "@/lib/types";
-import {  formatSalaryRange } from "@/lib/utils";
+import { formatSalaryRange } from "@/lib/utils";
 
 interface JobCardProps {
   job: JobSummary;
@@ -44,13 +42,22 @@ export function JobCard({
   );
 
   return (
-    <Card interactive className={className} selected={selected} layout="container" >
+    <Card
+      interactive
+      className={className}
+      selected={selected}
+      layout="container"
+    >
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Avatar name={job.companyName} imageUrl={job.companyLogoUrl} size={40} />
+          <Avatar
+            name={job.companyName}
+            imageUrl={job.companyLogoUrl}
+            size={40}
+          />
           <div className="flex min-w-0 flex-col gap-0.5">
             <Link
-              href={"/"}
+              href={`/jobs/${job.id}` as Route}
               className="text-heading-sm font-semibold text-foreground hover:text-primary"
             >
               {job.title}
@@ -61,7 +68,7 @@ export function JobCard({
           </div>
         </div>
 
-        <ul className="flex shrink-0 items-center gap-1" role="list">
+        <ul className="flex shrink-0 items-center gap-1">
           <li>
             <Button
               disabled={Boolean(job.isSaved)}
@@ -69,13 +76,12 @@ export function JobCard({
               variant="ghost"
               size="icon"
               title={
-
                 job.isSaved
                   ? `Remove ${job.title} from saved jobs`
                   : `Save ${job.title}`
               }
             >
-              {job.isSaved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
+              {job.isSaved ? <BookmarkCheck /> : <BookmarkIcon />}
             </Button>
           </li>
           <li>
@@ -93,7 +99,7 @@ export function JobCard({
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <LocationIcon size={16} />
+          <MapPin size={16} />
           {job.location.city}, {job.location.region}
         </span>
         {job.location.distanceLabel ? (

@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { Route } from "next";
 import Link from "next/link";
 import type { LinkProps } from "next/link";
-import type { Route } from "next";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants, type ButtonVariantsProps } from "./button-variants";
@@ -19,14 +19,14 @@ interface ButtonOwnProps extends ButtonVariantsProps {
 }
 
 interface ButtonAsButtonProps
-  extends ButtonOwnProps,
+  extends
+    ButtonOwnProps,
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   href?: undefined;
 }
 
 interface ButtonAsLinkProps
-  extends ButtonOwnProps,
-    Omit<LinkProps<Route>, "href" | "children"> {
+  extends ButtonOwnProps, Omit<LinkProps<Route>, "href" | "children"> {
   href: Route;
 }
 
@@ -52,7 +52,11 @@ export function Button({
 
   if (href !== undefined) {
     return (
-      <Link href={href} className={classes} {...(rest as Omit<LinkProps<Route>, "href">)}>
+      <Link
+        href={href}
+        className={classes}
+        {...(rest as Omit<LinkProps<Route>, "href">)}
+      >
         {leadingIcon}
         {children}
         {trailingIcon}

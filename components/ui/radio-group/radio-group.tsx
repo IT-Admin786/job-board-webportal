@@ -70,9 +70,7 @@ export function RadioGroup({
             >
               <span className="size-2.5 rounded-full bg-primary" />
             </span>
-            <span className="text-body-md text-foreground">
-              {option.label}
-            </span>
+            <span className="text-body-md text-foreground">{option.label}</span>
           </label>
         ))}
       </div>

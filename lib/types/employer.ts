@@ -1,10 +1,6 @@
 /** Status of an employer's job posting. */
 export type EmployerJobStatus =
-  | "active"
-  | "paused"
-  | "draft"
-  | "expiring"
-  | "closed";
+  "active" | "paused" | "draft" | "expiring" | "closed";
 
 /** A row in the employer's job-performance table. */
 export interface EmployerJobRow {

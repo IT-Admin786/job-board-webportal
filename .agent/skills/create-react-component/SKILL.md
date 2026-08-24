@@ -7,7 +7,6 @@ description: Create a new common or feature React component. Use this skill when
 
 This skill is used to create a **new React component**. The component can be a **common** component or a **feature** component.
 
-
 ## Terminologies
 
 1. **Common Component**: A reusable component shared across multiple features, stored in `components`.

@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
+
 import type { SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +30,7 @@ export function CommonSelect({
 }: CommonSelectProps) {
   return (
     <Select {...props}>
-      <SelectTrigger className={cn("min-h-control-md",className)}>
+      <SelectTrigger className={cn("min-h-control-md", className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

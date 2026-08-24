@@ -22,4 +22,6 @@ export const paginationItemVariants = cva(
   },
 );
 
-export type PaginationItemVariantsProps = VariantProps<typeof paginationItemVariants>;
+export type PaginationItemVariantsProps = VariantProps<
+  typeof paginationItemVariants
+>;
