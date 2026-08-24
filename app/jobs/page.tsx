@@ -186,9 +186,7 @@ const TOTAL_PAGES = 12;
  * child components and are wired up once real data fetching lands.
  */
 export default function JobSearchPage() {
-  const [selectedJobId ] = useState<string | undefined>(
-    JOBS[0]?.id,
-  );
+  const [selectedJobId] = useState<string | undefined>(JOBS[0]?.id);
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
@@ -202,59 +200,63 @@ export default function JobSearchPage() {
         </div>
       </section>
 
-      <div className="mx-auto flex w-full max-w-app flex-1 flex-col gap-6 p-6 lg:flex-row lg:items-start">
+      <div className="mx-auto flex w-full max-w-app flex-1 flex-col gap-6 p-6 lg:flex-row">
         <FilterPanel
           className="w-full lg:w-sidebar lg:shrink-0"
           groups={FILTER_GROUPS}
           showSalaryRange
         />
 
-        <div className="grid flex-1 gap-6">
-          <Card as="section" edge="flush" tone="transparent" layout="container" aria-label="Search results">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-heading-sm font-semibold text-foreground whitespace-nowrap">
-                {TOTAL_COUNT.toLocaleString()} jobs found
-              </p>
+        <Card
+          as="section"
+          edge="flush"
+          tone="transparent"
+          layout="container"
+          aria-label="Search results"
+          className="md:py-0"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-heading-sm font-semibold text-foreground whitespace-nowrap">
+              {TOTAL_COUNT.toLocaleString()} jobs found
+            </p>
 
-              <CommonSelect
-                  options={SORT_OPTIONS}
-                  defaultValue={SORT_OPTIONS[0]?.value}
-              />
-            </div>
-
-            <ul className="flex flex-col gap-3" role="list">
-              {JOBS.map((job) => (
-                <li key={job.id}>
-                  <JobCard
-                    job={job}
-                    selected={job.id === selectedJobId}
-                    onToggleSave={() => undefined}
-                    onOpenExternal={() => undefined}
-                  />
-                </li>
-              ))}
-            </ul>
-
-            <Pagination
-              className="mt-4"
-              currentPage={CURRENT_PAGE}
-              totalPages={TOTAL_PAGES}
-              pages={PAGES}
+            <CommonSelect
+              options={SORT_OPTIONS}
+              defaultValue={SORT_OPTIONS[0]?.value}
             />
-          </Card>
-        </div>
+          </div>
+
+          <ul className="flex flex-col gap-3" role="list">
+            {JOBS.map((job) => (
+              <li key={job.id}>
+                <JobCard
+                  job={job}
+                  selected={job.id === selectedJobId}
+                  onToggleSave={() => undefined}
+                  onOpenExternal={() => undefined}
+                />
+              </li>
+            ))}
+          </ul>
+
+          <Pagination
+            currentPage={CURRENT_PAGE}
+            totalPages={TOTAL_PAGES}
+            pages={PAGES}
+          />
+        </Card>
       </div>
     </main>
   );
 }
 
-          // <aside
-          //   className="md:sticky md:top-header"
-          //   aria-label="Map of results"
-          // >
-          //   <MapPlaceholder
-          //     markers={MAP_MARKERS}
-          //     activeMarkerId={selectedJobId}
-          //     onMarkerSelect={setSelectedJobId}
-          //   />
-          // </aside>
+// <aside
+//   className="md:sticky md:top-header"
+//   aria-label="Map of results"
+// >
+//   <MapPlaceholder
+//     markers={MAP_MARKERS}
+//     activeMarkerId={selectedJobId}
+//     onMarkerSelect={setSelectedJobId}
+//   />
+// </aside>
