@@ -29,8 +29,18 @@
     "eslint-config-next": "16.2.11",
     "husky": "^9.1.7",
     "lint-staged": "^17.2.0",
+    "prettier": "^3.9.6",
     "sass": "^1.102.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "prettier --write",
+      "eslint --max-warnings=0"
+    ],
+    "*.{json,md,css}": [
+      "prettier --write"
+    ]
   }
 }

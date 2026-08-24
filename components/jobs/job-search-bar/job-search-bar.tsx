@@ -5,13 +5,13 @@ import type { FormEvent } from "react";
 import {
   Button,
   Input,
-  Select,
   SearchIcon,
   LocationIcon,
 } from "@/components/ui";
 
 import { cn } from "@/lib/utils";
 import type { JobSearchValues, SelectOption } from "@/lib/types";
+import { CommonSelect } from "@/components/common/common-select";
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
@@ -64,8 +64,7 @@ export function JobSearchBar({
         defaultValue={values?.keywords}
         leadingIcon={<SearchIcon size={18} />}
       />
-      <Select
-        className="min-w-0 lg:flex-1"
+      <CommonSelect
         name="category"
         aria-label="Category"
         options={categoryOptions}
@@ -79,8 +78,7 @@ export function JobSearchBar({
         defaultValue={values?.location}
         leadingIcon={<LocationIcon size={18} />}
       />
-      <Select
-        className="min-w-0 lg:flex-1"
+      <CommonSelect
         name="radius"
         aria-label="Search radius"
         options={radiusOptions}

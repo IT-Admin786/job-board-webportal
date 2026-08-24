@@ -12,7 +12,7 @@ export const paginationItemVariants = cva(
   {
     variants: {
       current: {
-        true: "border-primary bg-primary text-primary-foreground",
+        true: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover",
         false: "",
       },
     },
