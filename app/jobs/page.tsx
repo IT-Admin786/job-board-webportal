@@ -10,7 +10,7 @@ import {
   JobSearchBar,
   Pagination,
 } from "@/components/jobs";
-import { Card, Select } from "@/components/ui";
+import { Card } from "@/components/ui";
 import type {
   ActiveFilter,
   FilterGroup,
@@ -19,6 +19,7 @@ import type {
   JobSummary,
   SelectOption,
 } from "@/lib/types";
+import { CommonSelect } from "@/components/common";
 // import { formatSalaryRange, formatSalaryShort } from "@/lib/utils";
 
 const SEARCH_VALUES: Partial<JobSearchValues> = {
@@ -214,11 +215,10 @@ export default function JobSearchPage() {
               <p className="text-heading-sm font-semibold text-foreground whitespace-nowrap">
                 {TOTAL_COUNT.toLocaleString()} jobs found
               </p>
-              <Select
-                aria-label="Sort results"
-                className="w-fit"
-                options={SORT_OPTIONS}
-                defaultValue={SORT_OPTIONS[0]?.value}
+
+              <CommonSelect
+                  options={SORT_OPTIONS}
+                  defaultValue={SORT_OPTIONS[0]?.value}
               />
             </div>
 
