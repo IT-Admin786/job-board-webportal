@@ -7,6 +7,7 @@ import { JobCard } from "@/components/jobs";
 import { Button, Card, CardHeader, Input } from "@/components/ui";
 import type { HomeStat, HomeCategory } from "@/lib/types/home";
 import type { JobSummary } from "@/lib/types";
+import { useRouter } from "next/navigation";
 
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Presentational only:
@@ -15,8 +16,10 @@ import type { JobSummary } from "@/lib/types";
  * performed here.
  */
 export default function HomeScreen() {
+  const router = useRouter()
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    router.push('/jobs');
     // const data = new FormData(event.currentTarget);
     // onSearch?.({
     //   keywords: String(data.get("keywords") ?? ""),

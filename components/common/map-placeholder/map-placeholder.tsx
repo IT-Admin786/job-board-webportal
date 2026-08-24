@@ -3,9 +3,10 @@
 import type { Route } from "next";
 import Link from "next/link";
 
-import { LocationIcon } from "@/components/ui";
 import type { JobMapMarker } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { MapPin } from "lucide-react";
+import { Button } from "@/components/ui";
 
 interface MapPlaceholderProps {
   markers: JobMapMarker[];
@@ -39,7 +40,7 @@ export function MapPlaceholder({
             className="absolute -translate-x-1/2 -translate-y-full"
             style={{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%` }}
           >
-            <button
+            <Button
               type="button"
               className={cn(
                 "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-label-sm font-semibold shadow-sm",
@@ -51,9 +52,9 @@ export function MapPlaceholder({
               aria-label={`${marker.jobTitle} at ${marker.companyName}, ${marker.salaryLabel}`}
               onClick={() => onMarkerSelect?.(marker.id)}
             >
-              <LocationIcon size={12} />
+              <MapPin size={12} />
               {marker.label}
-            </button>
+            </Button>
 
             {active ? (
               <Link

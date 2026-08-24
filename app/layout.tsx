@@ -5,8 +5,8 @@ import { SiteFooter, SiteHeader } from "@/components/layout";
 
 import "./globals.css";
 
-const geistSans = Inter({
-  variable: "--font-geist-sans",
+const interSans = Inter({
+  variable: "--font-inter-sans",
   subsets: ["latin"],
 });
 
@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} h-full antialiased`}
+      className={`${interSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
           <SiteHeader />

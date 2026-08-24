@@ -1,8 +1,7 @@
 import type { InputHTMLAttributes } from "react";
 
-import { CheckIcon } from "@/components/ui/icon";
-
 import { cn } from "@/lib/utils";
+import { Check } from "lucide-react";
 
 interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
@@ -37,7 +36,7 @@ export function Checkbox({
         className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-card text-primary-foreground transition-colors [&>svg]:opacity-0 peer-checked:border-primary peer-checked:bg-primary peer-checked:[&>svg]:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
         aria-hidden="true"
       >
-        <CheckIcon size={14} />
+        <Check size={14} />
       </span>
       {hideLabel ? null : (
         <span className="text-body-md text-foreground">{label}</span>

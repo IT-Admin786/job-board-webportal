@@ -1,10 +1,11 @@
-import { Button, CloseIcon } from "@/components/ui";
+import { Button } from "@/components/ui";
 import type { ActiveFilter } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
 
 interface ActiveFiltersProps {
   filters: ActiveFilter[];
-  onRemove?: (_id: string) => void;
+  onRemove?: (id: string) => void;
   onClearAll?: () => void;
   className?: string;
 }
@@ -43,7 +44,7 @@ export function ActiveFilters({
               onClick={() => onRemove?.(filter.id)}
               variant="link"
             >
-              <CloseIcon size={14} />
+              <X size={14} />
             </Button>
           </li>
         ))}

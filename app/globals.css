@@ -200,7 +200,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Typography — family */
-  --font-sans: var(--font-family-base);
+  --font-sans: var(--font-inter-sans);
 
   /* Typography — sizes with paired line-heights (→ text-heading-lg, etc.) */
   --text-heading-lg: var(--font-size-heading-lg);

@@ -3,8 +3,8 @@
 import * as React from "react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 
-import { ChevronDownIcon, ChevronUpIcon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { ChevronDown, ChevronUp} from "lucide-react";
 
 function Accordion({
   className,
@@ -54,11 +54,11 @@ function AccordionTrigger({
         ) : (
           <>
             {children}
-            <ChevronDownIcon
+            <ChevronDown
               data-slot="accordion-trigger-icon"
               className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
             />
-            <ChevronUpIcon
+            <ChevronUp
               data-slot="accordion-trigger-icon"
               className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
             />

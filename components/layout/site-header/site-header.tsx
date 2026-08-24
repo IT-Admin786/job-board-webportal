@@ -6,8 +6,9 @@ import type { Route } from "next";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { Logo } from "@/components/layout/logo";
-import { Button, MenuIcon, CloseIcon } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { Menu, X } from "lucide-react";
 
 interface NavLink {
   label: string;
@@ -121,7 +122,7 @@ export function SiteHeader({
             className="desktop-sm:hidden"
             onClick={() => setDrawerOpen((value) => !value)}
           >
-            {drawerOpen ? <CloseIcon /> : <MenuIcon />}
+            {drawerOpen ? <X /> : <Menu />}
           </Button>
         </div>
       </div>

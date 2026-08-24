@@ -11,15 +11,15 @@ import {
   Pagination,
 } from "@/components/jobs";
 import { Card } from "@/components/ui";
+import { CommonSelect } from "@/components/common";
+import { getJobs } from "@/lib/api";
 import type {
   ActiveFilter,
   FilterGroup,
   // JobMapMarker,
   JobSearchValues,
-  JobSummary,
   SelectOption,
 } from "@/lib/types";
-import { CommonSelect } from "@/components/common";
 // import { formatSalaryRange, formatSalaryShort } from "@/lib/utils";
 
 const SEARCH_VALUES: Partial<JobSearchValues> = {
@@ -91,74 +91,7 @@ const FILTER_GROUPS: FilterGroup[] = [
   },
 ];
 
-const JOBS: JobSummary[] = [
-  {
-    id: "data-scientist-notion",
-    title: "Data Scientist",
-    companyName: "Notion",
-    postedLabel: "2 hours ago",
-    location: {
-      city: "San Francisco",
-      region: "CA",
-      distanceLabel: "1.8 mi",
-      mapX: 0.42,
-      mapY: 0.35,
-    },
-    jobType: "full-time",
-    workMode: "hybrid",
-    isEasyApply: true,
-    salary: { min: 130000, max: 175000, currency: "$", period: "year" },
-  },
-  {
-    id: "senior-product-designer-figma",
-    title: "Senior Product Designer",
-    companyName: "Figma",
-    postedLabel: "1 day ago",
-    location: {
-      city: "San Francisco",
-      region: "CA",
-      distanceLabel: "3.1 mi",
-      mapX: 0.58,
-      mapY: 0.52,
-    },
-    jobType: "full-time",
-    workMode: "remote",
-    salary: { min: 140000, max: 180000, currency: "$", period: "year" },
-  },
-  {
-    id: "frontend-engineer-stripe",
-    title: "Frontend Engineer",
-    companyName: "Stripe",
-    postedLabel: "3 days ago",
-    location: {
-      city: "San Francisco",
-      region: "CA",
-      distanceLabel: "2.4 mi",
-      mapX: 0.3,
-      mapY: 0.65,
-    },
-    jobType: "full-time",
-    workMode: "onsite",
-    isEasyApply: true,
-    salary: { min: 135000, max: 165000, currency: "$", period: "year" },
-  },
-  {
-    id: "marketing-manager-airbnb",
-    title: "Marketing Manager",
-    companyName: "Airbnb",
-    postedLabel: "5 days ago",
-    location: {
-      city: "San Francisco",
-      region: "CA",
-      distanceLabel: "4.6 mi",
-      mapX: 0.68,
-      mapY: 0.28,
-    },
-    jobType: "full-time",
-    workMode: "hybrid",
-    salary: { min: 110000, max: 140000, currency: "$", period: "year" },
-  },
-];
+const JOBS = getJobs();
 
 const TOTAL_COUNT = 247;
 const PAGES: Array<number | "ellipsis"> = [1, 2, 3, "ellipsis", 12];

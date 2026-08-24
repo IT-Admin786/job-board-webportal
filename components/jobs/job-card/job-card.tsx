@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import {
@@ -5,13 +6,15 @@ import {
   Badge,
   Card,
   Button,
+} from "@/components/ui";
+import {
   BookmarkIcon,
-  BookmarkFilledIcon,
   ExternalLinkIcon,
-  LocationIcon,
   ClockIcon,
   CheckIcon,
-} from "@/components/ui";
+  BookmarkCheck,
+  MapPin,
+} from "lucide-react";
 
 import {
   JOB_TYPE_LABELS,
@@ -50,7 +53,7 @@ export function JobCard({
           <Avatar name={job.companyName} imageUrl={job.companyLogoUrl} size={40} />
           <div className="flex min-w-0 flex-col gap-0.5">
             <Link
-              href={"/"}
+              href={`/jobs/${job.id}` as Route}
               className="text-heading-sm font-semibold text-foreground hover:text-primary"
             >
               {job.title}
@@ -61,7 +64,7 @@ export function JobCard({
           </div>
         </div>
 
-        <ul className="flex shrink-0 items-center gap-1" role="list">
+        <ul className="flex shrink-0 items-center gap-1">
           <li>
             <Button
               disabled={Boolean(job.isSaved)}
@@ -75,7 +78,7 @@ export function JobCard({
                   : `Save ${job.title}`
               }
             >
-              {job.isSaved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
+              {job.isSaved ? <BookmarkCheck /> : <BookmarkIcon />}
             </Button>
           </li>
           <li>
@@ -93,7 +96,7 @@ export function JobCard({
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <LocationIcon size={16} />
+          <MapPin size={16} />
           {job.location.city}, {job.location.region}
         </span>
         {job.location.distanceLabel ? (
