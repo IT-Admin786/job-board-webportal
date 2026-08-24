@@ -2,12 +2,7 @@
 
 import type { FormEvent } from "react";
 
-import {
-  Button,
-  Input,
-  SearchIcon,
-  LocationIcon,
-} from "@/components/ui";
+import { Button, Input, SearchIcon, LocationIcon } from "@/components/ui";
 
 import { cn } from "@/lib/utils";
 import type { JobSearchValues, SelectOption } from "@/lib/types";
@@ -49,7 +44,7 @@ export function JobSearchBar({
   return (
     <form
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:grid sm:grid-cols-2 sm:items-center lg:flex lg:flex-row lg:items-center",
+        "flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:grid sm:grid-cols-2 sm:items-center lg:grid-cols-6 lg:items-center",
         className,
       )}
       onSubmit={handleSubmit}
@@ -57,7 +52,7 @@ export function JobSearchBar({
       aria-label="Job search"
     >
       <Input
-        className="min-w-0 lg:flex-1"
+        className="lg:col-span-2"
         name="keywords"
         aria-label="Job title, keywords, or company"
         placeholder="Job title, keywords, or company"
@@ -67,11 +62,12 @@ export function JobSearchBar({
       <CommonSelect
         name="category"
         aria-label="Category"
+        className="w-full"
         options={categoryOptions}
         defaultValue={values?.category}
       />
       <Input
-        className="min-w-0 lg:flex-1"
+        className="min-w-0 "
         name="location"
         aria-label="Location"
         placeholder="City, state, or remote"
@@ -82,9 +78,10 @@ export function JobSearchBar({
         name="radius"
         aria-label="Search radius"
         options={radiusOptions}
+        className="w-full"
         defaultValue={values?.radius}
       />
-      <Button type="submit" className="sm:col-span-2">
+      <Button type="submit" className="sm:col-span-2 lg:col-span-1">
         Search Jobs
       </Button>
     </form>
