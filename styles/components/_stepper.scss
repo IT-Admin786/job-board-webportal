@@ -1,0 +1,4 @@
+.stepper-line__line {
+    top: calc(var(--control-height-sm) / 2);
+    left: calc(var(--control-height-sm) + 2px);
+}

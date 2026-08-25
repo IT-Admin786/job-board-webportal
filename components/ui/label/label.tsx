@@ -1,11 +1,12 @@
-import type { LabelHTMLAttributes } from "react";
-
 import { cn } from "@/lib/utils";
+import { LabelProps } from "@/lib/types";
 
 export function Label({
   className,
+  children,
+  required,
   ...rest
-}: LabelHTMLAttributes<HTMLLabelElement>) {
+}: LabelProps) {
   return (
     <label
       data-slot="label"
@@ -14,6 +15,9 @@ export function Label({
         className,
       )}
       {...rest}
-    />
+    >
+      {children}
+      {required && <span className="text-destructive">*</span>}
+    </label>
   );
 }

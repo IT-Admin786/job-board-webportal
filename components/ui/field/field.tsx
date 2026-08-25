@@ -1,14 +1,14 @@
-import type { HTMLAttributes, LabelHTMLAttributes } from "react";
+import { useMemo, type HTMLAttributes } from "react";
 
-import {
-  fieldLegendVariants,
-  fieldVariants,
-  type FieldLegendVariantsProps,
-  type FieldVariantsProps,
-} from "@/components/ui/field/field-variants";
+import type {
+  FieldLegendVariantsProps,
+  FieldVariantsProps,
+  LabelProps,
+} from "@/lib/types";
 import { Label } from "@/components/ui/label";
 
 import { cn } from "@/lib/utils";
+import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
 
 export function FieldSet({
   className,
@@ -31,7 +31,7 @@ export function FieldLegend({ className, variant, ...rest }: FieldLegendProps) {
     <legend
       data-slot="field-legend"
       data-variant={variant}
-      className={cn(fieldLegendVariants({ variant }), className)}
+      className={cn(FIELD_LEGEND_VARIANTS({ variant }), className)}
       {...rest}
     />
   );
@@ -54,7 +54,7 @@ export function Field({
       data-slot="field"
       data-orientation={orientation}
       data-invalid={invalid || undefined}
-      className={cn(fieldVariants({ orientation }), className)}
+      className={cn(FIELD_VARIANTS({ orientation }), className)}
       {...rest}
     />
   );
@@ -63,7 +63,7 @@ export function Field({
 export function FieldLabel({
   className,
   ...rest
-}: LabelHTMLAttributes<HTMLLabelElement>) {
+}: LabelProps) {
   return (
     <Label
       data-slot="field-label"
@@ -88,3 +88,55 @@ export function FieldDescription({
     />
   );
 }
+
+export function FieldError({
+  className,
+  children,
+  errors,
+  ...props
+}: React.ComponentProps<"div"> & {
+  errors?: Array<{ message?: string } | undefined>;
+}) {
+  const content = useMemo(() => {
+    if (children) {
+      return children;
+    }
+
+    if (!errors?.length) {
+      return null;
+    }
+
+    const uniqueErrors = [
+      ...new Map(errors.map((error) => [error?.message, error])).values(),
+    ];
+
+    if (uniqueErrors?.length == 1) {
+      return uniqueErrors[0]?.message;
+    }
+
+    return (
+      <ul className="ml-4 flex list-disc flex-col gap-1">
+        {uniqueErrors.map(
+          (error, index) =>
+            error?.message && <li key={index}>{error.message}</li>,
+        )}
+      </ul>
+    );
+  }, [children, errors]);
+
+  if (!content) {
+    return null;
+  }
+
+  return (
+    <div
+      role="alert"
+      data-slot="field-error"
+      className={cn("text-xs font-normal text-destructive", className)}
+      {...props}
+    >
+      {content}
+    </div>
+  );
+}
+
