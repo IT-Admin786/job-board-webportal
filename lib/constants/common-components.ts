@@ -1,0 +1,30 @@
+import { cva, VariantProps } from "class-variance-authority";
+
+export const FIELD_LEGEND_VARIANTS = cva("mb-1.5 font-semibold text-foreground", {
+  variants: {
+    variant: {
+      legend: "text-body-md",
+      label: "text-body-sm",
+    },
+  },
+  defaultVariants: {
+    variant: "legend",
+  },
+});
+
+export const FIELD_VARIANTS = cva(
+  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  {
+    variants: {
+      orientation: {
+        vertical: "flex-col",
+        horizontal: "flex-row items-center",
+      },
+    },
+    defaultVariants: {
+      orientation: "vertical",
+    },
+  },
+);
+
+export type FieldLegendVariantsProps = VariantProps<typeof fieldLegendVariants>;

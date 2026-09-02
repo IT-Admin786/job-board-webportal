@@ -135,12 +135,6 @@
   /* Minimum interactive target */
   --tap-target-min: 44px;
 
-  /* Breakpoints (documented for reference; used in media queries) */
-  --breakpoint-mobile: 390px;
-  --breakpoint-tablet: 768px;
-  --breakpoint-desktop-sm: 1024px;
-  --breakpoint-desktop: 1440px;
-
   /* Colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);

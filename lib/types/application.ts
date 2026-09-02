@@ -1,3 +1,5 @@
+import { SelectOption } from "./common-components";
+
 export type ApplicationStatus =
   | "submitted"
   | "under-review"
@@ -33,4 +35,28 @@ export interface ApplicationTimelineStep {
   timestampLabel?: string;
   description?: string;
   state: "complete" | "current" | "pending";
+}
+
+export type EmployerQuestionType = "select" | "single-choice" | "salary-range";
+
+/** One question an employer asks every applicant during the Questions step. */
+export interface EmployerQuestion {
+  id: string;
+  prompt: string;
+  type: EmployerQuestionType;
+  options?: SelectOption[];
+  helper?: string;
+  optional?: boolean;
+}
+
+export interface ApplicationReviewRow {
+  label: string;
+  value: string;
+}
+
+/** One summarized section shown on the Review step, e.g. Contact Information. */
+export interface ApplicationReviewSection {
+  id: string;
+  title: string;
+  rows: ApplicationReviewRow[];
 }

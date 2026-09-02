@@ -17,7 +17,7 @@ export function Card({
   as: Tag = "article",
   edge = "rounded",
   tone = "surface",
-  padded = true,
+  padded = "md",
   raised = false,
   interactive = false,
   selected = false,

@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/layout";
 
 import "./globals.css";
+import "@/styles/global.scss";
 
 const interSans = Inter({
   variable: "--font-inter-sans",

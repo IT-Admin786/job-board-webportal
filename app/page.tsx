@@ -88,7 +88,7 @@ export default function HomeScreen() {
     <main className="flex min-h-screen flex-col bg-background">
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="primary"
         layout="banner"
@@ -134,7 +134,7 @@ export default function HomeScreen() {
 
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="transparent"
         layout="container"
@@ -154,7 +154,7 @@ export default function HomeScreen() {
 
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="transparent"
         layout="container"
@@ -183,7 +183,7 @@ export default function HomeScreen() {
       {homeStats.length > 0 ? (
         <Card
           as="section"
-          padded={false}
+          padded="none"
           edge="flush"
           tone="transparent"
           layout="container"
@@ -215,7 +215,7 @@ export default function HomeScreen() {
 
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="muted"
         layout="banner"
