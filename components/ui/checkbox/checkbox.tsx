@@ -21,17 +21,17 @@ export function Checkbox({
   ...rest
 }: CheckboxProps) {
   return (
-    <label
+    <div
       data-slot="checkbox"
       className={cn(
-        "inline-flex min-h-11 cursor-pointer items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+        "relative inline-flex min-h-11 items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
         className,
       )}
     >
       <input
         type="checkbox"
         data-slot="checkbox-input"
-        className="peer sr-only"
+        className="peer absolute inset-0 z-10 opacity-0 cursor-pointer disabled:cursor-not-allowed"
         disabled={disabled}
         aria-label={hideLabel ? label : undefined}
         {...rest}
@@ -46,6 +46,6 @@ export function Checkbox({
       {hideLabel ? null : (
         <span className="text-body-md text-foreground">{label}</span>
       )}
-    </label>
+    </div>
   );
 }
