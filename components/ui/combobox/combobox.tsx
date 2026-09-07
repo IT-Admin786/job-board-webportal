@@ -305,7 +305,9 @@ export {
   ComboboxAddNew,
   ComboboxChip,
   ComboboxChips,
-  ComboboxChipsInput, ComboboxClear, ComboboxCollection,
+  ComboboxChipsInput,
+  ComboboxClear,
+  ComboboxCollection,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxGroup,
@@ -315,6 +317,6 @@ export {
   ComboboxList,
   ComboboxSeparator,
   ComboboxTrigger,
-  ComboboxValue, useComboboxAnchor
+  ComboboxValue,
+  useComboboxAnchor,
 };
-
