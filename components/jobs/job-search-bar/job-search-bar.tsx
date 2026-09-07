@@ -3,7 +3,7 @@
 import { MapPin, Search } from "lucide-react";
 import type { FormEvent } from "react";
 
-import { CommonSelect } from "@/components/common/common-select";
+import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
 
 import type { JobSearchValues, SelectOption } from "@/lib/types";
@@ -60,12 +60,13 @@ export function JobSearchBar({
         defaultValue={values?.keywords}
         leadingIcon={<Search size={18} />}
       />
-      <CommonSelect
-        name="category"
+      <SelectWithLabel
         aria-label="Category"
-        className="w-full"
-        options={categoryOptions}
-        defaultValue={values?.category}
+        comboboxProps={{
+          items: categoryOptions,
+        }}
+        placeholder="Select a category"
+        emptyText="No categories found"
       />
       <Input
         className="min-w-0 "
@@ -75,12 +76,13 @@ export function JobSearchBar({
         defaultValue={values?.location}
         leadingIcon={<MapPin size={18} />}
       />
-      <CommonSelect
-        name="radius"
+      <SelectWithLabel
         aria-label="Search radius"
-        options={radiusOptions}
-        className="w-full"
-        defaultValue={values?.radius}
+        comboboxProps={{
+          items: radiusOptions,
+        }}
+        placeholder="Select a radius"
+        emptyText="No radius found"
       />
       <Button type="submit" className="sm:col-span-2 lg:col-span-1">
         Search Jobs

@@ -1,3 +1,4 @@
+import { Combobox } from "@base-ui/react";
 import { BadgeVariantsProps } from "@/components/ui";
 import { VariantProps } from "class-variance-authority";
 import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "../constants";
@@ -37,4 +38,27 @@ export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS>
   containerClassName?: string;
   required?: boolean;
   error?: string;
+}
+
+export interface ComboboxInputProps extends Combobox.Input.Props {
+  showTrigger?: boolean;
+  showClear?: boolean;
+}
+
+export interface SelectWithLabelProps
+  extends VariantProps<typeof FIELD_VARIANTS> {
+  /** Visible label text. Omit for a hideLabel-style, unlabeled combobox. */
+  label?: React.ReactNode;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: Combobox.Root.Props<SelectOption, false>;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
