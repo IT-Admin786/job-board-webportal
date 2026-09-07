@@ -6,6 +6,8 @@ export * from "./select";
 export * from "./textarea";
 export * from "./checkbox";
 export * from "./combobox";
+export * from "./input-group";
+export * from "./spinner";
 export * from "./radio-group";
 export * from "./toggle";
 export * from "./card";

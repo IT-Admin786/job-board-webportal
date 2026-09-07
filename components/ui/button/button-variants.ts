@@ -20,7 +20,8 @@ export const buttonVariants = cva(
         md: "min-h-control-md px-4 text-body-md",
         lg: "min-h-control-lg px-6 text-heading-sm",
         icon: "size-control-md p-0",
-        'icon-sm': "size-control-sm p-0",
+        "icon-sm": "size-control-sm p-0",
+        "icon-xs": "size-6 p-0",
       },
       fullWidth: {
         true: "w-full",

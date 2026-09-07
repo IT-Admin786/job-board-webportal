@@ -40,14 +40,9 @@ export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS>
   error?: string;
 }
 
-export interface ComboboxInputProps
-  extends
-    Omit<Combobox.Input.Props, "size">,
-    Pick<ControlVariantsProps, "size"> {
+export interface ComboboxInputProps extends Combobox.Input.Props {
   showTrigger?: boolean;
   showClear?: boolean;
-  /** Marks the control invalid; pair with a visible message, not color only. */
-  invalid?: boolean;
 }
 
 export interface SelectWithLabelProps
@@ -56,7 +51,7 @@ export interface SelectWithLabelProps
   label?: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: Combobox.Root.Props<SelectOption, false>;
-  comboInputProps?: Omit<ComboboxInputProps, "disabled">;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -64,4 +59,6 @@ export interface SelectWithLabelProps
   placeholder?: string;
   loadingText?: string;
   emptyText?: string;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
