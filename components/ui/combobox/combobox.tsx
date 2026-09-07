@@ -3,6 +3,8 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 
+import { controlVariants } from "@/components/ui/input/control-variants";
+
 import { cn } from "@/lib/utils";
 import { ComboboxInputProps } from "@/lib/types";
 
@@ -48,6 +50,8 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
 function ComboboxInput({
   className,
   disabled = false,
+  invalid = false,
+  size,
   showTrigger = true,
   showClear = false,
   ...props
@@ -56,18 +60,26 @@ function ComboboxInput({
     <div
       data-slot="combobox-input-group"
       className={cn(
-        "group/combobox-input flex h-8 w-full min-w-0 items-center gap-1 rounded-lg border border-input bg-transparent pl-2.5 pr-1 text-sm transition-colors outline-none focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 dark:bg-input/30",
+        controlVariants({
+          size,
+          state: disabled ? "disabled" : invalid ? "invalid" : "default",
+          multiline: false,
+        }),
+        "justify-between pr-1",
         className,
       )}
     >
       <ComboboxPrimitive.Input
         data-slot="combobox-input"
         disabled={disabled}
-        className="min-w-0 flex-1 border-none bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+        aria-invalid={invalid || undefined}
+        className="min-w-0 flex-1 border-none bg-transparent text-body-md text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
         {...props}
       />
-      {showClear ? <ComboboxClear disabled={disabled} /> : null}
-      {showTrigger ? <ComboboxTrigger disabled={disabled} /> : null}
+      <div className="flex shrink-0 items-center gap-1">
+        {showClear ? <ComboboxClear disabled={disabled} /> : null}
+        {showTrigger ? <ComboboxTrigger disabled={disabled} /> : null}
+      </div>
     </div>
   );
 }

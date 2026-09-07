@@ -40,9 +40,14 @@ export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS>
   error?: string;
 }
 
-export interface ComboboxInputProps extends Combobox.Input.Props {
+export interface ComboboxInputProps
+  extends
+    Omit<Combobox.Input.Props, "size">,
+    Pick<ControlVariantsProps, "size"> {
   showTrigger?: boolean;
   showClear?: boolean;
+  /** Marks the control invalid; pair with a visible message, not color only. */
+  invalid?: boolean;
 }
 
 export interface SelectWithLabelProps

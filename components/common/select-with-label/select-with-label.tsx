@@ -49,6 +49,7 @@ export function SelectWithLabel({
         >
           <ComboboxInput
             showClear
+            invalid={!!error}
             {...comboInputProps}
             placeholder={inputPlaceholder}
             disabled={isLoading}
