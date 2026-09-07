@@ -60,7 +60,7 @@ export const SelectWithLabel = ({
                   <Button
                     variant="ghost"
                     loading={isLoading}
-                    className="h-8 justify-between w-full font-normal pr-2"
+                    className="h-control-md justify-between w-full font-normal pr-2"
                   >
                     <div className="text-start group-has-data-[slot=combobox-clear]/input-group:w-90/100 truncate">
                       <ComboboxValue placeholder={inputPlaceholder} />
@@ -78,7 +78,7 @@ export const SelectWithLabel = ({
               {!isLoading && (
                 <ComboboxClear
                   disabled={isLoading}
-                  className="absolute inset-y-0 right-1 my-auto text-muted-foregound hover:text-foreground"
+                  className="absolute inset-y-0 right-1 my-auto text-muted-foreground hover:text-foreground"
                 />
               )}
             </InputGroup>
@@ -103,7 +103,7 @@ export const SelectWithLabel = ({
               />
             )}
             <ComboboxEmpty>{emptyText || "No Items Found"}</ComboboxEmpty>
-            <ComboboxList className="custom-scrollbar max-h-72 mt-1">
+            <ComboboxList className="mt-1 max-h-72">
               {(option) => (
                 <ComboboxItem key={option.value} value={option}>
                   {option.label}

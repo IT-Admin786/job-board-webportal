@@ -1,9 +1,11 @@
 import { Combobox } from "@base-ui/react";
-import { BadgeVariantsProps } from "@/components/ui";
 import { VariantProps } from "class-variance-authority";
-import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "../constants";
 import { InputHTMLAttributes, ReactNode } from "react";
+
+import { BadgeVariantsProps } from "@/components/ui";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
+
+import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
 
 export interface SelectOption {
   value: string;
