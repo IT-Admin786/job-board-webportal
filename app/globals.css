@@ -113,31 +113,27 @@
   --space-16: 64px;
 
   /* Typography — family */
-  --font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
+  --font-family-base:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
 
   /* Shadow */
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08),
-    0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-md:
+    0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
 
   /* Layout */
   --layout-max-width: 1440px;
   --layout-content-max-width: 1312px;
   --header-height: 64px;
-  --focus-ring: 0 0 0 2px var(--color-bg-primary),
+  --focus-ring:
+    0 0 0 2px var(--color-bg-primary),
     0 0 0 4px var(--color-interactive-primary);
 
   /* Minimum interactive target */
   --tap-target-min: 44px;
-
-  /* Breakpoints (documented for reference; used in media queries) */
-  --breakpoint-mobile: 390px;
-  --breakpoint-tablet: 768px;
-  --breakpoint-desktop-sm: 1024px;
-  --breakpoint-desktop: 1440px;
 
   /* Colors */
   --color-background: var(--background);
@@ -182,7 +178,9 @@
   --color-accent-purple: var(--accent-purple);
   --color-accent-purple-foreground: var(--accent-purple-foreground);
   --color-accent-purple-subtle: var(--accent-purple-subtle);
-  --color-accent-purple-subtle-foreground: var(--accent-purple-subtle-foreground);
+  --color-accent-purple-subtle-foreground: var(
+    --accent-purple-subtle-foreground
+  );
 
   --color-border: var(--border);
   --color-border-subtle: var(--border-subtle);
@@ -200,7 +198,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Typography — family */
-  --font-sans: var(--font-family-base);
+  --font-sans: var(--font-inter-sans);
 
   /* Typography — sizes with paired line-heights (→ text-heading-lg, etc.) */
   --text-heading-lg: var(--font-size-heading-lg);
@@ -241,8 +239,10 @@
 
   /* Shadows (→ shadow-sm/md/lg). Literals mirror tokens.css for the same reason. */
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-md:
+    0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
 
   /* Content widths (→ max-w-app / max-w-content) */
   --container-app: var(--layout-max-width);
@@ -292,7 +292,7 @@
   --destructive-subtle: var(--color-danger-100);
   --destructive-subtle-foreground: var(--color-danger-700);
 
-    --success: var(--color-success-600);
+  --success: var(--color-success-600);
   --success-foreground: var(--color-text-inverse);
   --success-subtle: var(--color-success-100);
   --success-subtle-foreground: var(--color-success-700);
@@ -350,7 +350,6 @@
   --z-sticky: 20;
   --z-dropdown: 30;
   --z-toast: 40;
-
 
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);

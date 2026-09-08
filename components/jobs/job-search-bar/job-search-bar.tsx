@@ -1,12 +1,13 @@
 "use client";
 
+import { MapPin, Search } from "lucide-react";
 import type { FormEvent } from "react";
 
-import { Button, Input, SearchIcon, LocationIcon } from "@/components/ui";
+import { SelectWithLabel } from "@/components/common/select-with-label";
+import { Button, Input } from "@/components/ui";
 
-import { cn } from "@/lib/utils";
 import type { JobSearchValues, SelectOption } from "@/lib/types";
-import { CommonSelect } from "@/components/common/common-select";
+import { cn } from "@/lib/utils";
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
@@ -57,14 +58,15 @@ export function JobSearchBar({
         aria-label="Job title, keywords, or company"
         placeholder="Job title, keywords, or company"
         defaultValue={values?.keywords}
-        leadingIcon={<SearchIcon size={18} />}
+        leadingIcon={<Search size={18} />}
       />
-      <CommonSelect
-        name="category"
+      <SelectWithLabel
         aria-label="Category"
-        className="w-full"
-        options={categoryOptions}
-        defaultValue={values?.category}
+        comboboxProps={{
+          items: categoryOptions,
+        }}
+        placeholder="Select a category"
+        emptyText="No categories found"
       />
       <Input
         className="min-w-0 "
@@ -72,14 +74,15 @@ export function JobSearchBar({
         aria-label="Location"
         placeholder="City, state, or remote"
         defaultValue={values?.location}
-        leadingIcon={<LocationIcon size={18} />}
+        leadingIcon={<MapPin size={18} />}
       />
-      <CommonSelect
-        name="radius"
+      <SelectWithLabel
         aria-label="Search radius"
-        options={radiusOptions}
-        className="w-full"
-        defaultValue={values?.radius}
+        comboboxProps={{
+          items: radiusOptions,
+        }}
+        placeholder="Select a radius"
+        emptyText="No radius found"
       />
       <Button type="submit" className="sm:col-span-2 lg:col-span-1">
         Search Jobs

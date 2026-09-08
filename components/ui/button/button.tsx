@@ -1,7 +1,10 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { Route } from "next";
 import Link from "next/link";
 import type { LinkProps } from "next/link";
-import type { Route } from "next";
+import { Slot } from "radix-ui";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+import { Spinner } from "@/components/ui/spinner";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants, type ButtonVariantsProps } from "./button-variants";
@@ -15,18 +18,22 @@ interface ButtonOwnProps extends ButtonVariantsProps {
   /** Trailing icon element. */
   trailingIcon?: ReactNode;
   className?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
-interface ButtonAsButtonProps
-  extends ButtonOwnProps,
+export interface ButtonAsButtonProps
+  extends
+    ButtonOwnProps,
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   href?: undefined;
+  /** Render as the single child element (Radix Slot) instead of a `<button>`. */
+  asChild?: boolean;
+  /** Shows a spinner in place of the leading icon and disables the button. */
+  loading?: boolean;
 }
 
 interface ButtonAsLinkProps
-  extends ButtonOwnProps,
-    Omit<LinkProps<Route>, "href" | "children"> {
+  extends ButtonOwnProps, Omit<LinkProps<Route>, "href" | "children"> {
   href: Route;
 }
 
@@ -52,7 +59,11 @@ export function Button({
 
   if (href !== undefined) {
     return (
-      <Link href={href} className={classes} {...(rest as Omit<LinkProps<Route>, "href">)}>
+      <Link
+        href={href}
+        className={classes}
+        {...(rest as Omit<LinkProps<Route>, "href">)}
+      >
         {leadingIcon}
         {children}
         {trailingIcon}
@@ -60,14 +71,25 @@ export function Button({
     );
   }
 
-  const { type = "button", ...buttonRest } =
-    rest as ButtonHTMLAttributes<HTMLButtonElement>;
+  const {
+    asChild = false,
+    loading = false,
+    disabled,
+    type = "button",
+    ...buttonRest
+  } = rest as ButtonAsButtonProps;
+  const Comp = asChild ? Slot.Root : "button";
 
   return (
-    <button type={type} className={classes} {...buttonRest}>
-      {leadingIcon}
-      {children}
+    <Comp
+      type={asChild ? undefined : type}
+      className={classes}
+      disabled={disabled || loading}
+      {...buttonRest}
+    >
+      {loading ? <Spinner /> : leadingIcon}
+      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
       {trailingIcon}
-    </button>
+    </Comp>
   );
 }

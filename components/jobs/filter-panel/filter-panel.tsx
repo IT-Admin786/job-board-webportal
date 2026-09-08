@@ -1,16 +1,17 @@
 import {
-  Button,
-  Field,
-  FieldSet,
-  FieldLegend,
-  FieldLabel,
-  Input,
   Accordion,
+  AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  AccordionContent,
+  Button,
   Checkbox,
+  Field,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  Input,
 } from "@/components/ui";
+
 import type { FilterGroup } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -41,40 +42,29 @@ export function FilterPanel({
     >
       <div className="flex items-center justify-between">
         <h2 className="text-heading-lg font-bold text-foreground">Filters</h2>
-        <Button
-          type="button"
-          onClick={onReset}
-          variant="tertiary"
-          size="sm"
-        >
+        <Button type="button" onClick={onReset} variant="tertiary" size="sm">
           Reset
         </Button>
       </div>
 
       <Accordion type="multiple" defaultValue={groups.map((group) => group.id)}>
-      {
-          groups.map((group) => (
-            <AccordionItem value={group.id} key={group.id}>
-                <AccordionTrigger>
-                    {group.title}
-                </AccordionTrigger>
-                <AccordionContent className="flex flex-col gap-1">
-                    {
-                        group.options.map((option) => (
-                            <Checkbox
-                                key={option.id}
-                                label={option.label}
-                                defaultChecked={option.checked}
-                                onChange={(event) =>
-                                    onToggleOption?.(group.id, option.id, event.target.checked)
-                                }
-                            />
-                        ))
-                    }
-                </AccordionContent>
-            </AccordionItem>
-          ))
-      }
+        {groups.map((group) => (
+          <AccordionItem value={group.id} key={group.id}>
+            <AccordionTrigger>{group.title}</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-1">
+              {group.options.map((option) => (
+                <Checkbox
+                  key={option.id}
+                  label={option.label}
+                  defaultChecked={option.checked}
+                  onChange={(event) =>
+                    onToggleOption?.(group.id, option.id, event.target.checked)
+                  }
+                />
+              ))}
+            </AccordionContent>
+          </AccordionItem>
+        ))}
       </Accordion>
 
       {showSalaryRange ? (

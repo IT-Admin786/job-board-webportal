@@ -1,16 +1,8 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
-
 import { cn } from "@/lib/utils";
-import { controlVariants, type ControlVariantsProps } from "./control-variants";
+import { controlVariants } from "./control-variants";
+import { FieldError } from "../field";
+import { InputProps } from "@/lib/types";
 
-interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
-    Pick<ControlVariantsProps, "size"> {
-  /** Decorative leading icon (label comes from the associated <label>). */
-  leadingIcon?: ReactNode;
-  /** Marks the control invalid; pair with a visible message, not color only. */
-  invalid?: boolean;
-}
 
 export function Input({
   leadingIcon,
@@ -18,6 +10,7 @@ export function Input({
   disabled = false,
   size,
   className,
+  error,
   ...rest
 }: InputProps) {
   return (
@@ -42,6 +35,7 @@ export function Input({
         aria-invalid={invalid || undefined}
         {...rest}
       />
+      {error && <FieldError>{error}</FieldError>}
     </div>
   );
 }

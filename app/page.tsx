@@ -1,12 +1,14 @@
 "use client";
 
-import type { FormEvent } from "react";
 import { ArrowRight, MapPin, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
 
 import { JobCard } from "@/components/jobs";
 import { Button, Card, CardHeader, Input } from "@/components/ui";
-import type { HomeStat, HomeCategory } from "@/lib/types/home";
+
 import type { JobSummary } from "@/lib/types";
+import type { HomeCategory, HomeStat } from "@/lib/types/home";
 
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Presentational only:
@@ -15,8 +17,10 @@ import type { JobSummary } from "@/lib/types";
  * performed here.
  */
 export default function HomeScreen() {
+  const router = useRouter();
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    router.push("/jobs");
     // const data = new FormData(event.currentTarget);
     // onSearch?.({
     //   keywords: String(data.get("keywords") ?? ""),
@@ -84,7 +88,7 @@ export default function HomeScreen() {
     <main className="flex min-h-screen flex-col bg-background">
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="primary"
         layout="banner"
@@ -130,7 +134,7 @@ export default function HomeScreen() {
 
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="transparent"
         layout="container"
@@ -140,9 +144,7 @@ export default function HomeScreen() {
         <ul className="flex flex-wrap gap-2" role="list">
           {categories.map((category) => (
             <li key={category.id}>
-              <Button
-                className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-body-sm font-medium text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-primary"
-              >
+              <Button className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-body-sm font-medium text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-primary">
                 {category.label}
               </Button>
             </li>
@@ -152,7 +154,7 @@ export default function HomeScreen() {
 
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="transparent"
         layout="container"
@@ -169,10 +171,7 @@ export default function HomeScreen() {
             View All <ArrowRight />
           </Button>
         </div>
-        <ul
-          className="flex flex-col gap-3 md:grid md:grid-cols-2"
-          role="list"
-        >
+        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
           {jobs.map((job) => (
             <li key={job.id}>
               <JobCard job={job} />
@@ -184,7 +183,7 @@ export default function HomeScreen() {
       {homeStats.length > 0 ? (
         <Card
           as="section"
-          padded={false}
+          padded="none"
           edge="flush"
           tone="transparent"
           layout="container"
@@ -216,7 +215,7 @@ export default function HomeScreen() {
 
       <Card
         as="section"
-        padded={false}
+        padded="none"
         edge="flush"
         tone="muted"
         layout="banner"
@@ -225,7 +224,8 @@ export default function HomeScreen() {
         <div className="mx-auto flex max-w-content flex-col items-center gap-3 text-center">
           <CardHeader>Hiring in Brooklyn?</CardHeader>
           <p className="max-w-lg text-body-md text-muted-foreground">
-            Reach thousands of local candidates actively searching for their next role.
+            Reach thousands of local candidates actively searching for their
+            next role.
           </p>
           <Button variant="secondary">Post a Job</Button>
         </div>
