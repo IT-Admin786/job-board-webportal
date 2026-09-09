@@ -1,3 +1,5 @@
+"use client";
+
 import {
   BookmarkCheck,
   BookmarkIcon,
@@ -35,11 +37,11 @@ export function JobCard({
   onOpenExternal,
   className,
 }: JobCardProps) {
-  const salaryLabel = formatSalaryRange(
-    job.salary.min,
-    job.salary.max,
-    job.salary.currency,
-  );
+  const hasLocation = Boolean(job.location.city);
+  const hasSalary = job.salary.max > 0;
+  const salaryLabel = hasSalary
+    ? formatSalaryRange(job.salary.min, job.salary.max, job.salary.currency)
+    : null;
 
   return (
     <Card
@@ -62,9 +64,11 @@ export function JobCard({
             >
               {job.title}
             </Link>
-            <span className="text-body-md text-muted-foreground">
-              {job.companyName}
-            </span>
+            {job.companyName ? (
+              <span className="text-body-md text-muted-foreground">
+                {job.companyName}
+              </span>
+            ) : null}
           </div>
         </div>
 
@@ -98,11 +102,13 @@ export function JobCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <MapPin size={16} />
-          {job.location.city}, {job.location.region}
-        </span>
-        {job.location.distanceLabel ? (
+        {hasLocation ? (
+          <span className="inline-flex items-center gap-1">
+            <MapPin size={16} />
+            {job.location.city}, {job.location.region}
+          </span>
+        ) : null}
+        {hasLocation && job.location.distanceLabel ? (
           <>
             <span className="text-muted-foreground" aria-hidden="true">
               •
@@ -112,9 +118,11 @@ export function JobCard({
             </span>
           </>
         ) : null}
-        <span className="text-muted-foreground" aria-hidden="true">
-          •
-        </span>
+        {hasLocation ? (
+          <span className="text-muted-foreground" aria-hidden="true">
+            •
+          </span>
+        ) : null}
         <span className="inline-flex items-center gap-1">
           <ClockIcon size={16} />
           {job.postedLabel}
@@ -133,9 +141,11 @@ export function JobCard({
             </Badge>
           ) : null}
         </div>
-        <span className="whitespace-nowrap text-body-md font-semibold text-success-subtle-foreground">
-          {salaryLabel}
-        </span>
+        {salaryLabel ? (
+          <span className="whitespace-nowrap text-body-md font-semibold text-success-subtle-foreground">
+            {salaryLabel}
+          </span>
+        ) : null}
       </div>
     </Card>
   );

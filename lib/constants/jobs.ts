@@ -1,9 +1,5 @@
-import type {
-  BadgeTone,
-  ExperienceLevel,
-  JobType,
-  WorkMode,
-} from "@/lib/types";
+import type { ApiJobContractType, ApiJobLocationType } from "@/lib/schemas/jobs";
+import type { BadgeTone, ExperienceLevel, JobType, WorkMode } from "@/lib/types";
 
 export const JOB_TYPE_LABELS: Record<JobType, string> = {
   "full-time": "Full-time",
@@ -31,4 +27,18 @@ export const WORK_MODE_TONE: Record<WorkMode, BadgeTone> = {
   onsite: "neutral",
   hybrid: "accent",
   remote: "success",
+};
+
+export const CONTRACT_TYPE_TO_JOB_TYPE: Record<ApiJobContractType, JobType> = {
+  full_time: "full-time",
+  part_time: "part-time",
+  contract: "contract",
+  temporary: "temporary",
+  internship: "internship",
+};
+
+export const LOCATION_TYPE_TO_WORK_MODE: Record<ApiJobLocationType, WorkMode> = {
+  remote: "remote",
+  on_site: "onsite",
+  hybrid: "hybrid",
 };
