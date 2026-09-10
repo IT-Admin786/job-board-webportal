@@ -1,38 +1,33 @@
 import { formatDistanceToNow } from "date-fns";
 
 import { DateFormat } from "@/lib/constants";
+import type { Nullable } from "@/lib/types";
 import { safeDateParse } from "./common";
 
 /**
  * Pure presentation helpers. No side effects, no data fetching.
  */
 
-/** Formats a single salary value in short form, e.g. "$140k". */
-export function formatSalaryShort(value: number, currencySymbol = "$"): string {
-  if (value >= 1000) {
-    const thousands = value / 1000;
-    const rounded = Number.isInteger(thousands)
-      ? String(thousands)
-      : thousands.toFixed(1);
-    return `${currencySymbol}${rounded}k`;
-  }
-  return `${currencySymbol}${value}`;
+/** Formats a single amount as USD, e.g. "$140K" (compact) or "$140,000.00" (standard). */
+export function formatMoney(value: Nullable<number>, isCompact = false): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: isCompact ? "compact" : "standard",
+  }).format(value ?? 0);
 }
 
-/** Formats a salary range for display, e.g. "$130k – $175k". */
-export function formatSalaryRange(
-  minAnnual: number,
-  maxAnnual: number,
-  currencySymbol = "$",
+/** Formats a money range for display, e.g. "$130K – $175K". */
+export function formatMoneyRange(
+  min: Nullable<number>,
+  max: Nullable<number>,
+  isCompact = false,
 ): string {
-  return `${formatSalaryShort(minAnnual, currencySymbol)} – ${formatSalaryShort(
-    maxAnnual,
-    currencySymbol,
-  )}`;
+  return `${formatMoney(min, isCompact)} – ${formatMoney(max, isCompact)}`;
 }
 
 /** Formats a posted date as a relative label, e.g. "3 days ago". */
-export function formatPostedLabel(dateString?: string | null): string {
+export function formatPostedLabel(dateString: Nullable<string>): string {
   const posted = safeDateParse(dateString, DateFormat.DATE_IN_Y_M_D);
   if (!posted) return "Recently posted";
 

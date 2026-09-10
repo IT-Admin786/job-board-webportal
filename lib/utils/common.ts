@@ -31,6 +31,33 @@ export function cn(...inputs: ClassValue[]) {
   return customTwMerge(clsx(inputs));
 }
 
+export function capitalize(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+/**
+ * Removes delimiters from any delimited string (snake_case, kebab-case, camelCase)
+ * and title-cases the result, e.g. "FULL_TIME" / "part-time" / "contractType" -> "Full Time".
+ */
+export function removeDelimiters(value?: string | null, fallback = "—"): string {
+  if (!value) return fallback;
+
+  const words = value
+    // Split camelCase if present (e.g., "contractType" -> "contract Type")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    // Replace delimiters (hyphens, underscores, extra whitespace) with spaces
+    .replace(/[-_\s]+/g, " ")
+    .trim()
+    .toLowerCase()
+    .split(/\s+/);
+
+  if (words.length === 0) return fallback;
+
+  return words
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 function isDev() {
   return process.env.NODE_ENV === "development";
 }

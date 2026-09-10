@@ -9,3 +9,12 @@ export enum DateFormat {
   MONTH_YEAR = "MMM yyyy",
   LONG_DATE = "dd MMMM yyyy",
 }
+
+export const PATHS = {
+  HOME: "/",
+  JOBS: {
+    LIST: "/jobs",
+    DETAIL: "/jobs/:jobId",
+    APPLY: "/jobs/:jobId/apply",
+  },
+} as const;

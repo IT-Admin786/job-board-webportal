@@ -1,18 +1,17 @@
 "use client";
 
 import { BookmarkIcon, ClockIcon, ExternalLinkIcon } from "lucide-react";
-import type { Route } from "next";
 import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import {
-  CONTRACT_TYPE_LABELS,
-  LOCATION_TYPE_LABELS,
-  LOCATION_TYPE_TONE,
-} from "@/lib/constants";
 import type { ApiJob } from "@/lib/schemas/jobs";
-import { formatPostedLabel, formatSalaryRange } from "@/lib/utils";
+import {
+  removeDelimiters,
+  formatMoneyRange,
+  formatPostedLabel,
+  getJobDetailLink,
+} from "@/lib/utils";
 
 interface JobCardProps {
   job: ApiJob;
@@ -32,7 +31,7 @@ export function JobCard({
 }: JobCardProps) {
   const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
-    ? formatSalaryRange(job.minPay ?? 0, job.maxPay ?? 0)
+    ? formatMoneyRange(job.minPay, job.maxPay, true)
     : null;
 
   return (
@@ -47,7 +46,7 @@ export function JobCard({
           <Avatar name={job.title} size={40} />
           <div className="flex min-w-0 flex-col gap-0.5">
             <Link
-              href={`/jobs/${job.jobId}` as Route}
+              href={getJobDetailLink(job.jobId)}
               className="text-heading-sm font-semibold text-foreground hover:text-primary"
             >
               {job.title}
@@ -89,12 +88,10 @@ export function JobCard({
       <div className="flex flex-col items-start gap-3 mobile:flex-row mobile:items-center mobile:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {job.contractType ? (
-            <Badge tone="neutral">{CONTRACT_TYPE_LABELS[job.contractType]}</Badge>
+            <Badge tone="neutral">{removeDelimiters(job.contractType)}</Badge>
           ) : null}
           {job.locationType ? (
-            <Badge tone={LOCATION_TYPE_TONE[job.locationType]}>
-              {LOCATION_TYPE_LABELS[job.locationType]}
-            </Badge>
+            <Badge>{removeDelimiters(job.locationType)}</Badge>
           ) : null}
         </div>
         {salaryLabel ? (

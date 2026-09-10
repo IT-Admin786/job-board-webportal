@@ -15,13 +15,13 @@ import { MapPlaceholder } from "@/components/common";
 import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import { LOCATION_TYPE_LABELS, LOCATION_TYPE_TONE } from "@/lib/constants";
 import { JobDetail } from "@/lib/types";
+import { getJobApplyLink, getJobDetailLink, removeDelimiters } from "@/lib/utils";
 
 interface JobDetailScreenProps {
   job: JobDetail;
   /** Intended destination for the "Apply Now" control (no navigation here). */
-  applyHref?: string;
+  applyHref?: Route;
   onToggleSave?: (_jobId: string) => void;
   onApply?: (_jobId: string) => void;
   onShare?: (_jobId: string) => void;
@@ -29,7 +29,7 @@ interface JobDetailScreenProps {
 
 export function JobDetailScreen({
   job,
-  applyHref = `/jobs/${job.id}/apply`,
+  applyHref = getJobApplyLink(job.id),
   onToggleSave,
   onApply,
   onShare,
@@ -222,9 +222,7 @@ export function JobDetailScreen({
               Workplace &amp; Location
             </h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone={LOCATION_TYPE_TONE[job.workMode]}>
-                {LOCATION_TYPE_LABELS[job.workMode]}
-              </Badge>
+              <Badge>{removeDelimiters(job.workMode)}</Badge>
               <span className="text-body-md text-muted-foreground">
                 {job.workplaceSummary}
               </span>
@@ -234,17 +232,17 @@ export function JobDetailScreen({
                 markers={
                   job.location.mapX != null && job.location.mapY != null
                     ? [
-                        {
-                          id: job.id,
-                          label: job.location.city,
-                          x: job.location.mapX,
-                          y: job.location.mapY,
-                          jobTitle: job.title,
-                          companyName: job.companyName,
-                          salaryLabel: job.salaryHeadline,
-                          detailHref: `/jobs/${job.id}`,
-                        },
-                      ]
+                      {
+                        id: job.id,
+                        label: job.location.city,
+                        x: job.location.mapX,
+                        y: job.location.mapY,
+                        jobTitle: job.title,
+                        companyName: job.companyName,
+                        salaryLabel: job.salaryHeadline,
+                        detailHref: getJobDetailLink(job.id),
+                      },
+                    ]
                     : []
                 }
               />
@@ -317,7 +315,7 @@ export function JobDetailScreen({
 
             <div className="mt-4 flex flex-col gap-2">
               <Button
-                href={applyHref as Route}
+                href={applyHref}
                 fullWidth
                 onClick={() => onApply?.(job.id)}
               >
