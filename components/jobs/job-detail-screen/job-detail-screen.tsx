@@ -15,7 +15,7 @@ import { MapPlaceholder } from "@/components/common";
 import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import { WORK_MODE_LABELS, WORK_MODE_TONE } from "@/lib/constants";
+import { LOCATION_TYPE_LABELS, LOCATION_TYPE_TONE } from "@/lib/constants";
 import { JobDetail } from "@/lib/types";
 
 interface JobDetailScreenProps {
@@ -222,8 +222,8 @@ export function JobDetailScreen({
               Workplace &amp; Location
             </h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone={WORK_MODE_TONE[job.workMode]}>
-                {WORK_MODE_LABELS[job.workMode]}
+              <Badge tone={LOCATION_TYPE_TONE[job.workMode]}>
+                {LOCATION_TYPE_LABELS[job.workMode]}
               </Badge>
               <span className="text-body-md text-muted-foreground">
                 {job.workplaceSummary}
@@ -278,7 +278,7 @@ export function JobDetailScreen({
               </h2>
               <ul className="flex flex-col gap-3" role="list">
                 {job.similarJobs.map((similar) => (
-                  <li key={similar.id}>
+                  <li key={similar.jobId}>
                     <JobCard
                       job={similar}
                       onToggleSave={() => undefined}

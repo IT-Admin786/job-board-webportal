@@ -1,4 +1,10 @@
-import type { JobDetail, JobSummary } from "@/lib/types";
+import type { ApiJob } from "@/lib/schemas/jobs";
+import {
+  JobContractTypeEnum,
+  JobLocationTypeEnum,
+  JobPayCycleEnum,
+  type JobDetail,
+} from "@/lib/types";
 
 type JobRecord = Omit<JobDetail, "similarJobs">;
 
@@ -15,8 +21,8 @@ const JOB_RECORDS: JobRecord[] = [
       mapX: 0.42,
       mapY: 0.35,
     },
-    jobType: "full-time",
-    workMode: "hybrid",
+    jobType: JobContractTypeEnum.FULL_TIME,
+    workMode: JobLocationTypeEnum.HYBRID,
     isEasyApply: true,
     salary: { min: 130000, max: 175000, currency: "$", period: "year" },
     experienceLevel: "senior",
@@ -85,8 +91,8 @@ const JOB_RECORDS: JobRecord[] = [
       mapX: 0.58,
       mapY: 0.52,
     },
-    jobType: "full-time",
-    workMode: "remote",
+    jobType: JobContractTypeEnum.FULL_TIME,
+    workMode: JobLocationTypeEnum.REMOTE,
     salary: { min: 140000, max: 180000, currency: "$", period: "year" },
     isCompanyVerified: true,
     experienceLevel: "senior",
@@ -156,8 +162,8 @@ const JOB_RECORDS: JobRecord[] = [
       mapX: 0.3,
       mapY: 0.65,
     },
-    jobType: "full-time",
-    workMode: "onsite",
+    jobType: JobContractTypeEnum.FULL_TIME,
+    workMode: JobLocationTypeEnum.ON_SITE,
     isEasyApply: true,
     salary: { min: 135000, max: 165000, currency: "$", period: "year" },
     isCompanyVerified: true,
@@ -227,8 +233,8 @@ const JOB_RECORDS: JobRecord[] = [
       mapX: 0.68,
       mapY: 0.28,
     },
-    jobType: "full-time",
-    workMode: "hybrid",
+    jobType: JobContractTypeEnum.FULL_TIME,
+    workMode: JobLocationTypeEnum.HYBRID,
     salary: { min: 110000, max: 140000, currency: "$", period: "year" },
     experienceLevel: "senior",
     breadcrumb: [
@@ -286,31 +292,34 @@ const JOB_RECORDS: JobRecord[] = [
   },
 ];
 
-function toSummary(job: JobRecord): JobSummary {
+/** Mock data has no real API response behind it, so posted dates are unknown here. */
+function toApiJob(job: JobRecord): ApiJob {
   return {
-    id: job.id,
+    jobId: job.id,
     title: job.title,
-    companyName: job.companyName,
-    companyLogoUrl: job.companyLogoUrl,
-    location: job.location,
-    jobType: job.jobType,
-    workMode: job.workMode,
-    salary: job.salary,
-    postedLabel: job.postedLabel,
-    isEasyApply: job.isEasyApply,
-    isSaved: job.isSaved,
+    contractType: job.jobType,
+    locationType: job.workMode,
+    minPay: job.salary.min,
+    maxPay: job.salary.max,
+    doNotDisclosePay: false,
+    paymentCycle:
+      job.salary.period === "hour"
+        ? JobPayCycleEnum.HOURLY
+        : JobPayCycleEnum.YEARLY,
+    postedOn: null,
+    featured: true,
   };
 }
 
 const JOBS: JobDetail[] = JOB_RECORDS.map((job) => ({
   ...job,
   similarJobs: JOB_RECORDS.filter((other) => other.id !== job.id).map(
-    toSummary,
+    toApiJob,
   ),
 }));
 
-export function getJobs(): JobSummary[] {
-  return JOBS.map(toSummary);
+export function getJobs(): ApiJob[] {
+  return JOBS.map(toApiJob);
 }
 
 export function getJobById(jobId: string): JobDetail | undefined {

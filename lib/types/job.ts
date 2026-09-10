@@ -1,9 +1,28 @@
-export type JobType =
-  "full-time" | "part-time" | "contract" | "internship" | "temporary";
-
-export type WorkMode = "onsite" | "hybrid" | "remote";
+import type { ApiJob } from "@/lib/schemas/jobs";
 
 export type ExperienceLevel = "entry" | "mid" | "senior" | "executive";
+
+export enum JobContractTypeEnum {
+  FULL_TIME = "full_time",
+  PART_TIME = "part_time",
+  CONTRACT = "contract",
+  TEMPORARY = "temporary",
+  INTERNSHIP = "internship",
+}
+
+export enum JobLocationTypeEnum {
+  REMOTE = "remote",
+  ON_SITE = "on_site",
+  HYBRID = "hybrid",
+}
+
+export enum JobPayCycleEnum {
+  HOURLY = "hourly",
+  DAILY = "daily",
+  WEEKLY = "weekly",
+  MONTHLY = "monthly",
+  YEARLY = "yearly",
+}
 
 export interface SalaryRange {
   min: number;
@@ -29,8 +48,8 @@ export interface JobSummary {
   companyName: string;
   companyLogoUrl?: string;
   location: JobLocation;
-  jobType: JobType;
-  workMode: WorkMode;
+  jobType: JobContractTypeEnum;
+  workMode: JobLocationTypeEnum;
   salary: SalaryRange;
   /** Human-readable posted time, e.g. "2 hours ago". */
   postedLabel: string;
@@ -106,7 +125,7 @@ export interface JobDetail extends JobSummary {
   salaryHeadline: string;
   salaryCaption: string;
   applicantsLabel: string;
-  similarJobs: JobSummary[];
+  similarJobs: ApiJob[];
 }
 
 export interface JobDetailScreenProps {

@@ -1,28 +1,21 @@
 "use client";
 
-import {
-  BookmarkCheck,
-  BookmarkIcon,
-  CheckIcon,
-  ClockIcon,
-  ExternalLinkIcon,
-  MapPin,
-} from "lucide-react";
+import { BookmarkIcon, ClockIcon, ExternalLinkIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import {
-  JOB_TYPE_LABELS,
-  WORK_MODE_LABELS,
-  WORK_MODE_TONE,
+  CONTRACT_TYPE_LABELS,
+  LOCATION_TYPE_LABELS,
+  LOCATION_TYPE_TONE,
 } from "@/lib/constants";
-import type { JobSummary } from "@/lib/types";
-import { formatSalaryRange } from "@/lib/utils";
+import type { ApiJob } from "@/lib/schemas/jobs";
+import { formatPostedLabel, formatSalaryRange } from "@/lib/utils";
 
 interface JobCardProps {
-  job: JobSummary;
+  job: ApiJob;
   /** Highlights the card as the current selection (e.g. synced with the map). */
   selected?: boolean;
   onToggleSave?: (jobId: string) => void;
@@ -37,10 +30,9 @@ export function JobCard({
   onOpenExternal,
   className,
 }: JobCardProps) {
-  const hasLocation = Boolean(job.location.city);
-  const hasSalary = job.salary.max > 0;
+  const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
-    ? formatSalaryRange(job.salary.min, job.salary.max, job.salary.currency)
+    ? formatSalaryRange(job.minPay ?? 0, job.maxPay ?? 0)
     : null;
 
   return (
@@ -52,45 +44,31 @@ export function JobCard({
     >
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Avatar
-            name={job.companyName}
-            imageUrl={job.companyLogoUrl}
-            size={40}
-          />
+          <Avatar name={job.title} size={40} />
           <div className="flex min-w-0 flex-col gap-0.5">
             <Link
-              href={`/jobs/${job.id}` as Route}
+              href={`/jobs/${job.jobId}` as Route}
               className="text-heading-sm font-semibold text-foreground hover:text-primary"
             >
               {job.title}
             </Link>
-            {job.companyName ? (
-              <span className="text-body-md text-muted-foreground">
-                {job.companyName}
-              </span>
-            ) : null}
           </div>
         </div>
 
         <ul className="flex shrink-0 items-center gap-1">
           <li>
             <Button
-              disabled={Boolean(job.isSaved)}
-              onClick={() => onToggleSave?.(job.id)}
+              onClick={() => onToggleSave?.(job.jobId)}
               variant="ghost"
               size="icon"
-              title={
-                job.isSaved
-                  ? `Remove ${job.title} from saved jobs`
-                  : `Save ${job.title}`
-              }
+              title={`Save ${job.title}`}
             >
-              {job.isSaved ? <BookmarkCheck /> : <BookmarkIcon />}
+              <BookmarkIcon />
             </Button>
           </li>
           <li>
             <Button
-              onClick={() => onOpenExternal?.(job.id)}
+              onClick={() => onOpenExternal?.(job.jobId)}
               variant="ghost"
               title={`Open ${job.title} in a new tab`}
               size="icon"
@@ -102,42 +80,20 @@ export function JobCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
-        {hasLocation ? (
-          <span className="inline-flex items-center gap-1">
-            <MapPin size={16} />
-            {job.location.city}, {job.location.region}
-          </span>
-        ) : null}
-        {hasLocation && job.location.distanceLabel ? (
-          <>
-            <span className="text-muted-foreground" aria-hidden="true">
-              •
-            </span>
-            <span className="inline-flex items-center gap-1">
-              {job.location.distanceLabel}
-            </span>
-          </>
-        ) : null}
-        {hasLocation ? (
-          <span className="text-muted-foreground" aria-hidden="true">
-            •
-          </span>
-        ) : null}
         <span className="inline-flex items-center gap-1">
           <ClockIcon size={16} />
-          {job.postedLabel}
+          {formatPostedLabel(job.postedOn)}
         </span>
       </div>
 
       <div className="flex flex-col items-start gap-3 mobile:flex-row mobile:items-center mobile:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="neutral">{JOB_TYPE_LABELS[job.jobType]}</Badge>
-          <Badge tone={WORK_MODE_TONE[job.workMode]}>
-            {WORK_MODE_LABELS[job.workMode]}
-          </Badge>
-          {job.isEasyApply ? (
-            <Badge tone="success" icon={<CheckIcon size={12} />}>
-              Easy Apply
+          {job.contractType ? (
+            <Badge tone="neutral">{CONTRACT_TYPE_LABELS[job.contractType]}</Badge>
+          ) : null}
+          {job.locationType ? (
+            <Badge tone={LOCATION_TYPE_TONE[job.locationType]}>
+              {LOCATION_TYPE_LABELS[job.locationType]}
             </Badge>
           ) : null}
         </div>

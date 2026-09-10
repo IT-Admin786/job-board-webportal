@@ -6,7 +6,6 @@ import { Button, Card, CardHeader } from "@/components/ui";
 
 import { getFeaturedJobs } from "@/lib/api";
 import type { HomeCategory, HomeStat } from "@/lib/types/home";
-import { toJobSummary } from "@/lib/utils";
 
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs are
@@ -15,7 +14,7 @@ import { toJobSummary } from "@/lib/utils";
  */
 export default async function HomeScreen() {
   const response = await getFeaturedJobs({ limit: "4" });
-  const jobs = response.data ? response.data.map(toJobSummary) : [];
+  const jobs = response.data ?? [];
 
   const categories: HomeCategory[] = [
     { id: "frontend", label: "Frontend" },
@@ -94,7 +93,7 @@ export default async function HomeScreen() {
         </div>
         <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
           {jobs.map((job) => (
-            <li key={job.id}>
+            <li key={job.jobId}>
               <JobCard job={job} />
             </li>
           ))}
