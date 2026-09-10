@@ -31,7 +31,7 @@ export function JobCard({
 }: JobCardProps) {
   const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
-    ? formatMoneyRange(job.minPay, job.maxPay, true)
+    ? formatMoneyRange(job.minPay ?? 0, job.maxPay ?? 0, true)
     : null;
 
   return (
