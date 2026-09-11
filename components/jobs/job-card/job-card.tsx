@@ -7,10 +7,11 @@ import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import type { ApiJob } from "@/lib/schemas/jobs";
 import {
-  removeDelimiters,
+  capitalize,
   formatMoneyRange,
   formatPostedLabel,
   getJobDetailLink,
+  removeDelimiters,
 } from "@/lib/utils";
 
 interface JobCardProps {
@@ -29,10 +30,9 @@ export function JobCard({
   onOpenExternal,
   className,
 }: JobCardProps) {
-  const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
-  const salaryLabel = hasSalary
-    ? formatMoneyRange(job.minPay ?? 0, job.maxPay ?? 0, true)
-    : null;
+  const salaryLabel = job.doNotDisclosePay
+    ? null
+    : formatMoneyRange(job.minPay, job.maxPay, true);
 
   return (
     <Card
@@ -88,10 +88,10 @@ export function JobCard({
       <div className="flex flex-col items-start gap-3 mobile:flex-row mobile:items-center mobile:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {job.contractType ? (
-            <Badge tone="neutral">{removeDelimiters(job.contractType)}</Badge>
+            <Badge tone="neutral">{capitalize(removeDelimiters(job.contractType))}</Badge>
           ) : null}
           {job.locationType ? (
-            <Badge>{removeDelimiters(job.locationType)}</Badge>
+            <Badge>{capitalize(removeDelimiters(job.locationType))}</Badge>
           ) : null}
         </div>
         {salaryLabel ? (

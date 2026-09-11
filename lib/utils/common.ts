@@ -3,7 +3,7 @@ import { format, isValid, parse } from "date-fns";
 import { extendTailwindMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
-import { DateFormat, DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
+import { DateFormat, DEFAULT_API_ERROR_MESSAGE, FALLBACK_VALUE } from "@/lib/constants";
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
@@ -39,11 +39,9 @@ export function removeDelimiters(
   value?: string,
   delimiter = "_",
   replaceWith = " ",
-  fallback = "-",
+  fallback = FALLBACK_VALUE,
 ): string {
-  if (!value) return fallback;
-
-  return capitalize(value.split(delimiter).join(replaceWith));
+  return value ? value.replaceAll(delimiter, replaceWith) : fallback;
 }
 
 function isDev() {
@@ -81,7 +79,7 @@ export function getApiMessage(response: ApiResponse<unknown>): string {
 export function safeDateFormat(
   date: Date | string | number | null | undefined,
   dateFormat: DateFormat = DateFormat.DATE,
-  fallback: string | null = "-",
+  fallback: string | null = FALLBACK_VALUE,
 ): string | null {
   if (date === null || date === undefined || date === "") {
     return fallback;

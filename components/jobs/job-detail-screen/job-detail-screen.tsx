@@ -16,7 +16,7 @@ import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import { JobDetail } from "@/lib/types";
-import { getJobApplyLink, getJobDetailLink, removeDelimiters } from "@/lib/utils";
+import { capitalize, getJobApplyLink, getJobDetailLink, removeDelimiters } from "@/lib/utils";
 
 interface JobDetailScreenProps {
   job: JobDetail;
@@ -222,7 +222,7 @@ export function JobDetailScreen({
               Workplace &amp; Location
             </h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge>{removeDelimiters(job.workMode)}</Badge>
+              <Badge>{capitalize(removeDelimiters(job.workMode))}</Badge>
               <span className="text-body-md text-muted-foreground">
                 {job.workplaceSummary}
               </span>

@@ -1,6 +1,6 @@
 import { formatDistanceToNow } from "date-fns";
 
-import { DateFormat } from "@/lib/constants";
+import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
 import { safeDateParse } from "./common";
 
 /**
@@ -16,13 +16,23 @@ export function formatMoney(value: number, isCompact = false): string {
   }).format(value);
 }
 
-/** Formats a money range for display, e.g. "$130K – $175K". */
+/**
+ * Formats a money range for display, e.g. "$130K – $175K". Falls back to a
+ * single formatted amount when only one bound is present, or FALLBACK_VALUE
+ * when neither is.
+ */
 export function formatMoneyRange(
-  min: number,
-  max: number,
+  min: number | null | undefined,
+  max: number | null | undefined,
   isCompact = false,
 ): string {
-  return `${formatMoney(min, isCompact)} – ${formatMoney(max, isCompact)}`;
+  if (min != null && max != null) {
+    return `${formatMoney(min, isCompact)} – ${formatMoney(max, isCompact)}`;
+  }
+  if (min != null) return formatMoney(min, isCompact);
+  if (max != null) return formatMoney(max, isCompact);
+
+  return FALLBACK_VALUE;
 }
 
 /** Formats a posted date as a relative label, e.g. "3 days ago". */

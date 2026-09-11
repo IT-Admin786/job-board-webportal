@@ -2,6 +2,8 @@ import type { PathTree } from "@/lib/types/common";
 
 export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong. Please try again in a moment.";
 
+export const FALLBACK_VALUE = "-";
+
 export enum DateFormat {
   DATE = "dd/MM/yyyy",
   DATE_TIME = "dd/MM/yyyy hh:mm a",
