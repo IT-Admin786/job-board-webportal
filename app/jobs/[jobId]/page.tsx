@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { JobDetailScreen } from "@/components/jobs";
+import { JobDetailView } from "@/components/jobs";
 
-import { getJobById } from "@/lib/api";
+import { getJobDetail } from "@/lib/api";
 
 interface JobDetailPageProps {
   params: Promise<{ jobId: string }>;
@@ -13,21 +13,21 @@ export async function generateMetadata({
   params,
 }: JobDetailPageProps): Promise<Metadata> {
   const { jobId } = await params;
-  const job = getJobById(jobId);
 
-  if (!job) return {};
+  const response = await getJobDetail(jobId);
+  if (!response.data) return {};
 
   return {
-    title: `${job.title} at ${job.companyName}`,
-    description: job.about[0],
+    title: response.data.title,
+    description: response.data.description ?? undefined,
   };
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const { jobId } = await params;
-  const job = getJobById(jobId);
 
-  if (!job) notFound();
+  const response = await getJobDetail(jobId);
+  if (!response.data) notFound();
 
-  return <JobDetailScreen job={job} />;
+  return <JobDetailView job={response.data} />;
 }

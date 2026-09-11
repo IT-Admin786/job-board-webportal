@@ -296,6 +296,7 @@ const JOB_RECORDS: JobRecord[] = [
 function toApiJob(job: JobRecord): ApiJob {
   return {
     jobId: job.id,
+    slug: job.id,
     title: job.title,
     contractType: job.jobType,
     locationType: job.workMode,
@@ -311,17 +312,6 @@ function toApiJob(job: JobRecord): ApiJob {
   };
 }
 
-const JOBS: JobDetail[] = JOB_RECORDS.map((job) => ({
-  ...job,
-  similarJobs: JOB_RECORDS.filter((other) => other.id !== job.id).map(
-    toApiJob,
-  ),
-}));
-
 export function getJobs(): ApiJob[] {
-  return JOBS.map(toApiJob);
-}
-
-export function getJobById(jobId: string): JobDetail | undefined {
-  return JOBS.find((job) => job.id === jobId);
+  return JOB_RECORDS.map(toApiJob);
 }

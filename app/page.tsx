@@ -1,11 +1,13 @@
 import { ArrowRight } from "lucide-react";
 
-import { HeroSearchForm } from "@/components/landing";
 import { JobCard } from "@/components/jobs";
+import { HeroSearchForm } from "@/components/landing";
 import { Button, Card, CardHeader } from "@/components/ui";
 
-import { getFeaturedJobs } from "@/lib/api";
-import type { HomeCategory, HomeStat } from "@/lib/types/home";
+import { JobCategoryCard } from "@/components/jobs/job-category-card";
+import { getFeaturedJobs, getJobsCategories } from "@/lib/api";
+import { PATHS } from "@/lib/constants";
+import type { HomeStat } from "@/lib/types/home";
 
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs are
@@ -14,15 +16,9 @@ import type { HomeCategory, HomeStat } from "@/lib/types/home";
  */
 export default async function HomeScreen() {
   const response = await getFeaturedJobs({ limit: "4" });
+  const Categories = await getJobsCategories({ limit: "30" })
   const jobs = response.data ?? [];
 
-  const categories: HomeCategory[] = [
-    { id: "frontend", label: "Frontend" },
-    { id: "design", label: "Design" },
-    { id: "data", label: "Data" },
-    { id: "remote", label: "Remote" },
-    { id: "marketing", label: "Marketing" },
-  ];
 
   const homeStats: HomeStat[] = [
     { id: "open-roles", label: "Open Roles", value: "1,240+" },
@@ -51,27 +47,6 @@ export default async function HomeScreen() {
           <HeroSearchForm />
         </div>
       </Card>
-
-      <Card
-        as="section"
-        padded="none"
-        edge="flush"
-        tone="transparent"
-        layout="container"
-        aria-label="Popular searches"
-      >
-        <CardHeader>Popular Searches</CardHeader>
-        <ul className="flex flex-wrap gap-2" role="list">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <Button className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-body-sm font-medium text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-primary">
-                {category.label}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
       <Card
         as="section"
         padded="none"
@@ -86,7 +61,7 @@ export default async function HomeScreen() {
             type="button"
             variant="link"
             className="font-semibold"
-            href="/"
+            href={PATHS.JOBS.FEATURED}
           >
             View All <ArrowRight />
           </Button>
@@ -132,6 +107,21 @@ export default async function HomeScreen() {
           </dl>
         </Card>
       ) : null}
+      <Card
+        as="section"
+        padded="none"
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Popular searches"
+      >
+        <CardHeader>Popular Searches</CardHeader>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          {Categories?.data?.map((category) => (
+            <JobCategoryCard key={category.jobCategoryId} category={category} />
+          ))}
+        </div>
+      </Card>
 
       <Card
         as="section"
