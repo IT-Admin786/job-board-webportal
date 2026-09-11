@@ -115,8 +115,8 @@ export default async function HomeScreen() {
         layout="container"
         aria-label="Popular searches"
       >
-        <CardHeader>Popular Searches</CardHeader>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <CardHeader>Popular Categories</CardHeader>
+        <div className="max-w-5xl grid grid-cols-1 mx-auto gap-12 md:grid-cols-5">
           {Categories?.data?.map((category) => (
             <JobCategoryCard key={category.jobCategoryId} category={category} />
           ))}
