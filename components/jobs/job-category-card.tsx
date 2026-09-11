@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { PATHS } from "@/lib/constants";
@@ -16,10 +17,12 @@ export async function JobCategoryCard({ category }: { category: JobCategory }) {
             href={{ pathname: PATHS.JOBS.LIST, query: { category: slugify(category.name) } }}
             className="flex flex-col gap-2 items-center text-card-foreground"
         >
-            <img
+            <Image
                 src={category.imageURL ?? "/images/category-fallback.jpg"}
                 alt={category.name}
-                className="size-48 rounded-full"
+                width={192}
+                height={192}
+                className="size-48 rounded-full object-cover"
             />
 
             {/* Category Info */}

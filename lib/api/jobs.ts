@@ -33,18 +33,18 @@ export async function getJobDetail(
       data: response?.data ? jobDetailApiSchema.parse(response.data) : undefined,
     };
   } catch (e) {
-    return handleApiError(e);
+    return { ...handleApiError(e) };
   }
 }
 
 export async function getJobsCategories(query?: BaseApiQueryParams):Promise<ApiResponse<ApiJobCategoryList>> {
   try {
-    const response = await serverApi({ path: "/job-categories", query }); 
+    const response = await serverApi({ path: "/job-categories", query });
     return {
       ...response,
       data: response?.data ? jobCategoriesSchema.parse(response.data) : [],
     };
   } catch (e) {
-    return handleApiError(e);
+    return { ...handleApiError(e) };
   }
 }
