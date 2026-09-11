@@ -1,29 +1,46 @@
+import { formatDistanceToNow } from "date-fns";
+
+import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
+import { safeDateParse } from "./common";
+
 /**
  * Pure presentation helpers. No side effects, no data fetching.
  */
 
-/** Formats a single salary value in short form, e.g. "$140k". */
-export function formatSalaryShort(value: number, currencySymbol = "$"): string {
-  if (value >= 1000) {
-    const thousands = value / 1000;
-    const rounded = Number.isInteger(thousands)
-      ? String(thousands)
-      : thousands.toFixed(1);
-    return `${currencySymbol}${rounded}k`;
-  }
-  return `${currencySymbol}${value}`;
+/** Formats a single amount as USD, e.g. "$140K" (compact) or "$140,000.00" (standard). */
+export function formatMoney(value: number, isCompact = false): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: isCompact ? "compact" : "standard",
+  }).format(value);
 }
 
-/** Formats a salary range for display, e.g. "$130k – $175k". */
-export function formatSalaryRange(
-  minAnnual: number,
-  maxAnnual: number,
-  currencySymbol = "$",
+/**
+ * Formats a money range for display, e.g. "$130K – $175K". Falls back to a
+ * single formatted amount when only one bound is present, or FALLBACK_VALUE
+ * when neither is.
+ */
+export function formatMoneyRange(
+  min: number | null | undefined,
+  max: number | null | undefined,
+  isCompact = false,
 ): string {
-  return `${formatSalaryShort(minAnnual, currencySymbol)} – ${formatSalaryShort(
-    maxAnnual,
-    currencySymbol,
-  )}`;
+  if (min != null && max != null) {
+    return `${formatMoney(min, isCompact)} – ${formatMoney(max, isCompact)}`;
+  }
+  if (min != null) return formatMoney(min, isCompact);
+  if (max != null) return formatMoney(max, isCompact);
+
+  return FALLBACK_VALUE;
+}
+
+/** Formats a posted date as a relative label, e.g. "3 days ago". */
+export function formatPostedLabel(dateString: string | null | undefined): string {
+  const posted = safeDateParse(dateString, DateFormat.DATE_IN_Y_M_D);
+  if (!posted) return "Recently posted";
+
+  return formatDistanceToNow(posted, { addSuffix: true });
 }
 
 /** Returns the initial letter(s) used for an avatar placeholder. */

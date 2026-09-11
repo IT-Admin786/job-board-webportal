@@ -1,32 +1,20 @@
-"use client";
+import { ArrowRight } from "lucide-react";
 
-import { ArrowRight, MapPin, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
-
+import { HeroSearchForm } from "@/components/landing";
 import { JobCard } from "@/components/jobs";
-import { Button, Card, CardHeader, Input } from "@/components/ui";
+import { Button, Card, CardHeader } from "@/components/ui";
 
-import type { JobSummary } from "@/lib/types";
+import { getFeaturedJobs } from "@/lib/api";
 import type { HomeCategory, HomeStat } from "@/lib/types/home";
 
 /**
- * Candidate — Homepage / landing (Figma node 20:3947). Presentational only:
- * search submit, category selection, job selection, and CTA clicks all
- * surface via callback props — there is no fetching, filtering, or routing
- * performed here.
+ * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs are
+ * fetched from the public jobs API (featured=true); everything else here
+ * remains presentational.
  */
-export default function HomeScreen() {
-  const router = useRouter();
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    router.push("/jobs");
-    // const data = new FormData(event.currentTarget);
-    // onSearch?.({
-    //   keywords: String(data.get("keywords") ?? ""),
-    //   location: String(data.get("location") ?? ""),
-    // });
-  };
+export default async function HomeScreen() {
+  const response = await getFeaturedJobs({ limit: "4" });
+  const jobs = response.data ?? [];
 
   const categories: HomeCategory[] = [
     { id: "frontend", label: "Frontend" },
@@ -34,48 +22,6 @@ export default function HomeScreen() {
     { id: "data", label: "Data" },
     { id: "remote", label: "Remote" },
     { id: "marketing", label: "Marketing" },
-  ];
-
-  const jobs: JobSummary[] = [
-    {
-      id: "senior-frontend-engineer-northstar-labs",
-      title: "Senior Frontend Engineer",
-      companyName: "Northstar Labs",
-      postedLabel: "2 days ago",
-      location: {
-        city: "Brooklyn",
-        region: "NY",
-        distanceLabel: "3.2 mi",
-      },
-      jobType: "full-time",
-      workMode: "hybrid",
-      isEasyApply: true,
-      salary: {
-        min: 120000,
-        max: 145000,
-        currency: "$",
-        period: "year",
-      },
-    },
-    {
-      id: "product-designer-pixelcraft",
-      title: "Product Designer",
-      companyName: "PixelCraft",
-      postedLabel: "4 days ago",
-      location: {
-        city: "DUMBO",
-        region: "Brooklyn",
-        distanceLabel: "2.4 mi",
-      },
-      jobType: "full-time",
-      workMode: "onsite",
-      salary: {
-        min: 110000,
-        max: 135000,
-        currency: "$",
-        period: "year",
-      },
-    },
   ];
 
   const homeStats: HomeStat[] = [
@@ -102,33 +48,7 @@ export default function HomeScreen() {
             Search thousands of jobs within 25 miles of your preferred location.
           </p>
 
-          <form
-            className="flex flex-col gap-3 md:flex-row md:items-center lg:w-full lg:max-w-3xl"
-            onSubmit={handleSubmit}
-            role="search"
-          >
-            <Input
-              className="flex-1"
-              name="keywords"
-              aria-label="Job title or keyword"
-              placeholder="Job title or keyword"
-              leadingIcon={<Search size={16} />}
-            />
-            <Input
-              className="flex-1"
-              name="location"
-              aria-label="City or ZIP code"
-              placeholder="City or ZIP code"
-              leadingIcon={<MapPin size={16} />}
-            />
-            <Button
-              type="submit"
-              fullWidth
-              className="md:w-auto md:shrink-0 md:px-8"
-            >
-              Search Jobs
-            </Button>
-          </form>
+          <HeroSearchForm />
         </div>
       </Card>
 
@@ -173,7 +93,7 @@ export default function HomeScreen() {
         </div>
         <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
           {jobs.map((job) => (
-            <li key={job.id}>
+            <li key={job.jobId}>
               <JobCard job={job} />
             </li>
           ))}

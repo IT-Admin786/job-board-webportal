@@ -121,7 +121,7 @@ const TOTAL_PAGES = 12;
  * child components and are wired up once real data fetching lands.
  */
 export default function JobSearchPage() {
-  const [selectedJobId] = useState<string | undefined>(JOBS[0]?.id);
+  const [selectedJobId] = useState<string | undefined>(JOBS[0]?.jobId);
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
@@ -163,10 +163,10 @@ export default function JobSearchPage() {
 
           <ul className="flex flex-col gap-3" role="list">
             {JOBS.map((job) => (
-              <li key={job.id}>
+              <li key={job.jobId}>
                 <JobCard
                   job={job}
-                  selected={job.id === selectedJobId}
+                  selected={job.jobId === selectedJobId}
                   onToggleSave={() => undefined}
                   onOpenExternal={() => undefined}
                 />
