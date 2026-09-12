@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
-import { JobDetailScreen } from "@/components/jobs";
+import { JobDetailView, JobDetailViewSkeleton } from "@/components/jobs";
 
-import { getJobById } from "@/lib/api";
+import { getJobDetail } from "@/lib/api";
 
 interface JobDetailPageProps {
   params: Promise<{ jobId: string }>;
@@ -13,21 +14,30 @@ export async function generateMetadata({
   params,
 }: JobDetailPageProps): Promise<Metadata> {
   const { jobId } = await params;
-  const job = getJobById(jobId);
 
-  if (!job) return {};
+  const response = await getJobDetail(jobId);
+  if (!response.data) return {};
 
   return {
-    title: `${job.title} at ${job.companyName}`,
-    description: job.about[0],
+    title: response.data.title,
+    description: response.data.description ?? undefined,
   };
+}
+
+async function JobDetailContent({ jobId }: { jobId: string }) {
+  const response = await getJobDetail(jobId);
+  if (!response.data) notFound();
+
+  return <JobDetailView job={response.data} />;
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const { jobId } = await params;
-  const job = getJobById(jobId);
 
-  if (!job) notFound();
-
-  return <JobDetailScreen job={job} />;
+  return (
+    // This Suspense boundary is what shows JobDetailViewSkeleton while JobDetailContent awaits the API.
+    <Suspense fallback={<JobDetailViewSkeleton />}>
+      <JobDetailContent jobId={jobId} />
+    </Suspense>
+  );
 }

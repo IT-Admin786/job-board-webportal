@@ -5,10 +5,18 @@ import {
   JobLocationTypeEnum,
   JobPayCycleEnum,
 } from "@/lib/types";
+import { addressApiSchema } from "./address";
+import { jobCategoryApiSchema } from "./job-category";
+import { schoolApiSchema } from "./school";
 
-/** Raw job row as returned by GET /jobs — no company/address relations are joined. */
+/**
+ * Raw job row as returned by GET /jobs and GET /jobs/:slug — both endpoints
+ * return the same plain columns; only `category`/`address`/`school`/
+ * `similarJobs`/`applicantsCount` are unique to the detail endpoint below.
+ */
 export const jobApiSchema = z.object({
   jobId: z.string(),
+  slug: z.string(),
   title: z.string(),
   contractType: z.enum(JobContractTypeEnum).nullish(),
   locationType: z.enum(JobLocationTypeEnum).nullish(),
@@ -18,8 +26,26 @@ export const jobApiSchema = z.object({
   paymentCycle: z.enum(JobPayCycleEnum).nullish(),
   postedOn: z.string().nullish(),
   featured: z.boolean(),
+  description: z.string().nullish(),
+  responsibilities: z.string().nullish(),
+  requirements: z.string().nullish(),
+  preferredQualifications: z.string().nullish(),
+  workSchedule: z.string().nullish(),
+  benefits: z.string().nullish(),
+  applyFromUrl: z.string().nullish(),
 });
 
 export const jobApiDataSchema = z.array(jobApiSchema);
 
 export type ApiJob = z.infer<typeof jobApiSchema>;
+
+/** GET /jobs/:slug — company/address relations are hydrated, unlike the list endpoint. */
+export const jobDetailApiSchema = jobApiSchema.extend({
+  category: jobCategoryApiSchema.nullish(),
+  address: addressApiSchema.nullish(),
+  school: schoolApiSchema.nullish(),
+  similarJobs: z.array(jobApiSchema),
+  applicantsCount: z.number(),
+});
+
+export type ApiJobDetail = z.infer<typeof jobDetailApiSchema>;

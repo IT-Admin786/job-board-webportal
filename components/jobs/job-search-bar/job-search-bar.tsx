@@ -2,6 +2,7 @@
 
 import { MapPin, Search } from "lucide-react";
 import type { FormEvent } from "react";
+import { useEffect, useState } from "react";
 
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
@@ -31,6 +32,16 @@ export function JobSearchBar({
   onSubmit,
   className,
 }: JobSearchBarProps) {
+  const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
+    () => categoryOptions.find((option) => option.value === values?.category) ?? null,
+  );
+
+  useEffect(() => {
+    setSelectedCategory(
+      categoryOptions.find((option) => option.value === values?.category) ?? null,
+    );
+  }, [categoryOptions, values?.category]);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -64,6 +75,8 @@ export function JobSearchBar({
         aria-label="Category"
         comboboxProps={{
           items: categoryOptions,
+          value: selectedCategory,
+          onValueChange: setSelectedCategory,
         }}
         placeholder="Select a category"
         emptyText="No categories found"

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { CommonSelect } from "@/components/common";
-// import { MapPlaceholder } from "@/components/common";
 import {
   ActiveFilters,
   FilterPanel,
@@ -13,29 +13,13 @@ import {
 } from "@/components/jobs";
 import { Card } from "@/components/ui";
 
-import { getJobs } from "@/lib/api";
+import { getJobs, getJobsCategories } from "@/lib/api";
 import type {
   ActiveFilter,
   FilterGroup,
-  // JobMapMarker,
   JobSearchValues,
   SelectOption,
 } from "@/lib/types";
-
-// import { formatSalaryRange, formatSalaryShort } from "@/lib/utils";
-
-const SEARCH_VALUES: Partial<JobSearchValues> = {
-  category: "product-design",
-  location: "San Francisco, CA",
-  radius: "25",
-};
-
-const CATEGORY_OPTIONS: SelectOption[] = [
-  { value: "product-design", label: "Product Design" },
-  { value: "engineering", label: "Engineering" },
-  { value: "marketing", label: "Marketing" },
-  { value: "data", label: "Data & Analytics" },
-];
 
 const SORT_OPTIONS: SelectOption[] = [
   { value: "relevant", label: "Sort: Most Relevant" },
@@ -100,36 +84,42 @@ const PAGES: Array<number | "ellipsis"> = [1, 2, 3, "ellipsis", 12];
 const CURRENT_PAGE = 1;
 const TOTAL_PAGES = 12;
 
-// const MAP_MARKERS: JobMapMarker[] = JOBS.map((job) => ({
-//   id: job.id,
-//   label: formatSalaryShort(job.salary.min, job.salary.currency),
-//   x: job.location.mapX ?? 0.5,
-//   y: job.location.mapY ?? 0.5,
-//   jobTitle: job.title,
-//   companyName: job.companyName,
-//   salaryLabel: formatSalaryRange(
-//     job.salary.min,
-//     job.salary.max,
-//     job.salary.currency,
-//   ),
-//   detailHref: `/jobs/${job.id}`,
-// }));
-
 /**
  * Candidate — Search Results. Local UI state only (selection); search,
  * filtering, sorting, and pagination surface via callback props on the
  * child components and are wired up once real data fetching lands.
  */
 export default function JobSearchPage() {
+  const searchParams = useSearchParams();
+  const category = searchParams.get("category") ?? undefined;
+
   const [selectedJobId] = useState<string | undefined>(JOBS[0]?.jobId);
+  const [categoryOptions, setCategoryOptions] = useState<SelectOption[]>([]);
+
+  useEffect(() => {
+    getJobsCategories({ limit: "30" }).then((response) => {
+      setCategoryOptions(
+        (response.data ?? []).map((jobCategory) => ({
+          value: jobCategory.jobCategoryId,
+          label: jobCategory.name,
+        })),
+      );
+    });
+  }, []);
+
+  const searchValues: Partial<JobSearchValues> = {
+    category,
+    location: "San Francisco, CA",
+    radius: "25",
+  };
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
       <section className="border-b border-border bg-card" aria-label="Search">
         <div className="mx-auto flex w-full max-w-app flex-col gap-3 px-6 py-4">
           <JobSearchBar
-            values={SEARCH_VALUES}
-            categoryOptions={CATEGORY_OPTIONS}
+            values={searchValues}
+            categoryOptions={categoryOptions}
           />
           <ActiveFilters filters={ACTIVE_FILTERS} />
         </div>
@@ -184,14 +174,3 @@ export default function JobSearchPage() {
     </main>
   );
 }
-
-// <aside
-//   className="md:sticky md:top-header"
-//   aria-label="Map of results"
-// >
-//   <MapPlaceholder
-//     markers={MAP_MARKERS}
-//     activeMarkerId={selectedJobId}
-//     onMarkerSelect={setSelectedJobId}
-//   />
-// </aside>

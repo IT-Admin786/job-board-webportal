@@ -1,29 +1,50 @@
 import { ArrowRight } from "lucide-react";
+import { Suspense } from "react";
 
+import { JobCard, JobCardListSkeleton } from "@/components/jobs";
 import { HeroSearchForm } from "@/components/landing";
-import { JobCard } from "@/components/jobs";
 import { Button, Card, CardHeader } from "@/components/ui";
 
-import { getFeaturedJobs } from "@/lib/api";
-import type { HomeCategory, HomeStat } from "@/lib/types/home";
+import { JobCategoryCard } from "@/components/jobs/job-category-card";
+import { JobCategoryListSkeleton } from "@/components/jobs/job-category-card-skeleton";
+import { getFeaturedJobs, getJobsCategories } from "@/lib/api";
+import { PATHS } from "@/lib/constants";
+import type { HomeStat } from "@/lib/types/home";
 
-/**
- * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs are
- * fetched from the public jobs API (featured=true); everything else here
- * remains presentational.
- */
-export default async function HomeScreen() {
+async function FeaturedJobsSection() {
   const response = await getFeaturedJobs({ limit: "4" });
   const jobs = response.data ?? [];
 
-  const categories: HomeCategory[] = [
-    { id: "frontend", label: "Frontend" },
-    { id: "design", label: "Design" },
-    { id: "data", label: "Data" },
-    { id: "remote", label: "Remote" },
-    { id: "marketing", label: "Marketing" },
-  ];
+  return (
+    <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
+      {jobs.map((job) => (
+        <li key={job.jobId}>
+          <JobCard job={job} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
+async function PopularCategoriesSection() {
+  const response = await getJobsCategories({ limit: "30" });
+  const categories = response.data ?? [];
+
+  return (
+    <div className="max-w-5xl grid grid-cols-1 mx-auto gap-12 md:grid-cols-5">
+      {categories.map((category) => (
+        <JobCategoryCard key={category.jobCategoryId} category={category} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs and
+ * popular categories are each fetched from the public API inside their own
+ * Suspense boundary below, so the rest of the page doesn't wait on them.
+ */
+export default function HomeScreen() {
   const homeStats: HomeStat[] = [
     { id: "open-roles", label: "Open Roles", value: "1,240+" },
     { id: "employers", label: "Local Employers", value: "380+" },
@@ -51,27 +72,6 @@ export default async function HomeScreen() {
           <HeroSearchForm />
         </div>
       </Card>
-
-      <Card
-        as="section"
-        padded="none"
-        edge="flush"
-        tone="transparent"
-        layout="container"
-        aria-label="Popular searches"
-      >
-        <CardHeader>Popular Searches</CardHeader>
-        <ul className="flex flex-wrap gap-2" role="list">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <Button className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-body-sm font-medium text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-primary">
-                {category.label}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
       <Card
         as="section"
         padded="none"
@@ -86,18 +86,15 @@ export default async function HomeScreen() {
             type="button"
             variant="link"
             className="font-semibold"
-            href="/"
+            href={PATHS.JOBS.FEATURED}
           >
             View All <ArrowRight />
           </Button>
         </div>
-        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
-          {jobs.map((job) => (
-            <li key={job.jobId}>
-              <JobCard job={job} />
-            </li>
-          ))}
-        </ul>
+        {/* This Suspense boundary is what shows JobCardListSkeleton while FeaturedJobsSection awaits the API. */}
+        <Suspense fallback={<JobCardListSkeleton count={2} />}>
+          <FeaturedJobsSection />
+        </Suspense>
       </Card>
 
       {homeStats.length > 0 ? (
@@ -132,6 +129,20 @@ export default async function HomeScreen() {
           </dl>
         </Card>
       ) : null}
+      <Card
+        as="section"
+        padded="none"
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Popular searches"
+      >
+        <CardHeader>Popular Categories</CardHeader>
+        {/* This Suspense boundary is what shows JobCategoryListSkeleton while PopularCategoriesSection awaits the API. */}
+        <Suspense fallback={<JobCategoryListSkeleton count={5} />}>
+          <PopularCategoriesSection />
+        </Suspense>
+      </Card>
 
       <Card
         as="section"

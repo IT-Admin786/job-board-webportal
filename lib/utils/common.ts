@@ -44,6 +44,14 @@ export function removeDelimiters(
   return value ? value.replaceAll(delimiter, replaceWith) : fallback;
 }
 
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function isDev() {
   return process.env.NODE_ENV === "development";
 }
@@ -54,7 +62,7 @@ export const debugLog = {
   error: (...args: unknown[]) => isDev() && console.error(...args),
 };
 
-export function handleApiError(e: unknown): ApiResponse {
+export function handleApiError(e: unknown) {
   let message = DEFAULT_API_ERROR_MESSAGE;
 
   debugLog.error(e);
