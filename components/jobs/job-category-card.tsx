@@ -4,14 +4,9 @@ import Link from "next/link";
 import { ImagePlaceholder } from "@/components/common";
 
 import { PATHS } from "@/lib/constants";
+import type { JobCategory } from "@/lib/types";
 import { capitalize } from "@/lib/utils";
 
-type JobCategory = {
-    imageURL?: string | null;
-    jobCategoryId: string;
-    name: string;
-    deactivatedAt?: string | null;
-};
 interface JobCategoryCardProps {
     category: JobCategory;
 }

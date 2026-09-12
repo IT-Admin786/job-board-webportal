@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import type { ApiJob } from "@/lib/schemas/jobs";
+import type { JobCardJob } from "@/lib/types";
 import {
   capitalize,
   formatMoneyRange,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/utils";
 
 interface JobCardProps {
-  job: ApiJob;
+  job: JobCardJob;
   /** Highlights the card as the current selection (e.g. synced with the map). */
   selected?: boolean;
   onToggleSave?: (jobId: string) => void;

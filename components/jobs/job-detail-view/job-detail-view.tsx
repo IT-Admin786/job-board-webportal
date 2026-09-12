@@ -5,7 +5,7 @@ import Link from "next/link";
 import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import type { ApiJobDetail } from "@/lib/schemas/jobs";
+import type { JobDetailViewJob } from "@/lib/types";
 import {
   formatMoneyRange,
   formatPostedLabel,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/utils";
 
 interface JobDetailViewProps {
-  job: ApiJobDetail;
+  job: JobDetailViewJob;
 }
 
 export function JobDetailView({ job }: JobDetailViewProps) {
