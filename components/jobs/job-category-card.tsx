@@ -6,14 +6,17 @@ import { ImagePlaceholder } from "@/components/common";
 import { PATHS } from "@/lib/constants";
 import { capitalize } from "@/lib/utils";
 
-interface JobCategory {
+type JobCategory = {
     imageURL?: string | null;
     jobCategoryId: string;
     name: string;
     deactivatedAt?: string | null;
+};
+interface JobCategoryCardProps {
+    category: JobCategory;
 }
 
-export async function JobCategoryCard({ category }: { category: JobCategory }) {
+export async function JobCategoryCard({ category }: JobCategoryCardProps) {
     return (
         <Link
             href={{ pathname: PATHS.JOBS.LIST, query: { category: category.jobCategoryId } }}
