@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 interface ImagePlaceholderProps {
   className?: string;
   iconClassName?: string;
-  label?: string;
+  "aria-label"?: string;
 }
 
 /** Generic fallback shown wherever an image URL is missing. */
 export function ImagePlaceholder({
   className,
   iconClassName,
-  label = "No image available",
+  "aria-label": ariaLabel = "No image available",
 }: ImagePlaceholderProps) {
   return (
     <div
@@ -21,7 +21,7 @@ export function ImagePlaceholder({
         className,
       )}
       role="img"
-      aria-label={label}
+      aria-label={ariaLabel}
     >
       <ImageIcon className={cn("size-1/3 text-gray-300", iconClassName)} />
     </div>

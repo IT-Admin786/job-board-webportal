@@ -20,7 +20,6 @@ import type {
   JobSearchValues,
   SelectOption,
 } from "@/lib/types";
-import { slugify } from "@/lib/utils";
 
 const SORT_OPTIONS: SelectOption[] = [
   { value: "relevant", label: "Sort: Most Relevant" },
@@ -101,7 +100,7 @@ export default function JobSearchPage() {
     getJobsCategories({ limit: "30" }).then((response) => {
       setCategoryOptions(
         (response.data ?? []).map((jobCategory) => ({
-          value: slugify(jobCategory.name),
+          value: jobCategory.jobCategoryId,
           label: jobCategory.name,
         })),
       );

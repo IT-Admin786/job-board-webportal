@@ -62,7 +62,7 @@ export const debugLog = {
   error: (...args: unknown[]) => isDev() && console.error(...args),
 };
 
-export function handleApiError(e: unknown): ApiResponse {
+export function handleApiError(e: unknown) {
   let message = DEFAULT_API_ERROR_MESSAGE;
 
   debugLog.error(e);

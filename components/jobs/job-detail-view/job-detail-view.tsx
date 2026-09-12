@@ -1,4 +1,4 @@
-import { Check, ExternalLink, MapPin } from "lucide-react";
+import { ExternalLink, MapPin } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -17,23 +17,11 @@ interface JobDetailViewProps {
   job: ApiJobDetail;
 }
 
-/** Splits a newline-delimited text column (e.g. responsibilities, benefits) into list items. */
-function toLines(value?: string | null): string[] {
-  return (value ?? "")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
-
 export function JobDetailView({ job }: JobDetailViewProps) {
   const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
     ? formatMoneyRange(job.minPay ?? 0, job.maxPay ?? 0, true)
     : null;
-
-  const responsibilities = toLines(job.responsibilities);
-  const requirements = toLines(job.requirements);
-  const benefits = toLines(job.benefits);
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
@@ -120,48 +108,36 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             </Card>
           ) : null}
 
-          {responsibilities.length > 0 ? (
+          {job.responsibilities ? (
             <Card>
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Responsibilities
               </h2>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-body-md text-muted-foreground">
-                {responsibilities.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
+                {job.responsibilities}
+              </p>
             </Card>
           ) : null}
 
-          {requirements.length > 0 ? (
+          {job.requirements ? (
             <Card>
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Requirements
               </h2>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-body-md text-muted-foreground">
-                {requirements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
+                {job.requirements}
+              </p>
             </Card>
           ) : null}
 
-          {benefits.length > 0 ? (
+          {job.benefits ? (
             <Card>
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Benefits
               </h2>
-              <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {benefits.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-2 text-body-md text-foreground"
-                  >
-                    <Check size={16} className="shrink-0 text-success" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
+                {job.benefits}
+              </p>
             </Card>
           ) : null}
 

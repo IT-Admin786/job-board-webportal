@@ -33,7 +33,7 @@ export async function getJobDetail(
       data: response?.data ? jobDetailApiSchema.parse(response.data) : undefined,
     };
   } catch (e) {
-    return { ...handleApiError(e) };
+    return handleApiError(e);
   }
 }
 
@@ -45,6 +45,6 @@ export async function getJobsCategories(query?: BaseApiQueryParams):Promise<ApiR
       data: response?.data ? jobCategoriesSchema.parse(response.data) : [],
     };
   } catch (e) {
-    return { ...handleApiError(e) };
+    return handleApiError(e);
   }
 }

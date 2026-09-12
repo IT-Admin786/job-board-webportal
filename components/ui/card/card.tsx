@@ -52,7 +52,7 @@ export function Card({
 export function CardHeader({ className, children, ...rest }: CardHeaderProps) {
   return (
     <h2
-      className={cn("text-heading-lg font-bold text-foreground", className)}
+      className={cn("text-heading-sm font-bold text-foreground", className)}
       {...rest}
     >
       {children}

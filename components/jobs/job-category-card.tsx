@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ImagePlaceholder } from "@/components/common";
 
 import { PATHS } from "@/lib/constants";
-import { capitalize, slugify } from "@/lib/utils";
+import { capitalize } from "@/lib/utils";
 
 interface JobCategory {
     imageURL?: string | null;
@@ -16,7 +16,7 @@ interface JobCategory {
 export async function JobCategoryCard({ category }: { category: JobCategory }) {
     return (
         <Link
-            href={{ pathname: PATHS.JOBS.LIST, query: { category: slugify(category.name) } }}
+            href={{ pathname: PATHS.JOBS.LIST, query: { category: category.jobCategoryId } }}
             className="flex flex-col gap-2 items-center text-card-foreground"
         >
             <div className="w-full  flex flex-col gap-1 items-center text-center">
@@ -29,7 +29,7 @@ export async function JobCategoryCard({ category }: { category: JobCategory }) {
                         className="size-48 rounded-full object-cover"
                     />
                 ) : (
-                    <ImagePlaceholder className="w-full rounded-full aspect-square" label={category.name} />
+                    <ImagePlaceholder className="w-full rounded-full aspect-square" aria-label={category.name} />
                 )}
 
                 {/* Category Info */}
