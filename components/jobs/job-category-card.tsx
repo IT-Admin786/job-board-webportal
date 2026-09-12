@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ImagePlaceholder } from "@/components/common";
 
 import { PATHS } from "@/lib/constants";
-import type { JobCategory } from "@/lib/types";
+import type { JobCategory } from "@/lib/schemas/jobs";
 import { capitalize } from "@/lib/utils";
 
 interface JobCategoryCardProps {

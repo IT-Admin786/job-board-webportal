@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import type { JobCardJob } from "@/lib/types";
+import type { JobCardJob } from "@/lib/schemas/jobs";
 import {
   capitalize,
   formatMoneyRange,

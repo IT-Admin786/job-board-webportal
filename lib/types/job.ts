@@ -24,62 +24,6 @@ export enum JobPayCycleEnum {
   YEARLY = "yearly",
 }
 
-export interface JobCategory {
-  jobCategoryId: string;
-  name: string;
-  deactivatedAt?: string | null;
-  imageURL?: string | null;
-}
-
-export interface JobCardJob {
-  jobId: string;
-  slug: string;
-  title: string;
-  contractType?: JobContractTypeEnum | null;
-  locationType?: JobLocationTypeEnum | null;
-  minPay?: number | null;
-  maxPay?: number | null;
-  doNotDisclosePay?: boolean | null;
-  postedOn?: string | null;
-}
-
-export interface JobDetailCategory {
-  name: string;
-}
-
-export interface JobDetailAddress {
-  city: string;
-  stateCode: string;
-}
-
-export interface JobDetailSchool {
-  name: string;
-  logoUrl?: string | null;
-  website?: string | null;
-}
-
-export interface JobDetailViewJob {
-  slug: string;
-  title: string;
-  contractType?: JobContractTypeEnum | null;
-  locationType?: JobLocationTypeEnum | null;
-  minPay?: number | null;
-  maxPay?: number | null;
-  doNotDisclosePay?: boolean | null;
-  postedOn?: string | null;
-  description?: string | null;
-  responsibilities?: string | null;
-  requirements?: string | null;
-  workSchedule?: string | null;
-  benefits?: string | null;
-  applyFromUrl?: string | null;
-  category?: JobDetailCategory | null;
-  address?: JobDetailAddress | null;
-  school?: JobDetailSchool | null;
-  similarJobs: JobCardJob[];
-  applicantsCount: number;
-}
-
 export interface SalaryRange {
   min: number;
   max: number;

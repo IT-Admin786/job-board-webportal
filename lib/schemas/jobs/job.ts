@@ -5,9 +5,9 @@ import {
   JobLocationTypeEnum,
   JobPayCycleEnum,
 } from "@/lib/types";
-import { jobAddressApiSchema } from "./address";
+import { addressApiSchema } from "./address";
 import { jobCategoryApiSchema } from "./job-category";
-import { jobSchoolApiSchema } from "./school";
+import { schoolApiSchema } from "./school";
 
 /**
  * Raw job row as returned by GET /jobs and GET /jobs/:slug — both endpoints
@@ -42,8 +42,8 @@ export type ApiJob = z.infer<typeof jobApiSchema>;
 /** GET /jobs/:slug — company/address relations are hydrated, unlike the list endpoint. */
 export const jobDetailApiSchema = jobApiSchema.extend({
   category: jobCategoryApiSchema.nullish(),
-  address: jobAddressApiSchema.nullish(),
-  school: jobSchoolApiSchema.nullish(),
+  address: addressApiSchema.nullish(),
+  school: schoolApiSchema.nullish(),
   similarJobs: z.array(jobApiSchema),
   applicantsCount: z.number(),
 });
