@@ -2,14 +2,21 @@ import { ArrowRight } from "lucide-react";
 import { Suspense } from "react";
 
 import { JobCard, JobCardListSkeleton } from "@/components/jobs";
-import { HeroSearchForm } from "@/components/landing";
+import { HeroSearchForm, HomeStatsSkeleton } from "@/components/landing";
 import { Button, Card, CardHeader } from "@/components/ui";
 
 import { JobCategoryCard } from "@/components/jobs/job-category-card";
 import { JobCategoryListSkeleton } from "@/components/jobs/job-category-card-skeleton";
-import { getFeaturedJobs, getJobsCategories } from "@/lib/api";
+import { getFeaturedJobs, getGlobalMetrics, getJobsCategories } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
+import type { ApiGlobalMetrics } from "@/lib/schemas/home";
 import type { HomeStat } from "@/lib/types/home";
+
+const STAT_LABELS: Record<keyof ApiGlobalMetrics, string> = {
+  openRoles: "Open Roles",
+  localEmployers: "Local Employers",
+  candidatesHired: "Candidates Hired",
+};
 
 async function FeaturedJobsSection() {
   const response = await getFeaturedJobs({ limit: "4" });
@@ -23,6 +30,40 @@ async function FeaturedJobsSection() {
         </li>
       ))}
     </ul>
+  );
+}
+
+async function HomeStatsSection() {
+  const response = await getGlobalMetrics();
+  const metrics = response.data;
+
+  if (!metrics) return null;
+
+  const stats: HomeStat[] = (
+    Object.keys(STAT_LABELS) as Array<keyof ApiGlobalMetrics>
+  ).map((key) => ({
+    id: key,
+    label: STAT_LABELS[key],
+    value: metrics[key].toLocaleString(),
+  }));
+
+  return (
+    <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {stats.map((stat) => (
+        <Card
+          key={stat.id}
+          as="div"
+          raised
+          align="center"
+          className="flex-col-reverse"
+        >
+          <dt className="text-body-sm text-muted-foreground">{stat.label}</dt>
+          <dd className="text-heading-lg font-bold text-primary">
+            {stat.value}
+          </dd>
+        </Card>
+      ))}
+    </dl>
   );
 }
 
@@ -45,12 +86,6 @@ async function PopularCategoriesSection() {
  * Suspense boundary below, so the rest of the page doesn't wait on them.
  */
 export default function HomeScreen() {
-  const homeStats: HomeStat[] = [
-    { id: "open-roles", label: "Open Roles", value: "1,240+" },
-    { id: "employers", label: "Local Employers", value: "380+" },
-    { id: "candidates-hired", label: "Candidates Hired", value: "9,600+" },
-  ];
-
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Card
@@ -97,38 +132,22 @@ export default function HomeScreen() {
         </Suspense>
       </Card>
 
-      {homeStats.length > 0 ? (
-        <Card
-          as="section"
-          padded="none"
-          edge="flush"
-          tone="transparent"
-          layout="container"
-          aria-label="Stats"
-        >
-          <CardHeader className="text-center">
-            Trusted by candidates and employers alike
-          </CardHeader>
-          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {homeStats.map((stat) => (
-              <Card
-                key={stat.id}
-                as="div"
-                raised
-                align="center"
-                className="flex-col-reverse"
-              >
-                <dt className="text-body-sm text-muted-foreground">
-                  {stat.label}
-                </dt>
-                <dd className="text-heading-lg font-bold text-primary">
-                  {stat.value}
-                </dd>
-              </Card>
-            ))}
-          </dl>
-        </Card>
-      ) : null}
+      <Card
+        as="section"
+        padded="none"
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Stats"
+      >
+        <CardHeader className="text-center">
+          Trusted by candidates and employers alike
+        </CardHeader>
+        {/* This Suspense boundary is what shows HomeStatsSkeleton while HomeStatsSection awaits the API. */}
+        <Suspense fallback={<HomeStatsSkeleton />}>
+          <HomeStatsSection />
+        </Suspense>
+      </Card>
       <Card
         as="section"
         padded="none"
