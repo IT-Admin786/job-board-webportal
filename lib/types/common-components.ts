@@ -49,15 +49,25 @@ export interface LocationSuggestion {
   longitude: number;
 }
 
-export interface LocationAutocompleteProps
-  extends Omit<InputProps, "onChange" | "defaultValue" | "value"> {
-  defaultValue?: string;
-  onLocationSelect?: (_location: LocationSuggestion) => void;
+export interface LocationSelectOption extends SelectOption {
+  suggestion: LocationSuggestion;
 }
 
 export interface ComboboxInputProps extends Combobox.Input.Props {
   showTrigger?: boolean;
   showClear?: boolean;
+}
+
+export interface SelectProps<SOpt extends SelectOption>
+  extends Combobox.Root.Props<SOpt, false> {
+  isLoading?: boolean;
+  loadingText?: string;
+  isInvalid?: boolean;
+  placeholder?: string;
+  emptyText?: string;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
 
 export interface SelectWithLabelProps

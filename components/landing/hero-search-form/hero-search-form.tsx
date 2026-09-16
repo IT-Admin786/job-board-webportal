@@ -6,14 +6,16 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useState } from "react";
 
-import { LocationAutocomplete } from "@/components/common/location-autocomplete";
+import { Select } from "@/components/common/select";
 import { Button, Input } from "@/components/ui";
 
+import { useLocationSearch } from "@/hooks";
 import type { LocationSuggestion } from "@/lib/types";
 
 export function HeroSearchForm() {
   const router = useRouter();
   const [location, setLocation] = useState<LocationSuggestion | null>(null);
+  const locationSearch = useLocationSearch({ onLocationSelect: setLocation });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,12 +47,15 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <LocationAutocomplete
-        className="flex-1"
+      <Select
         name="location"
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
-        onLocationSelect={setLocation}
+        {...locationSearch}
+        comboInputProps={{
+          ...locationSearch.comboInputProps,
+          className: "flex-1",
+        }}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs

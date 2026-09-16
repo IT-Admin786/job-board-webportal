@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkIcon, ClockIcon, ExternalLinkIcon } from "lucide-react";
+import { ClockIcon, ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";

@@ -4,11 +4,16 @@ import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 
-import { LocationAutocomplete } from "@/components/common/location-autocomplete";
+import { Select } from "@/components/common/select";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
 
-import type { JobSearchValues, SelectOption } from "@/lib/types";
+import { useLocationSearch } from "@/hooks";
+import type {
+  JobSearchValues,
+  LocationSuggestion,
+  SelectOption,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface JobSearchBarProps {
@@ -36,6 +41,11 @@ export function JobSearchBar({
   const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
     () => categoryOptions.find((option) => option.value === values?.category) ?? null,
   );
+  const [selectedLocation, setSelectedLocation] =
+    useState<LocationSuggestion | null>(null);
+  const locationSearch = useLocationSearch({
+    onLocationSelect: setSelectedLocation,
+  });
 
   useEffect(() => {
     setSelectedCategory(
@@ -49,7 +59,7 @@ export function JobSearchBar({
     onSubmit?.({
       keywords: String(data.get("keywords") ?? ""),
       category: String(data.get("category") ?? ""),
-      location: String(data.get("location") ?? ""),
+      location: selectedLocation?.displayName ?? "",
       radius: String(data.get("radius") ?? ""),
     });
   };
@@ -82,11 +92,15 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <LocationAutocomplete
-        className="min-w-0"
+      <Select
         name="location"
         aria-label="Location"
-        defaultValue={values?.location}
+        placeholder="City, state, or remote"
+        {...locationSearch}
+        comboInputProps={{
+          ...locationSearch.comboInputProps,
+          className: "min-w-0",
+        }}
       />
       <SelectWithLabel
         aria-label="Search radius"
