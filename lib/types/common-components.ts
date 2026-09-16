@@ -42,6 +42,19 @@ export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS>
   error?: string;
 }
 
+export interface LocationSuggestion {
+  placeId: string;
+  displayName: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface LocationAutocompleteProps
+  extends Omit<InputProps, "onChange" | "defaultValue" | "value"> {
+  defaultValue?: string;
+  onLocationSelect?: (_location: LocationSuggestion) => void;
+}
+
 export interface ComboboxInputProps extends Combobox.Input.Props {
   showTrigger?: boolean;
   showClear?: boolean;

@@ -163,7 +163,7 @@ export default function HomeScreen() {
         </Suspense>
       </Card>
 
-      <Card
+      {/* <Card
         as="section"
         padded="none"
         edge="flush"
@@ -179,7 +179,7 @@ export default function HomeScreen() {
           </p>
           <Button variant="secondary">Post a Job</Button>
         </div>
-      </Card>
+      </Card> */}
     </main>
   );
 }

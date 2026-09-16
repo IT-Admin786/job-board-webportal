@@ -1,9 +1,10 @@
 "use client";
 
-import { MapPin, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 
+import { LocationAutocomplete } from "@/components/common/location-autocomplete";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
 
@@ -81,13 +82,11 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <Input
-        className="min-w-0 "
+      <LocationAutocomplete
+        className="min-w-0"
         name="location"
         aria-label="Location"
-        placeholder="City, state, or remote"
         defaultValue={values?.location}
-        leadingIcon={<MapPin size={18} />}
       />
       <SelectWithLabel
         aria-label="Search radius"

@@ -12,10 +12,13 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_API_URL: urlSchema,
     NEXT_PUBLIC_API_VER: apiVersionSchema,
+    NEXT_PUBLIC_LOCATIONIQ_ACCESS_TOKEN: z.string().min(1),
   },
   runtimeEnv: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_API_VER: process.env.NEXT_PUBLIC_API_VER,
+    NEXT_PUBLIC_LOCATIONIQ_ACCESS_TOKEN:
+      process.env.NEXT_PUBLIC_LOCATIONIQ_ACCESS_TOKEN,
     API_URL: process.env.API_URL,
     API_VER: process.env.API_VER,
   },

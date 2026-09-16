@@ -1,9 +1,10 @@
 "use client";
 
-import { MapPin, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 
+import { LocationAutocomplete } from "@/components/common/location-autocomplete";
 import { Button, Input } from "@/components/ui";
 
 export function HeroSearchForm() {
@@ -27,12 +28,11 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <Input
+      <LocationAutocomplete
         className="flex-1"
         name="location"
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
-        leadingIcon={<MapPin size={16} />}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs
