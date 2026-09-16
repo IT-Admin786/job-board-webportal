@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
+import { AppQueryProvider } from "@/components/context";
 import { SiteFooter, SiteHeader } from "@/components/layout";
 
 import "./globals.css";
@@ -24,9 +25,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <AppQueryProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </AppQueryProvider>
       </body>
     </html>
   );

@@ -1,10 +1,10 @@
 "use client";
 
+import { Select } from "@/components/common/select";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 
 import { SelectWithLabelProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Select } from "../select";
 
 export const SelectWithLabel = ({
   label,
@@ -22,7 +22,6 @@ export const SelectWithLabel = ({
   addNewLabel,
   error,
 }: SelectWithLabelProps) => {
-
   return (
     <Field orientation={orientation} className={containerClassName}>
       {label ? (

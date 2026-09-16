@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 
 import { Select } from "@/components/common/select";
 import { SelectWithLabel } from "@/components/common/select-with-label";
@@ -15,6 +16,10 @@ import type {
   SelectOption,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+interface LocationFormValues {
+  location: string;
+}
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
@@ -45,6 +50,9 @@ export function JobSearchBar({
     useState<LocationSuggestion | null>(null);
   const locationSearch = useLocationSearch({
     onLocationSelect: setSelectedLocation,
+  });
+  const { control: locationControl } = useForm<LocationFormValues>({
+    defaultValues: { location: "" },
   });
 
   useEffect(() => {
@@ -92,15 +100,24 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <Select
+      <Controller
         name="location"
-        aria-label="Location"
-        placeholder="City, state, or remote"
-        {...locationSearch}
-        comboInputProps={{
-          ...locationSearch.comboInputProps,
-          className: "min-w-0",
-        }}
+        control={locationControl}
+        render={({ field }) => (
+          <Select
+            name="location"
+            aria-label="Location"
+            placeholder="City, state, or remote"
+            {...locationSearch}
+            onValueChange={(option) =>
+              locationSearch.onValueChange(field, option)
+            }
+            comboInputProps={{
+              ...locationSearch.comboInputProps,
+              className: "min-w-0",
+            }}
+          />
+        )}
       />
       <SelectWithLabel
         aria-label="Search radius"

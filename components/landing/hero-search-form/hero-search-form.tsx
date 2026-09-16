@@ -5,6 +5,7 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 
 import { Select } from "@/components/common/select";
 import { Button, Input } from "@/components/ui";
@@ -12,10 +13,17 @@ import { Button, Input } from "@/components/ui";
 import { useLocationSearch } from "@/hooks";
 import type { LocationSuggestion } from "@/lib/types";
 
+interface LocationFormValues {
+  location: string;
+}
+
 export function HeroSearchForm() {
   const router = useRouter();
   const [location, setLocation] = useState<LocationSuggestion | null>(null);
   const locationSearch = useLocationSearch({ onLocationSelect: setLocation });
+  const { control: locationControl } = useForm<LocationFormValues>({
+    defaultValues: { location: "" },
+  });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,15 +55,24 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <Select
+      <Controller
         name="location"
-        aria-label="City or ZIP code"
-        placeholder="City or ZIP code"
-        {...locationSearch}
-        comboInputProps={{
-          ...locationSearch.comboInputProps,
-          className: "flex-1",
-        }}
+        control={locationControl}
+        render={({ field }) => (
+          <Select
+            name="location"
+            aria-label="City or ZIP code"
+            placeholder="City or ZIP code"
+            {...locationSearch}
+            onValueChange={(option) =>
+              locationSearch.onValueChange(field, option)
+            }
+            comboInputProps={{
+              ...locationSearch.comboInputProps,
+              className: "flex-1",
+            }}
+          />
+        )}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs

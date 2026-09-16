@@ -59,7 +59,9 @@ export interface ComboboxInputProps extends Combobox.Input.Props {
 }
 
 export interface SelectProps<SOpt extends SelectOption>
-  extends Combobox.Root.Props<SOpt, false> {
+  extends
+    Combobox.Root.Props<SOpt, false>,
+    Pick<ControlVariantsProps, "size"> {
   isLoading?: boolean;
   loadingText?: string;
   isInvalid?: boolean;

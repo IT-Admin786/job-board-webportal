@@ -1,5 +1,5 @@
 import {
-  LOCATIONIQ_AUTOCOMPLETE_URL,
+  LOCATION_SEARCH_MIN_QUERY_LENGTH,
   LOCATION_SEARCH_RESULT_LIMIT,
 } from "@/lib/constants";
 import type { LocationSuggestion } from "@/lib/types";
@@ -23,7 +23,9 @@ export async function searchLocations(
     format: "json",
   });
 
-  const response = await fetch(`${LOCATIONIQ_AUTOCOMPLETE_URL}?${params}`);
+  const response = await fetch(
+    `${env.NEXT_PUBLIC_LOCATIONIQ_AUTOCOMPLETE_URL}?${params}`,
+  );
   if (!response.ok) return [];
 
   const results: LocationIqSuggestion[] = await response.json();
@@ -34,4 +36,18 @@ export async function searchLocations(
     latitude: Number(result.lat),
     longitude: Number(result.lon),
   }));
+}
+
+/** Adapts searchLocations to the BaseApiQueryParams -> ApiResponse fetchFunction shape useApiSelect expects. */
+export async function searchLocationsApi(
+  query: BaseApiQueryParams,
+): Promise<ApiResponse<LocationSuggestion[]>> {
+  const search = query.search?.trim() ?? "";
+
+  if (search.length < LOCATION_SEARCH_MIN_QUERY_LENGTH) {
+    return { success: true, message: "", data: [] };
+  }
+
+  const data = await searchLocations(search);
+  return { success: true, message: "", data };
 }

@@ -88,7 +88,7 @@ function ComboboxInput({
 function ComboboxContent({
   className,
   side = "bottom",
-  sideOffset = 12,
+  sideOffset = 6,
   align = "start",
   alignOffset = 0,
   anchor,

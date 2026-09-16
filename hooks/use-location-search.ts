@@ -1,71 +1,68 @@
 "use client";
 
+import { useCallback } from "react";
 import type { ChangeEvent } from "react";
-import { useState } from "react";
+import type { ControllerRenderProps } from "react-hook-form";
 
-import { searchLocations } from "@/lib/api";
-import {
-  LOCATION_SEARCH_DEBOUNCE_MS,
-  LOCATION_SEARCH_MIN_QUERY_LENGTH,
-} from "@/lib/constants";
-import type { LocationSelectOption, LocationSuggestion } from "@/lib/types";
-
-import { useDebouncedCallback } from "./use-debounced-callback";
+import { searchLocationsApi } from "@/lib/api";
+import type { LocationSuggestion, SelectOption } from "@/lib/types";
+import { useApiSelect } from "@/hooks/use-api-select";
 
 interface UseLocationSearchOptions {
   onLocationSelect?: (_location: LocationSuggestion) => void;
 }
 
-/**
- * Drives a Select with LocationIQ autocomplete results; spread the return
- * value onto Select's props. Search is wired through comboInputProps.onChange
- * (a plain input event) rather than the root-level onInputValueChange prop,
- * since Select renders a different, two-field layout whenever
- * onInputValueChange is passed.
- */
+/** Only `onChange` is actually used, so any Controller's field (whatever its form values type) satisfies this. */
+interface MinimalControllerField {
+  onChange: (value: unknown) => void;
+}
+
+function toSelectOption(suggestion: LocationSuggestion): SelectOption {
+  return { value: suggestion.placeId, label: suggestion.displayName };
+}
+
+/** Drives a Select (inside a Controller) with LocationIQ results via useApiSelect. */
 export function useLocationSearch({
   onLocationSelect,
 }: UseLocationSearchOptions = {}) {
-  const [items, setItems] = useState<LocationSelectOption[]>([]);
-  const [value, setValue] = useState<LocationSelectOption | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const {
+    selectOptions,
+    selectedOption,
+    data,
+    isLoading,
+    setSearch,
+    onValueChange: applyFieldValue,
+  } = useApiSelect<LocationSuggestion, string | undefined>({
+    queryKey: ["location-search"],
+    fetchFunction: searchLocationsApi,
+    selectedItemValue: undefined,
+    objectToSelectOption: toSelectOption,
+  });
 
-  const debouncedSearch = useDebouncedCallback(async (term: string) => {
-    const results = await searchLocations(term);
-    setItems(
-      results.map((suggestion) => ({
-        value: suggestion.placeId,
-        label: suggestion.displayName,
-        suggestion,
-      })),
-    );
-    setIsLoading(false);
-  }, LOCATION_SEARCH_DEBOUNCE_MS);
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const inputValue = event.target.value;
-
-    if (inputValue.trim().length < LOCATION_SEARCH_MIN_QUERY_LENGTH) {
-      setItems([]);
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    debouncedSearch(inputValue);
-  };
-
-  const onValueChange = (selected: LocationSelectOption | null) => {
-    setValue(selected);
-    if (selected) onLocationSelect?.(selected.suggestion);
-  };
+  const onValueChange = useCallback(
+    (field: MinimalControllerField, option: SelectOption | null) => {
+      // useApiSelect types `field` against ItemType (LocationSuggestion) instead of the
+      // caller's actual form values, which doesn't hold up generically; cast at this boundary.
+      applyFieldValue(
+        field as ControllerRenderProps<LocationSuggestion>,
+        option,
+      );
+      const suggestion = data?.find((item) => item.placeId === option?.value);
+      if (suggestion) onLocationSelect?.(suggestion);
+    },
+    [applyFieldValue, data, onLocationSelect],
+  );
 
   return {
-    items,
-    value,
+    items: selectOptions,
+    value: selectedOption,
     onValueChange,
     filter: null,
+    // Not passed as `isLoading`: that prop disables the field in Select, blocking typing mid-search.
     emptyText: isLoading ? "Searching…" : "No locations found",
-    comboInputProps: { onChange: handleChange },
+    comboInputProps: {
+      onChange: (event: ChangeEvent<HTMLInputElement>) =>
+        setSearch(event.target.value),
+    },
   };
 }
