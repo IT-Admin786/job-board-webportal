@@ -55,7 +55,7 @@ export function JobCard({
         </div>
 
         <ul className="flex shrink-0 items-center gap-1">
-          <li>
+          {/* <li>
             <Button
               onClick={() => onToggleSave?.(job.jobId)}
               variant="ghost"
@@ -64,7 +64,7 @@ export function JobCard({
             >
               <BookmarkIcon />
             </Button>
-          </li>
+          </li> */}
           <li>
             <Button
               onClick={() => onOpenExternal?.(job.jobId)}
