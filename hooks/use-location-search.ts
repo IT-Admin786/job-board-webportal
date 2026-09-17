@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { useApiSelect } from "@/hooks/use-api-select";
 import { searchLocationsApi } from "@/lib/api";
+import type { ApiLocationAutocomplete } from "@/lib/schemas/home";
 import type { LocationSelectOption } from "@/lib/types";
 
 /** Drives a Select with LocationIQ results; `value` carries the selected location's lat/lng directly. */
@@ -11,13 +12,18 @@ export function useLocationSearch() {
   const [value, setValue] = useState<LocationSelectOption | null>(null);
 
   const { selectOptions, isLoading, setSearch } = useApiSelect<
-    LocationSelectOption,
+    ApiLocationAutocomplete,
     undefined
   >({
     queryKey: ["location-search"],
     fetchFunction: searchLocationsApi,
     selectedItemValue: undefined,
-    objectToSelectOption: (option) => option,
+    objectToSelectOption: (result) => ({
+      value: result.placeId,
+      label: result.displayName,
+      latitude: Number(result.latitude),
+      longitude: Number(result.longitude),
+    }),
   });
 
   return {

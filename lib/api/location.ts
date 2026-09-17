@@ -1,47 +1,38 @@
 "use server";
 
+import serverApi from "@/lib/api/common/server-request";
 import {
   LOCATION_SEARCH_MIN_QUERY_LENGTH,
   LOCATION_SEARCH_RESULT_LIMIT,
 } from "@/lib/constants";
-import type { LocationSelectOption } from "@/lib/types";
-import { env } from "@/env";
+import {
+  ApiLocationAutocomplete,
+  locationAutocompleteApiDataSchema,
+} from "@/lib/schemas/home";
+import { handleApiError } from "@/lib/utils";
 
-interface LocationIqSuggestion {
-  place_id: string;
-  display_name: string;
-  lat: string;
-  lon: string;
-}
-
-/** Server-only: the access token never reaches the browser. */
 export async function searchLocationsApi(
   query: BaseApiQueryParams,
-): Promise<ApiResponse<LocationSelectOption[]>> {
+): Promise<ApiResponse<ApiLocationAutocomplete[]>> {
   const search = query.search?.trim() ?? "";
 
   if (search.length < LOCATION_SEARCH_MIN_QUERY_LENGTH) {
     return { success: true, message: "", data: [] };
   }
 
-  const params = new URLSearchParams({
-    key: env.LOCATIONIQ_ACCESS_TOKEN,
-    q: search,
-    limit: String(LOCATION_SEARCH_RESULT_LIMIT),
-    format: "json",
-  });
+  try {
+    const response = await serverApi({
+      path: "/global/locations/autocomplete",
+      query: { search, limit: String(LOCATION_SEARCH_RESULT_LIMIT) },
+    });
 
-  const response = await fetch(`${env.LOCATIONIQ_AUTOCOMPLETE_URL}?${params}`);
-  if (!response.ok) return { success: true, message: "", data: [] };
-
-  const results: LocationIqSuggestion[] = await response.json();
-
-  const data = results.map((result) => ({
-    value: result.place_id,
-    label: result.display_name,
-    latitude: Number(result.lat),
-    longitude: Number(result.lon),
-  }));
-
-  return { success: true, message: "", data };
+    return {
+      ...response,
+      data: response?.data
+        ? locationAutocompleteApiDataSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
 }
