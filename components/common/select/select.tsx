@@ -15,13 +15,13 @@ import {
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue,
+  useComboboxAnchor,
 } from "@/components/ui/combobox";
 import { InputGroup } from "@/components/ui/input-group";
 
 import { SelectOption, SelectProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** InputGroup is hardcoded to h-control-md; this is the only thing controlVariants would've added that it doesn't already handle itself (border/bg/invalid/disabled all come from InputGroup's own CSS). */
 const SIZE_HEIGHT_CLASS = {
   sm: "min-h-control-sm",
   md: "min-h-control-md",
@@ -29,9 +29,9 @@ const SIZE_HEIGHT_CLASS = {
 } as const;
 
 const SIDE_OFFSET_BY_SIZE = {
-  sm: 12,
-  md: 12,
-  lg: 14,
+  sm: 2,
+  md: 2,
+  lg: 4,
 } as const;
 
 export function Select<SOpt extends SelectOption>({
@@ -49,6 +49,7 @@ export function Select<SOpt extends SelectOption>({
   const inputPlaceholder = isLoading ? loadingText : placeholder;
   const sizeClassName = SIZE_HEIGHT_CLASS[size ?? "md"];
   const sideOffset = SIDE_OFFSET_BY_SIZE[size ?? "md"];
+  const anchorRef = useComboboxAnchor();
 
   return (
     <Combobox
@@ -59,6 +60,7 @@ export function Select<SOpt extends SelectOption>({
     >
       {props?.onInputValueChange ? (
         <InputGroup
+          ref={anchorRef}
           className={cn(
             sizeClassName,
             typeof comboInputProps?.className === "string"
@@ -102,12 +104,16 @@ export function Select<SOpt extends SelectOption>({
         />
       )}
 
-      <ComboboxContent sideOffset={sideOffset}>
+      <ComboboxContent
+        sideOffset={sideOffset}
+        anchor={props?.onInputValueChange ? anchorRef : undefined}
+      >
         {props?.onInputValueChange && (
           <ComboboxInput
             {...comboInputProps}
             showClear={false}
             showTrigger={false}
+            className={cn(sizeClassName, comboInputProps?.className)}
             placeholder={inputPlaceholder}
             disabled={isLoading}
           />

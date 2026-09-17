@@ -48,10 +48,7 @@ export function HeroSearchForm() {
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
         {...locationSearch}
-        comboInputProps={{
-          ...locationSearch.comboInputProps,
-          className: "flex-1",
-        }}
+        comboInputProps={{ className: "flex-1" }}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs
