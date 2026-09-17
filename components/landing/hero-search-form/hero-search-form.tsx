@@ -1,38 +1,37 @@
 "use client";
 
 import { Search } from "lucide-react";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { Controller, useForm } from "react-hook-form";
 
 import { Select } from "@/components/common/select";
 import { Button, Input } from "@/components/ui";
 
-import { useLocationSearch, useQueryParams } from "@/hooks";
-import type { LocationFieldValues } from "@/hooks/use-location-search";
-
-interface JobsSearchParams extends Record<string, string> {
-  search: string;
-  coordinates: string;
-}
+import { useLocationSearch } from "@/hooks";
 
 export function HeroSearchForm() {
-  const { setParams } = useQueryParams<JobsSearchParams>();
-  const { control: locationControl } = useForm<LocationFieldValues>({
-    defaultValues: { location: "" },
-  });
-  const locationSearch = useLocationSearch(locationControl);
+  const router = useRouter();
+  const locationSearch = useLocationSearch();
 
+  // Not useQueryParams: it only replace()s params on the current route, but this
+  // form navigates from "/" to "/jobs" and needs coordinates to keep a literal comma.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const data = new FormData(event.currentTarget);
     const keywords = String(data.get("keywords") ?? "").trim();
     const location = locationSearch.value;
-    const coordinates = location
-      ? `${location.latitude},${location.longitude}`
-      : "";
 
-    setParams({ search: keywords, coordinates }, { path: "/jobs", push: true });
+    const params = new URLSearchParams();
+    if (keywords) params.set("search", keywords);
+
+    let query = params.toString();
+    if (location) {
+      query += `${query ? "&" : ""}coordinates=${location.latitude},${location.longitude}`;
+    }
+
+    router.push(`/jobs${query ? `?${query}` : ""}` as Route);
   };
 
   return (
@@ -48,21 +47,12 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <Controller
+      <Select
         name="location"
-        control={locationControl}
-        render={({ field }) => (
-          <Select
-            name="location"
-            aria-label="City or ZIP code"
-            placeholder="City or ZIP code"
-            {...locationSearch}
-            onValueChange={(option) =>
-              locationSearch.onValueChange(field, option)
-            }
-            comboInputProps={{ className: "flex-1" }}
-          />
-        )}
+        aria-label="City or ZIP code"
+        placeholder="City or ZIP code"
+        {...locationSearch}
+        comboInputProps={{ className: "flex-1" }}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs

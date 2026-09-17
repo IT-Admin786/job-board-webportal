@@ -42,13 +42,6 @@ export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS>
   error?: string;
 }
 
-export interface LocationSuggestion {
-  placeId: string;
-  displayName: string;
-  latitude: number;
-  longitude: number;
-}
-
 export interface LocationSelectOption extends SelectOption {
   latitude: number;
   longitude: number;

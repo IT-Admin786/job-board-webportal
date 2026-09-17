@@ -4,7 +4,7 @@ import {
   LOCATION_SEARCH_MIN_QUERY_LENGTH,
   LOCATION_SEARCH_RESULT_LIMIT,
 } from "@/lib/constants";
-import type { LocationSuggestion } from "@/lib/types";
+import type { LocationSelectOption } from "@/lib/types";
 import { env } from "@/env";
 
 interface LocationIqSuggestion {
@@ -15,37 +15,33 @@ interface LocationIqSuggestion {
 }
 
 /** Server-only: the access token never reaches the browser. */
-async function searchLocations(query: string): Promise<LocationSuggestion[]> {
-  const params = new URLSearchParams({
-    key: env.LOCATIONIQ_ACCESS_TOKEN,
-    q: query,
-    limit: String(LOCATION_SEARCH_RESULT_LIMIT),
-    format: "json",
-  });
-
-  const response = await fetch(`${env.LOCATIONIQ_AUTOCOMPLETE_URL}?${params}`);
-  if (!response.ok) return [];
-
-  const results: LocationIqSuggestion[] = await response.json();
-
-  return results.map((result) => ({
-    placeId: result.place_id,
-    displayName: result.display_name,
-    latitude: Number(result.lat),
-    longitude: Number(result.lon),
-  }));
-}
-
-/** Adapts searchLocations to the BaseApiQueryParams -> ApiResponse fetchFunction shape useApiSelect expects. */
 export async function searchLocationsApi(
   query: BaseApiQueryParams,
-): Promise<ApiResponse<LocationSuggestion[]>> {
+): Promise<ApiResponse<LocationSelectOption[]>> {
   const search = query.search?.trim() ?? "";
 
   if (search.length < LOCATION_SEARCH_MIN_QUERY_LENGTH) {
     return { success: true, message: "", data: [] };
   }
 
-  const data = await searchLocations(search);
+  const params = new URLSearchParams({
+    key: env.LOCATIONIQ_ACCESS_TOKEN,
+    q: search,
+    limit: String(LOCATION_SEARCH_RESULT_LIMIT),
+    format: "json",
+  });
+
+  const response = await fetch(`${env.LOCATIONIQ_AUTOCOMPLETE_URL}?${params}`);
+  if (!response.ok) return { success: true, message: "", data: [] };
+
+  const results: LocationIqSuggestion[] = await response.json();
+
+  const data = results.map((result) => ({
+    value: result.place_id,
+    label: result.display_name,
+    latitude: Number(result.lat),
+    longitude: Number(result.lon),
+  }));
+
   return { success: true, message: "", data };
 }
