@@ -1,7 +1,16 @@
 import { formatDistanceToNow } from "date-fns";
 
 import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
+import { JobPayCycleEnum } from "@/lib/types";
 import { safeDateParse } from "./common";
+
+const PAY_CYCLE_SUFFIX: Record<JobPayCycleEnum, string> = {
+  [JobPayCycleEnum.HOURLY]: "/hr",
+  [JobPayCycleEnum.DAILY]: "/day",
+  [JobPayCycleEnum.WEEKLY]: "/wk",
+  [JobPayCycleEnum.MONTHLY]: "/mo",
+  [JobPayCycleEnum.YEARLY]: "/yr",
+};
 
 /**
  * Pure presentation helpers. No side effects, no data fetching.
@@ -33,6 +42,11 @@ export function formatMoneyRange(
   if (max != null) return formatMoney(max, isCompact);
 
   return FALLBACK_VALUE;
+}
+
+/** Formats a job's pay cycle as a short suffix, e.g. "/hr" or "/yr". */
+export function formatPayCycleSuffix(cycle: JobPayCycleEnum | null | undefined): string {
+  return cycle ? PAY_CYCLE_SUFFIX[cycle] : "";
 }
 
 /** Formats a posted date as a relative label, e.g. "3 days ago". */

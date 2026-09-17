@@ -5,7 +5,7 @@ export const jobCategoryApiSchema = z.object({
   jobCategoryId: z.string(),
   name: z.string(),
   deactivatedAt: z.string().nullish(),
-  imageURL: z.string().nullish(),
+  imageUrl: z.string().nullish(),
 });
 
 export const jobCategoryApiDataSchema = z.array(jobCategoryApiSchema);
@@ -18,7 +18,7 @@ export const jobCategorySchema = z.object({
   jobCategoryId: z.string(),
   name: z.string(),
   deactivatedAt: z.string().nullish(),
-  imageURL: z.string().nullish(),
+  imageUrl: z.string().nullish(),
 });
 
 export type JobCategory = z.infer<typeof jobCategorySchema>;
