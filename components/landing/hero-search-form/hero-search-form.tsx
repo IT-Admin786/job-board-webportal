@@ -1,45 +1,38 @@
 "use client";
 
 import { Search } from "lucide-react";
-import type { Route } from "next";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Select } from "@/components/common/select";
 import { Button, Input } from "@/components/ui";
 
-import { useLocationSearch } from "@/hooks";
-import type { LocationSuggestion } from "@/lib/types";
+import { useLocationSearch, useQueryParams } from "@/hooks";
+import type { LocationFieldValues } from "@/hooks/use-location-search";
 
-interface LocationFormValues {
-  location: string;
+interface JobsSearchParams extends Record<string, string> {
+  search: string;
+  coordinates: string;
 }
 
 export function HeroSearchForm() {
-  const router = useRouter();
-  const [location, setLocation] = useState<LocationSuggestion | null>(null);
-  const locationSearch = useLocationSearch({ onLocationSelect: setLocation });
-  const { control: locationControl } = useForm<LocationFormValues>({
+  const { setParams } = useQueryParams<JobsSearchParams>();
+  const { control: locationControl } = useForm<LocationFieldValues>({
     defaultValues: { location: "" },
   });
+  const locationSearch = useLocationSearch(locationControl);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const data = new FormData(event.currentTarget);
     const keywords = String(data.get("keywords") ?? "").trim();
+    const location = locationSearch.value;
+    const coordinates = location
+      ? `${location.latitude},${location.longitude}`
+      : "";
 
-    const params = new URLSearchParams();
-    if (keywords) params.set("search", keywords);
-
-    let query = params.toString();
-    if (location) {
-      query += `${query ? "&" : ""}coordinates=${location.latitude},${location.longitude}`;
-    }
-
-    router.push(`/jobs${query ? `?${query}` : ""}` as Route);
+    setParams({ search: keywords, coordinates }, { path: "/jobs", push: true });
   };
 
   return (
@@ -67,10 +60,7 @@ export function HeroSearchForm() {
             onValueChange={(option) =>
               locationSearch.onValueChange(field, option)
             }
-            comboInputProps={{
-              ...locationSearch.comboInputProps,
-              className: "flex-1",
-            }}
+            comboInputProps={{ className: "flex-1" }}
           />
         )}
       />

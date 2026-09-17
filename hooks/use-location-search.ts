@@ -1,68 +1,77 @@
 "use client";
 
-import { useCallback } from "react";
-import type { ChangeEvent } from "react";
-import type { ControllerRenderProps } from "react-hook-form";
+import type { Control, ControllerRenderProps } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 
-import { searchLocationsApi } from "@/lib/api";
-import type { LocationSuggestion, SelectOption } from "@/lib/types";
 import { useApiSelect } from "@/hooks/use-api-select";
+import { searchLocationsApi } from "@/lib/api";
+import type { LocationSelectOption, LocationSuggestion } from "@/lib/types";
 
-interface UseLocationSearchOptions {
-  onLocationSelect?: (_location: LocationSuggestion) => void;
+export interface LocationFieldValues {
+  location: string;
 }
 
-/** Only `onChange` is actually used, so any Controller's field (whatever its form values type) satisfies this. */
-interface MinimalControllerField {
-  onChange: (value: unknown) => void;
+function toSelectOption(suggestion: LocationSuggestion): LocationSelectOption {
+  return {
+    value: suggestion.placeId,
+    label: suggestion.displayName,
+    latitude: suggestion.latitude,
+    longitude: suggestion.longitude,
+  };
 }
 
-function toSelectOption(suggestion: LocationSuggestion): SelectOption {
-  return { value: suggestion.placeId, label: suggestion.displayName };
-}
+/** Drives a Select (inside a Controller) with LocationIQ results via useApiSelect; the returned `value` already carries the selected location's lat/lng. */
+export function useLocationSearch(control: Control<LocationFieldValues>) {
+  // Reactive, not a constant: useApiSelect's `value` stays in sync with the Controller's
+  // field only if `selectedItemValue` tracks what's actually selected on every render.
+  const selectedValue = useWatch({ control, name: "location" });
 
-/** Drives a Select (inside a Controller) with LocationIQ results via useApiSelect. */
-export function useLocationSearch({
-  onLocationSelect,
-}: UseLocationSearchOptions = {}) {
   const {
     selectOptions,
     selectedOption,
-    data,
     isLoading,
     setSearch,
     onValueChange: applyFieldValue,
   } = useApiSelect<LocationSuggestion, string | undefined>({
     queryKey: ["location-search"],
     fetchFunction: searchLocationsApi,
-    selectedItemValue: undefined,
+    selectedItemValue: selectedValue || undefined,
     objectToSelectOption: toSelectOption,
   });
 
-  const onValueChange = useCallback(
-    (field: MinimalControllerField, option: SelectOption | null) => {
-      // useApiSelect types `field` against ItemType (LocationSuggestion) instead of the
-      // caller's actual form values, which doesn't hold up generically; cast at this boundary.
-      applyFieldValue(
-        field as ControllerRenderProps<LocationSuggestion>,
-        option,
-      );
-      const suggestion = data?.find((item) => item.placeId === option?.value);
-      if (suggestion) onLocationSelect?.(suggestion);
-    },
-    [applyFieldValue, data, onLocationSelect],
-  );
+  // useApiSelect declares selectOptions/selectedOption as plain SelectOption, but they're
+  // actually built from toSelectOption above, so the extra lat/lng fields are always present.
+  const items = selectOptions as LocationSelectOption[];
+  const value = selectedOption as LocationSelectOption | null;
+
+  const onValueChange = (
+    field: ControllerRenderProps<LocationFieldValues, "location">,
+    option: LocationSelectOption | null,
+  ) => {
+    // useApiSelect types `field` against ItemType (LocationSuggestion) instead of the
+    // caller's actual form values, which doesn't hold up generically; cast at this boundary.
+    applyFieldValue(
+      field as unknown as ControllerRenderProps<LocationSuggestion>,
+      option,
+    );
+  };
+
+  const onInputValueChange = (
+    inputValue: string,
+    eventDetails: { reason: string },
+  ) => {
+    if (eventDetails.reason === "input-change") {
+      setSearch(inputValue);
+    }
+  };
 
   return {
-    items: selectOptions,
-    value: selectedOption,
+    items,
+    value,
     onValueChange,
+    onInputValueChange,
     filter: null,
     // Not passed as `isLoading`: that prop disables the field in Select, blocking typing mid-search.
     emptyText: isLoading ? "Searching…" : "No locations found",
-    comboInputProps: {
-      onChange: (event: ChangeEvent<HTMLInputElement>) =>
-        setSearch(event.target.value),
-    },
   };
 }

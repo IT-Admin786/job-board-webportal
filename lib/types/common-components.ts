@@ -50,7 +50,8 @@ export interface LocationSuggestion {
 }
 
 export interface LocationSelectOption extends SelectOption {
-  suggestion: LocationSuggestion;
+  latitude: number;
+  longitude: number;
 }
 
 export interface ComboboxInputProps extends Combobox.Input.Props {

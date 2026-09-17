@@ -10,16 +10,9 @@ import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
 
 import { useLocationSearch } from "@/hooks";
-import type {
-  JobSearchValues,
-  LocationSuggestion,
-  SelectOption,
-} from "@/lib/types";
+import type { LocationFieldValues } from "@/hooks/use-location-search";
+import type { JobSearchValues, SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-interface LocationFormValues {
-  location: string;
-}
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
@@ -46,14 +39,10 @@ export function JobSearchBar({
   const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
     () => categoryOptions.find((option) => option.value === values?.category) ?? null,
   );
-  const [selectedLocation, setSelectedLocation] =
-    useState<LocationSuggestion | null>(null);
-  const locationSearch = useLocationSearch({
-    onLocationSelect: setSelectedLocation,
-  });
-  const { control: locationControl } = useForm<LocationFormValues>({
+  const { control: locationControl } = useForm<LocationFieldValues>({
     defaultValues: { location: "" },
   });
+  const locationSearch = useLocationSearch(locationControl);
 
   useEffect(() => {
     setSelectedCategory(
@@ -67,7 +56,7 @@ export function JobSearchBar({
     onSubmit?.({
       keywords: String(data.get("keywords") ?? ""),
       category: String(data.get("category") ?? ""),
-      location: selectedLocation?.displayName ?? "",
+      location: locationSearch.value?.label ?? "",
       radius: String(data.get("radius") ?? ""),
     });
   };
@@ -112,10 +101,7 @@ export function JobSearchBar({
             onValueChange={(option) =>
               locationSearch.onValueChange(field, option)
             }
-            comboInputProps={{
-              ...locationSearch.comboInputProps,
-              className: "min-w-0",
-            }}
+            comboInputProps={{ className: "min-w-0" }}
           />
         )}
       />
