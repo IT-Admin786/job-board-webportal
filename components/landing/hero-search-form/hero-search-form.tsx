@@ -1,37 +1,33 @@
 "use client";
 
 import { Search } from "lucide-react";
-import type { Route } from "next";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 
 import { Select } from "@/components/common/select";
 import { Button, Input } from "@/components/ui";
 
-import { useLocationSearch } from "@/hooks";
+import { useLocationSearch, useQueryParams } from "@/hooks";
+
+interface JobsSearchParams extends Record<string, string> {
+  search: string;
+  coordinates: string;
+}
 
 export function HeroSearchForm() {
-  const router = useRouter();
+  const { setParams } = useQueryParams<JobsSearchParams>();
   const locationSearch = useLocationSearch();
 
-  // Not useQueryParams: it only replace()s params on the current route, but this
-  // form navigates from "/" to "/jobs" and needs coordinates to keep a literal comma.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const data = new FormData(event.currentTarget);
     const keywords = String(data.get("keywords") ?? "").trim();
     const location = locationSearch.value;
+    const coordinates = location
+      ? `${location.latitude},${location.longitude}`
+      : "";
 
-    const params = new URLSearchParams();
-    if (keywords) params.set("search", keywords);
-
-    let query = params.toString();
-    if (location) {
-      query += `${query ? "&" : ""}coordinates=${location.latitude},${location.longitude}`;
-    }
-
-    router.push(`/jobs${query ? `?${query}` : ""}` as Route);
+    setParams({ search: keywords, coordinates }, "/jobs");
   };
 
   return (
@@ -52,7 +48,10 @@ export function HeroSearchForm() {
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
         {...locationSearch}
-        comboInputProps={{ className: "flex-1" }}
+        comboInputProps={{
+          ...locationSearch.comboInputProps,
+          className: "flex-1",
+        }}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs

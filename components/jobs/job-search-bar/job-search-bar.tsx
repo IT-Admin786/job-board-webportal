@@ -89,7 +89,10 @@ export function JobSearchBar({
         aria-label="Location"
         placeholder="City, state, or remote"
         {...locationSearch}
-        comboInputProps={{ className: "min-w-0" }}
+        comboInputProps={{
+          ...locationSearch.comboInputProps,
+          className: "min-w-0",
+        }}
       />
       <SelectWithLabel
         aria-label="Search radius"

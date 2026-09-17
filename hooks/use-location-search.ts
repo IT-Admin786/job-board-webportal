@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChangeEvent } from "react";
 import { useState } from "react";
 
 import { useApiSelect } from "@/hooks/use-api-select";
@@ -19,8 +20,8 @@ export function useLocationSearch() {
     fetchFunction: searchLocationsApi,
     selectedItemValue: undefined,
     objectToSelectOption: (result) => ({
-      value: result.placeId,
-      label: result.displayName,
+      value: result.placeId??"",
+      label: result.displayName??"",
       latitude: Number(result.latitude),
       longitude: Number(result.longitude),
     }),
@@ -32,7 +33,9 @@ export function useLocationSearch() {
     onValueChange: setValue,
     filter: null,
     emptyText: isLoading ? "Searching…" : "No locations found",
-    onInputValueChange: (text: string, { reason }: { reason: string }) =>
-      reason === "input-change" && setSearch(text),
+ comboInputProps: {
+      onChange: (event: ChangeEvent<HTMLInputElement>) =>
+        setSearch(event.target.value),
+    },
   };
 }
