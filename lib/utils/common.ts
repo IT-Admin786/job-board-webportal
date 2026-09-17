@@ -4,6 +4,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
 import { DateFormat, DEFAULT_API_ERROR_MESSAGE, FALLBACK_VALUE } from "@/lib/constants";
+import type { PluralizeOptions } from "@/lib/types";
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
@@ -101,6 +102,26 @@ export function safeDateFormat(
 
   return format(parsedDate, dateFormat);
 }
+
+/**
+ * Pick the singular or plural form of a noun based on `length`, optionally
+ * prefixed with the count.
+ *
+ * @example pluralize({ length: 1, singular: "Job", plural: "Jobs" }) // "Job"
+ * @example pluralize({ length: 3, singular: "Applicant", plural: "Applicants", showCount: true }) // "3 Applicants"
+ * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", showCount: true }) // "0 Open Roles"
+ */
+export const pluralize = (options: PluralizeOptions): string => {
+  let pluralizedWord = options.showCount ? options.length.toString() + " " : "";
+
+  if (options.length > 1) {
+    pluralizedWord += options.plural;
+  } else {
+    pluralizedWord += options.singular;
+  }
+
+  return pluralizedWord;
+};
 
 export function safeDateParse(
   dateString: string | null | undefined,

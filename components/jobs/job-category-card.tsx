@@ -18,9 +18,9 @@ export async function JobCategoryCard({ category }: JobCategoryCardProps) {
             className="flex flex-col gap-2 items-center text-card-foreground"
         >
             <div className="w-full  flex flex-col gap-1 items-center text-center">
-                {category.imageURL ? (
+                {category.imageUrl ? (
                     <Image
-                        src={category.imageURL}
+                        src={category.imageUrl}
                         alt={category.name}
                         width={192}
                         height={192}

@@ -7,3 +7,10 @@ export type PathLabelKey = keyof typeof PATH_LABELS;
 export type PathTree = Partial<{
   [x in PathLabelKey]: Route | PathTree;
 }>;
+
+export interface PluralizeOptions {
+  length: number;
+  singular: string;
+  plural: string;
+  showCount?: boolean;
+}
