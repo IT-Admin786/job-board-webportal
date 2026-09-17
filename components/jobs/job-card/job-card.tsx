@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkIcon, ClockIcon, ExternalLinkIcon } from "lucide-react";
+import { ClockIcon, ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";
@@ -55,7 +55,7 @@ export function JobCard({
         </div>
 
         <ul className="flex shrink-0 items-center gap-1">
-          <li>
+          {/* <li>
             <Button
               onClick={() => onToggleSave?.(job.jobId)}
               variant="ghost"
@@ -64,7 +64,7 @@ export function JobCard({
             >
               <BookmarkIcon />
             </Button>
-          </li>
+          </li> */}
           <li>
             <Button
               onClick={() => onOpenExternal?.(job.jobId)}

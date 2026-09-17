@@ -1,12 +1,14 @@
 "use client";
 
-import { MapPin, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 
+import { Select } from "@/components/common/select";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
 
+import { useLocationSearch } from "@/hooks";
 import type { JobSearchValues, SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +37,7 @@ export function JobSearchBar({
   const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
     () => categoryOptions.find((option) => option.value === values?.category) ?? null,
   );
+  const locationSearch = useLocationSearch();
 
   useEffect(() => {
     setSelectedCategory(
@@ -48,7 +51,7 @@ export function JobSearchBar({
     onSubmit?.({
       keywords: String(data.get("keywords") ?? ""),
       category: String(data.get("category") ?? ""),
-      location: String(data.get("location") ?? ""),
+      location: locationSearch.value?.label ?? "",
       radius: String(data.get("radius") ?? ""),
     });
   };
@@ -81,13 +84,12 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <Input
-        className="min-w-0 "
+      <Select
         name="location"
         aria-label="Location"
         placeholder="City, state, or remote"
-        defaultValue={values?.location}
-        leadingIcon={<MapPin size={18} />}
+        {...locationSearch}
+        comboInputProps={{ className: "min-w-0" }}
       />
       <SelectWithLabel
         aria-label="Search radius"

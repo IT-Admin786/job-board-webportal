@@ -1,17 +1,33 @@
 "use client";
 
-import { MapPin, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 
+import { Select } from "@/components/common/select";
 import { Button, Input } from "@/components/ui";
 
+import { useLocationSearch, useQueryParams } from "@/hooks";
+
+interface JobsSearchParams extends Record<string, string> {
+  search: string;
+  coordinates: string;
+}
+
 export function HeroSearchForm() {
-  const router = useRouter();
+  const { setParams } = useQueryParams<JobsSearchParams>();
+  const locationSearch = useLocationSearch();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    router.push("/jobs");
+
+    const data = new FormData(event.currentTarget);
+    const keywords = String(data.get("keywords") ?? "").trim();
+    const location = locationSearch.value;
+    const coordinates = location
+      ? `${location.latitude},${location.longitude}`
+      : "";
+
+    setParams({ search: keywords, coordinates }, "/jobs");
   };
 
   return (
@@ -27,12 +43,12 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <Input
-        className="flex-1"
+      <Select
         name="location"
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
-        leadingIcon={<MapPin size={16} />}
+        {...locationSearch}
+        comboInputProps={{ className: "flex-1" }}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
         Search Jobs
