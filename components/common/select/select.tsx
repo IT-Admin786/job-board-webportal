@@ -19,14 +19,9 @@ import {
 } from "@/components/ui/combobox";
 import { InputGroup } from "@/components/ui/input-group";
 
+import { SIZE_HEIGHT_CLASS } from "@/lib/constants";
 import { SelectOption, SelectProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const SIZE_HEIGHT_CLASS = {
-  sm: "min-h-control-sm",
-  md: "min-h-control-md",
-  lg: "min-h-control-lg",
-} as const;
 
 const SIDE_OFFSET_BY_SIZE = {
   sm: 2,

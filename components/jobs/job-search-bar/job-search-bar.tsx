@@ -1,10 +1,10 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { LocateFixed, MapPin, Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 
-import { Select } from "@/components/common/select";
+import { SearchCombobox } from "@/components/common/search-combobox";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, Input } from "@/components/ui";
 
@@ -37,7 +37,7 @@ export function JobSearchBar({
   const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
     () => categoryOptions.find((option) => option.value === values?.category) ?? null,
   );
-  const locationSearch = useLocationSearch();
+  const { useCurrentLocation, isLocating, ...locationSearch } = useLocationSearch();
 
   useEffect(() => {
     setSelectedCategory(
@@ -84,10 +84,17 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <Select
+      <SearchCombobox
         name="location"
         aria-label="Location"
         placeholder="City, state, or remote"
+        leadingIcon={<MapPin size={16} />}
+        trailingAction={{
+          icon: <LocateFixed size={16} />,
+          label: "Use current location",
+          onClick: useCurrentLocation,
+          isLoading: isLocating,
+        }}
         {...locationSearch}
         comboInputProps={{ className: "min-w-0" }}
       />

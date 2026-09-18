@@ -28,3 +28,9 @@ export const FIELD_VARIANTS = cva(
 );
 
 export type FieldLegendVariantsProps = VariantProps<typeof FIELD_LEGEND_VARIANTS>;
+
+export const SIZE_HEIGHT_CLASS = {
+    sm: "min-h-control-sm",
+    md: "min-h-control-md",
+    lg: "min-h-control-lg",
+} as const;

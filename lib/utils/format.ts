@@ -1,7 +1,12 @@
 import { formatDistanceToNow } from "date-fns";
 
 import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
-import { JobPayCycleEnum } from "@/lib/types";
+import {
+  type BadgeTone,
+  JobContractTypeEnum,
+  JobLocationTypeEnum,
+  JobPayCycleEnum,
+} from "@/lib/types";
 import { safeDateParse } from "./common";
 
 const PAY_CYCLE_SUFFIX: Record<JobPayCycleEnum, string> = {
@@ -10,6 +15,21 @@ const PAY_CYCLE_SUFFIX: Record<JobPayCycleEnum, string> = {
   [JobPayCycleEnum.WEEKLY]: "/wk",
   [JobPayCycleEnum.MONTHLY]: "/mo",
   [JobPayCycleEnum.YEARLY]: "/yr",
+  [JobPayCycleEnum.ANNUALLY]: "/yr",
+};
+
+const CONTRACT_TYPE_TONE: Record<JobContractTypeEnum, BadgeTone> = {
+  [JobContractTypeEnum.FULL_TIME]: "info",
+  [JobContractTypeEnum.PART_TIME]: "neutral",
+  [JobContractTypeEnum.CONTRACT]: "warning",
+  [JobContractTypeEnum.TEMPORARY]: "warning",
+  [JobContractTypeEnum.INTERNSHIP]: "accent",
+};
+
+const LOCATION_TYPE_TONE: Record<JobLocationTypeEnum, BadgeTone> = {
+  [JobLocationTypeEnum.REMOTE]: "success",
+  [JobLocationTypeEnum.ON_SITE]: "neutral",
+  [JobLocationTypeEnum.HYBRID]: "accent",
 };
 
 /**
@@ -47,6 +67,20 @@ export function formatMoneyRange(
 /** Formats a job's pay cycle as a short suffix, e.g. "/hr" or "/yr". */
 export function formatPayCycleSuffix(cycle: JobPayCycleEnum | null | undefined): string {
   return cycle ? PAY_CYCLE_SUFFIX[cycle] : "";
+}
+
+/** Maps a job's contract type to a Badge tone for consistent color-coding. */
+export function getContractTypeTone(
+  contractType: JobContractTypeEnum | null | undefined,
+): BadgeTone {
+  return contractType ? CONTRACT_TYPE_TONE[contractType] : "neutral";
+}
+
+/** Maps a job's location type to a Badge tone for consistent color-coding. */
+export function getLocationTypeTone(
+  locationType: JobLocationTypeEnum | null | undefined,
+): BadgeTone {
+  return locationType ? LOCATION_TYPE_TONE[locationType] : "neutral";
 }
 
 /** Formats a posted date as a relative label, e.g. "3 days ago". */

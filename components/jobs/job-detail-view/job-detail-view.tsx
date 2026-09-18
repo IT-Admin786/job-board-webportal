@@ -2,16 +2,20 @@ import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
-import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import { DateFormat, } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
 import {
+  capitalize,
+  cn,
   formatMoneyRange,
   formatPayCycleSuffix,
   formatPostedLabel,
+  getContractTypeTone,
   getJobApplyLink,
+  getJobDetailLink,
+  getLocationTypeTone,
   pluralize,
   removeDelimiters,
   safeDateFormat,
@@ -170,14 +174,52 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               className="flex flex-col gap-3"
             >
               <h2 className="text-heading-sm font-semibold text-foreground">
-                Similar Jobs
+                Similar Jobs Nearby
               </h2>
-              <ul className="flex flex-col gap-3" role="list">
-                {job.similarJobs.map((similar) => (
-                  <li key={similar.jobId}>
-                    <JobCard job={similar} />
-                  </li>
-                ))}
+              <ul
+                className={cn(
+                  "flex gap-3",
+                  job.similarJobs.length > 3 && "overflow-x-auto pb-2",
+                )}
+                role="list"
+              >
+                {job.similarJobs.map((similar) => {
+                  const similarSalaryLabel = similar.doNotDisclosePay
+                    ? null
+                    : formatMoneyRange(similar.minPay, similar.maxPay, true);
+
+                  return (
+                    <li key={similar.jobId} className="w-64 shrink-0">
+                      <Link href={getJobDetailLink(similar.slug)} className="block h-full">
+                        <Card interactive className="h-full">
+                          <div className="flex items-center justify-between gap-2">
+                            <Avatar name={similar.title} size={32} />
+                            {similarSalaryLabel ? (
+                              <span className="whitespace-nowrap text-body-sm font-semibold text-foreground">
+                                {similarSalaryLabel}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-2 truncate text-body-md font-semibold text-foreground">
+                            {similar.title}
+                          </p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            {similar.contractType ? (
+                              <Badge tone={getContractTypeTone(similar.contractType)}>
+                                {capitalize(removeDelimiters(similar.contractType))}
+                              </Badge>
+                            ) : null}
+                            {similar.locationType ? (
+                              <Badge tone={getLocationTypeTone(similar.locationType)}>
+                                {capitalize(removeDelimiters(similar.locationType))}
+                              </Badge>
+                            ) : null}
+                          </div>
+                        </Card>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}

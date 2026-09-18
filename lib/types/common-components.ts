@@ -66,6 +66,20 @@ export interface SelectProps<SOpt extends SelectOption>
   addNewLabel?: string;
 }
 
+export interface SearchComboboxTrailingAction {
+  icon: ReactNode;
+  label: string;
+  onClick: () => void;
+  isLoading?: boolean;
+}
+
+export interface SearchComboboxProps<SOpt extends SelectOption>
+  extends SelectProps<SOpt> {
+  leadingIcon?: ReactNode;
+  /** Extra action button rendered at the end of the field (e.g. "use current location"). */
+  trailingAction?: SearchComboboxTrailingAction;
+}
+
 export interface SelectWithLabelProps
   extends VariantProps<typeof FIELD_VARIANTS> {
   /** Visible label text. Omit for a hideLabel-style, unlabeled combobox. */

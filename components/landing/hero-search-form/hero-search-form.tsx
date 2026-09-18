@@ -1,9 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { LocateFixed, MapPin, Search } from "lucide-react";
 import type { FormEvent } from "react";
 
-import { Select } from "@/components/common/select";
+import { SearchCombobox } from "@/components/common/search-combobox";
 import { Button, Input } from "@/components/ui";
 
 import { useLocationSearch, useQueryParams } from "@/hooks";
@@ -15,7 +15,7 @@ interface JobsSearchParams extends Record<string, string> {
 
 export function HeroSearchForm() {
   const { setParams } = useQueryParams<JobsSearchParams>();
-  const locationSearch = useLocationSearch();
+  const { useCurrentLocation, isLocating, ...locationSearch } = useLocationSearch();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -43,10 +43,17 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <Select
+      <SearchCombobox
         name="location"
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
+        leadingIcon={<MapPin size={16} />}
+        trailingAction={{
+          icon: <LocateFixed size={16} />,
+          label: "Use current location",
+          onClick: useCurrentLocation,
+          isLoading: isLocating,
+        }}
         {...locationSearch}
         comboInputProps={{ className: "flex-1" }}
       />

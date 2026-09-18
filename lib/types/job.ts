@@ -22,6 +22,7 @@ export enum JobPayCycleEnum {
   WEEKLY = "weekly",
   MONTHLY = "monthly",
   YEARLY = "yearly",
+  ANNUALLY = "annually",
 }
 
 export interface SalaryRange {
