@@ -4,13 +4,11 @@ import serverApi from "@/lib/api/common/server-request";
 import {
   LOCATION_SEARCH_MIN_QUERY_LENGTH,
   LOCATION_SEARCH_RESULT_LIMIT,
-  REVERSE_GEOCODE_API_URL,
-  REVERSE_GEOCODE_USER_AGENT,
 } from "@/lib/constants";
 import {
   ApiLocationAutocomplete,
   locationAutocompleteApiDataSchema,
-  reverseGeocodeApiSchema,
+  locationAutocompleteApiSchema,
 } from "@/lib/schemas/home";
 import { handleApiError } from "@/lib/utils";
 
@@ -45,25 +43,16 @@ export async function reverseGeocodeApi(
   longitude: number,
 ): Promise<ApiResponse<ApiLocationAutocomplete>> {
   try {
-    const url = new URL(REVERSE_GEOCODE_API_URL);
-    url.searchParams.set("format", "jsonv2");
-    url.searchParams.set("lat", String(latitude));
-    url.searchParams.set("lon", String(longitude));
-
-    const response = await fetch(url, {
-      headers: { "User-Agent": REVERSE_GEOCODE_USER_AGENT },
+    const response = await serverApi({
+      path: "/global/location/reverse",
+      query: { latitude: String(latitude), longitude: String(longitude) },
     });
-    const parsed = reverseGeocodeApiSchema.parse(await response.json());
 
     return {
-      success: true,
-      message: "",
-      data: {
-        placeId: parsed.place_id !== undefined ? String(parsed.place_id) : undefined,
-        displayName: parsed.display_name,
-        latitude: String(latitude),
-        longitude: String(longitude),
-      },
+      ...response,
+      data: response?.data
+        ? locationAutocompleteApiSchema.parse(response.data)
+        : undefined,
     };
   } catch (e) {
     return handleApiError(e);

@@ -195,12 +195,12 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                           <div className="flex items-center justify-between gap-2">
                             <Avatar name={similar.title} size={32} />
                             {similarSalaryLabel ? (
-                              <span className="whitespace-nowrap text-body-sm font-semibold text-foreground">
+                              <span className="whitespace-nowrap text-body-sm font-semibold text-success-600">
                                 {similarSalaryLabel}
                               </span>
                             ) : null}
                           </div>
-                          <p className="mt-2 truncate text-body-md font-semibold text-foreground">
+                          <p className="mt-2 text-body-md whitespace-normal font-semibold text-foreground">
                             {similar.title}
                           </p>
                           <div className="mt-2 flex flex-wrap items-center gap-2">
