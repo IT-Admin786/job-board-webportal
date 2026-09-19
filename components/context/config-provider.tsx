@@ -1,22 +1,26 @@
 "use client";
 
-import { createContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
+import { useStore } from "zustand";
 
 import { configInitialState } from "@/lib/constants";
-import { configSchema } from "@/lib/schemas";
+import { Config, configSchema } from "@/lib/schemas";
 import { ApiConfig } from "@/lib/schemas/system-config";
 import { AppInitState } from "@/lib/types/slice";
 import { debugLog } from "@/lib/utils";
 import { AppStore, createAppStore } from "@/stores/use-app-store";
 
-type ConfigProviderProps = {
+type AppStoreProviderProps = {
   children: React.ReactNode;
   response: ApiPaginationResponse<ApiConfig[]>;
 };
 
-export const SystemConfigContext = createContext<AppStore | null>(null);
+export const AppStoreContext = createContext<AppStore | null>(null);
 
-export function ConfigProvider({ response, children }: ConfigProviderProps) {
+export function AppStoreProvider({
+  response,
+  children,
+}: AppStoreProviderProps) {
   const [appStore] = useState<AppStore>(() => {
     let config: AppInitState = configInitialState;
 
@@ -60,8 +64,41 @@ export function ConfigProvider({ response, children }: ConfigProviderProps) {
   });
 
   return (
-    <SystemConfigContext.Provider value={appStore}>
+    <AppStoreContext.Provider value={appStore}>
       {children}
-    </SystemConfigContext.Provider>
+    </AppStoreContext.Provider>
   );
+}
+
+type UseSystemConfigKeyProp = {
+  key: keyof Config;
+};
+
+type UseSystemConfigUndefinedProps = {
+  key: undefined;
+};
+
+type UseSystemConfigProps = {
+  key?: keyof Config;
+};
+
+export function useSystemConfig(
+  options: UseSystemConfigKeyProp,
+): Config[keyof Config];
+export function useSystemConfig(options: UseSystemConfigUndefinedProps): Config;
+export function useSystemConfig(options?: UseSystemConfigProps) {
+  const appStore = useContext(AppStoreContext);
+
+  if (!appStore) throw new Error("AppStoreContext not found");
+
+  const { key } = options ?? {};
+
+  const storeState = useStore(appStore, (state) => {
+    if (key) {
+      return state[key];
+    }
+    return configSchema.parse(state);
+  });
+
+  return storeState;
 }
