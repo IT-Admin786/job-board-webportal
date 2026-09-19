@@ -84,12 +84,16 @@ async function PopularCategoriesSection() {
   );
 }
 
+export default function Page() {
+  return <HomeScreen />;
+}
+
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs and
  * popular categories are each fetched from the public API inside their own
  * Suspense boundary below, so the rest of the page doesn't wait on them.
  */
-export default function HomeScreen() {
+function HomeScreen() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Card
