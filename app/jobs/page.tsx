@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { CommonSelect } from "@/components/common";
 import {
@@ -84,12 +84,20 @@ const PAGES: Array<number | "ellipsis"> = [1, 2, 3, "ellipsis", 12];
 const CURRENT_PAGE = 1;
 const TOTAL_PAGES = 12;
 
+export default function JobSearchPage() {
+  return (
+    <Suspense fallback={"Loading..."}>
+      <JobSearch />
+    </Suspense>
+  );
+}
+
 /**
  * Candidate — Search Results. Local UI state only (selection); search,
  * filtering, sorting, and pagination surface via callback props on the
  * child components and are wired up once real data fetching lands.
  */
-export default function JobSearchPage() {
+function JobSearch() {
   const searchParams = useSearchParams();
   const category = searchParams.get("category") ?? undefined;
 

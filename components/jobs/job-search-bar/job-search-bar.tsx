@@ -1,16 +1,16 @@
 "use client";
 
-import { Search } from "lucide-react";
 import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
+import { SearchInput } from "@/components/common/search-input";
 import { Select } from "@/components/common/select";
 import { SelectWithLabel } from "@/components/common/select-with-label";
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/components/ui";
 
-import { useLocationSearch } from "@/hooks";
 import type { JobSearchValues, SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useLocationSearch } from "@/hooks";
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
@@ -35,15 +35,11 @@ export function JobSearchBar({
   className,
 }: JobSearchBarProps) {
   const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
-    () => categoryOptions.find((option) => option.value === values?.category) ?? null,
+    () =>
+      categoryOptions.find((option) => option.value === values?.category) ??
+      null,
   );
   const locationSearch = useLocationSearch();
-
-  useEffect(() => {
-    setSelectedCategory(
-      categoryOptions.find((option) => option.value === values?.category) ?? null,
-    );
-  }, [categoryOptions, values?.category]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,13 +62,12 @@ export function JobSearchBar({
       role="search"
       aria-label="Job search"
     >
-      <Input
+      <SearchInput
         className="lg:col-span-2"
         name="keywords"
         aria-label="Job title, keywords, or company"
         placeholder="Job title, keywords, or company"
         defaultValue={values?.keywords}
-        leadingIcon={<Search size={18} />}
       />
       <SelectWithLabel
         aria-label="Category"

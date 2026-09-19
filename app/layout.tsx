@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
-import { AppQueryProvider } from "@/components/context";
 import { SiteFooter, SiteHeader } from "@/components/layout";
 
 import "./globals.css";
 import "@/styles/global.scss";
+
+import { AppProvider } from "@/components/context/app-provider";
 
 const interSans = Inter({
   variable: "--font-inter-sans",
@@ -25,11 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <AppQueryProvider>
+        <AppProvider>
           <SiteHeader />
           {children}
           <SiteFooter />
-        </AppQueryProvider>
+        </AppProvider>
       </body>
     </html>
   );
