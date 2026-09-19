@@ -6,6 +6,8 @@ import { SiteFooter, SiteHeader } from "@/components/layout";
 import "./globals.css";
 import "@/styles/global.scss";
 
+import { AppProvider } from "@/components/context/app-provider";
+
 const interSans = Inter({
   variable: "--font-inter-sans",
   subsets: ["latin"],
@@ -24,9 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <AppProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </AppProvider>
       </body>
     </html>
   );

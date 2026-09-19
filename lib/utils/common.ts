@@ -1,5 +1,10 @@
 import { clsx, type ClassValue } from "clsx";
+import { format, isValid, parse } from "date-fns";
 import { extendTailwindMerge } from "tailwind-merge";
+import { ZodError } from "zod";
+
+import { DateFormat, DEFAULT_API_ERROR_MESSAGE, FALLBACK_VALUE } from "@/lib/constants";
+import type { PluralizeOptions } from "@/lib/types";
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
@@ -25,4 +30,112 @@ export const customTwMerge = extendTailwindMerge({
 
 export function cn(...inputs: ClassValue[]) {
   return customTwMerge(clsx(inputs));
+}
+
+export function capitalize(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+export function removeDelimiters(
+  value?: string,
+  delimiter = "_",
+  replaceWith = " ",
+  fallback = FALLBACK_VALUE,
+): string {
+  return value ? value.replaceAll(delimiter, replaceWith) : fallback;
+}
+
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function isDev() {
+  return process.env.NODE_ENV === "development";
+}
+
+export const debugLog = {
+  info: (...args: unknown[]) => isDev() && console.log(...args),
+  warn: (...args: unknown[]) => isDev() && console.warn(...args),
+  error: (...args: unknown[]) => isDev() && console.error(...args),
+};
+
+export function handleApiError(e: unknown) {
+  let message = DEFAULT_API_ERROR_MESSAGE;
+
+  debugLog.error(e);
+  if (e instanceof ZodError) {
+    message = "Internal Server Error";
+  }
+
+  return {
+    success: false,
+    message: message,
+  };
+}
+
+export function getApiMessage(response: ApiResponse<unknown>): string {
+  if (Array.isArray(response.message)) {
+    return response.message?.[0] || DEFAULT_API_ERROR_MESSAGE;
+  }
+
+  return response.message;
+}
+
+export function safeDateFormat(
+  date: Date | string | number | null | undefined,
+  dateFormat: DateFormat = DateFormat.DATE,
+  fallback: string | null = FALLBACK_VALUE,
+): string | null {
+  if (date === null || date === undefined || date === "") {
+    return fallback;
+  }
+
+  const parsedDate = date instanceof Date ? date : new Date(date);
+
+  if (!isValid(parsedDate)) {
+    return fallback;
+  }
+
+  return format(parsedDate, dateFormat);
+}
+
+/**
+ * Pick the singular or plural form of a noun based on `length`, optionally
+ * prefixed with the count.
+ *
+ * @example pluralize({ length: 1, singular: "Job", plural: "Jobs" }) // "Job"
+ * @example pluralize({ length: 3, singular: "Applicant", plural: "Applicants", showCount: true }) // "3 Applicants"
+ * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", showCount: true }) // "0 Open Roles"
+ */
+export const pluralize = (options: PluralizeOptions): string => {
+  let pluralizedWord = options.showCount ? options.length.toString() + " " : "";
+
+  if (options.length > 1) {
+    pluralizedWord += options.plural;
+  } else {
+    pluralizedWord += options.singular;
+  }
+
+  return pluralizedWord;
+};
+
+export function safeDateParse(
+  dateString: string | null | undefined,
+  dateFormat: DateFormat = DateFormat.DATE,
+): Date | null {
+  if (!dateString) {
+    return null;
+  }
+  try {
+    const parsedDate = parse(dateString, dateFormat, new Date());
+
+    return isValid(parsedDate) ? parsedDate : null;
+  } catch (e) {
+    debugLog.error(e);
+    return null;
+  }
 }

@@ -6,6 +6,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 
+import { useSystemConfig } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
@@ -69,22 +70,25 @@ export function SiteHeader({
   createAccountHref = "/create-account" as Route,
 }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
 
-  const authActions = isAuthenticated ? (
-    accountSlot
-  ) : (
-    <>
-      <Link href={"/"} className={siteHeaderNavLinkClassName({})}>
-        For Employers
-      </Link>
-      <Button variant="tertiary" size="sm" href={signInHref}>
-        Sign In
-      </Button>
-      <Button variant="primary" size="sm" href={createAccountHref}>
-        Create Account
-      </Button>
-    </>
-  );
+  const authActions = isAuthEnabled ? (
+    isAuthenticated ? (
+      accountSlot
+    ) : (
+      <>
+        <Link href={"/"} className={siteHeaderNavLinkClassName({})}>
+          For Employers
+        </Link>
+        <Button variant="tertiary" size="sm" href={signInHref}>
+          Sign In
+        </Button>
+        <Button variant="primary" size="sm" href={createAccountHref}>
+          Create Account
+        </Button>
+      </>
+    )
+  ) : null;
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card">

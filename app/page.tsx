@@ -1,89 +1,99 @@
-"use client";
+import { ArrowRight } from "lucide-react";
+import { Suspense } from "react";
 
-import { ArrowRight, MapPin, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import { JobCard, JobCardListSkeleton } from "@/components/jobs";
+import { JobCategoryCard } from "@/components/jobs/job-category-card";
+import { JobCategoryListSkeleton } from "@/components/jobs/job-category-card-skeleton";
+import { HeroSearchForm, HomeStatsSkeleton } from "@/components/landing";
+import { Button, Card, CardHeader } from "@/components/ui";
 
-import { JobCard } from "@/components/jobs";
-import { Button, Card, CardHeader, Input } from "@/components/ui";
+import {
+  getFeaturedJobs,
+  getGlobalMetrics,
+  getJobsCategories,
+} from "@/lib/api";
+import { PATHS } from "@/lib/constants";
+import type { ApiGlobalMetrics } from "@/lib/schemas/home";
+import type { HomeStat } from "@/lib/types/home";
 
-import type { JobSummary } from "@/lib/types";
-import type { HomeCategory, HomeStat } from "@/lib/types/home";
+const STAT_LABELS: Record<keyof ApiGlobalMetrics, string> = {
+  openRoles: "Open Roles",
+  localEmployers: "Local Employers",
+  candidatesHired: "Candidates Hired",
+};
+
+async function FeaturedJobsSection() {
+  const response = await getFeaturedJobs({ limit: "4" });
+  const jobs = response.data ?? [];
+
+  return (
+    <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
+      {jobs.map((job) => (
+        <li key={job.jobId}>
+          <JobCard job={job} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function HomeStatsSection() {
+  const response = await getGlobalMetrics();
+  const metrics = response.data;
+
+  if (!metrics) return null;
+
+  const stats: HomeStat[] = (
+    Object.keys(STAT_LABELS) as Array<keyof ApiGlobalMetrics>
+  ).map((key) => ({
+    id: key,
+    label: STAT_LABELS[key],
+    value: metrics[key].toLocaleString(),
+  }));
+
+  return (
+    <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {stats.map((stat) => (
+        <Card
+          key={stat.id}
+          as="div"
+          raised
+          align="center"
+          className="flex-col-reverse"
+        >
+          <dt className="text-body-sm text-muted-foreground">{stat.label}</dt>
+          <dd className="text-heading-lg font-bold text-primary">
+            {stat.value}
+          </dd>
+        </Card>
+      ))}
+    </dl>
+  );
+}
+
+async function PopularCategoriesSection() {
+  const response = await getJobsCategories({ limit: "30" });
+  const categories = response.data ?? [];
+
+  return (
+    <div className="max-w-5xl grid grid-cols-1 mx-auto gap-12 md:grid-cols-5">
+      {categories.map((category) => (
+        <JobCategoryCard key={category.jobCategoryId} category={category} />
+      ))}
+    </div>
+  );
+}
+
+export default function Page() {
+  return <HomeScreen />;
+}
 
 /**
- * Candidate — Homepage / landing (Figma node 20:3947). Presentational only:
- * search submit, category selection, job selection, and CTA clicks all
- * surface via callback props — there is no fetching, filtering, or routing
- * performed here.
+ * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs and
+ * popular categories are each fetched from the public API inside their own
+ * Suspense boundary below, so the rest of the page doesn't wait on them.
  */
-export default function HomeScreen() {
-  const router = useRouter();
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    router.push("/jobs");
-    // const data = new FormData(event.currentTarget);
-    // onSearch?.({
-    //   keywords: String(data.get("keywords") ?? ""),
-    //   location: String(data.get("location") ?? ""),
-    // });
-  };
-
-  const categories: HomeCategory[] = [
-    { id: "frontend", label: "Frontend" },
-    { id: "design", label: "Design" },
-    { id: "data", label: "Data" },
-    { id: "remote", label: "Remote" },
-    { id: "marketing", label: "Marketing" },
-  ];
-
-  const jobs: JobSummary[] = [
-    {
-      id: "senior-frontend-engineer-northstar-labs",
-      title: "Senior Frontend Engineer",
-      companyName: "Northstar Labs",
-      postedLabel: "2 days ago",
-      location: {
-        city: "Brooklyn",
-        region: "NY",
-        distanceLabel: "3.2 mi",
-      },
-      jobType: "full-time",
-      workMode: "hybrid",
-      isEasyApply: true,
-      salary: {
-        min: 120000,
-        max: 145000,
-        currency: "$",
-        period: "year",
-      },
-    },
-    {
-      id: "product-designer-pixelcraft",
-      title: "Product Designer",
-      companyName: "PixelCraft",
-      postedLabel: "4 days ago",
-      location: {
-        city: "DUMBO",
-        region: "Brooklyn",
-        distanceLabel: "2.4 mi",
-      },
-      jobType: "full-time",
-      workMode: "onsite",
-      salary: {
-        min: 110000,
-        max: 135000,
-        currency: "$",
-        period: "year",
-      },
-    },
-  ];
-
-  const homeStats: HomeStat[] = [
-    { id: "open-roles", label: "Open Roles", value: "1,240+" },
-    { id: "employers", label: "Local Employers", value: "380+" },
-    { id: "candidates-hired", label: "Candidates Hired", value: "9,600+" },
-  ];
-
+function HomeScreen() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Card
@@ -102,56 +112,11 @@ export default function HomeScreen() {
             Search thousands of jobs within 25 miles of your preferred location.
           </p>
 
-          <form
-            className="flex flex-col gap-3 md:flex-row md:items-center lg:w-full lg:max-w-3xl"
-            onSubmit={handleSubmit}
-            role="search"
-          >
-            <Input
-              className="flex-1"
-              name="keywords"
-              aria-label="Job title or keyword"
-              placeholder="Job title or keyword"
-              leadingIcon={<Search size={16} />}
-            />
-            <Input
-              className="flex-1"
-              name="location"
-              aria-label="City or ZIP code"
-              placeholder="City or ZIP code"
-              leadingIcon={<MapPin size={16} />}
-            />
-            <Button
-              type="submit"
-              fullWidth
-              className="md:w-auto md:shrink-0 md:px-8"
-            >
-              Search Jobs
-            </Button>
-          </form>
+          <Suspense fallback={<JobCardListSkeleton count={2} />}>
+            <HeroSearchForm />
+          </Suspense>
         </div>
       </Card>
-
-      <Card
-        as="section"
-        padded="none"
-        edge="flush"
-        tone="transparent"
-        layout="container"
-        aria-label="Popular searches"
-      >
-        <CardHeader>Popular Searches</CardHeader>
-        <ul className="flex flex-wrap gap-2" role="list">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <Button className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-body-sm font-medium text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-primary">
-                {category.label}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
       <Card
         as="section"
         padded="none"
@@ -166,54 +131,49 @@ export default function HomeScreen() {
             type="button"
             variant="link"
             className="font-semibold"
-            href="/"
+            href={PATHS.JOBS.FEATURED}
           >
             View All <ArrowRight />
           </Button>
         </div>
-        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
-          {jobs.map((job) => (
-            <li key={job.id}>
-              <JobCard job={job} />
-            </li>
-          ))}
-        </ul>
+        {/* This Suspense boundary is what shows JobCardListSkeleton while FeaturedJobsSection awaits the API. */}
+        <Suspense fallback={<JobCardListSkeleton count={2} />}>
+          <FeaturedJobsSection />
+        </Suspense>
       </Card>
 
-      {homeStats.length > 0 ? (
-        <Card
-          as="section"
-          padded="none"
-          edge="flush"
-          tone="transparent"
-          layout="container"
-          aria-label="Stats"
-        >
-          <CardHeader className="text-center">
-            Trusted by candidates and employers alike
-          </CardHeader>
-          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {homeStats.map((stat) => (
-              <Card
-                key={stat.id}
-                as="div"
-                raised
-                align="center"
-                className="flex-col-reverse"
-              >
-                <dt className="text-body-sm text-muted-foreground">
-                  {stat.label}
-                </dt>
-                <dd className="text-heading-lg font-bold text-primary">
-                  {stat.value}
-                </dd>
-              </Card>
-            ))}
-          </dl>
-        </Card>
-      ) : null}
-
       <Card
+        as="section"
+        padded="none"
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Stats"
+      >
+        <CardHeader className="text-center">
+          Trusted by candidates and employers alike
+        </CardHeader>
+        {/* This Suspense boundary is what shows HomeStatsSkeleton while HomeStatsSection awaits the API. */}
+        <Suspense fallback={<HomeStatsSkeleton />}>
+          <HomeStatsSection />
+        </Suspense>
+      </Card>
+      <Card
+        as="section"
+        padded="none"
+        edge="flush"
+        tone="transparent"
+        layout="container"
+        aria-label="Popular searches"
+      >
+        <CardHeader>Popular Categories</CardHeader>
+        {/* This Suspense boundary is what shows JobCategoryListSkeleton while PopularCategoriesSection awaits the API. */}
+        <Suspense fallback={<JobCategoryListSkeleton count={5} />}>
+          <PopularCategoriesSection />
+        </Suspense>
+      </Card>
+
+      {/* <Card
         as="section"
         padded="none"
         edge="flush"
@@ -229,7 +189,7 @@ export default function HomeScreen() {
           </p>
           <Button variant="secondary">Post a Job</Button>
         </div>
-      </Card>
+      </Card> */}
     </main>
   );
 }

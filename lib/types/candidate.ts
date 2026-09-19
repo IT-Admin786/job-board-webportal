@@ -1,4 +1,4 @@
-import type { JobType, WorkMode } from "./job";
+import type { JobContractTypeEnum, JobLocationTypeEnum } from "./job";
 
 /** A job seeker. Never referred to as an "employee". */
 export interface Candidate {
@@ -51,8 +51,8 @@ export interface Certification {
 
 export interface JobPreferences {
   desiredTitles: string[];
-  jobTypes: JobType[];
-  workModes: WorkMode[];
+  jobTypes: JobContractTypeEnum[];
+  workModes: JobLocationTypeEnum[];
   desiredLocations: string[];
   openToRelocation: boolean;
   minSalaryLabel?: string;

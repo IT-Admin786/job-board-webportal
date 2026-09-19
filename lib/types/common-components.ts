@@ -42,9 +42,28 @@ export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS>
   error?: string;
 }
 
+export interface LocationSelectOption extends SelectOption {
+  latitude: number;
+  longitude: number;
+}
+
 export interface ComboboxInputProps extends Combobox.Input.Props {
   showTrigger?: boolean;
   showClear?: boolean;
+}
+
+export interface SelectProps<SOpt extends SelectOption>
+  extends
+    Combobox.Root.Props<SOpt, false>,
+    Pick<ControlVariantsProps, "size"> {
+  isLoading?: boolean;
+  loadingText?: string;
+  isInvalid?: boolean;
+  placeholder?: string;
+  emptyText?: string;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
 
 export interface SelectWithLabelProps

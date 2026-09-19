@@ -1,8 +1,8 @@
+import { FieldError } from "@/components/ui/field";
+
+import { InputProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { controlVariants } from "./control-variants";
-import { FieldError } from "../field";
-import { InputProps } from "@/lib/types";
-
 
 export function Input({
   leadingIcon,
@@ -14,7 +14,7 @@ export function Input({
   ...rest
 }: InputProps) {
   return (
-    <div
+    <label
       className={cn(
         controlVariants({
           size,
@@ -36,6 +36,6 @@ export function Input({
         {...rest}
       />
       {error && <FieldError>{error}</FieldError>}
-    </div>
+    </label>
   );
 }

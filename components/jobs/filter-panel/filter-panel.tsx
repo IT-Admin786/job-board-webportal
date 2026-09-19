@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import {
   Accordion,
   AccordionContent,
@@ -5,11 +9,9 @@ import {
   AccordionTrigger,
   Button,
   Checkbox,
-  Field,
-  FieldLabel,
   FieldLegend,
   FieldSet,
-  Input,
+  Slider,
 } from "@/components/ui";
 
 import type { FilterGroup } from "@/lib/types";
@@ -35,6 +37,7 @@ export function FilterPanel({
   onReset,
   className,
 }: FilterPanelProps) {
+  const [salaryRange, setSalaryRange] = useState<[number, number]>([30, 50]);
   return (
     <aside
       className={cn("flex flex-col gap-5", className)}
@@ -70,20 +73,18 @@ export function FilterPanel({
       {showSalaryRange ? (
         <FieldSet className="border-t border-border pt-4">
           <FieldLegend>Salary Range</FieldLegend>
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <Field>
-              <FieldLabel htmlFor="salary-min" className="text-caption">
-                Min ($)
-              </FieldLabel>
-              <Input id="salary-min" type="number" placeholder="Min" min={0} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="salary-max" className="text-caption">
-                Max ($)
-              </FieldLabel>
-              <Input id="salary-max" type="number" placeholder="Max" min={0} />
-            </Field>
-          </div>
+          <Slider
+            defaultValue={salaryRange}
+            onValueChange={(val: [number, number]) => setSalaryRange(val)}
+          />
+          <p className="text-caption flex w-full justify-between gap-2">
+            <span>
+              Min <strong>${salaryRange[0]}</strong>
+            </span>
+            <span>
+              Max <strong>${salaryRange[1]}</strong>
+            </span>
+          </p>
         </FieldSet>
       ) : null}
     </aside>
