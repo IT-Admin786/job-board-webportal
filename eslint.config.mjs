@@ -20,7 +20,7 @@ const eslintConfig = defineConfig([
           ],
         },
       ],
-      "no-unused-vars": [
+      "@typescript-eslint/no-unused-vars": [
         "error",
         {
           argsIgnorePattern: "^_",

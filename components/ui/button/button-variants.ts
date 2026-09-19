@@ -22,6 +22,7 @@ export const buttonVariants = cva(
         icon: "size-control-md p-0",
         "icon-sm": "size-control-sm p-0",
         "icon-xs": "size-6 p-0",
+        "icon-2xs": "size-4 p-0",
       },
       fullWidth: {
         true: "w-full",

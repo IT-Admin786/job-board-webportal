@@ -14,4 +14,5 @@ export * from "./card";
 export * from "./avatar";
 export * from "./label";
 export * from "./field";
+export * from "./slider";
 export * from "./skeleton";

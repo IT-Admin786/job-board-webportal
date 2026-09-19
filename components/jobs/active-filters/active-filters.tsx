@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 
 import type { ActiveFilter } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -34,20 +34,19 @@ export function ActiveFilters({
         aria-labelledby="active-filters-label"
       >
         {filters.map((filter) => (
-          <li
-            key={filter.id}
-            className="inline-flex min-h-8 items-center gap-1 rounded-full border border-primary bg-primary-subtle py-0 pl-3 pr-2 text-body-sm font-medium text-primary"
-          >
-            {filter.label}
-            <Button
-              type="button"
-              className="inline-flex items-center justify-center rounded-full text-inherit hover:bg-primary-100 min-h-fit"
-              aria-label={`Remove ${filter.label} filter`}
-              onClick={() => onRemove?.(filter.id)}
-              variant="link"
-            >
-              <X size={14} />
-            </Button>
+          <li key={filter.id}>
+            <Badge tone="primary" shape="pill">
+              {filter.label}
+              <Button
+                type="button"
+                className="inline-flex items-center justify-center rounded-full text-inherit hover:bg-primary-100 min-h-fit"
+                aria-label={`Remove ${filter.label} filter`}
+                onClick={() => onRemove?.(filter.id)}
+                variant="link"
+              >
+                <X size={14} />
+              </Button>
+            </Badge>
           </li>
         ))}
       </ul>

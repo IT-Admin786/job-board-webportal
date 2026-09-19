@@ -21,6 +21,7 @@ export enum JobPayCycleEnum {
   DAILY = "daily",
   WEEKLY = "weekly",
   MONTHLY = "monthly",
+  ANNUALLY = "annually",
   YEARLY = "yearly",
   ANNUALLY = "annually",
 }
