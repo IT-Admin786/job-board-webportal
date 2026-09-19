@@ -43,6 +43,7 @@ export const AVATAR_TONE_CLASSES: Record<BadgeTone, string> = {
   danger: "bg-destructive text-destructive-foreground",
   success: "bg-success text-success-foreground",
   warning: "bg-warning text-warning-foreground",
+  primary: "bg-primary text-primary-foreground"
 };
 
 /** Tones cycled by a hash of the job id to give each card's avatar a distinct color; "neutral" is reserved as the no-id fallback. */
@@ -52,4 +53,5 @@ export const AVATAR_TONE_ORDER: BadgeTone[] = [
   "danger",
   "success",
   "warning",
+  "primary"
 ];

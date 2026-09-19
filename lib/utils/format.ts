@@ -88,14 +88,9 @@ export function initialsFromName(name: string): string {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
-/** Maps a job id to a Badge tone's classes for a distinct, stable avatar color; falls back to "neutral" like the other tone getters. */
-export function getAvatarToneClassName(jobId: string | null | undefined): string {
-  if (!jobId) return AVATAR_TONE_CLASSES.neutral;
-
-  const hash = jobId
-    .split("")
-    .reduce((total, char) => total + char.charCodeAt(0), 0);
-  const tone = AVATAR_TONE_ORDER[hash % AVATAR_TONE_ORDER.length];
+/** Picks a random Badge tone's classes to vary avatar colors across cards. */
+export function getAvatarToneClassName(): string {
+  const tone = AVATAR_TONE_ORDER[Math.floor(Math.random() * AVATAR_TONE_ORDER.length)];
 
   return AVATAR_TONE_CLASSES[tone];
 }

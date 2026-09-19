@@ -55,7 +55,7 @@ export function JobCard({
             <Avatar
               name={job.title}
               size={32}
-              className={getAvatarToneClassName(job.jobId)}
+              className={getAvatarToneClassName()}
             />
             {salaryLabel ? (
               <span className="whitespace-nowrap text-body-sm font-semibold text-success-600">
@@ -89,7 +89,7 @@ export function JobCard({
         <Avatar
           name={job.title}
           size={40}
-          className={getAvatarToneClassName(job.jobId)}
+          className={getAvatarToneClassName()}
         />
         <ul className="flex shrink-0 items-center gap-1">
           <li>

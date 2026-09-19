@@ -32,11 +32,12 @@ export function Select<SOpt extends SelectOption>({
   placeholder,
   isInvalid,
   comboInputProps,
+  comboboxContentProps,
   size,
   ...props
 }: SelectProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const [sizeClassName, sideOffset] = SIZE_HEIGHT_VARIANTS({ size, offset: size }).split(" ");
+  const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
   const anchorRef = useComboboxAnchor();
 
   return (
@@ -93,7 +94,8 @@ export function Select<SOpt extends SelectOption>({
       )}
 
       <ComboboxContent
-        sideOffset={Number(sideOffset)}
+        sideOffset={2}
+        {...comboboxContentProps}
         anchor={props?.onInputValueChange ? anchorRef : undefined}
       >
         {props?.onInputValueChange && (
