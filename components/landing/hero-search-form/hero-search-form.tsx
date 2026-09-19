@@ -2,11 +2,13 @@
 
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
+import { useState } from "react";
 
-import { Select } from "@/components/common/select";
+import { LocationSearchSelect } from "@/components/common/location-search-select";
 import { Button, Input } from "@/components/ui";
 
-import { useLocationSearch, useQueryParams } from "@/hooks";
+import { useQueryParams } from "@/hooks";
+import type { LocationSelectOption } from "@/lib/types";
 
 interface JobsSearchParams extends Record<string, string> {
   search: string;
@@ -15,14 +17,13 @@ interface JobsSearchParams extends Record<string, string> {
 
 export function HeroSearchForm() {
   const { setParams } = useQueryParams<JobsSearchParams>();
-  const locationSearch = useLocationSearch();
+  const [location, setLocation] = useState<LocationSelectOption | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const data = new FormData(event.currentTarget);
     const keywords = String(data.get("keywords") ?? "").trim();
-    const location = locationSearch.value;
     const coordinates = location
       ? `${location.latitude},${location.longitude}`
       : "";
@@ -43,11 +44,11 @@ export function HeroSearchForm() {
         placeholder="Job title or keyword"
         leadingIcon={<Search size={16} />}
       />
-      <Select
+      <LocationSearchSelect
         name="location"
         aria-label="City or ZIP code"
         placeholder="City or ZIP code"
-        {...locationSearch}
+        onLocationChange={setLocation}
         comboInputProps={{ className: "flex-1" }}
       />
       <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">

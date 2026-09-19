@@ -3,14 +3,13 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 
-import { SearchInput } from "@/components/common/search-input";
-import { Select } from "@/components/common/select";
+import { LocationSearchSelect } from "@/components/common/location-search-select";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui";
 
-import type { JobSearchValues, SelectOption } from "@/lib/types";
+import { SearchInput } from "@/components/common";
+import type { JobSearchValues, LocationSelectOption, SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { useLocationSearch } from "@/hooks";
 
 interface JobSearchBarProps {
   values?: Partial<JobSearchValues>;
@@ -39,7 +38,7 @@ export function JobSearchBar({
       categoryOptions.find((option) => option.value === values?.category) ??
       null,
   );
-  const locationSearch = useLocationSearch();
+  const [location, setLocation] = useState<LocationSelectOption | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +46,7 @@ export function JobSearchBar({
     onSubmit?.({
       keywords: String(data.get("keywords") ?? ""),
       category: String(data.get("category") ?? ""),
-      location: locationSearch.value?.label ?? "",
+      location: location?.label ?? "",
       radius: String(data.get("radius") ?? ""),
     });
   };
@@ -79,11 +78,11 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <Select
+      <LocationSearchSelect
         name="location"
         aria-label="Location"
         placeholder="City, state, or remote"
-        {...locationSearch}
+        onLocationChange={setLocation}
         comboInputProps={{ className: "min-w-0" }}
       />
       <SelectWithLabel

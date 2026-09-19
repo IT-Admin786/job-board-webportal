@@ -8,6 +8,7 @@ import { Avatar, Badge, Button, Card } from "@/components/ui";
 import { DateFormat, } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
 import {
+  cn,
   formatMoneyRange,
   formatPayCycleSuffix,
   formatPostedLabel,
@@ -170,12 +171,18 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               className="flex flex-col gap-3"
             >
               <h2 className="text-heading-sm font-semibold text-foreground">
-                Similar Jobs
+                Similar Jobs Nearby
               </h2>
-              <ul className="flex flex-col gap-3" role="list">
+              <ul
+                className={cn(
+                  "flex gap-3",
+                  job.similarJobs.length > 3 && "overflow-x-auto pb-2",
+                )}
+                role="list"
+              >
                 {job.similarJobs.map((similar) => (
-                  <li key={similar.jobId}>
-                    <JobCard job={similar} />
+                  <li key={similar.jobId} className="w-64 shrink-0">
+                    <JobCard job={similar} variant="compact" />
                   </li>
                 ))}
               </ul>

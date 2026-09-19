@@ -11,8 +11,9 @@ import { schoolApiSchema } from "./school";
 
 /**
  * Raw job row as returned by GET /jobs and GET /jobs/:slug — both endpoints
- * return the same plain columns; only `category`/`address`/`school`/
- * `similarJobs`/`applicantsCount` are unique to the detail endpoint below.
+ * return the same plain columns, plus a lean `city`/`stateCode` address; only
+ * `category`/`school`/`similarJobs`/`applicantsCount`/full `address` are
+ * unique to the detail endpoint below.
  */
 export const jobApiSchema = z.object({
   jobId: z.string(),
@@ -22,6 +23,7 @@ export const jobApiSchema = z.object({
   jobCategoryId: z.string().nullish(),
   jobProfileId: z.string().nullish(),
   addressId: z.string().nullish(),
+  address: addressApiSchema.pick({ city: true, stateCode: true }).nullish(),
   slug: z.string(),
   title: z.string(),
   contractType: z.enum(JobContractTypeEnum).nullish(),

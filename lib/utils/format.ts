@@ -1,17 +1,21 @@
 import { formatDistanceToNow } from "date-fns";
 
-import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
-import { JobPayCycleEnum } from "@/lib/types";
+import {
+  AVATAR_TONE_CLASSES,
+  AVATAR_TONE_ORDER,
+  CONTRACT_TYPE_TONE,
+  DateFormat,
+  FALLBACK_VALUE,
+  LOCATION_TYPE_TONE,
+  PAY_CYCLE_SUFFIX,
+} from "@/lib/constants";
+import type {
+  BadgeTone,
+  JobContractTypeEnum,
+  JobLocationTypeEnum,
+  JobPayCycleEnum,
+} from "@/lib/types";
 import { safeDateParse } from "./common";
-
-const PAY_CYCLE_SUFFIX: Record<JobPayCycleEnum, string> = {
-  [JobPayCycleEnum.HOURLY]: "/hr",
-  [JobPayCycleEnum.DAILY]: "/day",
-  [JobPayCycleEnum.WEEKLY]: "/wk",
-  [JobPayCycleEnum.MONTHLY]: "/mo",
-  [JobPayCycleEnum.YEARLY]: "/yr",
-  [JobPayCycleEnum.ANNUALLY]: "/yr",
-};
 
 /**
  * Pure presentation helpers. No side effects, no data fetching.
@@ -52,6 +56,20 @@ export function formatPayCycleSuffix(
   return cycle ? PAY_CYCLE_SUFFIX[cycle] : "";
 }
 
+/** Maps a job's contract type to a Badge tone for consistent color-coding. */
+export function getContractTypeTone(
+  contractType: JobContractTypeEnum | null | undefined,
+): BadgeTone {
+  return contractType ? CONTRACT_TYPE_TONE[contractType] : "neutral";
+}
+
+/** Maps a job's location type to a Badge tone for consistent color-coding. */
+export function getLocationTypeTone(
+  locationType: JobLocationTypeEnum | null | undefined,
+): BadgeTone {
+  return locationType ? LOCATION_TYPE_TONE[locationType] : "neutral";
+}
+
 /** Formats a posted date as a relative label, e.g. "3 days ago". */
 export function formatPostedLabel(
   dateString: string | null | undefined,
@@ -68,4 +86,11 @@ export function initialsFromName(name: string): string {
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+/** Picks a random Badge tone's classes to vary avatar colors across cards. */
+export function getAvatarToneClassName(): string {
+  const tone = AVATAR_TONE_ORDER[Math.floor(Math.random() * AVATAR_TONE_ORDER.length)];
+
+  return AVATAR_TONE_CLASSES[tone];
 }

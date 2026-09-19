@@ -19,3 +19,11 @@
         background-color: var(--color-border-strong);
     }
 }
+
+.scrollbar-hidden {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}

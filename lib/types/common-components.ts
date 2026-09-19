@@ -1,8 +1,9 @@
 import { Combobox } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
-import { InputHTMLAttributes, ReactNode } from "react";
+import { ComponentProps, InputHTMLAttributes, ReactNode } from "react";
 
 import { BadgeVariantsProps } from "@/components/ui";
+import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
 
 import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
@@ -62,8 +63,19 @@ export interface SelectProps<SOpt extends SelectOption>
   placeholder?: string;
   emptyText?: string;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  comboboxContentProps?: Omit<ComponentProps<typeof ComboboxContent>, "anchor">;
   onAddNew?: () => void;
   addNewLabel?: string;
+}
+
+export interface LocationSearchSelectProps
+  extends Pick<ControlVariantsProps, "size"> {
+  name?: string;
+  "aria-label"?: string;
+  placeholder?: string;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  /** Called whenever the selected location changes, including via "use current location". */
+  onLocationChange?: (location: LocationSelectOption | null) => void;
 }
 
 export interface SelectWithLabelProps
