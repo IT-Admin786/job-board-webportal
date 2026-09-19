@@ -2,7 +2,6 @@
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { LocateFixed, MapPin } from "lucide-react";
-import { useEffect } from "react";
 
 import {
   Combobox,
@@ -53,9 +52,6 @@ export function LocationSearchSelect({
   } = comboInputProps ?? {};
   const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
 
-  useEffect(() => {
-    onLocationChange?.(value);
-  }, [value, onLocationChange]);
 
   return (
     <Combobox

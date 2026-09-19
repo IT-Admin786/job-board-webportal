@@ -36,8 +36,14 @@ export const SIZE_HEIGHT_VARIANTS = cva("", {
             md: "min-h-control-md",
             lg: "min-h-control-lg",
         },
+        offset: {
+            sm: "12",
+            md: "12",
+            lg: "14",
+        },
     },
     defaultVariants: {
         size: "md",
+        offset: "md",
     },
 });

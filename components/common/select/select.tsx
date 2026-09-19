@@ -23,12 +23,6 @@ import { SIZE_HEIGHT_VARIANTS } from "@/lib/constants";
 import { SelectOption, SelectProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const SIDE_OFFSET_BY_SIZE = {
-  sm: 2,
-  md: 2,
-  lg: 4,
-} as const;
-
 export function Select<SOpt extends SelectOption>({
   isLoading,
   loadingText,
@@ -42,8 +36,7 @@ export function Select<SOpt extends SelectOption>({
   ...props
 }: SelectProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
-  const sideOffset = SIDE_OFFSET_BY_SIZE[size ?? "md"];
+  const [sizeClassName, sideOffset] = SIZE_HEIGHT_VARIANTS({ size, offset: size }).split(" ");
   const anchorRef = useComboboxAnchor();
 
   return (
@@ -100,7 +93,7 @@ export function Select<SOpt extends SelectOption>({
       )}
 
       <ComboboxContent
-        sideOffset={sideOffset}
+        sideOffset={Number(sideOffset)}
         anchor={props?.onInputValueChange ? anchorRef : undefined}
       >
         {props?.onInputValueChange && (
