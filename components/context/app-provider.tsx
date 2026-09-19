@@ -1,5 +1,5 @@
 import { getConfig } from "@/lib/api/system-config";
-import { ConfigProvider } from "./config-provider";
+import { AppStoreProvider } from "./config-provider";
 import { AppQueryProvider } from "./query-provider";
 
 type AppProviderProps = {
@@ -10,7 +10,7 @@ export async function AppProvider({ children }: AppProviderProps) {
   const response = await getConfig();
   return (
     <AppQueryProvider>
-      <ConfigProvider response={response}>{children}</ConfigProvider>
+      <AppStoreProvider response={response}>{children}</AppStoreProvider>
     </AppQueryProvider>
   );
 }

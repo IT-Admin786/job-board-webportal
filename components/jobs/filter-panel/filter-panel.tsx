@@ -75,7 +75,7 @@ export function FilterPanel({
           <FieldLegend>Salary Range</FieldLegend>
           <Slider
             defaultValue={salaryRange}
-            onValueChange={(val) => setSalaryRange(val as [number, number])}
+            onValueChange={(val: [number, number]) => setSalaryRange(val)}
           />
           <p className="text-caption flex w-full justify-between gap-2">
             <span>
