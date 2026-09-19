@@ -10,6 +10,7 @@ const PAY_CYCLE_SUFFIX: Record<JobPayCycleEnum, string> = {
   [JobPayCycleEnum.WEEKLY]: "/wk",
   [JobPayCycleEnum.MONTHLY]: "/mo",
   [JobPayCycleEnum.YEARLY]: "/yr",
+  [JobPayCycleEnum.ANNUALLY]: "/yr",
 };
 
 /**
@@ -45,12 +46,16 @@ export function formatMoneyRange(
 }
 
 /** Formats a job's pay cycle as a short suffix, e.g. "/hr" or "/yr". */
-export function formatPayCycleSuffix(cycle: JobPayCycleEnum | null | undefined): string {
+export function formatPayCycleSuffix(
+  cycle: JobPayCycleEnum | null | undefined,
+): string {
   return cycle ? PAY_CYCLE_SUFFIX[cycle] : "";
 }
 
 /** Formats a posted date as a relative label, e.g. "3 days ago". */
-export function formatPostedLabel(dateString: string | null | undefined): string {
+export function formatPostedLabel(
+  dateString: string | null | undefined,
+): string {
   const posted = safeDateParse(dateString, DateFormat.DATE_IN_Y_M_D);
   if (!posted) return "Recently posted";
 

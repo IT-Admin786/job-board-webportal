@@ -2,12 +2,16 @@ import { ArrowRight } from "lucide-react";
 import { Suspense } from "react";
 
 import { JobCard, JobCardListSkeleton } from "@/components/jobs";
+import { JobCategoryCard } from "@/components/jobs/job-category-card";
+import { JobCategoryListSkeleton } from "@/components/jobs/job-category-card-skeleton";
 import { HeroSearchForm, HomeStatsSkeleton } from "@/components/landing";
 import { Button, Card, CardHeader } from "@/components/ui";
 
-import { JobCategoryCard } from "@/components/jobs/job-category-card";
-import { JobCategoryListSkeleton } from "@/components/jobs/job-category-card-skeleton";
-import { getFeaturedJobs, getGlobalMetrics, getJobsCategories } from "@/lib/api";
+import {
+  getFeaturedJobs,
+  getGlobalMetrics,
+  getJobsCategories,
+} from "@/lib/api";
 import { PATHS } from "@/lib/constants";
 import type { ApiGlobalMetrics } from "@/lib/schemas/home";
 import type { HomeStat } from "@/lib/types/home";
@@ -80,12 +84,16 @@ async function PopularCategoriesSection() {
   );
 }
 
+export default function Page() {
+  return <HomeScreen />;
+}
+
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs and
  * popular categories are each fetched from the public API inside their own
  * Suspense boundary below, so the rest of the page doesn't wait on them.
  */
-export default function HomeScreen() {
+function HomeScreen() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Card
@@ -104,7 +112,9 @@ export default function HomeScreen() {
             Search thousands of jobs within 25 miles of your preferred location.
           </p>
 
-          <HeroSearchForm />
+          <Suspense fallback={<JobCardListSkeleton count={2} />}>
+            <HeroSearchForm />
+          </Suspense>
         </div>
       </Card>
       <Card

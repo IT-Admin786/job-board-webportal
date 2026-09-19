@@ -4,8 +4,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Menu, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useStore } from "zustand";
 
+import { SystemConfigContext } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
@@ -69,22 +71,31 @@ export function SiteHeader({
   createAccountHref = "/create-account" as Route,
 }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const appStore = useContext(SystemConfigContext);
 
-  const authActions = isAuthenticated ? (
-    accountSlot
-  ) : (
-    <>
-      <Link href={"/"} className={siteHeaderNavLinkClassName({})}>
-        For Employers
-      </Link>
-      <Button variant="tertiary" size="sm" href={signInHref}>
-        Sign In
-      </Button>
-      <Button variant="primary" size="sm" href={createAccountHref}>
-        Create Account
-      </Button>
-    </>
-  );
+  if (!appStore) throw new Error("SystemConfigContext not found");
+
+  const isAuthEnabled = useStore(appStore, (state) => {
+    return state.IS_AUTH_ENABLED;
+  });
+
+  const authActions = isAuthEnabled ? (
+    isAuthenticated ? (
+      accountSlot
+    ) : (
+      <>
+        <Link href={"/"} className={siteHeaderNavLinkClassName({})}>
+          For Employers
+        </Link>
+        <Button variant="tertiary" size="sm" href={signInHref}>
+          Sign In
+        </Button>
+        <Button variant="primary" size="sm" href={createAccountHref}>
+          Create Account
+        </Button>
+      </>
+    )
+  ) : null;
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card">
