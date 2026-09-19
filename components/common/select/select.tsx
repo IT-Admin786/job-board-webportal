@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/combobox";
 import { InputGroup } from "@/components/ui/input-group";
 
-import { SIZE_HEIGHT_CLASS } from "@/lib/constants";
+import { SIZE_HEIGHT_VARIANTS } from "@/lib/constants";
 import { SelectOption, SelectProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +42,7 @@ export function Select<SOpt extends SelectOption>({
   ...props
 }: SelectProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const sizeClassName = SIZE_HEIGHT_CLASS[size ?? "md"];
+  const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
   const sideOffset = SIDE_OFFSET_BY_SIZE[size ?? "md"];
   const anchorRef = useComboboxAnchor();
 

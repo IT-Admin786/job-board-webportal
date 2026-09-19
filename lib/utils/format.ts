@@ -1,36 +1,21 @@
 import { formatDistanceToNow } from "date-fns";
 
-import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
 import {
-  type BadgeTone,
+  AVATAR_TONE_CLASSES,
+  AVATAR_TONE_ORDER,
+  CONTRACT_TYPE_TONE,
+  DateFormat,
+  FALLBACK_VALUE,
+  LOCATION_TYPE_TONE,
+  PAY_CYCLE_SUFFIX,
+} from "@/lib/constants";
+import type {
+  BadgeTone,
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
 } from "@/lib/types";
 import { safeDateParse } from "./common";
-
-const PAY_CYCLE_SUFFIX: Record<JobPayCycleEnum, string> = {
-  [JobPayCycleEnum.HOURLY]: "/hr",
-  [JobPayCycleEnum.DAILY]: "/day",
-  [JobPayCycleEnum.WEEKLY]: "/wk",
-  [JobPayCycleEnum.MONTHLY]: "/mo",
-  [JobPayCycleEnum.YEARLY]: "/yr",
-  [JobPayCycleEnum.ANNUALLY]: "/yr",
-};
-
-const CONTRACT_TYPE_TONE: Record<JobContractTypeEnum, BadgeTone> = {
-  [JobContractTypeEnum.FULL_TIME]: "info",
-  [JobContractTypeEnum.PART_TIME]: "neutral",
-  [JobContractTypeEnum.CONTRACT]: "warning",
-  [JobContractTypeEnum.TEMPORARY]: "warning",
-  [JobContractTypeEnum.INTERNSHIP]: "accent",
-};
-
-const LOCATION_TYPE_TONE: Record<JobLocationTypeEnum, BadgeTone> = {
-  [JobLocationTypeEnum.REMOTE]: "success",
-  [JobLocationTypeEnum.ON_SITE]: "neutral",
-  [JobLocationTypeEnum.HYBRID]: "accent",
-};
 
 /**
  * Pure presentation helpers. No side effects, no data fetching.
@@ -101,4 +86,16 @@ export function initialsFromName(name: string): string {
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+/** Maps a job id to a Badge tone's classes for a distinct, stable avatar color; falls back to "neutral" like the other tone getters. */
+export function getAvatarToneClassName(jobId: string | null | undefined): string {
+  if (!jobId) return AVATAR_TONE_CLASSES.neutral;
+
+  const hash = jobId
+    .split("")
+    .reduce((total, char) => total + char.charCodeAt(0), 0);
+  const tone = AVATAR_TONE_ORDER[hash % AVATAR_TONE_ORDER.length];
+
+  return AVATAR_TONE_CLASSES[tone];
 }

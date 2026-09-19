@@ -1,16 +1,14 @@
 "use client";
 
-import { LocateFixed, MapPin } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 
-import { SearchCombobox } from "@/components/common/search-combobox";
-import { SearchInput } from "@/components/common/search-input";
+import { LocationSearchSelect } from "@/components/common/location-search-select";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui";
 
-import { useLocationSearch } from "@/hooks";
-import type { JobSearchValues, SelectOption } from "@/lib/types";
+import { SearchInput } from "@/components/common";
+import type { JobSearchValues, LocationSelectOption, SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface JobSearchBarProps {
@@ -40,7 +38,7 @@ export function JobSearchBar({
       categoryOptions.find((option) => option.value === values?.category) ??
       null,
   );
-  const { useCurrentLocation, isLocating, ...locationSearch } = useLocationSearch();
+  const [location, setLocation] = useState<LocationSelectOption | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,7 +46,7 @@ export function JobSearchBar({
     onSubmit?.({
       keywords: String(data.get("keywords") ?? ""),
       category: String(data.get("category") ?? ""),
-      location: locationSearch.value?.label ?? "",
+      location: location?.label ?? "",
       radius: String(data.get("radius") ?? ""),
     });
   };
@@ -80,18 +78,11 @@ export function JobSearchBar({
         placeholder="Select a category"
         emptyText="No categories found"
       />
-      <SearchCombobox
+      <LocationSearchSelect
         name="location"
         aria-label="Location"
         placeholder="City, state, or remote"
-        leadingIcon={<MapPin size={16} />}
-        trailingAction={{
-          icon: <LocateFixed size={16} />,
-          label: "Use current location",
-          onClick: useCurrentLocation,
-          isLoading: isLocating,
-        }}
-        {...locationSearch}
+        onLocationChange={setLocation}
         comboInputProps={{ className: "min-w-0" }}
       />
       <SelectWithLabel

@@ -1,6 +1,4 @@
-"use server";
-
-import serverApi from "@/lib/api/common/server-request";
+import { api } from "@/lib/api/common/request";
 import {
   LOCATION_SEARCH_MIN_QUERY_LENGTH,
   LOCATION_SEARCH_RESULT_LIMIT,
@@ -22,7 +20,7 @@ export async function searchLocationsApi(
   }
 
   try {
-    const response = await serverApi({
+    const response = await api({
       path: "/global/locations/autocomplete",
       query: { search, limit: String(LOCATION_SEARCH_RESULT_LIMIT) },
     });
@@ -38,12 +36,13 @@ export async function searchLocationsApi(
   }
 }
 
+/** Used from `useQuery` for caching — reverse geocoding is triggered on demand, not rendered server-side. */
 export async function reverseGeocodeApi(
   latitude: number,
   longitude: number,
 ): Promise<ApiResponse<ApiLocationAutocomplete>> {
   try {
-    const response = await serverApi({
+    const response = await api({
       path: "/global/location/reverse",
       query: { latitude: String(latitude), longitude: String(longitude) },
     });

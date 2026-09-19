@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 import { useApiSelect } from "@/hooks/use-api-select";
 import { reverseGeocodeApi, searchLocationsApi } from "@/lib/api";
@@ -10,7 +11,7 @@ import type { LocationSelectOption } from "@/lib/types";
 /** Drives a Select with LocationIQ results; `value` carries the selected location's lat/lng directly. */
 export function useLocationSearch() {
   const [value, setValue] = useState<LocationSelectOption | null>(null);
-  const [isLocating, setIsLocating] = useState(false);
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const { selectOptions, isLoading, setSearch } = useApiSelect<
     ApiLocationAutocomplete,
@@ -27,24 +28,35 @@ export function useLocationSearch() {
     }),
   });
 
+  const { data: currentLocationResult, isFetching: isLocating } = useQuery({
+    queryKey: ["reverse-geocode", coords?.latitude, coords?.longitude],
+    queryFn: () => reverseGeocodeApi(coords!.latitude, coords!.longitude),
+    enabled: coords !== null,
+    staleTime: Infinity,
+  });
+
+  useEffect(() => {
+    if (!coords || !currentLocationResult) return;
+
+    setValue({
+      value: "current-location",
+      label: currentLocationResult.data?.displayName || "Current location",
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+    });
+  }, [coords, currentLocationResult]);
+
   const useCurrentLocation = () => {
     if (!navigator.geolocation) return;
 
-    setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        const response = await reverseGeocodeApi(latitude, longitude);
-
-        setValue({
-          value: "current-location",
-          label: response.data?.displayName || "Current location",
-          latitude,
-          longitude,
+      (position) => {
+        setCoords({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
         });
-        setIsLocating(false);
       },
-      () => setIsLocating(false),
+      () => {},
       { enableHighAccuracy: true, timeout: 10_000 },
     );
   };

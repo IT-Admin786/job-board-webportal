@@ -2,20 +2,17 @@ import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
+import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import { DateFormat, } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
 import {
-  capitalize,
   cn,
   formatMoneyRange,
   formatPayCycleSuffix,
   formatPostedLabel,
-  getContractTypeTone,
   getJobApplyLink,
-  getJobDetailLink,
-  getLocationTypeTone,
   pluralize,
   removeDelimiters,
   safeDateFormat,
@@ -183,43 +180,11 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                 )}
                 role="list"
               >
-                {job.similarJobs.map((similar) => {
-                  const similarSalaryLabel = similar.doNotDisclosePay
-                    ? null
-                    : formatMoneyRange(similar.minPay, similar.maxPay, true);
-
-                  return (
-                    <li key={similar.jobId} className="w-64 shrink-0">
-                      <Link href={getJobDetailLink(similar.slug)} className="block h-full">
-                        <Card interactive className="h-full">
-                          <div className="flex items-center justify-between gap-2">
-                            <Avatar name={similar.title} size={32} />
-                            {similarSalaryLabel ? (
-                              <span className="whitespace-nowrap text-body-sm font-semibold text-success-600">
-                                {similarSalaryLabel}
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-2 text-body-md whitespace-normal font-semibold text-foreground">
-                            {similar.title}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            {similar.contractType ? (
-                              <Badge tone={getContractTypeTone(similar.contractType)}>
-                                {capitalize(removeDelimiters(similar.contractType))}
-                              </Badge>
-                            ) : null}
-                            {similar.locationType ? (
-                              <Badge tone={getLocationTypeTone(similar.locationType)}>
-                                {capitalize(removeDelimiters(similar.locationType))}
-                              </Badge>
-                            ) : null}
-                          </div>
-                        </Card>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {job.similarJobs.map((similar) => (
+                  <li key={similar.jobId} className="w-64 shrink-0">
+                    <JobCard job={similar} variant="compact" />
+                  </li>
+                ))}
               </ul>
             </section>
           ) : null}
