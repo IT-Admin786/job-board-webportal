@@ -2,23 +2,22 @@
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { LocateFixed, MapPin } from "lucide-react";
+import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import {
   Combobox,
+  ComboboxClear,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
+  ComboboxSeparator,
 } from "@/components/ui/combobox";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 
 import { useLocationSearch } from "@/hooks";
-import { SIZE_HEIGHT_VARIANTS } from "@/lib/constants";
+import { LOCATIONIQ_ATTRIBUTION_URL, SIZE_HEIGHT_VARIANTS } from "@/lib/constants";
 import type { LocationSearchSelectProps, LocationSelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -78,20 +77,11 @@ export function LocationSearchSelect({
           {...restInputProps}
         />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            type="button"
-            size="icon-xs"
-            aria-label="Use current location"
-            title="Use current location"
-            loading={isLocating}
-            onClick={useCurrentLocation}
-          >
-            <LocateFixed size={16} />
-          </InputGroupButton>
+          <ComboboxClear />
         </InputGroupAddon>
       </ComboboxPrimitive.InputGroup>
 
-      <ComboboxContent sideOffset={2} className="min-w-(--anchor-width)">
+      <ComboboxContent sideOffset={2} className="min-w-(--anchor-width) pb-1 px-1">
         <ComboboxEmpty>{emptyText}</ComboboxEmpty>
         <ComboboxList className="scrollbar-hidden max-h-72 mt-1">
           {(option: LocationSelectOption) => (
@@ -100,6 +90,31 @@ export function LocationSearchSelect({
             </ComboboxItem>
           )}
         </ComboboxList>
+        <ComboboxSeparator />
+        <Button
+          type="button"
+          variant="secondary"
+          fullWidth
+          size="sm"
+          loading={isLocating}
+          leadingIcon={<LocateFixed size={16} />}
+          onClick={useCurrentLocation}
+        >
+          Use Current Location
+        </Button>
+        <div className="text-right text-caption text-muted-foreground mt-1"
+        >
+          Search by :
+          <Link
+            href={LOCATIONIQ_ATTRIBUTION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-warning-700 hover:underline"
+          >
+            {" "}LocationIQ.com
+          </Link>
+        </div>
+
       </ComboboxContent>
     </Combobox>
   );

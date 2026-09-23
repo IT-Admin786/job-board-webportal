@@ -57,7 +57,7 @@ export function useLocationSearch() {
         });
       },
       () => {},
-      { enableHighAccuracy: true, timeout: 10_000 },
+      { enableHighAccuracy: false, timeout: 5_000, maximumAge: 300_000 },
     );
   };
 
