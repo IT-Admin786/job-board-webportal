@@ -1,4 +1,10 @@
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  School,
+  UserCheck,
+  type LucideIcon,
+} from "lucide-react";
 import { Suspense } from "react";
 
 import { JobCard, JobCardListSkeleton } from "@/components/jobs";
@@ -16,10 +22,13 @@ import { PATHS } from "@/lib/constants";
 import type { ApiGlobalMetrics } from "@/lib/schemas/home";
 import type { HomeStat } from "@/lib/types/home";
 
-const STAT_LABELS: Record<keyof ApiGlobalMetrics, string> = {
-  openRoles: "Open Roles",
-  localEmployers: "Local Employers",
-  candidatesHired: "Candidates Hired",
+const STAT_CONFIG: Record<
+  keyof ApiGlobalMetrics,
+  { label: string; icon: LucideIcon }
+> = {
+  openRoles: { label: "Open Roles", icon: BriefcaseBusiness },
+  localEmployers: { label: "Local Schools", icon: School },
+  candidatesHired: { label: "Candidates Hired", icon: UserCheck },
 };
 
 async function FeaturedJobsSection() {
@@ -27,7 +36,7 @@ async function FeaturedJobsSection() {
   const jobs = response.data ?? [];
 
   return (
-    <ul className="flex flex-col gap-3 md:grid md:grid-cols-2" role="list">
+    <ul className="flex flex-col gap-3 md:grid md:auto-rows-fr md:grid-cols-2" role="list">
       {jobs.map((job) => (
         <li key={job.jobId}>
           <JobCard job={job} />
@@ -44,10 +53,11 @@ async function HomeStatsSection() {
   if (!metrics) return null;
 
   const stats: HomeStat[] = (
-    Object.keys(STAT_LABELS) as Array<keyof ApiGlobalMetrics>
+    Object.keys(STAT_CONFIG) as Array<keyof ApiGlobalMetrics>
   ).map((key) => ({
     id: key,
-    label: STAT_LABELS[key],
+    label: STAT_CONFIG[key].label,
+    icon: STAT_CONFIG[key].icon,
     value: metrics[key].toLocaleString(),
   }));
 
@@ -65,6 +75,12 @@ async function HomeStatsSection() {
           <dd className="text-heading-lg font-bold text-primary">
             {stat.value}
           </dd>
+          <span
+            aria-hidden="true"
+            className="flex size-10 items-center justify-center rounded-full bg-primary-50 text-primary"
+          >
+            <stat.icon size={20} />
+          </span>
         </Card>
       ))}
     </dl>

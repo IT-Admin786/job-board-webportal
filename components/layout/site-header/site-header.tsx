@@ -71,6 +71,9 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
+  const isEmployerModuleEnabled = useSystemConfig({
+    key: "IsEmployer_Module_enabled",
+  });
 
   const authActions = isAuthEnabled ? (
     isAuthenticated ? (
@@ -90,28 +93,34 @@ export function SiteHeader({
     )
   ) : null;
 
+  const visibleNavLinks = isEmployerModuleEnabled ? navLinks : [];
+  const hasNavLinks = visibleNavLinks.length > 0;
+  const hasDrawerContent = hasNavLinks || Boolean(authActions);
+
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card">
       <div className="mx-auto flex h-header max-w-app items-center justify-between gap-6 px-6">
         <div className="flex items-center gap-8">
           <Logo />
-          <nav
-            className="hidden items-center gap-6 desktop-sm:flex"
-            aria-label="Primary"
-          >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={"/"}
-                className={siteHeaderNavLinkClassName({
-                  active: link.isActive,
-                })}
-                aria-current={link.isActive ? "page" : undefined}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          {hasNavLinks ? (
+            <nav
+              className="hidden items-center gap-6 desktop-sm:flex"
+              aria-label="Primary"
+            >
+              {visibleNavLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={"/"}
+                  className={siteHeaderNavLinkClassName({
+                    active: link.isActive,
+                  })}
+                  aria-current={link.isActive ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-3">
@@ -121,32 +130,36 @@ export function SiteHeader({
           <div className="hidden items-center gap-3 desktop-sm:flex">
             {authActions}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={drawerOpen ? "Close menu" : "Open menu"}
-            aria-expanded={drawerOpen}
-            className="desktop-sm:hidden"
-            onClick={() => setDrawerOpen((value) => !value)}
-          >
-            {drawerOpen ? <X /> : <Menu />}
-          </Button>
+          {hasDrawerContent ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={drawerOpen ? "Close menu" : "Open menu"}
+              aria-expanded={drawerOpen}
+              className="desktop-sm:hidden"
+              onClick={() => setDrawerOpen((value) => !value)}
+            >
+              {drawerOpen ? <X /> : <Menu />}
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      {drawerOpen ? (
+      {drawerOpen && hasDrawerContent ? (
         <div className="flex flex-col gap-2 border-t border-border px-6 py-4 desktop-sm:hidden">
-          <nav aria-label="Mobile">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={"/"}
-                className={siteHeaderNavLinkClassName({})}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          {hasNavLinks ? (
+            <nav aria-label="Mobile">
+              {visibleNavLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={"/"}
+                  className={siteHeaderNavLinkClassName({})}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
           <div className="mt-3 flex flex-col gap-3">{authActions}</div>
         </div>
       ) : null}

@@ -45,7 +45,7 @@ export function AppStoreProvider({
                 break;
             }
 
-            return [c.configKey, value];
+            return [c.configKey.trim(), value];
           }),
         ),
       );

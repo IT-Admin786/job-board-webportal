@@ -166,7 +166,6 @@ function JobSearch() {
                   job={job}
                   selected={job.jobId === selectedJobId}
                   onToggleSave={() => undefined}
-                  onOpenExternal={() => undefined}
                 />
               </li>
             ))}

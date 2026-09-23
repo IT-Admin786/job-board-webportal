@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 
+import { useSystemConfig } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 
 interface FooterLink {
@@ -10,6 +13,8 @@ interface FooterLink {
 interface FooterColumn {
   title: string;
   links: FooterLink[];
+  isCandidateColumn?: boolean;
+  isEmployerColumn?: boolean;
 }
 
 interface SiteFooterProps {
@@ -21,6 +26,7 @@ interface SiteFooterProps {
 const DEFAULT_COLUMNS: FooterColumn[] = [
   {
     title: "Candidates",
+    isCandidateColumn: true,
     links: [
       { label: "Find Jobs", href: "/jobs" },
       { label: "Saved Jobs", href: "/candidate/saved" },
@@ -29,6 +35,7 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
   },
   {
     title: "Employers",
+    isEmployerColumn: true,
     links: [
       { label: "Post a Job", href: "/employer/post-job" },
       { label: "Pricing", href: "/employer/pricing" },
@@ -48,8 +55,19 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
 export function SiteFooter({
   tagline = "Connecting candidates with employers who value great work.",
   columns = DEFAULT_COLUMNS,
-  copyright = "© 2026 HireScope. All rights reserved.",
+  copyright = "© 2026 Rolenaro. All rights reserved.",
 }: SiteFooterProps) {
+  const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
+  const isEmployerModuleEnabled = useSystemConfig({
+    key: "IsEmployer_Module_enabled",
+  });
+
+  const visibleColumns = columns.filter((column) => {
+    if (column.isCandidateColumn) return isAuthEnabled;
+    if (column.isEmployerColumn) return isEmployerModuleEnabled;
+    return true;
+  });
+
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-app px-6 pb-8 pt-12">
@@ -59,7 +77,7 @@ export function SiteFooter({
             <p className="text-body-sm text-muted-foreground">{tagline}</p>
           </div>
 
-          {columns.map((column) => (
+          {visibleColumns.map((column) => (
             <nav
               key={column.title}
               className="flex flex-col gap-3"

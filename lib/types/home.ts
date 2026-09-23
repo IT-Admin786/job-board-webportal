@@ -1,3 +1,5 @@
+import type { LucideIcon } from "lucide-react";
+
 import type { JobSummary } from "@/lib/types";
 
 export interface HomeSearchValues {
@@ -13,6 +15,7 @@ export interface HomeCategory {
 export interface HomeStat {
   id: string;
   label: string;
+  icon: LucideIcon;
   value: string;
 }
 

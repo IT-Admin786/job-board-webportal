@@ -32,3 +32,5 @@ export const PATHS = {
     APPLY: "/jobs/:id/apply",
   },
 } satisfies PathTree;
+
+export const COPIED_FEEDBACK_DURATION_MS = 2000;
