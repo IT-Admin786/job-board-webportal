@@ -1,21 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { COPIED_FEEDBACK_DURATION_MS } from "@/lib/constants";
+import type { ShareTarget } from "@/lib/types";
 
 export function useShareLink() {
   const [isCopied, setIsCopied] = useState(false);
+  const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const canNativeShare = typeof navigator !== "undefined" && Boolean(navigator.share);
 
-  const share = async (title: string, path: string) => {
-    const url = new URL(path, window.location.origin).href;
+  useEffect(() => () => clearTimeout(copiedTimeoutRef.current), []);
 
-    if (navigator.share) return navigator.share({ title, url }).catch(() => {});
-
+  const copyLink = async (url: string) => {
     await navigator.clipboard.writeText(url);
     setIsCopied(true);
-    setTimeout(() => setIsCopied(false), COPIED_FEEDBACK_DURATION_MS);
+    clearTimeout(copiedTimeoutRef.current);
+    copiedTimeoutRef.current = setTimeout(
+      () => setIsCopied(false),
+      COPIED_FEEDBACK_DURATION_MS,
+    );
   };
 
-  return { share, isCopied };
+  const nativeShare = (target: ShareTarget) =>
+    navigator.share(target).catch(() => {});
+
+  return { copyLink, nativeShare, canNativeShare, isCopied };
 }

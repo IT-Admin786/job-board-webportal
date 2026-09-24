@@ -59,7 +59,7 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
   const isEmployerModuleEnabled = useSystemConfig({
-    key: "IsEmployer_Module_enabled",
+    key: "IS_EMPLOYER_MODULE_ENABLED",
   });
 
   const visibleColumns = columns.filter((column) => {

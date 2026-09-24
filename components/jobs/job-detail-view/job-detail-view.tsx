@@ -2,13 +2,13 @@
 
 import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import type { Route } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
+import { ShareDialog } from "@/components/common";
+import { LinkedinIcon } from "@/components/icons";
 import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import { useShareLink } from "@/hooks";
 import { DateFormat, } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
 import {
@@ -30,7 +30,6 @@ interface JobDetailViewProps {
 }
 
 export function JobDetailView({ job }: JobDetailViewProps) {
-  const { share, isCopied } = useShareLink();
   const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
     ? formatMoneyRange(job.minPay ?? 0, job.maxPay ?? 0, true)
@@ -79,14 +78,15 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             {/* <Button variant="secondary" size="sm" leadingIcon={<Bookmark size={16} />}>
               Save Job
             </Button> */}
-            <Button
-              variant="link"
-              size="sm"
-              leadingIcon={<Share2 size={16} />}
-              onClick={() => share(job.title, getJobDetailLink(job.slug))}
+            <ShareDialog
+              title={job.title}
+              path={getJobDetailLink(job.slug)}
+              dialogTitle="Share this job"
             >
-              {isCopied ? "Link Copied" : "Share"}
-            </Button>
+              <Button variant="link" size="sm" leadingIcon={<Share2 size={16} />}>
+                Share
+              </Button>
+            </ShareDialog>
           </div>
         </div>
       </header>
@@ -289,9 +289,7 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                 fullWidth
                 disabled
                 title="Coming soon"
-                leadingIcon={
-                  <Image src="/icons/linkedin.svg" alt="" width={16} height={16} />
-                }
+                leadingIcon={<LinkedinIcon size={16} />}
                 trailingIcon={<Badge tone="neutral">Coming Soon</Badge>}
               >
                 Apply With LinkedIn

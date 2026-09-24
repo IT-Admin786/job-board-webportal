@@ -3,8 +3,8 @@ import { format, isValid, parse } from "date-fns";
 import { extendTailwindMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
-import { DateFormat, DEFAULT_API_ERROR_MESSAGE, FALLBACK_VALUE } from "@/lib/constants";
-import type { PluralizeOptions } from "@/lib/types";
+import { DateFormat, DEFAULT_API_ERROR_MESSAGE, FALLBACK_VALUE, ShareChannel } from "@/lib/constants";
+import type { PluralizeOptions, ShareTarget } from "@/lib/types";
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
@@ -138,4 +138,22 @@ export function safeDateParse(
     debugLog.error(e);
     return null;
   }
+}
+
+export function getShareChannelUrl(channel: ShareChannel, { title, url }: ShareTarget) {
+  const encodedUrl = encodeURIComponent(url);
+  const encodedTitle = encodeURIComponent(title);
+
+  switch (channel) {
+    case ShareChannel.WHATSAPP:
+      return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+    case ShareChannel.LINKEDIN:
+      return `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+    case ShareChannel.EMAIL:
+      return `mailto:?subject=${encodedTitle}&body=${encodeURIComponent(`${title}\n${url}`)}`;
+  }
+}
+
+export function getAbsoluteUrl(path: string) {
+  return new URL(path, window.location.origin).href;
 }

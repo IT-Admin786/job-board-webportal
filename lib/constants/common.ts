@@ -34,3 +34,20 @@ export const PATHS = {
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;
+
+export enum ShareChannel {
+  WHATSAPP = "whatsapp",
+  LINKEDIN = "linkedin",
+  EMAIL = "email",
+}
+
+export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
+  [ShareChannel.WHATSAPP]: "WhatsApp",
+  [ShareChannel.LINKEDIN]: "LinkedIn",
+  [ShareChannel.EMAIL]: "Email",
+};
+
+export const BRAND_COLORS = {
+  LINKEDIN: "#0A66C2",
+  WHATSAPP: "#25D366",
+} as const;

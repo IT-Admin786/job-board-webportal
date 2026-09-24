@@ -3,9 +3,9 @@
 import { ClockIcon, ExternalLinkIcon, MapPin } from "lucide-react";
 import Link from "next/link";
 
+import { ShareDialog } from "@/components/common";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import { useShareLink } from "@/hooks";
 import type { JobCardJob } from "@/lib/schemas/jobs";
 import {
   capitalize,
@@ -39,7 +39,6 @@ export function JobCard({
   onToggleSave,
   className,
 }: JobCardProps) {
-  const { share, isCopied } = useShareLink();
   const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
     ? formatMoneyRange(job.minPay, job.maxPay, true)
@@ -104,14 +103,15 @@ export function JobCard({
             </Button> */}
           </li>
           <li>
-            <Button
-              onClick={() => share(job.title, getJobDetailLink(job.slug))}
-              variant="ghost"
-              title={isCopied ? "Link Copied" : `Share ${job.title}`}
-              size="icon"
+            <ShareDialog
+              title={job.title}
+              path={getJobDetailLink(job.slug)}
+              dialogTitle="Share this job"
             >
-              <ExternalLinkIcon />
-            </Button>
+              <Button variant="ghost" title={`Share ${job.title}`} size="icon">
+                <ExternalLinkIcon />
+              </Button>
+            </ShareDialog>
           </li>
         </ul>
       </div>

@@ -72,7 +72,7 @@ export function SiteHeader({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
   const isEmployerModuleEnabled = useSystemConfig({
-    key: "IsEmployer_Module_enabled",
+    key: "IS_EMPLOYER_MODULE_ENABLED",
   });
 
   const authActions = isAuthEnabled ? (
@@ -124,9 +124,11 @@ export function SiteHeader({
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="secondary" size="sm" onClick={onPostJob}>
-            Post a Job
-          </Button>
+          {isEmployerModuleEnabled ? (
+            <Button variant="secondary" size="sm" onClick={onPostJob}>
+              Post a Job
+            </Button>
+          ) : null}
           <div className="hidden items-center gap-3 desktop-sm:flex">
             {authActions}
           </div>
