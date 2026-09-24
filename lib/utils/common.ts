@@ -147,6 +147,10 @@ export function getShareChannelUrl(channel: ShareChannel, { title, url }: ShareT
   switch (channel) {
     case ShareChannel.WHATSAPP:
       return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+    case ShareChannel.FACEBOOK:
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+    case ShareChannel.X:
+      return `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
     case ShareChannel.LINKEDIN:
       return `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
     case ShareChannel.EMAIL:

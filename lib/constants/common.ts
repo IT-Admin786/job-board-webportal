@@ -37,12 +37,16 @@ export const COPIED_FEEDBACK_DURATION_MS = 2000;
 
 export enum ShareChannel {
   WHATSAPP = "whatsapp",
+  FACEBOOK = "facebook",
+  X = "x",
   LINKEDIN = "linkedin",
   EMAIL = "email",
 }
 
 export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.WHATSAPP]: "WhatsApp",
+  [ShareChannel.FACEBOOK]: "Facebook",
+  [ShareChannel.X]: "X",
   [ShareChannel.LINKEDIN]: "LinkedIn",
   [ShareChannel.EMAIL]: "Email",
 };
