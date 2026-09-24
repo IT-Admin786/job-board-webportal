@@ -3,8 +3,13 @@ import { format, isValid, parse } from "date-fns";
 import { extendTailwindMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
-import { DateFormat, DEFAULT_API_ERROR_MESSAGE, FALLBACK_VALUE } from "@/lib/constants";
-import type { PluralizeOptions } from "@/lib/types";
+import {
+  DateFormat,
+  DEFAULT_API_ERROR_MESSAGE,
+  FALLBACK_VALUE,
+} from "@/lib/constants/common";
+import { PAGINATION_ELLIPSIS } from "@/lib/constants/common-components";
+import type { PaginationRangeItem, PluralizeOptions } from "@/lib/types";
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
@@ -34,6 +39,40 @@ export function cn(...inputs: ClassValue[]) {
 
 export function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+/** Splits a camelCase string into words and capitalizes each, e.g. "contractType" -> "Contract Type". */
+export function capitalizeCamelCase(str: string): string {
+  return str
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .split(" ")
+    .map((word) => capitalize(word))
+    .join(" ");
+}
+
+export function createQueryParams<T extends Record<string, unknown>>(
+  params?: T,
+  searchParams?: URLSearchParams,
+) {
+  const query = new URLSearchParams(searchParams);
+
+  Object.entries(params ?? {}).forEach(([key, value]) => {
+    const isValueArray = Array.isArray(value);
+
+    if (isValueArray) {
+      query.delete(key);
+      if (value.length) {
+        value.forEach((v) => {
+          query.append(key, String(v));
+        });
+      }
+    } else if (value) {
+      query.set(key, String(value));
+    } else {
+      query.delete(key);
+    }
+  });
+  return query;
 }
 
 export function removeDelimiters(
@@ -85,8 +124,34 @@ export function getApiMessage(response: ApiResponse<unknown>): string {
   return response.message;
 }
 
+type SafeDateFormatDateType = Date | string | number | null | undefined;
 export function safeDateFormat(
-  date: Date | string | number | null | undefined,
+  date: Date,
+  dateFormat: DateFormat,
+  fallback: string | null,
+): string;
+export function safeDateFormat(
+  date: Date,
+  dateFormat: DateFormat,
+  fallback: undefined,
+): string;
+export function safeDateFormat(
+  date: SafeDateFormatDateType,
+  dateFormat: DateFormat,
+  fallback: null,
+): string | null;
+export function safeDateFormat(
+  date: SafeDateFormatDateType,
+  dateFormat: DateFormat,
+  fallback?: undefined,
+): string;
+export function safeDateFormat(
+  date: SafeDateFormatDateType,
+  dateFormat: DateFormat,
+  fallback: string,
+): string;
+export function safeDateFormat(
+  date: SafeDateFormatDateType,
   dateFormat: DateFormat = DateFormat.DATE,
   fallback: string | null = FALLBACK_VALUE,
 ): string | null {
@@ -138,4 +203,57 @@ export function safeDateParse(
     debugLog.error(e);
     return null;
   }
+}
+
+export function getPaginationRange(
+  currentPage: number,
+  totalPages: number,
+  siblingCount = 1,
+): PaginationRangeItem[] {
+  const firstPage = 1;
+  const lastPage = totalPages;
+  const totalVisiblePages = siblingCount * 2 + 5;
+
+  if (totalVisiblePages >= totalPages) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const leftSibling = Math.max(currentPage - siblingCount, firstPage);
+  const rightSibling = Math.min(currentPage + siblingCount, lastPage);
+
+  const showLeftEllipsis = leftSibling > firstPage + 1;
+  const showRightEllipsis = rightSibling < lastPage - 1;
+
+  if (!showLeftEllipsis && showRightEllipsis) {
+    const leftRangeCount = siblingCount * 2 + 3;
+    const leftRange = Array.from(
+      { length: leftRangeCount },
+      (_, index) => index + 1,
+    );
+
+    return [...leftRange, PAGINATION_ELLIPSIS, lastPage];
+  }
+
+  if (showLeftEllipsis && !showRightEllipsis) {
+    const rightRangeCount = siblingCount * 2 + 3;
+    const rightRange = Array.from(
+      { length: rightRangeCount },
+      (_, index) => lastPage - rightRangeCount + index + 1,
+    );
+
+    return [firstPage, PAGINATION_ELLIPSIS, ...rightRange];
+  }
+
+  const middleRange = Array.from(
+    { length: rightSibling - leftSibling + 1 },
+    (_, index) => leftSibling + index,
+  );
+
+  return [
+    firstPage,
+    PAGINATION_ELLIPSIS,
+    ...middleRange,
+    PAGINATION_ELLIPSIS,
+    lastPage,
+  ];
 }

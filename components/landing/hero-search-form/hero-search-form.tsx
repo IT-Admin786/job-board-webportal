@@ -7,8 +7,8 @@ import { useState } from "react";
 import { LocationSearchSelect } from "@/components/common/location-search-select";
 import { Button, Input } from "@/components/ui";
 
-import { useQueryParams } from "@/hooks";
 import type { LocationSelectOption } from "@/lib/types";
+import { useQueryParams } from "@/hooks";
 
 interface JobsSearchParams extends Record<string, string> {
   search: string;

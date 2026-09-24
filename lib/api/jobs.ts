@@ -1,7 +1,14 @@
 "use server";
 
 import serverApi from "@/lib/api/common/server-request";
-import { ApiJob, ApiJobCategoryList, ApiJobDetail, jobApiDataSchema, jobCategoryApiDataSchema, jobDetailApiSchema } from "@/lib/schemas/jobs";
+import {
+  ApiJob,
+  ApiJobCategoryList,
+  ApiJobDetail,
+  jobApiDataSchema,
+  jobCategoryApiDataSchema,
+  jobDetailApiSchema,
+} from "@/lib/schemas/jobs";
 import { handleApiError } from "@/lib/utils";
 
 export async function getFeaturedJobs(
@@ -30,14 +37,18 @@ export async function getJobDetail(
 
     return {
       ...response,
-      data: response?.data ? jobDetailApiSchema.parse(response.data) : undefined,
+      data: response?.data
+        ? jobDetailApiSchema.parse(response.data)
+        : undefined,
     };
   } catch (e) {
     return handleApiError(e);
   }
 }
 
-export async function getJobsCategories(query?: BaseApiQueryParams):Promise<ApiResponse<ApiJobCategoryList>> {
+export async function getJobsCategories(
+  query?: BaseApiQueryParams,
+): Promise<ApiResponse<ApiJobCategoryList>> {
   try {
     const response = await serverApi({ path: "/job-categories", query });
     return {

@@ -10,4 +10,3 @@ export * from "./select-with-label";
 export * from "./location-search-select";
 export * from "./select";
 export * from "./select-with-label";
-

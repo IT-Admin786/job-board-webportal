@@ -1,16 +1,37 @@
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 
-import { Input } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
 
 import type { InputProps } from "@/lib/types";
 
-interface SearchInputProps extends Omit<InputProps, "leadingIcon"> {
-  leadingIcon?: InputProps["leadingIcon"];
-}
+type SearchInputProps = InputProps & {
+  onClear?: () => void;
+  isNotEmpty?: boolean;
+};
 
 export function SearchInput({
   leadingIcon = <Search size={18} />,
+  containerClassName,
+  isNotEmpty,
+  onClear,
   ...props
 }: SearchInputProps) {
-  return <Input leadingIcon={leadingIcon} {...props} />;
+  return (
+    <Input
+      leadingIcon={leadingIcon}
+      {...props}
+      containerClassName={containerClassName}
+    >
+      {isNotEmpty && (
+        <Button
+          variant="tertiary"
+          size="icon-xs"
+          className="absolute right-2 top-2"
+          onClick={onClear}
+        >
+          <X size={18} />
+        </Button>
+      )}
+    </Input>
+  );
 }

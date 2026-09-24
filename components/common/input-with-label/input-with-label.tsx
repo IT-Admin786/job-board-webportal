@@ -1,7 +1,7 @@
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { InputWithLabelProps } from "@/lib/types";
 
+import { InputWithLabelProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const InputWithLabel = ({
@@ -23,14 +23,8 @@ export const InputWithLabel = ({
       >
         {label}
       </FieldLabel>
-      {description && (
-          <FieldDescription>{description}</FieldDescription>
-      )}
-      <Input
-        error={error}
-        {...inputProps}
-      />
+      {description && <FieldDescription>{description}</FieldDescription>}
+      <Input error={error} {...inputProps} />
     </Field>
   );
 };
-

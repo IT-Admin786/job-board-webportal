@@ -1,13 +1,16 @@
+"use client";
+
+import { Ellipsis } from "lucide-react";
+
 import { Button } from "@/components/ui";
 
-import { cn } from "@/lib/utils";
+import { PAGINATION_ELLIPSIS } from "@/lib/constants";
+import { cn, getPaginationRange } from "@/lib/utils";
 import { paginationItemVariants } from "./pagination-variants";
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  /** Explicit page items with ellipsis markers, computed by the caller. */
-  pages: Array<number | "ellipsis">;
   onPageChange?: (_page: number) => void;
   className?: string;
 }
@@ -15,10 +18,10 @@ interface PaginationProps {
 export function Pagination({
   currentPage,
   totalPages,
-  pages,
   onPageChange,
   className,
 }: PaginationProps) {
+  const range = getPaginationRange(currentPage, totalPages);
   return (
     <nav
       className={cn("flex items-center justify-center gap-2", className)}
@@ -34,14 +37,14 @@ export function Pagination({
         Previous
       </Button>
 
-      {pages.map((page, index) =>
-        page === "ellipsis" ? (
+      {range.map((page, index) =>
+        page === PAGINATION_ELLIPSIS ? (
           <span
-            key={`ellipsis-${index}`}
-            className="inline-flex min-w-control-md items-center justify-center text-text-tertiary"
-            aria-hidden="true"
+            key={`${PAGINATION_ELLIPSIS}-${index}`}
+            className="inline-flex min-h-control-md min-w-control-md items-center justify-center text-text-tertiary"
           >
-            …
+            <Ellipsis aria-hidden="true" />
+            <span className="sr-only">More pages</span>
           </span>
         ) : (
           <Button

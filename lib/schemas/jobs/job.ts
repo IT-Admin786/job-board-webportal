@@ -9,6 +9,8 @@ import { addressApiSchema } from "./address";
 import { jobCategoryApiSchema } from "./job-category";
 import { schoolApiSchema } from "./school";
 
+export const jobContractTypeSchema = z.enum(JobContractTypeEnum).nullish();
+export const jobLocationTypeSchema = z.enum(JobLocationTypeEnum).nullish();
 /**
  * Raw job row as returned by GET /jobs and GET /jobs/:slug — both endpoints
  * return the same plain columns, plus a lean `city`/`stateCode` address; only
@@ -26,8 +28,8 @@ export const jobApiSchema = z.object({
   address: addressApiSchema.pick({ city: true, stateCode: true }).nullish(),
   slug: z.string(),
   title: z.string(),
-  contractType: z.enum(JobContractTypeEnum).nullish(),
-  locationType: z.enum(JobLocationTypeEnum).nullish(),
+  contractType: jobContractTypeSchema,
+  locationType: jobLocationTypeSchema,
   noOfPositions: z.number().nullish(),
   minPay: z.number().nullish(),
   maxPay: z.number().nullish(),

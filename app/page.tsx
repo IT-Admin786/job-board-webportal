@@ -84,16 +84,12 @@ async function PopularCategoriesSection() {
   );
 }
 
-export default function Page() {
-  return <HomeScreen />;
-}
-
 /**
  * Candidate — Homepage / landing (Figma node 20:3947). Featured jobs and
  * popular categories are each fetched from the public API inside their own
  * Suspense boundary below, so the rest of the page doesn't wait on them.
  */
-function HomeScreen() {
+export default function HomeScreen() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Card
@@ -111,10 +107,7 @@ function HomeScreen() {
           <p className="text-body-sm text-primary-foreground lg:max-w-xl">
             Search thousands of jobs within 25 miles of your preferred location.
           </p>
-
-          <Suspense fallback={<JobCardListSkeleton count={2} />}>
-            <HeroSearchForm />
-          </Suspense>
+          <HeroSearchForm />
         </div>
       </Card>
       <Card
@@ -172,24 +165,26 @@ function HomeScreen() {
           <PopularCategoriesSection />
         </Suspense>
       </Card>
-
-      {/* <Card
-        as="section"
-        padded="none"
-        edge="flush"
-        tone="muted"
-        layout="banner"
-        aria-label="For employers"
-      >
-        <div className="mx-auto flex max-w-content flex-col items-center gap-3 text-center">
-          <CardHeader>Hiring in Brooklyn?</CardHeader>
-          <p className="max-w-lg text-body-md text-muted-foreground">
-            Reach thousands of local candidates actively searching for their
-            next role.
-          </p>
-          <Button variant="secondary">Post a Job</Button>
-        </div>
-      </Card> */}
     </main>
   );
+}
+
+{
+  /* <Card
+as="section"
+padded="none"
+edge="flush"
+tone="muted"
+layout="banner"
+aria-label="For employers"
+>
+<div className="mx-auto flex max-w-content flex-col items-center gap-3 text-center">
+  <CardHeader>Hiring in Brooklyn?</CardHeader>
+  <p className="max-w-lg text-body-md text-muted-foreground">
+    Reach thousands of local candidates actively searching for their
+    next role.
+  </p>
+  <Button variant="secondary">Post a Job</Button>
+</div>
+</Card> */
 }

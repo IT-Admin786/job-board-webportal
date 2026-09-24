@@ -33,6 +33,7 @@ export function Select<SOpt extends SelectOption>({
   isInvalid,
   comboInputProps,
   comboboxContentProps,
+  comboboxListProps,
   size,
   ...props
 }: SelectProps<SOpt>) {
@@ -109,7 +110,10 @@ export function Select<SOpt extends SelectOption>({
           />
         )}
         <ComboboxEmpty>{emptyText || "No Items Found"}</ComboboxEmpty>
-        <ComboboxList className="custom-scrollbar max-h-72 mt-1">
+        <ComboboxList
+          {...comboboxListProps}
+          className="custom-scrollbar max-h-72 mt-1"
+        >
           {(option: SOpt) => (
             <ComboboxItem key={option.value} value={option}>
               {option.label}

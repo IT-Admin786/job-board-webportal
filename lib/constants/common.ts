@@ -1,6 +1,7 @@
 import type { PathTree } from "@/lib/types/common";
 
-export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong. Please try again in a moment.";
+export const DEFAULT_API_ERROR_MESSAGE =
+  "Something went wrong. Please try again in a moment.";
 
 export const FALLBACK_VALUE = "-";
 

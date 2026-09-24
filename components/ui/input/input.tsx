@@ -8,34 +8,41 @@ export function Input({
   leadingIcon,
   invalid = false,
   disabled = false,
+  containerClassName,
   size,
   className,
   error,
+  value,
+  children,
   ...rest
 }: InputProps) {
   return (
-    <label
-      className={cn(
-        controlVariants({
-          size,
-          state: disabled ? "disabled" : invalid ? "invalid" : "default",
-          multiline: false,
-        }),
-        className,
-      )}
-    >
-      {leadingIcon ? (
-        <span className="inline-flex shrink-0 text-muted-foreground">
-          {leadingIcon}
-        </span>
-      ) : null}
-      <input
-        className="min-w-0 flex-1 border-none bg-transparent text-body-md text-foreground placeholder:text-muted-foreground focus:outline-none"
-        disabled={disabled}
-        aria-invalid={invalid || undefined}
-        {...rest}
-      />
+    <div className={cn("space-y-2 relative", containerClassName)}>
+      <label
+        className={cn(
+          controlVariants({
+            size,
+            state: disabled ? "disabled" : invalid ? "invalid" : "default",
+            multiline: false,
+          }),
+          className,
+        )}
+      >
+        {leadingIcon ? (
+          <span className="inline-flex shrink-0 text-muted-foreground">
+            {leadingIcon}
+          </span>
+        ) : null}
+        <input
+          className="min-w-0 flex-1 border-none bg-transparent text-body-md text-foreground placeholder:text-muted-foreground focus:outline-none"
+          disabled={disabled}
+          aria-invalid={invalid || undefined}
+          value={value === null ? "" : value}
+          {...rest}
+        />
+      </label>
       {error && <FieldError>{error}</FieldError>}
-    </label>
+      {children}
+    </div>
   );
 }

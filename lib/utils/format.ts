@@ -89,8 +89,9 @@ export function initialsFromName(name: string): string {
 }
 
 /** Picks a random Badge tone's classes to vary avatar colors across cards. */
-export function getAvatarToneClassName(): string {
-  const tone = AVATAR_TONE_ORDER[Math.floor(Math.random() * AVATAR_TONE_ORDER.length)];
+export function getAvatarToneClassName(jobId: string): string {
+  const firstLetterAscii = jobId.charCodeAt(0);
+  const tone = AVATAR_TONE_ORDER[firstLetterAscii % AVATAR_TONE_ORDER.length];
 
   return AVATAR_TONE_CLASSES[tone];
 }

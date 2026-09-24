@@ -24,7 +24,8 @@ export const EMPLOYER_QUESTIONS: EmployerQuestion[] = [
   },
   {
     id: "office-attendance",
-    prompt: "Are you able to work from the Brooklyn office three days per week?",
+    prompt:
+      "Are you able to work from the Brooklyn office three days per week?",
     type: "single-choice",
     options: [
       { value: "yes", label: "Yes" },

@@ -6,11 +6,20 @@ import { BadgeVariantsProps } from "@/components/ui";
 import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
 
-import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
+import {
+  FIELD_LEGEND_VARIANTS,
+  FIELD_VARIANTS,
+  PAGINATION_ELLIPSIS,
+} from "@/lib/constants";
+
+export type SelectOptionValue = string | number;
+export type SelectOptionLabel = string;
+
+export type PaginationRangeItem = number | typeof PAGINATION_ELLIPSIS;
 
 export interface SelectOption {
-  value: string;
-  label: string;
+  value: SelectOptionValue;
+  label: SelectOptionLabel;
 }
 
 export type BadgeTone = NonNullable<BadgeVariantsProps["tone"]>;
@@ -21,19 +30,26 @@ export interface LabelProps extends React.ComponentProps<"label"> {
 
 export interface InputProps
   extends
-    Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
+    Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "value">,
     Pick<ControlVariantsProps, "size"> {
   /** Decorative leading icon (label comes from the associated <label>). */
   leadingIcon?: ReactNode;
+  ref?: React.Ref<HTMLInputElement>;
+  containerClassName?: string;
   /** Marks the control invalid; pair with a visible message, not color only. */
   invalid?: boolean;
   error?: string;
+  value?: string | number | null | undefined;
 }
 
-export type FieldLegendVariantsProps = VariantProps<typeof FIELD_LEGEND_VARIANTS>;
+export type FieldLegendVariantsProps = VariantProps<
+  typeof FIELD_LEGEND_VARIANTS
+>;
 export type FieldVariantsProps = VariantProps<typeof FIELD_VARIANTS>;
 
-export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
+export interface InputWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
   label: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
   description?: string;
@@ -54,9 +70,7 @@ export interface ComboboxInputProps extends Combobox.Input.Props {
 }
 
 export interface SelectProps<SOpt extends SelectOption>
-  extends
-    Combobox.Root.Props<SOpt, false>,
-    Pick<ControlVariantsProps, "size"> {
+  extends Combobox.Root.Props<SOpt, false>, Pick<ControlVariantsProps, "size"> {
   isLoading?: boolean;
   loadingText?: string;
   isInvalid?: boolean;
@@ -64,12 +78,15 @@ export interface SelectProps<SOpt extends SelectOption>
   emptyText?: string;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   comboboxContentProps?: Omit<ComponentProps<typeof ComboboxContent>, "anchor">;
+  comboboxListProps?: Combobox.List.Props;
   onAddNew?: () => void;
   addNewLabel?: string;
 }
 
-export interface LocationSearchSelectProps
-  extends Pick<ControlVariantsProps, "size"> {
+export interface LocationSearchSelectProps extends Pick<
+  ControlVariantsProps,
+  "size"
+> {
   name?: string;
   "aria-label"?: string;
   placeholder?: string;
@@ -78,13 +95,15 @@ export interface LocationSearchSelectProps
   onLocationChange?: (location: LocationSelectOption | null) => void;
 }
 
-export interface SelectWithLabelProps
-  extends VariantProps<typeof FIELD_VARIANTS> {
+export interface SelectWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
   /** Visible label text. Omit for a hideLabel-style, unlabeled combobox. */
   label?: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: Combobox.Root.Props<SelectOption, false>;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  comboboxListProps?: Combobox.List.Props;
   containerClassName?: string;
   required?: boolean;
   error?: string;

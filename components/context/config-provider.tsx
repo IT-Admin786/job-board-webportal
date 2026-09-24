@@ -70,22 +70,24 @@ export function AppStoreProvider({
   );
 }
 
-type UseSystemConfigKeyProp = {
-  key: keyof Config;
+type UseSystemConfigKeyProp<K extends keyof Config> = {
+  key: K;
 };
 
 type UseSystemConfigUndefinedProps = {
-  key: undefined;
+  key?: undefined;
 };
 
 type UseSystemConfigProps = {
   key?: keyof Config;
 };
 
+export function useSystemConfig<K extends keyof Config>(
+  options: UseSystemConfigKeyProp<K>,
+): Config[K];
 export function useSystemConfig(
-  options: UseSystemConfigKeyProp,
-): Config[keyof Config];
-export function useSystemConfig(options: UseSystemConfigUndefinedProps): Config;
+  options?: UseSystemConfigUndefinedProps,
+): Config;
 export function useSystemConfig(options?: UseSystemConfigProps) {
   const appStore = useContext(AppStoreContext);
 

@@ -4,3 +4,4 @@ export * from "./job-category";
 export * from "./job-detail-view";
 export * from "./address";
 export * from "./school";
+export * from "./job-search";

@@ -36,7 +36,6 @@ export function JobCard({
   variant = "default",
   selected = false,
   subtitle,
-  onToggleSave,
   onOpenExternal,
   className,
 }: JobCardProps) {
@@ -49,13 +48,16 @@ export function JobCard({
 
   if (variant === "compact") {
     return (
-      <Link href={getJobDetailLink(job.slug)} className={cn("block h-full", className)}>
+      <Link
+        href={getJobDetailLink(job.slug)}
+        className={cn("block h-full", className)}
+      >
         <Card interactive selected={selected} className="h-full">
           <div className="flex items-center justify-between gap-2">
             <Avatar
               name={job.title}
               size={32}
-              className={getAvatarToneClassName()}
+              className={getAvatarToneClassName(job.jobId)}
             />
             {salaryLabel ? (
               <span className="whitespace-nowrap text-body-sm font-semibold text-success-600">
@@ -84,24 +86,19 @@ export function JobCard({
   }
 
   return (
-    <Card interactive className={className} selected={selected} layout="container">
+    <Card
+      interactive
+      className={className}
+      selected={selected}
+      layout="container"
+    >
       <div className="flex items-start justify-between gap-2">
         <Avatar
           name={job.title}
           size={40}
-          className={getAvatarToneClassName()}
+          className={getAvatarToneClassName(job.jobId)}
         />
         <ul className="flex shrink-0 items-center gap-1">
-          <li>
-            {/* <Button
-              onClick={handleToggleSave}
-              variant="ghost"
-              size="icon"
-              title={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
-            >
-              <Bookmark fill={isSaved ? "currentColor" : "none"} />
-            </Button> */}
-          </li>
           <li>
             <Button
               onClick={() => onOpenExternal?.(job.jobId)}
@@ -142,7 +139,9 @@ export function JobCard({
       </div>
 
       {salaryLabel ? (
-        <p className="text-heading-sm font-bold text-success-600">{salaryLabel}</p>
+        <p className="text-heading-sm font-bold text-success-600">
+          {salaryLabel}
+        </p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">

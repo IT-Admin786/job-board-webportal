@@ -1,4 +1,4 @@
-import type { ApiJob } from "@/lib/schemas/jobs";
+import type { ApiJob, JobSearchFilters } from "@/lib/schemas/jobs";
 
 export type ExperienceLevel = "entry" | "mid" | "senior" | "executive";
 
@@ -23,6 +23,17 @@ export enum JobPayCycleEnum {
   MONTHLY = "monthly",
   ANNUALLY = "annually",
   YEARLY = "yearly",
+}
+
+export enum JobSortByEnum {
+  MOST_RELEVANT = "most_relevant",
+  MOST_RECENT = "most_recent",
+  HIGH_TO_LOW_SALARY = "high_to_low_salary",
+}
+
+export enum JobShowPayByEnum {
+  HOURLY = "hourly",
+  ANNUALLY = "annually",
 }
 
 export interface SalaryRange {
@@ -76,21 +87,36 @@ export interface JobSearchValues {
 }
 
 export interface FilterOption {
-  id: string;
   label: string;
-  checked?: boolean;
+  value: JobContractTypeEnum | JobLocationTypeEnum | string;
 }
 
 export interface FilterGroup {
   id: string;
+  fieldKey: keyof Pick<
+    JobFilters,
+    "contractType" | "locationType" | "postedDateAfter"
+  >;
   title: string;
   options: FilterOption[];
 }
 
-export interface ActiveFilter {
-  id: string;
-  label: string;
-}
+export type JobFilters = {
+  contractType?: JobContractTypeEnum[] | null;
+  locationType?: JobLocationTypeEnum[] | null;
+  postedDateAfter?: Date | null;
+  minSalary?: number | null;
+  maxSalary?: number | null;
+  payBy?: JobShowPayByEnum | null;
+  sortBy?: JobSortByEnum | null;
+};
+
+export type AllJobFilters = JobFilters & JobSearchFilters;
+
+export type AllJobFiltersQueryParams = Omit<
+  AllJobFilters,
+  "postedDateAfter"
+> & { postedDateAfter?: string | null };
 
 export interface JobMapMarker {
   id: string;

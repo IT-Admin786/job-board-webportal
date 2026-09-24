@@ -68,7 +68,10 @@ export function FileUpload({
           <span className="text-body-md font-semibold text-foreground">
             {label}
             {required ? (
-              <span className="text-destructive" aria-hidden="true"> *</span>
+              <span className="text-destructive" aria-hidden="true">
+                {" "}
+                *
+              </span>
             ) : (
               " (Optional)"
             )}

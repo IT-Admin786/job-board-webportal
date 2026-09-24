@@ -5,8 +5,8 @@ import { cookies } from "next/headers";
 import { RequestMethod, RequestOptions } from "@/lib/types";
 import { debugLog } from "@/lib/utils";
 import { env } from "@/env";
-import { customFetch } from "./request";
 import getHeaders from "./headers";
+import { customFetch } from "./request";
 
 export default async function serverApi<TBody extends Record<string, unknown>>({
   path,

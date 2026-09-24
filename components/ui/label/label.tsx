@@ -1,12 +1,7 @@
-import { cn } from "@/lib/utils";
 import { LabelProps } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-export function Label({
-  className,
-  children,
-  required,
-  ...rest
-}: LabelProps) {
+export function Label({ className, children, required, ...rest }: LabelProps) {
   return (
     <label
       data-slot="label"
