@@ -124,11 +124,11 @@ export function SiteHeader({
         </div>
 
         <div className="flex items-center gap-3">
-          {isEmployerModuleEnabled ? (
+          {isEmployerModuleEnabled && (
             <Button variant="secondary" size="sm" onClick={onPostJob}>
               Post a Job
             </Button>
-          ) : null}
+          )}
           <div className="hidden items-center gap-3 desktop-sm:flex">
             {authActions}
           </div>

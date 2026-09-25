@@ -50,8 +50,3 @@ export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.LINKEDIN]: "LinkedIn",
   [ShareChannel.EMAIL]: "Email",
 };
-
-export const BRAND_COLORS = {
-  LINKEDIN: "#0A66C2",
-  WHATSAPP: "#25D366",
-} as const;

@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Mail, Share2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Mail, Share2 } from "lucide-react";
+import type { ReactElement, ReactNode } from "react";
 
+import { CommonCarousel } from "@/components/common/common-carousel";
 import {
   FacebookIcon,
   LinkedinIcon,
@@ -19,11 +20,14 @@ import {
   DialogTrigger,
 } from "@/components/ui";
 
-import { useHorizontalScroll, useShareLink } from "@/hooks";
+import { useShareLink } from "@/hooks";
 import { SHARE_CHANNEL_LABELS, ShareChannel } from "@/lib/constants";
 import { cn, getAbsoluteUrl, getShareChannelUrl } from "@/lib/utils";
 
-const SHARE_CHANNEL_APPEARANCE: Record<ShareChannel, { icon: ReactNode; className: string }> = {
+const SHARE_CHANNEL_APPEARANCE: Record<
+  ShareChannel,
+  { icon: ReactNode; className: string }
+> = {
   [ShareChannel.WHATSAPP]: {
     icon: <WhatsappIcon size={32} color="currentColor" />,
     className: "bg-brand-whatsapp",
@@ -43,8 +47,8 @@ const SHARE_CHANNEL_APPEARANCE: Record<ShareChannel, { icon: ReactNode; classNam
 interface ShareDialogProps {
   title: string;
   path: string;
-  /** Element that opens the dialog; rendered via `DialogTrigger asChild`. */
-  children: ReactNode;
+  /** Element that opens the dialog; passed to `DialogTrigger` as its `render` element. */
+  children: ReactElement;
   dialogTitle?: string;
 }
 
@@ -56,7 +60,7 @@ export function ShareDialog({
 }: ShareDialogProps) {
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="max-w-lg gap-6">
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
@@ -68,52 +72,53 @@ export function ShareDialog({
   );
 }
 
-function ShareDialogBody({ title, path }: Pick<ShareDialogProps, "title" | "path">) {
+function ShareDialogBody({
+  title,
+  path,
+}: Pick<ShareDialogProps, "title" | "path">) {
   const { copyLink, nativeShare, canNativeShare, isCopied } = useShareLink();
-  const { ref, canScrollPrev, canScrollNext, scrollByPage } =
-    useHorizontalScroll<HTMLUListElement>();
   const url = getAbsoluteUrl(path);
+  const shareOptions: ShareOptionProps[] = Object.values(ShareChannel).map(
+    (channel) => ({
+      label: SHARE_CHANNEL_LABELS[channel],
+      href: getShareChannelUrl(channel, { title, url }),
+      ...SHARE_CHANNEL_APPEARANCE[channel],
+    }),
+  );
+
+  if (canNativeShare) {
+    shareOptions.push({
+      label: "More",
+      icon: <Share2 size={28} />,
+      className: "bg-secondary text-foreground",
+      onClick: () => nativeShare({ title, url }),
+    });
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative">
-        <ul ref={ref} className="scrollbar-hidden flex gap-2 overflow-x-auto">
-          {Object.values(ShareChannel).map((channel) => (
-            <ShareOption
-              key={channel}
-              label={SHARE_CHANNEL_LABELS[channel]}
-              href={getShareChannelUrl(channel, { title, url })}
-              {...SHARE_CHANNEL_APPEARANCE[channel]}
-            />
-          ))}
-          {canNativeShare ? (
-            <ShareOption
-              label="More"
-              icon={<Share2 size={28} />}
-              className="bg-secondary text-foreground"
-              onClick={() => nativeShare({ title, url })}
-            />
-          ) : null}
-        </ul>
-        {canScrollPrev ? (
-          <ScrollArrow direction="prev" onClick={() => scrollByPage(-1)} />
-        ) : null}
-        {canScrollNext ? (
-          <ScrollArrow direction="next" onClick={() => scrollByPage(1)} />
-        ) : null}
-      </div>
+      <CommonCarousel
+        items={shareOptions.map((option) => (
+          <ShareOption key={option.label} {...option} />
+        ))}
+        carouselProps={{ opts: { align: "start", dragFree: true } }}
+        itemClassName="basis-auto pl-2"
+      />
 
-      <div className="flex items-center gap-2 rounded-xl border border-border p-2 pl-4">
-        <input
-          readOnly
-          value={url}
+      <div className="flex items-center gap-2 rounded-xl border border-border p-1 px-2">
+        <div
+          role="textbox"
+          tabIndex={0}
+          aria-readonly="true"
           aria-label="Share link"
-          className="min-w-0 flex-1 truncate bg-transparent text-body-md text-foreground outline-none"
-          onFocus={(event) => event.target.select()}
-        />
+          className="min-w-0 px-2 flex-1 bg-transparent text-body-lg text-foreground outline-none border-0 select-all whitespace-nowrap overflow-x-scroll no-scrollbar"
+        >
+          {url}
+        </div>
         <Button
           variant="ghost"
-          className="rounded-full text-foreground"
+          size="md"
+          className="text-foreground"
           onClick={() => copyLink(url)}
         >
           {isCopied ? "Copied" : "Copy"}
@@ -131,9 +136,15 @@ interface ShareOptionProps {
   onClick?: () => void;
 }
 
-function ShareOption({ label, icon, className, href, onClick }: ShareOptionProps) {
+function ShareOption({
+  label,
+  icon,
+  className,
+  href,
+  onClick,
+}: ShareOptionProps) {
   const optionClassName =
-    "group flex w-20 flex-col items-center gap-2 rounded-lg py-1 text-body-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "group h-auto w-20 flex-col px-0 py-1 text-body-sm font-normal whitespace-normal";
   const content = (
     <>
       <span
@@ -148,40 +159,15 @@ function ShareOption({ label, icon, className, href, onClick }: ShareOptionProps
     </>
   );
 
-  return (
-    <li className="shrink-0">
-      {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={optionClassName}>
-          {content}
-        </a>
-      ) : (
-        <button type="button" onClick={onClick} className={optionClassName}>
-          {content}
-        </button>
-      )}
-    </li>
-  );
-}
-
-interface ScrollArrowProps {
-  direction: "prev" | "next";
-  onClick: () => void;
-}
-
-function ScrollArrow({ direction, onClick }: ScrollArrowProps) {
-  const isNext = direction === "next";
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={isNext ? "Scroll share options right" : "Scroll share options left"}
-      className={cn(
-        "absolute top-9 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card text-foreground shadow-md transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isNext ? "-right-2" : "-left-2",
-      )}
-    >
-      {isNext ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
-    </button>
+  return href ? (
+    <Button asChild variant="transparent" className={optionClassName}>
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {content}
+      </a>
+    </Button>
+  ) : (
+    <Button variant="transparent" className={optionClassName} onClick={onClick}>
+      {content}
+    </Button>
   );
 }
