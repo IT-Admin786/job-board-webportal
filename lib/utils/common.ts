@@ -7,6 +7,8 @@ import {
   DateFormat,
   DEFAULT_API_ERROR_MESSAGE,
   FALLBACK_VALUE,
+  ShareChannel,
+  type ShareTarget,
 } from "@/lib/constants/common";
 import { PAGINATION_ELLIPSIS } from "@/lib/constants/common-components";
 import type { PaginationRangeItem, PluralizeOptions } from "@/lib/types";
@@ -256,4 +258,29 @@ export function getPaginationRange(
     PAGINATION_ELLIPSIS,
     lastPage,
   ];
+}
+
+export function getShareChannelUrl(
+  channel: ShareChannel,
+  { title, url }: ShareTarget,
+) {
+  const encodedUrl = encodeURIComponent(url);
+  const encodedTitle = encodeURIComponent(title);
+
+  switch (channel) {
+    case ShareChannel.WHATSAPP:
+      return `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+    case ShareChannel.FACEBOOK:
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+    case ShareChannel.X:
+      return `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
+    case ShareChannel.LINKEDIN:
+      return `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+    case ShareChannel.EMAIL:
+      return `mailto:?subject=${encodedTitle}&body=${encodeURIComponent(`${title}\n${url}`)}`;
+  }
+}
+
+export function getAbsoluteUrl(path: string) {
+  return new URL(path, window.location.origin).href;
 }

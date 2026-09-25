@@ -19,3 +19,8 @@ export interface PluralizeOptions {
   plural: string;
   showCount?: boolean;
 }
+
+export interface ShareTarget {
+  title: string;
+  url: string;
+}

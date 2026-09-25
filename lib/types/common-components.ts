@@ -3,6 +3,7 @@ import { VariantProps } from "class-variance-authority";
 import { ComponentProps, InputHTMLAttributes, ReactNode } from "react";
 
 import { BadgeVariantsProps } from "@/components/ui";
+import type { Carousel } from "@/components/ui/carousel";
 import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
 
@@ -114,4 +115,11 @@ export interface SelectWithLabelProps extends VariantProps<
   emptyText?: string;
   onAddNew?: () => void;
   addNewLabel?: string;
+}
+
+export interface CommonCarouselProps {
+  items: ReactNode[];
+  carouselProps?: Omit<ComponentProps<typeof Carousel>, "children">;
+  itemClassName?: string;
+  showControls?: boolean;
 }

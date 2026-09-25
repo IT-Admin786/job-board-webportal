@@ -1,20 +1,27 @@
+"use client";
+
 import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
+import { ShareDialog } from "@/components/common";
+import { LinkedinIcon } from "@/components/icons";
 import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import { DateFormat } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
 import {
+  capitalize,
   cn,
   formatMoneyRange,
   formatPayCycleSuffix,
   formatPostedLabel,
   getJobApplyLink,
+  getJobDetailLink,
   pluralize,
   removeDelimiters,
+  renderHtml,
   safeDateFormat,
 } from "@/lib/utils";
 
@@ -69,9 +76,19 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             {/* <Button variant="secondary" size="sm" leadingIcon={<Bookmark size={16} />}>
               Save Job
             </Button> */}
-            <Button variant="link" size="sm" leadingIcon={<Share2 size={16} />}>
-              Share
-            </Button>
+            <ShareDialog
+              title={job.title}
+              path={getJobDetailLink(job.slug)}
+              dialogTitle="Share this job"
+            >
+              <Button
+                variant="link"
+                size="sm"
+                leadingIcon={<Share2 size={16} />}
+              >
+                Share
+              </Button>
+            </ShareDialog>
           </div>
         </div>
       </header>
@@ -83,9 +100,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               <h2 className="text-heading-sm font-semibold text-foreground">
                 About the Role
               </h2>
-              <p className="mt-3 text-body-md text-muted-foreground">
-                {job.description}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.description)}
+              </div>
             </Card>
           ) : null}
 
@@ -94,9 +111,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Responsibilities
               </h2>
-              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
-                {job.responsibilities}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.responsibilities)}
+              </div>
             </Card>
           ) : null}
 
@@ -105,9 +122,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Requirements
               </h2>
-              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
-                {job.requirements}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.requirements)}
+              </div>
             </Card>
           ) : null}
 
@@ -116,9 +133,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Preferred Qualifications
               </h2>
-              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
-                {job.preferredQualifications}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.preferredQualifications)}
+              </div>
             </Card>
           ) : null}
 
@@ -127,9 +144,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Benefits
               </h2>
-              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
-                {job.benefits}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.benefits)}
+              </div>
             </Card>
           ) : null}
 
@@ -138,20 +155,20 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               <h2 className="text-heading-sm font-semibold text-foreground">
                 Work Schedule
               </h2>
-              <p className="mt-3 whitespace-pre-line text-body-md text-muted-foreground">
-                {job.workSchedule}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.workSchedule)}
+              </div>
             </Card>
           ) : null}
 
-          {job.school?.description ? (
+          {job.school && job.school?.description ? (
             <Card>
               <h2 className="text-heading-sm font-semibold text-foreground">
                 About {job.school.name}
               </h2>
-              <p className="mt-3 text-body-md text-muted-foreground">
-                {job.school.description}
-              </p>
+              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                {renderHtml(job.school?.description)}
+              </div>
               {job.school.website ? (
                 <Link
                   href={job.school.website as Route}
@@ -203,18 +220,22 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             ) : null}
             {job.contractType ? (
               <p className="text-body-sm text-muted-foreground">
-                {removeDelimiters(job.contractType)} position
+                {capitalize(removeDelimiters(job.contractType))} position
               </p>
             ) : null}
 
-            <dl className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+            <dl
+              className={cn(
+                "flex flex-col gap-3 mt-4 border-t border-border pt-4",
+              )}
+            >
               {job.contractType ? (
                 <div>
                   <dt className="text-body-sm text-muted-foreground">
                     Employment Type
                   </dt>
                   <dd className="text-body-md font-medium text-foreground">
-                    {removeDelimiters(job.contractType)}
+                    {capitalize(removeDelimiters(job.contractType))}
                   </dd>
                 </div>
               ) : null}
@@ -224,7 +245,7 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                     Work Mode
                   </dt>
                   <dd className="text-body-md font-medium text-foreground">
-                    {removeDelimiters(job.locationType)}
+                    {capitalize(removeDelimiters(job.locationType))}
                   </dd>
                 </div>
               ) : null}
@@ -250,7 +271,7 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               ) : null}
             </dl>
 
-            {job.school?.website && !job.school.description ? (
+            {job.school?.website && !job.description ? (
               <Link
                 href={job.school.website as Route}
                 className="mt-3 inline-block text-body-md font-medium text-primary hover:underline"
@@ -273,6 +294,16 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                   Apply Now
                 </Button>
               )}
+              <Button
+                variant="secondary"
+                fullWidth
+                disabled
+                title="Coming soon"
+                leadingIcon={<LinkedinIcon size={16} />}
+                trailingIcon={<Badge tone="neutral">Coming Soon</Badge>}
+              >
+                Apply With LinkedIn
+              </Button>
             </div>
 
             <p className="mt-3 text-center text-body-sm text-muted-foreground">

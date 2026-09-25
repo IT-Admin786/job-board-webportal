@@ -86,6 +86,12 @@
   --color-warning-700: #b45309;
   --color-warning-100: #fef3c7;
 
+  /* Third-party brand colors (share buttons) */
+  --color-brand-whatsapp: #25d366;
+  --color-brand-facebook: #1877f2;
+  --color-brand-x: #000000;
+  --color-brand-linkedin: #0a66c2;
+
   /* Radius */
   --radius-none: 0;
   --radius-sm: 4px;

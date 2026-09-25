@@ -17,3 +17,5 @@ export * from "./field";
 export * from "./slider";
 export * from "./skeleton";
 export * from "./switch";
+export * from "./dialog";
+export * from "./carousel";

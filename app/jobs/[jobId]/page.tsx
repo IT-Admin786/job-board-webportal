@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { JobDetailView, JobDetailViewSkeleton } from "@/components/jobs";
 
 import { getJobDetail } from "@/lib/api";
+import { stripHtml } from "@/lib/utils";
 
 interface JobDetailPageProps {
   params: Promise<{ jobId: string }>;
@@ -20,7 +21,7 @@ export async function generateMetadata({
 
   return {
     title: response.data.title,
-    description: response.data.description ?? undefined,
+    description: stripHtml(response.data.description) || undefined,
   };
 }
 

@@ -14,7 +14,7 @@ const interSans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "HireScope",
+  title: "Rolenaro",
   description: "Connecting candidates with employers who value great work.",
 };
 

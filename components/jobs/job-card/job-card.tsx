@@ -3,6 +3,7 @@
 import { ClockIcon, ExternalLinkIcon, MapPin } from "lucide-react";
 import Link from "next/link";
 
+import { ShareDialog } from "@/components/common";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import type { JobCardJob } from "@/lib/schemas/jobs";
@@ -26,8 +27,6 @@ interface JobCardProps {
   selected?: boolean;
   /** Stand-in for the employer name until the list endpoint returns one — pass a resolved category/school label. */
   subtitle?: string | null;
-  onToggleSave?: (jobId: string) => void;
-  onOpenExternal?: (jobId: string) => void;
   className?: string;
 }
 
@@ -36,12 +35,12 @@ export function JobCard({
   variant = "default",
   selected = false,
   subtitle,
-  onOpenExternal,
   className,
 }: JobCardProps) {
-  const salaryLabel = job.doNotDisclosePay
-    ? null
-    : formatMoneyRange(job.minPay, job.maxPay, true);
+  const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
+  const salaryLabel = hasSalary
+    ? formatMoneyRange(job.minPay, job.maxPay, true)
+    : null;
   const locationLabel = job.address
     ? `${job.address.city}, ${job.address.stateCode}`
     : null;
@@ -88,7 +87,7 @@ export function JobCard({
   return (
     <Card
       interactive
-      className={className}
+      className={cn("h-full", className)}
       selected={selected}
       layout="container"
     >
@@ -99,15 +98,17 @@ export function JobCard({
           className={getAvatarToneClassName(job.jobId)}
         />
         <ul className="flex shrink-0 items-center gap-1">
+          <li></li>
           <li>
-            <Button
-              onClick={() => onOpenExternal?.(job.jobId)}
-              variant="ghost"
-              title={`Open ${job.title} in a new tab`}
-              size="icon"
+            <ShareDialog
+              title={job.title}
+              path={getJobDetailLink(job.slug)}
+              dialogTitle="Share this job"
             >
-              <ExternalLinkIcon />
-            </Button>
+              <Button variant="ghost" title={`Share ${job.title}`} size="icon">
+                <ExternalLinkIcon />
+              </Button>
+            </ShareDialog>
           </li>
         </ul>
       </div>
@@ -158,4 +159,16 @@ export function JobCard({
       </div>
     </Card>
   );
+}
+{
+  /*
+                Save Button
+                <Button
+              onClick={handleToggleSave}
+              variant="ghost"
+              size="icon"
+              title={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+            >
+              <Bookmark fill={isSaved ? "currentColor" : "none"} />
+            </Button> */
 }

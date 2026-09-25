@@ -87,4 +87,4 @@ export const APPLICATION_REVIEW_SECTIONS: ApplicationReviewSection[] = [
 ];
 
 export const APPLICATION_PRIVACY_NOTICE =
-  "Your application will be shared with Northstar Labs. Your information will be processed in accordance with HireScope's Privacy Policy and Northstar Labs' Applicant Privacy Notice. You may withdraw your application at any time.";
+  "Your application will be shared with Northstar Labs. Your information will be processed in accordance with Rolenaro's Privacy Policy and Northstar Labs' Applicant Privacy Notice. You may withdraw your application at any time.";
