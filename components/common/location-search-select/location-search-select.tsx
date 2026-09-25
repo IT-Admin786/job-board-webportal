@@ -14,12 +14,22 @@ import {
   ComboboxList,
   ComboboxSeparator,
 } from "@/components/ui/combobox";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 
-import { useLocationSearch } from "@/hooks";
-import { LOCATIONIQ_ATTRIBUTION_URL, SIZE_HEIGHT_VARIANTS } from "@/lib/constants";
-import type { LocationSearchSelectProps, LocationSelectOption } from "@/lib/types";
+import {
+  LOCATIONIQ_ATTRIBUTION_URL,
+  SIZE_HEIGHT_VARIANTS,
+} from "@/lib/constants";
+import type {
+  LocationSearchSelectProps,
+  LocationSelectOption,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useLocationSearch } from "@/hooks";
 
 /**
  * Location search field: a plain, type-to-search input (rather than
@@ -33,17 +43,18 @@ export function LocationSearchSelect({
   size,
   comboInputProps,
   onLocationChange,
+  defaultValue,
 }: LocationSearchSelectProps) {
   const {
     useCurrentLocation,
     isLocating,
     value,
-    onValueChange,
     items,
     filter,
     emptyText,
+    onValueChange,
     onInputValueChange,
-  } = useLocationSearch();
+  } = useLocationSearch({ defaultValue });
   const {
     showTrigger: _showTrigger,
     className: inputGroupClassName,
@@ -51,21 +62,25 @@ export function LocationSearchSelect({
   } = comboInputProps ?? {};
   const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
 
-
   return (
     <Combobox
       modal
       name={name}
       items={items}
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={(value) => {
+        onValueChange?.(value);
+        onLocationChange?.(value);
+      }}
       filter={filter}
       onInputValueChange={onInputValueChange}
       openOnInputClick={false}
       isItemEqualToValue={(item, val) => item.value === val.value}
     >
       <ComboboxPrimitive.InputGroup
-        render={<InputGroup className={cn(sizeClassName, inputGroupClassName)} />}
+        render={
+          <InputGroup className={cn(sizeClassName, inputGroupClassName)} />
+        }
       >
         <InputGroupAddon align="inline-start" className="text-muted-foreground">
           <MapPin size={16} />
@@ -73,6 +88,7 @@ export function LocationSearchSelect({
         <ComboboxPrimitive.Input
           render={<InputGroupInput />}
           placeholder={placeholder}
+          title={ariaLabel}
           aria-label={ariaLabel}
           {...restInputProps}
         />
@@ -81,7 +97,10 @@ export function LocationSearchSelect({
         </InputGroupAddon>
       </ComboboxPrimitive.InputGroup>
 
-      <ComboboxContent sideOffset={2} className="min-w-(--anchor-width) pb-1 px-1">
+      <ComboboxContent
+        sideOffset={2}
+        className="min-w-(--anchor-width) pb-1 px-1"
+      >
         <ComboboxEmpty>{emptyText}</ComboboxEmpty>
         <ComboboxList className="scrollbar-hidden max-h-72 mt-1">
           {(option: LocationSelectOption) => (
@@ -102,8 +121,7 @@ export function LocationSearchSelect({
         >
           Use Current Location
         </Button>
-        <div className="text-right text-caption text-muted-foreground mt-1"
-        >
+        <div className="text-right text-caption text-muted-foreground mt-1">
           Search by :
           <Link
             href={LOCATIONIQ_ATTRIBUTION_URL}
@@ -111,10 +129,10 @@ export function LocationSearchSelect({
             rel="noopener noreferrer"
             className="text-warning-700 hover:underline"
           >
-            {" "}LocationIQ.com
+            {" "}
+            LocationIQ.com
           </Link>
         </div>
-
       </ComboboxContent>
     </Combobox>
   );

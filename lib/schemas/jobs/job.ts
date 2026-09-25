@@ -9,6 +9,8 @@ import { addressApiSchema } from "./address";
 import { jobCategoryApiSchema } from "./job-category";
 import { schoolApiSchema } from "./school";
 
+export const jobContractTypeSchema = z.enum(JobContractTypeEnum).nullish();
+export const jobLocationTypeSchema = z.enum(JobLocationTypeEnum).nullish();
 /**
  * Raw job row as returned by GET /jobs and GET /jobs/:slug — both endpoints
  * return the same plain columns, plus a lean `city`/`stateCode` address; only
@@ -26,8 +28,8 @@ export const jobApiSchema = z.object({
   address: addressApiSchema.pick({ city: true, stateCode: true }).nullish(),
   slug: z.string(),
   title: z.string(),
-  contractType: z.enum(JobContractTypeEnum).nullish(),
-  locationType: z.enum(JobLocationTypeEnum).nullish(),
+  contractType: jobContractTypeSchema,
+  locationType: jobLocationTypeSchema,
   noOfPositions: z.number().nullish(),
   minPay: z.number().nullish(),
   maxPay: z.number().nullish(),
@@ -63,3 +65,21 @@ export const jobDetailApiSchema = jobApiSchema.extend({
 });
 
 export type ApiJobDetail = z.infer<typeof jobDetailApiSchema>;
+
+export const jobHomeSearchSchema = z
+  .object({
+    search: z.string().nullish(),
+    coordinates: z.string().nullish(),
+    address: z.string().nullish(),
+  })
+  .superRefine(({ coordinates, search }, ctx) => {
+    if (!coordinates && !search) {
+      return ctx.addIssue({
+        code: "custom",
+        message: "Either coordinates or search must be provided",
+        path: ["search"],
+      });
+    }
+  });
+
+export type JobHomeSearch = z.input<typeof jobHomeSearchSchema>;

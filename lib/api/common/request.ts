@@ -1,5 +1,5 @@
 import { Header, RequestMethod, RequestOptions } from "@/lib/types";
-import { debugLog } from "@/lib/utils";
+import { createQueryParams, debugLog } from "@/lib/utils";
 import { env } from "@/env";
 
 export async function customFetch(
@@ -9,15 +9,11 @@ export async function customFetch(
   method: string,
   body?: Record<string, unknown>,
   headers?: Header,
-  query?: Record<string, string>,
+  query?: Record<string, unknown>,
 ) {
-  const url = new URL(`${apiUrl}/${apiVer}${path}`);
+  const queryParams = createQueryParams(query);
 
-  Object.entries(query ?? {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") {
-      url.searchParams.set(key, String(value));
-    }
-  });
+  const url = new URL(`${apiUrl}/${apiVer}${path}?${queryParams.toString()}`);
 
   return fetch(url, {
     method: method,

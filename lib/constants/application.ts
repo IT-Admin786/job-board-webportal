@@ -1,10 +1,10 @@
 import type {
   ApplicationReviewSection,
   EmployerQuestion,
-  SelectOption,
+  RadioOption,
 } from "@/lib/types";
 
-export const PREFERRED_CONTACT_METHODS: SelectOption[] = [
+export const PREFERRED_CONTACT_METHODS: RadioOption[] = [
   { value: "email", label: "Email (recommended)" },
   { value: "phone", label: "Phone" },
   { value: "either", label: "Either" },
@@ -24,7 +24,8 @@ export const EMPLOYER_QUESTIONS: EmployerQuestion[] = [
   },
   {
     id: "office-attendance",
-    prompt: "Are you able to work from the Brooklyn office three days per week?",
+    prompt:
+      "Are you able to work from the Brooklyn office three days per week?",
     type: "single-choice",
     options: [
       { value: "yes", label: "Yes" },

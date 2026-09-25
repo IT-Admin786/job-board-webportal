@@ -9,7 +9,7 @@ import { LinkedinIcon } from "@/components/icons";
 import { JobCard } from "@/components/jobs/job-card";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
-import { DateFormat, } from "@/lib/constants";
+import { DateFormat } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
 import {
   capitalize,
@@ -66,9 +66,7 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                     {job.address.city}, {job.address.stateCode}
                   </span>
                 ) : null}
-                {job.address ? (
-                  <span aria-hidden="true">•</span>
-                ) : null}
+                {job.address ? <span aria-hidden="true">•</span> : null}
                 <span>{formatPostedLabel(job.postedOn)}</span>
               </p>
             </div>
@@ -83,7 +81,11 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               path={getJobDetailLink(job.slug)}
               dialogTitle="Share this job"
             >
-              <Button variant="link" size="sm" leadingIcon={<Share2 size={16} />}>
+              <Button
+                variant="link"
+                size="sm"
+                leadingIcon={<Share2 size={16} />}
+              >
                 Share
               </Button>
             </ShareDialog>
@@ -229,7 +231,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             >
               {job.contractType ? (
                 <div>
-                  <dt className="text-body-sm text-muted-foreground">Employment Type</dt>
+                  <dt className="text-body-sm text-muted-foreground">
+                    Employment Type
+                  </dt>
                   <dd className="text-body-md font-medium text-foreground">
                     {capitalize(removeDelimiters(job.contractType))}
                   </dd>
@@ -237,7 +241,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               ) : null}
               {job.locationType ? (
                 <div>
-                  <dt className="text-body-sm text-muted-foreground">Work Mode</dt>
+                  <dt className="text-body-sm text-muted-foreground">
+                    Work Mode
+                  </dt>
                   <dd className="text-body-md font-medium text-foreground">
                     {capitalize(removeDelimiters(job.locationType))}
                   </dd>
@@ -245,7 +251,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               ) : null}
               {job.category ? (
                 <div>
-                  <dt className="text-body-sm text-muted-foreground">Category</dt>
+                  <dt className="text-body-sm text-muted-foreground">
+                    Category
+                  </dt>
                   <dd className="text-body-md font-medium text-foreground">
                     {job.category.name}
                   </dd>
@@ -253,7 +261,9 @@ export function JobDetailView({ job }: JobDetailViewProps) {
               ) : null}
               {job.expiresAt ? (
                 <div>
-                  <dt className="text-body-sm text-muted-foreground">Application Deadline</dt>
+                  <dt className="text-body-sm text-muted-foreground">
+                    Application Deadline
+                  </dt>
                   <dd className="text-body-md font-medium text-foreground">
                     {safeDateFormat(job.expiresAt, DateFormat.DATE)}
                   </dd>
@@ -297,7 +307,12 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             </div>
 
             <p className="mt-3 text-center text-body-sm text-muted-foreground">
-              {pluralize({ length: job.applicantsCount, singular: "applicant", plural: "applicants", showCount: true })}
+              {pluralize({
+                length: job.applicantsCount,
+                singular: "applicant",
+                plural: "applicants",
+                showCount: true,
+              })}
             </p>
           </Card>
         </aside>

@@ -16,10 +16,7 @@ export function ImagePlaceholder({
 }: ImagePlaceholderProps) {
   return (
     <div
-      className={cn(
-        "flex items-center justify-center bg-muted",
-        className,
-      )}
+      className={cn("flex items-center justify-center bg-muted", className)}
       role="img"
       aria-label={ariaLabel}
     >

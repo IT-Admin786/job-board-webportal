@@ -1,109 +1,116 @@
-import { QueryFunction, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import type { ControllerRenderProps, FieldValues } from "react-hook-form";
 
-import { SelectOption } from "@/lib/types";
-import { useDebounce } from "@/hooks/use-debounce";
+import { SelectOption, SelectOptionValue } from "@/lib/types";
+import { UseInfiniteScrollOptions } from "@/lib/types/common-hooks";
+import { useDebounce } from "./use-debounce";
+import { useInfiniteScroll } from "./use-infinite-scroll";
 
-type UseApiSelectOptions<ItemType extends FieldValues, ValueType> = {
-  queryKey: readonly unknown[];
-  fetchFunction: (
+type UseApiSelectOptions<
+  ItemType extends object,
+  OptionType extends SelectOption,
+> = Omit<UseInfiniteScrollOptions<ItemType>, "fetchFunction"> & {
+  defaultOption?: OptionType | null;
+  fetchFunction?: (
     query: BaseApiQueryParams,
   ) => Promise<ApiResponse<ItemType[]>>;
-  queryFn?: QueryFunction<ItemType[]>;
-  defaultItem?: ItemType | null;
-  selectedItemValue: ValueType;
-  objectToSelectOption: (obj: ItemType) => SelectOption;
+  objectToSelectOption: (obj: ItemType) => OptionType;
 };
 
-export function useApiSelect<ItemType extends FieldValues, ValueType>({
+export function useApiSelect<
+  ItemType extends object,
+  OptionType extends SelectOption = SelectOption,
+>({
   queryKey,
   queryFn,
   fetchFunction,
   objectToSelectOption,
-  selectedItemValue,
-  defaultItem,
-}: UseApiSelectOptions<ItemType, ValueType>) {
+  defaultOption,
+}: UseApiSelectOptions<ItemType, OptionType>) {
   const [search, setSearch] = useState<string>("");
+  const [selectedOption, setSelectedOption] = useState<
+    OptionType | null | undefined
+  >(defaultOption);
   const debouncedSearch = useDebounce({ value: search });
 
-  const { data, refetch, isLoading } = useQuery<ItemType[]>({
+  const {
+    data: pageData,
+    refetch,
+    isLoading,
+    onScroll,
+    hasPreviousPage,
+    hasNextPage,
+    isFetching,
+  } = useInfiniteScroll<ItemType>({
     queryKey,
     queryFn: queryFn
       ? queryFn
-      : async () => {
-          const response = await fetchFunction({
+      : async ({ pageParam }) => {
+          const response = await fetchFunction?.({
+            page: String(pageParam),
             limit: "20",
             search: debouncedSearch,
           });
+
           return response?.data ?? [];
         },
   });
-  const defaultItemOption = defaultItem
-    ? objectToSelectOption(defaultItem)
-    : undefined;
+  const data = pageData?.pages?.flatMap((page) => page);
 
-  const selectOptions: SelectOption[] = useMemo(() => {
+  const selectOptions: OptionType[] = useMemo(() => {
     let doesDefaultItemExist = false;
 
     const options =
       data?.map((item) => {
         const createdOption = objectToSelectOption(item);
 
-        if (createdOption.value === defaultItemOption?.value) {
+        if (createdOption.value === defaultOption?.value) {
           doesDefaultItemExist = true;
         }
         return createdOption;
       }) ?? [];
 
-    if (!doesDefaultItemExist && defaultItemOption) {
-      options.push(defaultItemOption);
+    if (!doesDefaultItemExist && defaultOption) {
+      options.push(defaultOption);
     }
 
     return options;
-  }, [data, defaultItemOption, objectToSelectOption]);
+  }, [data, defaultOption, objectToSelectOption]);
 
-  const selectedItem = useMemo(() => {
-    if (selectedItemValue === defaultItemOption?.value) {
-      return defaultItem;
-    }
-
-    return data?.find(
-      (item) => objectToSelectOption(item).value === selectedItemValue,
+  const handleSelectedOption = (value: string | number | undefined) => {
+    const newSelectedItem = data?.find(
+      (item) => objectToSelectOption(item).value === value,
     );
-  }, [
-    data,
-    selectedItemValue,
-    defaultItem,
-    defaultItemOption?.value,
-    objectToSelectOption,
-  ]);
-
-  const selectedOption = useMemo(() => {
-    if (selectedItem) {
-      return objectToSelectOption(selectedItem);
-    }
-    return null;
-  }, [selectedItem, objectToSelectOption]);
+    setSelectedOption(
+      newSelectedItem ? objectToSelectOption(newSelectedItem) : null,
+    );
+  };
 
   const onValueChange = (
-    field: ControllerRenderProps<ItemType>,
-    option: SelectOption | null,
+    onChange: (value?: SelectOptionValue) => void,
+    option: OptionType | null,
   ) => {
-    field.onChange(option?.value);
+    onChange(option?.value);
+    handleSelectedOption(option?.value);
   };
 
   useEffect(() => {
     refetch();
   }, [debouncedSearch, refetch]);
+
   return {
     isLoading,
-    selectedItem,
     selectedOption,
     debouncedSearch,
     setSearch,
     selectOptions,
+    handleSelectedOption,
+    setSelectedOption,
     data,
     onValueChange,
+    hasNextPage,
+    hasPreviousPage,
+    onScroll,
+    isFetching,
+    refetch,
   };
 }

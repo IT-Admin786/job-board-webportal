@@ -1,3 +1,5 @@
+import { startOfToday, subDays } from "date-fns";
+
 import type { BadgeTone } from "@/lib/types";
 import {
   ExperienceLevel,
@@ -5,6 +7,8 @@ import {
   JobLocationTypeEnum,
   JobPayCycleEnum,
 } from "@/lib/types";
+import { safeDateFormat } from "@/lib/utils";
+import { DateFormat } from "./common";
 
 export const EXPERIENCE_LEVEL_LABELS: Record<ExperienceLevel, string> = {
   entry: "Entry Level",
@@ -43,7 +47,7 @@ export const AVATAR_TONE_CLASSES: Record<BadgeTone, string> = {
   danger: "bg-destructive text-destructive-foreground",
   success: "bg-success text-success-foreground",
   warning: "bg-warning text-warning-foreground",
-  primary: "bg-primary text-primary-foreground"
+  primary: "bg-primary text-primary-foreground",
 };
 
 /** Tones cycled by a hash of the job id to give each card's avatar a distinct color; "neutral" is reserved as the no-id fallback. */
@@ -53,5 +57,15 @@ export const AVATAR_TONE_ORDER: BadgeTone[] = [
   "danger",
   "success",
   "warning",
-  "primary"
+  "primary",
 ];
+
+export const JOB_DATE_POSTED_OPTION_MAP = {
+  [safeDateFormat(startOfToday(), DateFormat.DATE_IN_Y_M_D)]: "Last 24 hours",
+  [safeDateFormat(subDays(startOfToday(), 7), DateFormat.DATE_IN_Y_M_D)]:
+    "Last 7 days",
+  [safeDateFormat(subDays(startOfToday(), 14), DateFormat.DATE_IN_Y_M_D)]:
+    "Last 14 days",
+  [safeDateFormat(subDays(startOfToday(), 30), DateFormat.DATE_IN_Y_M_D)]:
+    "Last 30 days",
+};

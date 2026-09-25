@@ -7,11 +7,20 @@ import type { Carousel } from "@/components/ui/carousel";
 import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
 
-import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
+import {
+  FIELD_LEGEND_VARIANTS,
+  FIELD_VARIANTS,
+  PAGINATION_ELLIPSIS,
+} from "@/lib/constants";
+
+export type SelectOptionValue = string | number;
+export type SelectOptionLabel = string;
+
+export type PaginationRangeItem = number | typeof PAGINATION_ELLIPSIS;
 
 export interface SelectOption {
-  value: string;
-  label: string;
+  value: SelectOptionValue;
+  label: SelectOptionLabel;
 }
 
 export type BadgeTone = NonNullable<BadgeVariantsProps["tone"]>;
@@ -22,13 +31,16 @@ export interface LabelProps extends React.ComponentProps<"label"> {
 
 export interface InputProps
   extends
-    Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
+    Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "value">,
     Pick<ControlVariantsProps, "size"> {
   /** Decorative leading icon (label comes from the associated <label>). */
   leadingIcon?: ReactNode;
+  ref?: React.Ref<HTMLInputElement>;
+  containerClassName?: string;
   /** Marks the control invalid; pair with a visible message, not color only. */
   invalid?: boolean;
   error?: string;
+  value?: string | number | null | undefined;
 }
 
 export type FieldLegendVariantsProps = VariantProps<
@@ -67,6 +79,7 @@ export interface SelectProps<SOpt extends SelectOption>
   emptyText?: string;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   comboboxContentProps?: Omit<ComponentProps<typeof ComboboxContent>, "anchor">;
+  comboboxListProps?: Combobox.List.Props;
   onAddNew?: () => void;
   addNewLabel?: string;
 }
@@ -81,6 +94,7 @@ export interface LocationSearchSelectProps extends Pick<
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   /** Called whenever the selected location changes, including via "use current location". */
   onLocationChange?: (location: LocationSelectOption | null) => void;
+  defaultValue?: LocationSelectOption | null;
 }
 
 export interface SelectWithLabelProps extends VariantProps<
@@ -91,6 +105,7 @@ export interface SelectWithLabelProps extends VariantProps<
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: Combobox.Root.Props<SelectOption, false>;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  comboboxListProps?: Combobox.List.Props;
   containerClassName?: string;
   required?: boolean;
   error?: string;

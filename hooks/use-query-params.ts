@@ -1,7 +1,9 @@
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export function useQueryParams<T extends Record<string, string>>() {
+import { createQueryParams } from "@/lib/utils";
+
+export function useQueryParams<T extends Record<string, unknown>>() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -11,20 +13,17 @@ export function useQueryParams<T extends Record<string, string>>() {
     router.push(`${path}${search ? `?${search}` : ""}` as Route);
   };
 
-  return {
+  const returnObj = {
     searchParams,
     setParams(params: T, path: string = pathname) {
-      const query = new URLSearchParams(searchParams);
+      navigate(path, createQueryParams(params, searchParams));
+    },
+    setParamsQuietly(params: T) {
+      if (typeof window === "undefined") return;
+      const query = createQueryParams(params, searchParams);
+      const newUrl = `${pathname}?${query.toString()}`;
 
-      Object.entries(params).forEach(([key, value]) => {
-        if (value) {
-          query.set(key, value);
-        } else {
-          query.delete(key);
-        }
-      });
-
-      navigate(path, query);
+      window.history.replaceState(null, "", newUrl);
     },
     removeParams(key: string) {
       const query = new URLSearchParams(searchParams);
@@ -32,4 +31,5 @@ export function useQueryParams<T extends Record<string, string>>() {
       navigate(pathname, query);
     },
   };
+  return returnObj;
 }

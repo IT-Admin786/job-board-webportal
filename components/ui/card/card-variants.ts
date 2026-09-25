@@ -13,14 +13,14 @@ export const cardVariants = cva("", {
   variants: {
     edge: {
       rounded: "rounded-xl border border-border",
-      'rounded-flush-md': "rounded-md border-0",
-      'rounded-flush-lg': "rounded-lg border-0",
+      "rounded-flush-md": "rounded-md border-0",
+      "rounded-flush-lg": "rounded-lg border-0",
       flush: "rounded-none border-0",
     },
     tone: {
       surface: "bg-card text-card-foreground",
       primary: "bg-primary text-primary-foreground",
-      'primary-muted': "bg-primary/10 text-primary",
+      "primary-muted": "bg-primary/10 text-primary",
       muted: "bg-muted text-foreground",
       transparent: "bg-transparent text-foreground",
     },
@@ -55,7 +55,7 @@ export const cardVariants = cva("", {
   defaultVariants: {
     edge: "rounded",
     tone: "surface",
-    padded: 'sm',
+    padded: "sm",
     raised: false,
     interactive: false,
     selected: false,

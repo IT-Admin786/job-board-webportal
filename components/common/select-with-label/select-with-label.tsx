@@ -11,6 +11,7 @@ export const SelectWithLabel = ({
   labelProps,
   comboboxProps,
   comboInputProps,
+  comboboxListProps,
   orientation = "vertical",
   containerClassName,
   required = false,
@@ -38,6 +39,7 @@ export const SelectWithLabel = ({
           {...comboboxProps}
           isLoading={isLoading}
           comboInputProps={comboInputProps}
+          comboboxListProps={comboboxListProps}
           addNewLabel={addNewLabel}
           onAddNew={onAddNew}
           loadingText={loadingText}

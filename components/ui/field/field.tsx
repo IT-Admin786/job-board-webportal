@@ -1,14 +1,14 @@
 import { useMemo, type HTMLAttributes } from "react";
 
+import { Label } from "@/components/ui/label";
+
+import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
 import type {
   FieldLegendVariantsProps,
   FieldVariantsProps,
   LabelProps,
 } from "@/lib/types";
-import { Label } from "@/components/ui/label";
-
 import { cn } from "@/lib/utils";
-import { FIELD_LEGEND_VARIANTS, FIELD_VARIANTS } from "@/lib/constants";
 
 export function FieldSet({
   className,
@@ -60,10 +60,7 @@ export function Field({
   );
 }
 
-export function FieldLabel({
-  className,
-  ...rest
-}: LabelProps) {
+export function FieldLabel({ className, ...rest }: LabelProps) {
   return (
     <Label
       data-slot="field-label"
@@ -139,4 +136,3 @@ export function FieldError({
     </div>
   );
 }
-
