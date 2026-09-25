@@ -201,7 +201,7 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
 
   useEffect(() => {
     refetchJobList();
-  }, [refetchJobList]);
+  }, [refetchJobList, context.queryParams]);
   return (
     <JobSearchContext.Provider
       value={{
