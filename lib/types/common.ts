@@ -8,6 +8,11 @@ export type PathTree = Partial<{
   [x in PathLabelKey]: Route | PathTree;
 }>;
 
+export interface RadioOption {
+  value: string;
+  label: string;
+}
+
 export interface PluralizeOptions {
   length: number;
   singular: string;

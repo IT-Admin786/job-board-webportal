@@ -5,9 +5,9 @@ import { useMemo } from "react";
 
 import { CommonSelect } from "@/components/common";
 import { JobCard, JobListSkeleton, Pagination } from "@/components/jobs";
-import { Card } from "@/components/ui";
+import { Card, Skeleton } from "@/components/ui";
 
-import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
+import { DEFAULT_API_ERROR_MESSAGE, DEFAULT_PAGE_LIMIT } from "@/lib/constants";
 import { jobSortByEnumSchema } from "@/lib/schemas/jobs/job-search";
 import { JobSortByEnum, type SelectOption } from "@/lib/types";
 import { useJobSearchContext } from "./job-search-provider";
@@ -29,7 +29,9 @@ export function JobList() {
 
   const { totalCount, jobs, totalPages } = useMemo(() => {
     const { total: totalCount, data: jobs } = data || {};
-    const pages = totalCount && limit ? totalCount / limit + 1 : 1;
+    const pages = totalCount
+      ? totalCount / (limit ?? DEFAULT_PAGE_LIMIT) + 1
+      : 1;
 
     return {
       totalCount,
@@ -51,23 +53,33 @@ export function JobList() {
       className="flex-1"
     >
       <div className="flex items-center justify-between gap-3">
-        {!isEmpty && (
-          <p className="text-heading-sm font-semibold text-foreground whitespace-nowrap">
-            {totalCount} jobs found
-          </p>
+        {isFetching ? (
+          <Skeleton className="h-6 w-28" />
+        ) : (
+          !isEmpty && (
+            <p className="text-heading-sm font-semibold text-foreground whitespace-nowrap">
+              {totalCount} jobs found
+            </p>
+          )
         )}
 
         <div className="flex-1 flex justify-end">
-          <CommonSelect
-            options={SORT_OPTIONS}
-            defaultValue={queryParams.sortBy ?? String(SORT_OPTIONS[0]?.value)}
-            onValueChange={(value) => {
-              const { data } = jobSortByEnumSchema.safeParse(value);
-              if (data) {
-                setJobSearchParams({ sortBy: data });
+          {isFetching ? (
+            <Skeleton className="min-h-control-md w-48 rounded-md" />
+          ) : (
+            <CommonSelect
+              options={SORT_OPTIONS}
+              defaultValue={
+                queryParams.sortBy ?? String(SORT_OPTIONS[0]?.value)
               }
-            }}
-          />
+              onValueChange={(value) => {
+                const { data } = jobSortByEnumSchema.safeParse(value);
+                if (data) {
+                  setJobSearchParams({ sortBy: data });
+                }
+              }}
+            />
+          )}
         </div>
       </div>
       {isEmptyErrorOrLoading ? (
@@ -87,8 +99,9 @@ export function JobList() {
           <Pagination
             currentPage={page ?? 1}
             totalPages={totalPages}
-            onPageChange={(page) => {
-              setJobSearchParams({ page });
+            onPageChange={(newPage) => {
+              if (newPage === page || (!page && newPage === 1)) return;
+              setJobSearchParams({ page: newPage });
             }}
           />
         </>

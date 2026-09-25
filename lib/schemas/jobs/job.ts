@@ -65,3 +65,21 @@ export const jobDetailApiSchema = jobApiSchema.extend({
 });
 
 export type ApiJobDetail = z.infer<typeof jobDetailApiSchema>;
+
+export const jobHomeSearchSchema = z
+  .object({
+    search: z.string().nullish(),
+    coordinates: z.string().nullish(),
+    address: z.string().nullish(),
+  })
+  .superRefine(({ coordinates, search }, ctx) => {
+    if (!coordinates && !search) {
+      return ctx.addIssue({
+        code: "custom",
+        message: "Either coordinates or search must be provided",
+        path: ["search"],
+      });
+    }
+  });
+
+export type JobHomeSearch = z.input<typeof jobHomeSearchSchema>;

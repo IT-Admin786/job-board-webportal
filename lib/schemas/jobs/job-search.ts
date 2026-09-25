@@ -7,6 +7,7 @@ export const jobSearchFiltersSchema = z.object({
   jobCategoryId: z.uuid().nullish(),
   categoryName: z.string().nullish(),
   coordinates: z.string().nullish(),
+  address: z.string().nullish(),
   radialDistanceInMiles: z.coerce.number().nullish(),
   limit: z.coerce.number().min(1).max(100).nullish(),
   page: z.coerce.number().min(1).nullish(),

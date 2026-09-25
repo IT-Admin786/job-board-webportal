@@ -43,6 +43,7 @@ export function LocationSearchSelect({
   size,
   comboInputProps,
   onLocationChange,
+  defaultValue,
 }: LocationSearchSelectProps) {
   const {
     useCurrentLocation,
@@ -53,7 +54,7 @@ export function LocationSearchSelect({
     emptyText,
     onValueChange,
     onInputValueChange,
-  } = useLocationSearch();
+  } = useLocationSearch({ defaultValue });
   const {
     showTrigger: _showTrigger,
     className: inputGroupClassName,
@@ -87,6 +88,7 @@ export function LocationSearchSelect({
         <ComboboxPrimitive.Input
           render={<InputGroupInput />}
           placeholder={placeholder}
+          title={ariaLabel}
           aria-label={ariaLabel}
           {...restInputProps}
         />

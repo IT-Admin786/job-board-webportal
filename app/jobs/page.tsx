@@ -1,7 +1,15 @@
+import { Metadata } from "next";
+import { connection } from "next/server";
+
 import { ActiveFilters, FilterPanel, JobSearchBar } from "@/components/jobs";
 
 import { JobList } from "./job-list";
 import { JobSearchProvider } from "./job-search-provider";
+
+export const metadata: Metadata = {
+  title: "Education Jobs",
+  description: "Search for education jobs",
+};
 
 /**
  * Candidate — Search Results. Local UI state only (selection); search,
@@ -9,6 +17,7 @@ import { JobSearchProvider } from "./job-search-provider";
  * child components and are wired up once real data fetching lands.
  */
 export default async function Page() {
+  await connection();
   return (
     <JobSearchProvider>
       <main className="flex min-h-screen flex-1 flex-col bg-background">

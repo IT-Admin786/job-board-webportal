@@ -1,62 +1,63 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { useApiSelect } from "@/hooks/use-api-select";
 import { reverseGeocodeApi, searchLocationsApi } from "@/lib/api";
 import type { ApiLocationAutocomplete } from "@/lib/schemas/home";
 import type { LocationSelectOption } from "@/lib/types";
+import { useApiSelect } from "@/hooks/use-api-select";
 
+type UseLocationSearchOptions = {
+  defaultValue?: LocationSelectOption | null;
+};
 /** Drives a Select with LocationIQ results; `value` carries the selected location's lat/lng directly. */
-export function useLocationSearch() {
-  const [value, setValue] = useState<LocationSelectOption | null>(null);
-  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+export function useLocationSearch(options?: UseLocationSearchOptions) {
+  const [value, setValue] = useState<LocationSelectOption | null>(
+    options?.defaultValue ?? null,
+  );
+  const [isLocating, setIsLocating] = useState(false);
 
-  const { selectOptions, isLoading, setSearch } = useApiSelect<
-    ApiLocationAutocomplete,
-    undefined
-  >({
-    queryKey: ["location-search"],
-    fetchFunction: searchLocationsApi,
-    selectedItemValue: undefined,
-    objectToSelectOption: (result) => ({
-      value: result.placeId ?? "",
-      label: result.displayName ?? "",
-      latitude: Number(result.latitude),
-      longitude: Number(result.longitude),
-    }),
-  });
-
-  const { data: currentLocationResult, isFetching: isLocating } = useQuery({
-    queryKey: ["reverse-geocode", coords?.latitude, coords?.longitude],
-    queryFn: () => reverseGeocodeApi(coords!.latitude, coords!.longitude),
-    enabled: coords !== null,
-    staleTime: Infinity,
-  });
-
-  useEffect(() => {
-    if (!coords || !currentLocationResult) return;
-
-    setValue({
-      value: "current-location",
-      label: currentLocationResult.data?.displayName || "Current location",
-      latitude: coords.latitude,
-      longitude: coords.longitude,
+  const { selectOptions, isLoading, setSearch } =
+    useApiSelect<ApiLocationAutocomplete>({
+      queryKey: ["location-search"],
+      fetchFunction: searchLocationsApi,
+      objectToSelectOption: (result) => ({
+        value: result.placeId ?? "",
+        label: result.displayName ?? "",
+        latitude: Number(result.latitude),
+        longitude: Number(result.longitude),
+      }),
     });
-  }, [coords, currentLocationResult]);
 
   const useCurrentLocation = () => {
     if (!navigator.geolocation) return;
 
+    setIsLocating(true);
+
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoords({
+      async (position) => {
+        const coords = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
+        };
+
+        const currentLocationResult = await reverseGeocodeApi(
+          coords.latitude,
+          coords.longitude,
+        );
+
+        setValue({
+          value: "current-location",
+          label: currentLocationResult.data?.displayName || "Current location",
+          latitude: coords.latitude,
+          longitude: coords.longitude,
         });
+
+        setIsLocating(false);
       },
-      () => {},
+      () => {
+        setIsLocating(false);
+      },
       { enableHighAccuracy: false, timeout: 5_000, maximumAge: 300_000 },
     );
   };

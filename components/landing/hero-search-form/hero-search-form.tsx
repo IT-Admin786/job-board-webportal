@@ -1,59 +1,96 @@
 "use client";
 
-import { Search } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { XCircle } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
 
+import { SearchInput } from "@/components/common";
 import { LocationSearchSelect } from "@/components/common/location-search-select";
-import { Button, Input } from "@/components/ui";
+import { Button, FieldError } from "@/components/ui";
 
-import type { LocationSelectOption } from "@/lib/types";
-import { useQueryParams } from "@/hooks";
-
-interface JobsSearchParams extends Record<string, string> {
-  search: string;
-  coordinates: string;
-}
+import { JobHomeSearch, jobHomeSearchSchema } from "@/lib/schemas";
+import { setLocationAndCoordinates } from "@/lib/utils";
+import { useLocationSearch, useQueryParams } from "@/hooks";
 
 export function HeroSearchForm() {
-  const { setParams } = useQueryParams<JobsSearchParams>();
-  const [location, setLocation] = useState<LocationSelectOption | null>(null);
+  const { setParams } = useQueryParams<JobHomeSearch>();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const locationSearch = useLocationSearch();
 
-    const data = new FormData(event.currentTarget);
-    const keywords = String(data.get("keywords") ?? "").trim();
-    const coordinates = location
-      ? `${location.latitude},${location.longitude}`
-      : "";
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+  } = useForm<JobHomeSearch>({
+    resolver: zodResolver(jobHomeSearchSchema),
+    defaultValues: {
+      search: "",
+      coordinates: "",
+    },
+  });
 
-    setParams({ search: keywords, coordinates }, "/jobs");
+  const onSubmit = (data: JobHomeSearch) => {
+    setParams(data, "/jobs");
   };
 
   return (
-    <form
-      className="flex flex-col gap-3 md:flex-row md:items-center lg:w-full lg:max-w-3xl"
-      onSubmit={handleSubmit}
-      role="search"
-    >
-      <Input
-        className="flex-1"
-        name="keywords"
-        aria-label="Job title or keyword"
-        placeholder="Job title or keyword"
-        leadingIcon={<Search size={16} />}
-      />
-      <LocationSearchSelect
-        name="location"
-        aria-label="City or ZIP code"
-        placeholder="City or ZIP code"
-        onLocationChange={setLocation}
-        comboInputProps={{ className: "flex-1" }}
-      />
-      <Button type="submit" fullWidth className="md:w-auto md:shrink-0 md:px-8">
-        Search Jobs
-      </Button>
+    <form className="space-y-2" onSubmit={handleSubmit(onSubmit)} role="search">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center lg:w-full lg:max-w-3xl">
+        <Controller
+          control={control}
+          name="search"
+          render={({ field }) => {
+            return (
+              <SearchInput
+                containerClassName="lg:col-span-2 space-y-0"
+                aria-label="Job title, keywords, or company"
+                placeholder="Job title, keywords, or company"
+                isNotEmpty={Boolean(field.value)}
+                {...field}
+                onClear={() => {
+                  field.onChange("");
+                }}
+              />
+            );
+          }}
+        />
+
+        <Controller
+          control={control}
+          name="coordinates"
+          render={({ field }) => {
+            return (
+              <div className="space-y-1">
+                <LocationSearchSelect
+                  name="coordinates"
+                  placeholder="City, state, or remote"
+                  {...locationSearch}
+                  comboInputProps={{ className: "min-w-0" }}
+                  onLocationChange={(option) => {
+                    setLocationAndCoordinates(option, field.onChange, (label) =>
+                      setValue("address", label),
+                    );
+                  }}
+                />
+              </div>
+            );
+          }}
+        />
+
+        <Button
+          type="submit"
+          fullWidth
+          className="md:w-auto md:shrink-0 md:px-8"
+        >
+          Search Jobs
+        </Button>
+      </div>
+      {errors.search?.message ? (
+        <FieldError className="mt-1 text-background flex items-center gap-1 justify-center">
+          <XCircle size={16} /> {errors.search?.message}
+        </FieldError>
+      ) : null}
     </form>
   );
 }

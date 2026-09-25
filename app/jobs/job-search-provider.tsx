@@ -131,6 +131,7 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
       jobCategoryId: searchParams.get("jobCategoryId") ?? null,
       categoryName: searchParams.get("categoryName") ?? null,
       coordinates: searchParams.get("coordinates") ?? null,
+      address: searchParams.get("address") ?? null,
       radialDistanceInMiles: radius ? Number(radius) : null,
       postedDateAfter: safeDateParse(postedDateAfter, DateFormat.DATE_IN_Y_M_D),
       payBy,
@@ -151,6 +152,7 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
       return await getJobsClient({
         ...context.queryParams,
         categoryName: null,
+        address: null,
         postedDateAfter: context.queryParams.postedDateAfter
           ? safeDateFormat(
               context.queryParams.postedDateAfter,

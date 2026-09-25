@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { LocationSearchSelect } from "@/components/common";
@@ -16,7 +17,8 @@ import {
   JobSearchFiltersInput,
   jobSearchFiltersSchema,
 } from "@/lib/schemas/jobs/job-search";
-import { type SelectOption } from "@/lib/types";
+import { LocationSelectOption, type SelectOption } from "@/lib/types";
+import { setLocationAndCoordinates } from "@/lib/utils";
 import { useApiSelect, useLocationSearch } from "@/hooks";
 
 const DEFAULT_RADIUS: SelectOption[] = [
@@ -30,10 +32,39 @@ export function JobSearchBar() {
   const locationSearch = useLocationSearch();
   const { queryParams, setJobSearchParams } = useJobSearchContext();
 
-  const jobCategoryId = queryParams.jobCategoryId ?? null;
-  const categoryName = queryParams.categoryName ?? null;
-  const radialDistanceInMiles =
-    queryParams.radialDistanceInMiles ?? DEFAULT_RADIUS[0].value;
+  const {
+    jobCategoryId,
+    categoryName,
+    radialDistanceInMiles,
+    address,
+    defaultLocationValue,
+  } = useMemo(() => {
+    const {
+      address,
+      coordinates,
+      radialDistanceInMiles: radialDistanceInMilesParam,
+    } = queryParams;
+
+    const [latitude, longitude] =
+      coordinates?.split(",").filter((val) => Number.isFinite(Number(val))) ??
+      [];
+
+    const defaultLocationValue: LocationSelectOption | null =
+      address && coordinates && latitude && longitude
+        ? {
+            value: coordinates,
+            label: address,
+            latitude: Number(latitude),
+            longitude: Number(longitude),
+          }
+        : null;
+
+    const radialDistanceInMiles = radialDistanceInMilesParam
+      ? Number(radialDistanceInMilesParam)
+      : DEFAULT_RADIUS[0].value;
+
+    return { ...queryParams, defaultLocationValue, radialDistanceInMiles };
+  }, [queryParams]);
 
   const { control, handleSubmit, setValue } = useForm<
     JobSearchFiltersInput,
@@ -47,13 +78,13 @@ export function JobSearchBar() {
       jobCategoryId,
       categoryName,
       radialDistanceInMiles,
+      address,
     },
   });
 
   const onSubmit = (data: JobSearchFilters) => {
     setJobSearchParams(data);
   };
-
   const {
     selectOptions: categoryOptions,
     isLoading: isCategoryLoading,
@@ -78,7 +109,8 @@ export function JobSearchBar() {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:grid sm:grid-cols-2 sm:items-center lg:grid-cols-6 lg:items-center"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:grid sm:grid-cols-2 sm:items-center
+      lg:grid-cols-6 lg:items-center"
 
       onSubmit={handleSubmit(onSubmit)}
       role="search"
@@ -103,6 +135,7 @@ export function JobSearchBar() {
           );
         }}
       />
+
       <Controller
         control={control}
         name="jobCategoryId"
@@ -129,6 +162,35 @@ export function JobSearchBar() {
           );
         }}
       />
+
+      <Controller
+        control={control}
+        name="radialDistanceInMiles"
+        render={({ field, fieldState: { error } }) => {
+          const selectedOption = DEFAULT_RADIUS.find(
+            (item) => item.value === field.value,
+          );
+          return (
+            <SelectWithLabel
+              aria-label="Select a radius"
+              comboboxProps={{
+                items: DEFAULT_RADIUS,
+                value: selectedOption,
+                onValueChange: (option) => {
+                  field.onChange(option?.value);
+                },
+              }}
+              comboInputProps={{
+                showClear: false,
+              }}
+              placeholder="Select a radius"
+              emptyText="No radialDistanceInMiles found"
+              error={error?.message}
+            />
+          );
+        }}
+      />
+
       <Controller
         control={control}
         name="coordinates"
@@ -138,12 +200,12 @@ export function JobSearchBar() {
               <LocationSearchSelect
                 name="coordinates"
                 placeholder="City, state, or remote"
+                defaultValue={defaultLocationValue}
                 {...locationSearch}
                 comboInputProps={{ className: "min-w-0" }}
-                onLocationChange={(location) => {
-                  console.log(location);
-                  field.onChange(
-                    location?.latitude + "," + location?.longitude,
+                onLocationChange={(option) => {
+                  setLocationAndCoordinates(option, field.onChange, (label) =>
+                    setValue("address", label),
                   );
                 }}
               />
@@ -155,33 +217,6 @@ export function JobSearchBar() {
         }}
       />
 
-      <Controller
-        control={control}
-        name="radialDistanceInMiles"
-        render={({ field, fieldState: { error } }) => {
-          const selectedOption = DEFAULT_RADIUS.find(
-            (item) => item.value === field.value,
-          );
-          return (
-            <SelectWithLabel
-              aria-label="Search radialDistanceInMiles"
-              comboboxProps={{
-                items: DEFAULT_RADIUS,
-                value: selectedOption,
-                onValueChange: (option) => {
-                  field.onChange(option?.value);
-                },
-              }}
-              comboInputProps={{
-                showClear: false,
-              }}
-              placeholder="Select a radialDistanceInMiles"
-              emptyText="No radialDistanceInMiles found"
-              error={error?.message}
-            />
-          );
-        }}
-      />
       <Button type="submit" className="sm:col-span-2 lg:col-span-1">
         Search Jobs
       </Button>

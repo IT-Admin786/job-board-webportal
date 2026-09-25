@@ -204,7 +204,7 @@ function CommonFilterPanel({ className }: FilterPanelProps) {
             </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto">
+          <div className="overflow-y-auto overflow-x-hidden">
             <Accordion type="multiple" defaultValue={defaultAccordionValue}>
               {FILTER_GROUPS.map((group) => {
                 return (
@@ -241,9 +241,9 @@ function CommonFilterPanel({ className }: FilterPanelProps) {
               })}
             </Accordion>
 
-            <FieldSet className="pt-4 gap-2 shrink-1">
+            <FieldSet className="pt-4 gap-2">
               <div className="flex items-center gap-2 justify-between whitespace-nowrap">
-                <FieldLegend className="w-full">Salary Range</FieldLegend>
+                <FieldLegend>Salary Range</FieldLegend>
               </div>
 
               <SwitchInput
@@ -262,10 +262,11 @@ function CommonFilterPanel({ className }: FilterPanelProps) {
 
               <Slider
                 defaultValue={salaryRange}
+                max={200}
                 onValueCommit={(val: [number, number]) => setSalaryRange(val)}
               />
 
-              <p className="text-caption flex w-full justify-between gap-2">
+              <p className="text-caption flex justify-between gap-2">
                 <span>
                   Min{" "}
                   <strong>

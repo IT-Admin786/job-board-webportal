@@ -93,6 +93,7 @@ export interface LocationSearchSelectProps extends Pick<
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   /** Called whenever the selected location changes, including via "use current location". */
   onLocationChange?: (location: LocationSelectOption | null) => void;
+  defaultValue?: LocationSelectOption | null;
 }
 
 export interface SelectWithLabelProps extends VariantProps<

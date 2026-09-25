@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { JobCard, JobCardListSkeleton } from "@/components/jobs";
@@ -89,7 +90,8 @@ async function PopularCategoriesSection() {
  * popular categories are each fetched from the public API inside their own
  * Suspense boundary below, so the rest of the page doesn't wait on them.
  */
-export default function HomeScreen() {
+export default async function HomeScreen() {
+  await connection();
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Card

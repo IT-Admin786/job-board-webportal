@@ -1,4 +1,4 @@
-import { SelectOption } from "./common-components";
+import { RadioOption } from ".";
 
 export type ApplicationStatus =
   | "submitted"
@@ -44,7 +44,7 @@ export interface EmployerQuestion {
   id: string;
   prompt: string;
   type: EmployerQuestionType;
-  options?: SelectOption[];
+  options?: RadioOption[];
   helper?: string;
   optional?: boolean;
 }
