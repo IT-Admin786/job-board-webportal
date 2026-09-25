@@ -16,3 +16,6 @@ export * from "./label";
 export * from "./field";
 export * from "./slider";
 export * from "./skeleton";
+export * from "./dialog";
+export * from "./carousel";
+export * from "./carousel";

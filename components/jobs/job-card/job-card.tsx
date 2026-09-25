@@ -3,6 +3,7 @@
 import { ClockIcon, ExternalLinkIcon, MapPin } from "lucide-react";
 import Link from "next/link";
 
+import { ShareDialog } from "@/components/common";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import type { JobCardJob } from "@/lib/schemas/jobs";
@@ -27,7 +28,6 @@ interface JobCardProps {
   /** Stand-in for the employer name until the list endpoint returns one — pass a resolved category/school label. */
   subtitle?: string | null;
   onToggleSave?: (jobId: string) => void;
-  onOpenExternal?: (jobId: string) => void;
   className?: string;
 }
 
@@ -37,12 +37,12 @@ export function JobCard({
   selected = false,
   subtitle,
   onToggleSave,
-  onOpenExternal,
   className,
 }: JobCardProps) {
-  const salaryLabel = job.doNotDisclosePay
-    ? null
-    : formatMoneyRange(job.minPay, job.maxPay, true);
+  const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
+  const salaryLabel = hasSalary
+    ? formatMoneyRange(job.minPay, job.maxPay, true)
+    : null;
   const locationLabel = job.address
     ? `${job.address.city}, ${job.address.stateCode}`
     : null;
@@ -84,7 +84,7 @@ export function JobCard({
   }
 
   return (
-    <Card interactive className={className} selected={selected} layout="container">
+    <Card interactive className={cn("h-full", className)} selected={selected} layout="container">
       <div className="flex items-start justify-between gap-2">
         <Avatar
           name={job.title}
@@ -103,14 +103,15 @@ export function JobCard({
             </Button> */}
           </li>
           <li>
-            <Button
-              onClick={() => onOpenExternal?.(job.jobId)}
-              variant="ghost"
-              title={`Open ${job.title} in a new tab`}
-              size="icon"
+            <ShareDialog
+              title={job.title}
+              path={getJobDetailLink(job.slug)}
+              dialogTitle="Share this job"
             >
-              <ExternalLinkIcon />
-            </Button>
+              <Button variant="ghost" title={`Share ${job.title}`} size="icon">
+                <ExternalLinkIcon />
+              </Button>
+            </ShareDialog>
           </li>
         </ul>
       </div>

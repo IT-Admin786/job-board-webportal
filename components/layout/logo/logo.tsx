@@ -11,11 +11,11 @@ interface LogoProps {
 }
 
 /**
- * HireScope brand lockup: a "circle-x" badge plus wordmark. The badge is an
+ * Rolenaro brand lockup: a "circle-x" badge plus wordmark. The badge is an
  * inline SVG (no icon package, no exported asset needed).
  */
 export function Logo({
-  brandName = "HireScope",
+  brandName = "Rolenaro",
   href = "/",
   className,
 }: LogoProps) {

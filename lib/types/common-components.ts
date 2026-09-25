@@ -3,6 +3,7 @@ import { VariantProps } from "class-variance-authority";
 import { ComponentProps, InputHTMLAttributes, ReactNode } from "react";
 
 import { BadgeVariantsProps } from "@/components/ui";
+import type { Carousel } from "@/components/ui/carousel";
 import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
 
@@ -30,10 +31,14 @@ export interface InputProps
   error?: string;
 }
 
-export type FieldLegendVariantsProps = VariantProps<typeof FIELD_LEGEND_VARIANTS>;
+export type FieldLegendVariantsProps = VariantProps<
+  typeof FIELD_LEGEND_VARIANTS
+>;
 export type FieldVariantsProps = VariantProps<typeof FIELD_VARIANTS>;
 
-export interface InputWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
+export interface InputWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
   label: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
   description?: string;
@@ -54,9 +59,7 @@ export interface ComboboxInputProps extends Combobox.Input.Props {
 }
 
 export interface SelectProps<SOpt extends SelectOption>
-  extends
-    Combobox.Root.Props<SOpt, false>,
-    Pick<ControlVariantsProps, "size"> {
+  extends Combobox.Root.Props<SOpt, false>, Pick<ControlVariantsProps, "size"> {
   isLoading?: boolean;
   loadingText?: string;
   isInvalid?: boolean;
@@ -68,8 +71,10 @@ export interface SelectProps<SOpt extends SelectOption>
   addNewLabel?: string;
 }
 
-export interface LocationSearchSelectProps
-  extends Pick<ControlVariantsProps, "size"> {
+export interface LocationSearchSelectProps extends Pick<
+  ControlVariantsProps,
+  "size"
+> {
   name?: string;
   "aria-label"?: string;
   placeholder?: string;
@@ -78,8 +83,9 @@ export interface LocationSearchSelectProps
   onLocationChange?: (location: LocationSelectOption | null) => void;
 }
 
-export interface SelectWithLabelProps
-  extends VariantProps<typeof FIELD_VARIANTS> {
+export interface SelectWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
   /** Visible label text. Omit for a hideLabel-style, unlabeled combobox. */
   label?: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
@@ -94,4 +100,11 @@ export interface SelectWithLabelProps
   emptyText?: string;
   onAddNew?: () => void;
   addNewLabel?: string;
+}
+
+export interface CommonCarouselProps {
+  items: ReactNode[];
+  carouselProps?: Omit<ComponentProps<typeof Carousel>, "children">;
+  itemClassName?: string;
+  showControls?: boolean;
 }
