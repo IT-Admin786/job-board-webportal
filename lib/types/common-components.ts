@@ -123,3 +123,15 @@ export interface CommonCarouselProps {
   itemClassName?: string;
   showControls?: boolean;
 }
+export enum ShareChannel {
+  WHATSAPP = "whatsapp",
+  FACEBOOK = "facebook",
+  X = "x",
+  LINKEDIN = "linkedin",
+  EMAIL = "email",
+}
+
+export interface ShareTarget {
+  title: string;
+  url: string;
+}

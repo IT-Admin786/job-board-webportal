@@ -1,4 +1,4 @@
-import type { PathTree } from "@/lib/types/common";
+import { ShareChannel, type PathTree } from "@/lib/types";
 
 export const DEFAULT_API_ERROR_MESSAGE =
   "Something went wrong. Please try again in a moment.";
@@ -37,19 +37,6 @@ export const PATHS = {
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;
-
-export enum ShareChannel {
-  WHATSAPP = "whatsapp",
-  FACEBOOK = "facebook",
-  X = "x",
-  LINKEDIN = "linkedin",
-  EMAIL = "email",
-}
-
-export interface ShareTarget {
-  title: string;
-  url: string;
-}
 
 export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.WHATSAPP]: "WhatsApp",

@@ -20,9 +20,10 @@ import {
   DialogTrigger,
 } from "@/components/ui";
 
-import { useShareLink } from "@/hooks";
-import { SHARE_CHANNEL_LABELS, ShareChannel } from "@/lib/constants";
+import { SHARE_CHANNEL_LABELS } from "@/lib/constants";
+import { ShareChannel } from "@/lib/types";
 import { cn, getAbsoluteUrl, getShareChannelUrl } from "@/lib/utils";
+import { useShareLink } from "@/hooks";
 
 const SHARE_CHANNEL_APPEARANCE: Record<
   ShareChannel,

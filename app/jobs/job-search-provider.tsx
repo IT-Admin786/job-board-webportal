@@ -57,7 +57,6 @@ type JobSearchProviderProps = {
 };
 export function JobSearchProvider({ children }: JobSearchProviderProps) {
   const { searchParams, setParamsQuietly } = useQueryParams();
-  const radius = searchParams.get("radialDistanceInMiles");
 
   const {
     contractType,
@@ -67,11 +66,18 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
     sortBy,
     minSalary,
     maxSalary,
+    radius,
+    search,
+    jobCategoryId,
+    categoryName,
+    coordinates,
+    address,
   } = useMemo(() => {
     let contractType: JobContractTypeEnum[] | null = [];
     let locationType: JobLocationTypeEnum[] | null = [];
     const contractTypeParam = searchParams.getAll("contractType");
     const locationTypeParam = searchParams.getAll("locationType");
+    const radius = searchParams.get("radialDistanceInMiles");
 
     if (contractTypeParam.length) {
       contractTypeParam.forEach((ct) => {
@@ -114,6 +120,11 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
       searchParams.get("sortBy"),
     );
 
+    const search = searchParams.get("search") ?? null;
+    const jobCategoryId = searchParams.get("jobCategoryId") ?? null;
+    const categoryName = searchParams.get("categoryName") ?? null;
+    const coordinates = searchParams.get("coordinates") ?? null;
+    const address = searchParams.get("address") ?? null;
     return {
       contractType,
       locationType,
@@ -122,16 +133,22 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
       maxSalary,
       payBy,
       sortBy,
+      radius,
+      search,
+      jobCategoryId,
+      categoryName,
+      coordinates,
+      address,
     };
   }, [searchParams]);
 
   const [context, setContext] = useState<JobSearchContextValue>({
     queryParams: {
-      search: searchParams.get("search") ?? null,
-      jobCategoryId: searchParams.get("jobCategoryId") ?? null,
-      categoryName: searchParams.get("categoryName") ?? null,
-      coordinates: searchParams.get("coordinates") ?? null,
-      address: searchParams.get("address") ?? null,
+      search,
+      jobCategoryId,
+      categoryName,
+      coordinates,
+      address,
       radialDistanceInMiles: radius ? Number(radius) : null,
       postedDateAfter: safeDateParse(postedDateAfter, DateFormat.DATE_IN_Y_M_D),
       payBy,
