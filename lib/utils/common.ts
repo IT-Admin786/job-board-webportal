@@ -287,3 +287,7 @@ export function getShareChannelUrl(
 export function getAbsoluteUrl(path: string) {
   return new URL(path, window.location.origin).href;
 }
+
+export function getSchemaFieldName(fieldName?: string) {
+  return fieldName ?? "This Field";
+}
