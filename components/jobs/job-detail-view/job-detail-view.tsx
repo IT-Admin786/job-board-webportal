@@ -300,9 +300,8 @@ export function JobDetailView({ job }: JobDetailViewProps) {
                 disabled
                 title="Coming soon"
                 leadingIcon={<LinkedinIcon size={16} />}
-                trailingIcon={<Badge tone="neutral">Coming Soon</Badge>}
               >
-                Apply With LinkedIn
+                Apply With LinkedIn (Coming Soon)
               </Button>
             </div>
 

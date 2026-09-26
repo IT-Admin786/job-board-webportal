@@ -19,6 +19,8 @@ export enum DateFormat {
 
 export const PATH_LABELS = {
   HOME: "Home",
+  ABOUT: "About",
+  CONTACT: "Contact",
   JOBS: "Jobs",
   LIST: "Find Jobs",
   FEATURED: "Featured Jobs",
@@ -28,6 +30,8 @@ export const PATH_LABELS = {
 
 export const PATHS = {
   HOME: "/",
+  ABOUT: "/about-us",
+  CONTACT: "/contact-us",
   JOBS: {
     LIST: "/jobs",
     FEATURED: "/jobs/featured",

@@ -1,13 +1,16 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 
 import { useSystemConfig } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 
+import { PATHS } from "@/lib/constants";
+
 interface FooterLink {
   label: string;
-  href: string;
+  href: Route;
 }
 
 interface FooterColumn {
@@ -28,26 +31,25 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
     title: "Candidates",
     isCandidateColumn: true,
     links: [
-      { label: "Find Jobs", href: "/jobs" },
-      { label: "Saved Jobs", href: "/candidate/saved" },
-      { label: "Career Resources", href: "/resources" },
+      { label: "Find Jobs", href: PATHS.HOME },
+      { label: "Saved Jobs", href: PATHS.HOME },
+      { label: "Career Resources", href: PATHS.HOME },
     ],
   },
   {
     title: "Employers",
     isEmployerColumn: true,
     links: [
-      { label: "Post a Job", href: "/employer/post-job" },
-      { label: "Pricing", href: "/employer/pricing" },
-      { label: "Employer Dashboard", href: "/employer/dashboard" },
+      { label: "Post a Job", href: PATHS.HOME },
+      { label: "Pricing", href: PATHS.HOME },
+      { label: "Employer Dashboard", href: PATHS.HOME },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Privacy", href: "/privacy" },
+      { label: "About", href: PATHS.ABOUT },
+      { label: "Contact", href: PATHS.CONTACT },
     ],
   },
 ];
@@ -86,10 +88,10 @@ export function SiteFooter({
               <p className="text-label-sm font-semibold uppercase text-muted-foreground">
                 {column.title}
               </p>
-              {column.links.map((link) => (
+              {column.links.map((link, index) => (
                 <Link
-                  key={link.href}
-                  href={"/"}
+                  key={index}
+                  href={link.href}
                   className="inline-flex min-h-8 items-center text-body-sm text-muted-foreground hover:text-foreground"
                 >
                   {link.label}

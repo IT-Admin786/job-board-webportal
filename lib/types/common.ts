@@ -19,3 +19,14 @@ export interface PluralizeOptions {
   plural: string;
   showCount?: boolean;
 }
+
+export interface ShareTarget {
+  title: string;
+  url: string;
+}
+export interface ContactFormValues {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}

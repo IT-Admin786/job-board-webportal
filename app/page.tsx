@@ -6,7 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { JobCard, JobCardListSkeleton } from "@/components/jobs";
 import { JobCategoryCard } from "@/components/jobs/job-category-card";
@@ -32,21 +32,51 @@ const STAT_CONFIG: Record<
   candidatesHired: { label: "Candidates Hired", icon: UserCheck },
 };
 
+function FeaturedJobsContainer({ children }: { children: ReactNode }) {
+  return (
+    <Card
+      as="section"
+      padded="none"
+      edge="flush"
+      tone="transparent"
+      layout="container"
+      aria-label="Featured jobs"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <CardHeader>Featured Jobs</CardHeader>
+        <Button
+          type="button"
+          variant="link"
+          className="font-semibold"
+          href={PATHS.JOBS.FEATURED}
+        >
+          View All <ArrowRight />
+        </Button>
+      </div>
+      {children}
+    </Card>
+  );
+}
+
 async function FeaturedJobsSection() {
   const response = await getFeaturedJobs({ limit: "4" });
   const jobs = response.data ?? [];
 
+  if (jobs.length === 0) return null;
+
   return (
-    <ul
-      className="flex flex-col gap-3 md:grid md:auto-rows-fr md:grid-cols-2"
-      role="list"
-    >
-      {jobs.map((job) => (
-        <li key={job.jobId}>
-          <JobCard job={job} />
-        </li>
-      ))}
-    </ul>
+    <FeaturedJobsContainer>
+      <ul
+        className="flex flex-col gap-3 md:grid md:auto-rows-fr md:grid-cols-2"
+        role="list"
+      >
+        {jobs.map((job) => (
+          <li key={job.jobId}>
+            <JobCard job={job} />
+          </li>
+        ))}
+      </ul>
+    </FeaturedJobsContainer>
   );
 }
 
@@ -131,30 +161,16 @@ export default async function HomeScreen() {
           <HeroSearchForm />
         </div>
       </Card>
-      <Card
-        as="section"
-        padded="none"
-        edge="flush"
-        tone="transparent"
-        layout="container"
-        aria-label="Featured jobs"
+      {/* This Suspense boundary is what shows JobCardListSkeleton while FeaturedJobsSection awaits the API. */}
+      <Suspense
+        fallback={
+          <FeaturedJobsContainer>
+            <JobCardListSkeleton count={2} />
+          </FeaturedJobsContainer>
+        }
       >
-        <div className="flex items-center justify-between gap-3">
-          <CardHeader>Featured Jobs</CardHeader>
-          <Button
-            type="button"
-            variant="link"
-            className="font-semibold"
-            href={PATHS.JOBS.FEATURED}
-          >
-            View All <ArrowRight />
-          </Button>
-        </div>
-        {/* This Suspense boundary is what shows JobCardListSkeleton while FeaturedJobsSection awaits the API. */}
-        <Suspense fallback={<JobCardListSkeleton count={2} />}>
-          <FeaturedJobsSection />
-        </Suspense>
-      </Card>
+        <FeaturedJobsSection />
+      </Suspense>
 
       <Card
         as="section"
