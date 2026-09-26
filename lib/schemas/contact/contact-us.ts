@@ -10,8 +10,8 @@ import {
 export const contactUsSchema = z.object({
   name: nameSchema({ name: "Full Name" }),
   email: emailSchema,
-  subject: descriptionSchema({ name: "Subject", required: true }),
-  message: descriptionSchema({ name: "Message", required: true }).min(
+  subject: descriptionSchema({ name: "Subject" }),
+  message: descriptionSchema({ name: "Message" }).min(
     CONTACT_MESSAGE_MIN_LENGTH,
     `Message must be at least ${CONTACT_MESSAGE_MIN_LENGTH} characters`,
   ),

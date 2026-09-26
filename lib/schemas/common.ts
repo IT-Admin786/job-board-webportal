@@ -5,11 +5,7 @@ import {
   DESCRIPTION_MAX_LENGTH,
   NAME_REGEX,
 } from "@/lib/constants";
-import type {
-  CommonSchemaOptions,
-  CommonSchemaOptionsOptional,
-  CommonSchemaOptionsRequired,
-} from "@/lib/types";
+import type { CommonSchemaOptions } from "@/lib/types";
 import { getSchemaFieldName } from "@/lib/utils";
 
 export const numberSchema = (options?: CommonSchemaOptions) => {
@@ -19,32 +15,19 @@ export const numberSchema = (options?: CommonSchemaOptions) => {
 /**
  * Validates a Name field
  */
-export function nameSchema(options?: CommonSchemaOptionsRequired): z.ZodString;
-export function nameSchema(
-  options?: CommonSchemaOptionsOptional,
-): z.ZodOptional<z.ZodNullable<z.ZodString>>;
 export function nameSchema(options?: CommonSchemaOptions) {
-  const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
   const pattern = options?.regex ?? NAME_REGEX;
-  let base = z.string().trim();
 
-  if (isRequired) {
-    base = base.min(1, `${fieldName} is required.`);
-  }
-
-  base = base
+  return z
+    .string()
+    .trim()
+    .min(1, `${fieldName} is required.`)
     .max(
       COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
     )
     .regex(pattern, `${fieldName} contains invalid characters.`);
-
-  if (!isRequired) {
-    return base.nullish();
-  }
-
-  return base;
 }
 
 export const emailSchema = z
@@ -52,26 +35,15 @@ export const emailSchema = z
   .trim()
   .min(1, "Email is required");
 
-export function descriptionSchema(
-  options: CommonSchemaOptionsRequired & { required: true },
-): z.ZodString;
-export function descriptionSchema(
-  options?: CommonSchemaOptionsOptional,
-): z.ZodOptional<z.ZodNullable<z.ZodString>>;
 export function descriptionSchema(options?: CommonSchemaOptions) {
   const fieldName = getSchemaFieldName(options?.name);
 
-  const baseSchema = z
+  return z
     .string()
     .trim()
+    .min(1, `${fieldName} is required.`)
     .max(
       DESCRIPTION_MAX_LENGTH,
       `${fieldName} cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`,
     );
-
-  if (!options?.required) {
-    return baseSchema.nullish();
-  }
-
-  return baseSchema.min(1, `${fieldName} is required.`);
 }
