@@ -28,5 +28,3 @@ export const CONTACT_DETAILS: ContactDetail[] = [
 ];
 
 export const CONTACT_MESSAGE_MIN_LENGTH = 10;
-
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

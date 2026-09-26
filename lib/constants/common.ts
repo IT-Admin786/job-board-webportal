@@ -49,3 +49,9 @@ export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.LINKEDIN]: "LinkedIn",
   [ShareChannel.EMAIL]: "Email",
 };
+
+export const NAME_REGEX = /^[a-zA-Z\u00C0-\u024F\s'-]*$/;
+
+export const COUNTRY_NAME_MAX_LENGTH = 100;
+
+export const DESCRIPTION_MAX_LENGTH = 1000;

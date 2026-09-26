@@ -1,77 +1,115 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
 
 import { InputWithLabel } from "@/components/common";
 import { Button, Field, FieldError, FieldLabel, Textarea } from "@/components/ui";
 
-import { CONTACT_MESSAGE_MIN_LENGTH, EMAIL_PATTERN } from "@/lib/constants";
-import type { ContactFormValues } from "@/lib/types";
+import {
+  ContactUs,
+  contactUsDefaultValues,
+  contactUsSchema,
+} from "@/lib/schemas";
+import { debugLog } from "@/lib/utils";
 
 export function ContactForm() {
   const {
-    register,
-    formState: { errors },
-  } = useForm<ContactFormValues>({ mode: "onTouched" });
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<ContactUs>({
+    resolver: zodResolver(contactUsSchema),
+    mode: "onTouched",
+    defaultValues: contactUsDefaultValues,
+  });
+
+  const onSubmit = (payload: ContactUs) => {
+    debugLog.info(payload)
+  }
 
   return (
-    <form className="grid grid-cols-1 gap-4 md:grid-cols-2" noValidate>
-      <InputWithLabel
-        label="Full Name"
-        required
-        error={errors.name?.message}
-        inputProps={{
-          type: "text",
-          placeholder: "Enter your full name",
-          invalid: Boolean(errors.name),
-          ...register("name", { required: "Name is required" }),
-        }}
+    <form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={handleSubmit(onSubmit)}>
+      <Controller
+        control={control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Full Name"
+            required
+            error={fieldState.error?.message}
+            inputProps={{
+              ...field,
+              type: "text",
+              placeholder: "Enter your full name",
+              autoComplete: "off",
+              disabled: isSubmitting,
+              invalid: fieldState.invalid,
+            }}
+          />
+        )}
       />
 
-      <InputWithLabel
-        label="Email Address"
-        required
-        error={errors.email?.message}
-        inputProps={{
-          type: "email",
-          placeholder: "Enter your email address",
-          invalid: Boolean(errors.email),
-          ...register("email", {
-            required: "Email is required",
-            pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
-          }),
-        }}
+      <Controller
+        control={control}
+        name="email"
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Email Address"
+            required
+            error={fieldState.error?.message}
+            inputProps={{
+              ...field,
+              type: "email",
+              placeholder: "Enter your email address",
+              autoComplete: "off",
+              disabled: isSubmitting,
+              invalid: fieldState.invalid,
+            }}
+          />
+        )}
       />
 
-      <InputWithLabel
-        label="Subject"
-        required
-        containerClassName="md:col-span-2"
-        error={errors.subject?.message}
-        inputProps={{
-          type: "text",
-          placeholder: "What is this about?",
-          invalid: Boolean(errors.subject),
-          ...register("subject", { required: "Subject is required" }),
-        }}
+      <Controller
+        control={control}
+        name="subject"
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Subject"
+            required
+            containerClassName="md:col-span-2"
+            error={fieldState.error?.message}
+            inputProps={{
+              ...field,
+              type: "text",
+              placeholder: "What is this about?",
+              autoComplete: "off",
+              disabled: isSubmitting,
+              invalid: fieldState.invalid,
+            }}
+          />
+        )}
       />
 
-      <Field className="md:col-span-2" invalid={Boolean(errors.message)}>
-        <FieldLabel required>Message</FieldLabel>
-        <Textarea
-          rows={5}
-          placeholder="How can we help?"
-          invalid={Boolean(errors.message)}
-          {...register("message", {
-            required: "Message is required",
-            minLength: {
-              value: CONTACT_MESSAGE_MIN_LENGTH,
-              message: `Message must be at least ${CONTACT_MESSAGE_MIN_LENGTH} characters`,
-            },
-          })}
-        />
-        {errors.message ? <FieldError>{errors.message.message}</FieldError> : null}
-      </Field>
+      <Controller
+        control={control}
+        name="message"
+        render={({ field, fieldState }) => (
+          <Field className="md:col-span-2" invalid={fieldState.invalid}>
+            <FieldLabel required>Message</FieldLabel>
+            <Textarea
+              rows={5}
+              placeholder="How can we help?"
+              {...field}
+              disabled={isSubmitting}
+              invalid={fieldState.invalid}
+            />
+            {fieldState.error && (
+              <FieldError>{fieldState.error.message}</FieldError>
+            )}
+          </Field>
+        )}
+      />
 
       <div className="md:col-span-2">
         <Button

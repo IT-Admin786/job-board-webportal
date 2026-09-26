@@ -22,9 +22,9 @@ export default function ContactUsPage() {
         aria-label="Contact Rolenaro"
       >
         <div className="mx-auto flex w-full max-w-content flex-col gap-4 lg:items-center lg:text-center">
-          <h1 className="text-heading-lg font-bold text-primary-foreground">
+          <CardHeader className="text-heading-lg text-primary-foreground">
             Contact Us
-          </h1>
+          </CardHeader>
           <p className="text-body-md text-primary-foreground lg:max-w-xl">
             Have a question about a job, your application, or hiring with
             Rolenaro? We&apos;d love to hear from you.

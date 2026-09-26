@@ -24,9 +24,20 @@ export interface ShareTarget {
   title: string;
   url: string;
 }
-export interface ContactFormValues {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
+
+export interface CommonSchemaOptionsBase {
+  name?: string;
+  regex?: RegExp;
+}
+
+export interface CommonSchemaOptionsOptional extends CommonSchemaOptionsBase {
+  required?: false;
+}
+
+export interface CommonSchemaOptionsRequired extends CommonSchemaOptionsBase {
+  required?: true;
+}
+
+export interface CommonSchemaOptions extends CommonSchemaOptionsBase {
+  required?: boolean;
 }

@@ -1,7 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
 
-import { Button, Card, CardHeader } from "@/components/ui";
+import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { ABOUT_AUDIENCES, ABOUT_HIGHLIGHTS, PATHS } from "@/lib/constants";
 
@@ -22,9 +22,9 @@ export default function AboutPage() {
         aria-label="About Rolenaro"
       >
         <div className="mx-auto flex w-full max-w-content flex-col gap-4 lg:items-center lg:text-center">
-          <h1 className="text-heading-lg font-bold text-primary-foreground">
+          <CardHeader className="text-heading-lg text-primary-foreground">
             About Rolenaro
-          </h1>
+          </CardHeader>
           <p className="text-body-md text-primary-foreground lg:max-w-xl">
             We connect passionate educators and support staff with schools that
             value great work, so every student gets the support they deserve.
@@ -69,9 +69,7 @@ export default function AboutPage() {
                 >
                   <highlight.icon size={20} />
                 </span>
-                <h3 className="text-body-md font-semibold text-foreground">
-                  {highlight.title}
-                </h3>
+                <CardTitle>{highlight.title}</CardTitle>
                 <p className="text-body-sm text-muted-foreground">
                   {highlight.description}
                 </p>
@@ -93,9 +91,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {ABOUT_AUDIENCES.map((audience) => (
             <Card key={audience.title} className="flex flex-col gap-3">
-              <h3 className="text-heading-sm font-semibold text-foreground">
-                {audience.title}
-              </h3>
+              <CardTitle className="text-heading-sm">{audience.title}</CardTitle>
               <ul className="flex flex-col gap-2" role="list">
                 {audience.points.map((point) => (
                   <li

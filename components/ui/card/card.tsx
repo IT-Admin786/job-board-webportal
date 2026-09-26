@@ -59,3 +59,14 @@ export function CardHeader({ className, children, ...rest }: CardHeaderProps) {
     </h2>
   );
 }
+
+export function CardTitle({ className, children, ...rest }: CardHeaderProps) {
+  return (
+    <h3
+      className={cn("text-body-md font-semibold text-foreground", className)}
+      {...rest}
+    >
+      {children}
+    </h3>
+  );
+}
