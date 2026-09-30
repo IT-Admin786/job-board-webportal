@@ -11,6 +11,7 @@ import {
   capitalize,
   cn,
   formatMoneyRange,
+  formatPayCycleSuffix,
   formatPostedLabel,
   getAvatarToneClassName,
   getContractTypeTone,
@@ -52,7 +53,7 @@ export function JobCard({
         className={cn("block h-full", className)}
       >
         <Card interactive selected={selected} className="h-full">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Avatar
               name={job.title}
               size={32}
@@ -61,6 +62,7 @@ export function JobCard({
             {salaryLabel ? (
               <span className="whitespace-nowrap text-body-sm font-semibold text-success-600">
                 {salaryLabel}
+                {formatPayCycleSuffix(job.paymentCycle)}
               </span>
             ) : null}
           </div>
@@ -142,6 +144,7 @@ export function JobCard({
       {salaryLabel ? (
         <p className="text-heading-sm font-bold text-success-600">
           {salaryLabel}
+          {formatPayCycleSuffix(job.paymentCycle)}
         </p>
       ) : null}
 
