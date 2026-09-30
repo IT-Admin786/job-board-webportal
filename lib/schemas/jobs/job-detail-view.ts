@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { JobPayCycleEnum } from "@/lib/types";
 import { jobCardJobSchema } from "./job-card";
 
 export const jobDetailCategorySchema = z.object({
@@ -32,7 +31,6 @@ export const jobDetailViewJobSchema = jobCardJobSchema
   .extend({
     urgentlyNeeded: z.boolean().nullish(),
     expiresAt: z.string().nullish(),
-    paymentCycle: z.enum(JobPayCycleEnum).nullish(),
     description: z.string().nullish(),
     responsibilities: z.string().nullish(),
     requirements: z.string().nullish(),
