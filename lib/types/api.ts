@@ -11,7 +11,7 @@ export enum RequestMethod {
   PATCH = "PATCH",
 }
 
-export type RequestOptions<T extends Record<string, unknown>> = {
+export type RequestOptions<T extends Record<string, unknown> | FormData> = {
   path: string;
   method?: RequestMethod;
   customHeaders?: Record<string, string>;

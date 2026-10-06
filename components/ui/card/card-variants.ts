@@ -23,6 +23,7 @@ export const cardVariants = cva("", {
       "primary-muted": "bg-primary/10 text-primary",
       muted: "bg-muted text-foreground",
       transparent: "bg-transparent text-foreground",
+      "destructive-subtle": "bg-destructive-subtle/70",
     },
     padded: {
       none: "",

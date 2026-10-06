@@ -30,6 +30,7 @@ export interface ButtonAsButtonProps
   asChild?: boolean;
   /** Shows a spinner in place of the leading icon and disables the button. */
   loading?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 interface ButtonAsLinkProps

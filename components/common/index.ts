@@ -1,4 +1,5 @@
 export * from "./common-select";
+export * from "./date-picker";
 export * from "./file-upload";
 export * from "./image-placeholder";
 export * from "./input-with-label";
@@ -13,3 +14,4 @@ export * from "./select-with-label";
 
 export * from "./share-dialog";
 export * from "./common-carousel";
+export * from "./confirm-modal";

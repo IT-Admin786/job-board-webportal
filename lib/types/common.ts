@@ -13,6 +13,13 @@ export interface RadioOption {
   label: string;
 }
 
+export type AddressLabelParams = {
+  city?: string | null;
+  state?: string | null;
+  zipCode?: string | number | null;
+  addressLine1?: string | null;
+};
+
 export interface PluralizeOptions {
   length: number;
   singular: string;
@@ -28,4 +35,11 @@ export interface ShareTarget {
 export interface CommonSchemaOptions {
   name?: string;
   regex?: RegExp;
+}
+
+export enum GenderEnum {
+  MALE = "MALE",
+  FEMALE = "FEMALE",
+  OTHER = "OTHER",
+  PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
 }

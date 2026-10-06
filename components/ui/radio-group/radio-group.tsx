@@ -1,3 +1,5 @@
+import { FieldLabel, FieldSet } from "@/components/ui/field";
+
 import { RadioOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { radioGroupVariants } from "./radio-group-variants";
@@ -6,8 +8,8 @@ interface RadioGroupProps {
   /** Shared `name` for the native radio inputs (one selection per group). */
   name: string;
   options: RadioOption[];
-  value?: string;
-  defaultValue?: string;
+  value?: string | null;
+  defaultValue?: string | null;
   /** Accessible group label; rendered via the wrapping fieldset legend. */
   legend?: string;
   /** Visually hide the legend while keeping it for assistive tech. */
@@ -31,7 +33,7 @@ export function RadioGroup({
   className,
 }: RadioGroupProps) {
   return (
-    <fieldset className={cn("m-0 min-w-0 border-0 p-0", className)}>
+    <FieldSet className={cn("m-0 min-w-0 border-0 p-0", className)}>
       {legend ? (
         <legend
           className={cn(
@@ -44,7 +46,7 @@ export function RadioGroup({
       ) : null}
       <div className={radioGroupVariants({ orientation })}>
         {options.map((option) => (
-          <label
+          <FieldLabel
             key={option.value}
             className="inline-flex min-h-11 cursor-pointer items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50"
           >
@@ -67,9 +69,9 @@ export function RadioGroup({
               <span className="size-2.5 rounded-full bg-primary" />
             </span>
             <span className="text-body-md text-foreground">{option.label}</span>
-          </label>
+          </FieldLabel>
         ))}
       </div>
-    </fieldset>
+    </FieldSet>
   );
 }

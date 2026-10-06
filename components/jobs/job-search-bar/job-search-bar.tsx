@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { LocationSearchSelect } from "@/components/common";
@@ -19,7 +19,7 @@ import {
 } from "@/lib/schemas/jobs/job-search";
 import { LocationSelectOption, type SelectOption } from "@/lib/types";
 import { setLocationAndCoordinates } from "@/lib/utils";
-import { useApiSelect, useLocationSearch } from "@/hooks";
+import { useApiSelect } from "@/hooks";
 
 const DEFAULT_RADIUS: SelectOption[] = [
   { value: 25, label: "25 miles" },
@@ -29,42 +29,20 @@ const DEFAULT_RADIUS: SelectOption[] = [
 ];
 
 export function JobSearchBar() {
-  const locationSearch = useLocationSearch();
+  const [locationOption, setLocationOption] =
+    useState<LocationSelectOption | null>(null);
   const { queryParams, setJobSearchParams } = useJobSearchContext();
 
-  const {
-    jobCategoryId,
-    categoryName,
-    radialDistanceInMiles,
-    address,
-    defaultLocationValue,
-  } = useMemo(() => {
-    const {
-      address,
-      coordinates,
-      radialDistanceInMiles: radialDistanceInMilesParam,
-    } = queryParams;
+  const { jobCategoryId, categoryName, radialDistanceInMiles, address } =
+    useMemo(() => {
+      const { radialDistanceInMiles: radialDistanceInMilesParam } = queryParams;
 
-    const [latitude, longitude] =
-      coordinates?.split(",").filter((val) => Number.isFinite(Number(val))) ??
-      [];
+      const radialDistanceInMiles = radialDistanceInMilesParam
+        ? Number(radialDistanceInMilesParam)
+        : DEFAULT_RADIUS[0].value;
 
-    const defaultLocationValue: LocationSelectOption | null =
-      address && coordinates && latitude && longitude
-        ? {
-            value: coordinates,
-            label: address,
-            latitude: Number(latitude),
-            longitude: Number(longitude),
-          }
-        : null;
-
-    const radialDistanceInMiles = radialDistanceInMilesParam
-      ? Number(radialDistanceInMilesParam)
-      : DEFAULT_RADIUS[0].value;
-
-    return { ...queryParams, defaultLocationValue, radialDistanceInMiles };
-  }, [queryParams]);
+      return { ...queryParams, radialDistanceInMiles };
+    }, [queryParams]);
 
   const { control, handleSubmit, setValue } = useForm<
     JobSearchFiltersInput,
@@ -200,8 +178,8 @@ export function JobSearchBar() {
               <LocationSearchSelect
                 name="coordinates"
                 placeholder="City, state, or remote"
-                defaultValue={defaultLocationValue}
-                {...locationSearch}
+                value={locationOption}
+                onValueChange={setLocationOption}
                 comboInputProps={{ className: "min-w-0" }}
                 onLocationChange={(option) => {
                   setLocationAndCoordinates(option, field.onChange, (label) =>

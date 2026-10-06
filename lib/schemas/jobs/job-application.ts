@@ -1,0 +1,207 @@
+import { type DefaultValues } from "react-hook-form";
+import { z } from "zod";
+
+import { LINKEDIN_URL_REGEX } from "@/lib/constants";
+import {
+  addressSchema,
+  dateStringSchema,
+  documentSchema,
+  emailSchema,
+  genderSchema,
+  mobileSchema,
+  nameSchema,
+  numberSchema,
+  stringSchema,
+  urlSchema,
+  uuidSchema,
+} from "@/lib/schemas/";
+import {
+  EducationLevel,
+  ResumeParseStatusEnum,
+} from "@/lib/types/job-application";
+import { resumeContactSchema } from "./contact";
+
+export const jobApplicationEducationSchema = z
+  .object({
+    educationLevel: z.enum(EducationLevel),
+    schoolCountry: nameSchema({ name: "School Country" }),
+    nameOfSchool: stringSchema({ name: "School Name" }),
+    schoolId: uuidSchema({ name: "School ID" }).nullish(),
+    attendedFrom: dateStringSchema({ name: "Attended From" }),
+    attendedTo: dateStringSchema({ name: "Attended To" }).nullish(),
+    isCurrentlyStudent: z.boolean().nullish(),
+    graduationDate: dateStringSchema({ name: "Graduation Date" }).nullish(),
+    degree: stringSchema({ name: "Degree" }).min(1, "Degree is required"),
+    gpa: stringSchema({ name: "GPA" }).min(1, "GPA is required"),
+    major: stringSchema({ name: "Major" }).nullish(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.isCurrentlyStudent !== undefined &&
+      !data.isCurrentlyStudent &&
+      !data.attendedTo
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Attended To is required",
+        path: ["attendedTo"],
+      });
+    }
+  });
+
+export const defaultJobApplicationEducation: JobApplicationEducationInput = {
+  educationLevel: EducationLevel.UNDERGRADUATE,
+  schoolCountry: "USA",
+  nameOfSchool: "",
+  degree: "",
+  attendedFrom: "",
+  gpa: "",
+  major: "",
+};
+
+export const jobApplicationEmploymentSchema = z
+  .object({
+    schoolName: stringSchema({ name: "School Name" }).min(
+      1,
+      "School Name is required",
+    ),
+    title: stringSchema({ name: "Title" }).min(1, "Title is required"),
+    // employerMobile: mobileSchema({name: 'Employer Mobile'}),
+    // supervisorMobile: mobileSchema({name: 'Supervisor Mobile'}),
+    // employerEmail: emailSchema,
+    // supervisorEmail: emailSchema,
+    fromDate: dateStringSchema({ name: "From Date" }),
+    description: stringSchema({ name: "Description" }).nullish(),
+    toDate: dateStringSchema({ name: "To Date" }).nullish(),
+    currentlyWorking: z.boolean().nullish(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.currentlyWorking !== undefined &&
+      !data.currentlyWorking &&
+      !data.toDate
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "To Date is required",
+        path: ["toDate"],
+      });
+    }
+  });
+
+export const defaultJobApplicationEmployment: JobApplicationEmploymentInput = {
+  schoolName: "",
+  title: "",
+  description: "",
+  fromDate: "",
+  currentlyWorking: false,
+};
+
+export const jobApplicationCertificationSchema = z
+  .object({
+    certificationAreaId: uuidSchema({
+      name: "Certification Area ID",
+    }).nullish(),
+    certificationArea: stringSchema({ name: "Certification Area" }).min(
+      1,
+      "Certification Area is required",
+    ),
+    certificateId: stringSchema({ name: "Certificate ID" }).nullish(),
+    issueDate: dateStringSchema({ name: "Issue Date" }).nullish(),
+    expirationDate: dateStringSchema({ name: "Expiration Date" }).nullish(),
+    certificationState: stringSchema({ name: "Certification State" }).nullish(),
+    doesNotExpire: z.boolean().nullish(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.doesNotExpire && !data.expirationDate) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Expiration Date is required",
+        path: ["expirationDate"],
+      });
+    }
+  });
+
+export const defaultJobApplicationCertification: JobApplicationCertificationInput =
+  {
+    certificationArea: "",
+    certificateId: "",
+    certificationState: "",
+  };
+
+export const jobApplicationSchema = z.object({
+  firstName: nameSchema({ name: "First name" }),
+  lastName: nameSchema({ name: "Last name" }),
+  email: emailSchema,
+  primaryMobile: mobileSchema({ name: "Primary mobile" }),
+  linkedinUrl: urlSchema({ name: "Linkedin URL" })
+    .refine(
+      (url) => LINKEDIN_URL_REGEX.test(url),
+      "Linkedin URL must be a linkedin.com link",
+    )
+    .nullish(),
+  gender: genderSchema({ name: "Gender" }).nullish(),
+  address: addressSchema.nullish(),
+  resume: documentSchema({ name: "Resume" }),
+  coverLetter: documentSchema({ name: "Cover letter" }).nullish(),
+  educations: z.array(jobApplicationEducationSchema).max(10).nullish(),
+  employmentHistories: z
+    .array(jobApplicationEmploymentSchema)
+    .max(10)
+    .nullish(),
+  certifications: z.array(jobApplicationCertificationSchema).max(10).nullish(),
+});
+
+export type JobApplicationEducation = z.infer<
+  typeof jobApplicationEducationSchema
+>;
+export type JobApplicationEducationInput = z.input<
+  typeof jobApplicationEducationSchema
+>;
+
+export type JobApplicationEmployment = z.infer<
+  typeof jobApplicationEmploymentSchema
+>;
+export type JobApplicationEmploymentInput = z.input<
+  typeof jobApplicationEmploymentSchema
+>;
+
+export type JobApplicationCertification = z.infer<
+  typeof jobApplicationCertificationSchema
+>;
+export type JobApplicationCertificationInput = z.input<
+  typeof jobApplicationCertificationSchema
+>;
+
+export type JobApplicationInput = z.input<typeof jobApplicationSchema>;
+export type JobApplication = z.infer<typeof jobApplicationSchema>;
+
+export const jobApplicationDefaultValues: DefaultValues<JobApplicationInput> = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  primaryMobile: "",
+  linkedinUrl: null,
+  gender: null,
+  resume: undefined,
+  address: null,
+  coverLetter: null,
+};
+
+const resumeSchema = z.object({
+  attachmentId: uuidSchema({ name: "Job Attachment ID" }).nullish(),
+  filename: stringSchema({ name: "Filename" }).nullish(),
+  mimeType: stringSchema({ name: "Mime Type" }).nullish(),
+  size: numberSchema({ name: "Size" }).nullish(),
+  status: z.enum(ResumeParseStatusEnum).nullish(),
+  parsedAt: dateStringSchema({ name: "Parsed At" }).nullish(),
+});
+
+export const uploadResumeDataSchema = z.object({
+  applicationId: uuidSchema({ name: "Job Application ID" }).nullish(),
+  contactId: uuidSchema({ name: "Contact ID" }).nullish(),
+  resume: resumeSchema.nullish(),
+  candidate: resumeContactSchema.nullish(),
+});
+
+export type UploadResumeData = z.infer<typeof uploadResumeDataSchema>;

@@ -13,6 +13,7 @@ export const env = createEnv({
     NEXT_PUBLIC_API_URL: urlSchema,
     NEXT_PUBLIC_API_VER: apiVersionSchema,
   },
+
   runtimeEnv: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_API_VER: process.env.NEXT_PUBLIC_API_VER,

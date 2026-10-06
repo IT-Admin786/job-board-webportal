@@ -8,15 +8,15 @@ import { getJobDetail } from "@/lib/api";
 import { stripHtml } from "@/lib/utils";
 
 interface JobDetailPageProps {
-  params: Promise<{ jobId: string }>;
+  params: Promise<{ jobSlug: string }>;
 }
 
 export async function generateMetadata({
   params,
 }: JobDetailPageProps): Promise<Metadata> {
-  const { jobId } = await params;
+  const { jobSlug } = await params;
 
-  const response = await getJobDetail(jobId);
+  const response = await getJobDetail(jobSlug);
   if (!response.data) return {};
 
   return {
@@ -25,20 +25,20 @@ export async function generateMetadata({
   };
 }
 
-async function JobDetailContent({ jobId }: { jobId: string }) {
-  const response = await getJobDetail(jobId);
+async function JobDetailContent({ jobSlug }: { jobSlug: string }) {
+  const response = await getJobDetail(jobSlug);
   if (!response.data) notFound();
 
   return <JobDetailView job={response.data} />;
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
-  const { jobId } = await params;
+  const { jobSlug } = await params;
 
   return (
     // This Suspense boundary is what shows JobDetailViewSkeleton while JobDetailContent awaits the API.
     <Suspense fallback={<JobDetailViewSkeleton />}>
-      <JobDetailContent jobId={jobId} />
+      <JobDetailContent jobSlug={jobSlug} />
     </Suspense>
   );
 }

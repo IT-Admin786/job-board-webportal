@@ -60,7 +60,7 @@ export const AVATAR_TONE_ORDER: BadgeTone[] = [
   "primary",
 ];
 
-export const JOB_DATE_POSTED_OPTION_MAP = {
+export const JOB_DATE_POSTED_OPTION_MAP = () => ({
   [safeDateFormat(startOfToday(), DateFormat.DATE_IN_Y_M_D)]: "Last 24 hours",
   [safeDateFormat(subDays(startOfToday(), 7), DateFormat.DATE_IN_Y_M_D)]:
     "Last 7 days",
@@ -68,4 +68,4 @@ export const JOB_DATE_POSTED_OPTION_MAP = {
     "Last 14 days",
   [safeDateFormat(subDays(startOfToday(), 30), DateFormat.DATE_IN_Y_M_D)]:
     "Last 30 days",
-};
+});

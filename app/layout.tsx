@@ -7,6 +7,7 @@ import "./globals.css";
 import "@/styles/global.scss";
 
 import { AppProvider } from "@/components/context/app-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 const interSans = Inter({
   variable: "--font-inter-sans",
@@ -31,6 +32,7 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </AppProvider>
+        <Toaster closeButton />
       </body>
     </html>
   );
