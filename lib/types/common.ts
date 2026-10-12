@@ -27,11 +27,6 @@ export interface PluralizeOptions {
   showCount?: boolean;
 }
 
-export interface ShareTarget {
-  title: string;
-  url: string;
-}
-
 export interface CommonSchemaOptions {
   name?: string;
   regex?: RegExp;

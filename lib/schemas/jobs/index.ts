@@ -6,3 +6,4 @@ export * from "./address";
 export * from "./school";
 export * from "./job-search";
 export * from "./job-application";
+export * from "./job-application-search";

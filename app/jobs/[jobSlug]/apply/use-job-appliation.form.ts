@@ -256,10 +256,8 @@ function toJobApplicationEducation(
     ...defaultJobApplicationEducation,
     nameOfSchool: education.organization ?? "",
     degree: education.degree ?? "",
-    attendedFrom: education.startDate ?? "",
-    attendedTo: education.endDate ?? undefined,
     graduationDate: education.endDate ?? undefined,
-    isCurrentlyStudent: education.isCurrent ?? false,
+    isCurrentlyPersuing: education.isCurrent ?? false,
   };
 }
 

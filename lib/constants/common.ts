@@ -48,6 +48,7 @@ export const PATH_LABELS = {
   FEATURED: "Featured Jobs",
   DETAIL: "Job Details",
   APPLY: "Apply",
+  APPLICATIONS: "Applications",
 } as const;
 
 export const PATHS = {
@@ -60,6 +61,7 @@ export const PATHS = {
     DETAIL: "/jobs/:id",
     APPLY: "/jobs/:id/apply",
   },
+  APPLICATIONS: "/jobs/applications",
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;

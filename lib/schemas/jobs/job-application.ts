@@ -24,39 +24,33 @@ import { resumeContactSchema } from "./contact";
 export const jobApplicationEducationSchema = z
   .object({
     educationLevel: z.enum(EducationLevel),
-    schoolCountry: nameSchema({ name: "School Country" }),
-    nameOfSchool: stringSchema({ name: "School Name" }),
-    schoolId: uuidSchema({ name: "School ID" }).nullish(),
-    attendedFrom: dateStringSchema({ name: "Attended From" }),
-    attendedTo: dateStringSchema({ name: "Attended To" }).nullish(),
-    isCurrentlyStudent: z.boolean().nullish(),
-    graduationDate: dateStringSchema({ name: "Graduation Date" }).nullish(),
+    nameOfSchool: stringSchema({ name: "School Name" }).min(
+      1,
+      "School Name is required",
+    ),
     degree: stringSchema({ name: "Degree" }).min(1, "Degree is required"),
-    gpa: stringSchema({ name: "GPA" }).min(1, "GPA is required"),
-    major: stringSchema({ name: "Major" }).nullish(),
+    gpa: stringSchema({ name: "GPA" }).nullish(),
+    graduationDate: dateStringSchema({ name: "Graduation Date" }).nullish(),
+    address: stringSchema({ name: "Address" }).nullish(),
+    isCurrentlyPersuing: z.boolean().nullish(),
   })
   .superRefine((data, ctx) => {
-    if (
-      data.isCurrentlyStudent !== undefined &&
-      !data.isCurrentlyStudent &&
-      !data.attendedTo
-    ) {
+    if (!data.isCurrentlyPersuing && !data.graduationDate) {
       ctx.addIssue({
         code: "custom",
-        message: "Attended To is required",
-        path: ["attendedTo"],
+        message: "Graduation Date is required",
+        path: ["graduationDate"],
       });
     }
   });
 
 export const defaultJobApplicationEducation: JobApplicationEducationInput = {
   educationLevel: EducationLevel.UNDERGRADUATE,
-  schoolCountry: "USA",
   nameOfSchool: "",
   degree: "",
-  attendedFrom: "",
   gpa: "",
-  major: "",
+  address: "",
+  isCurrentlyPersuing: false,
 };
 
 export const jobApplicationEmploymentSchema = z
@@ -99,9 +93,6 @@ export const defaultJobApplicationEmployment: JobApplicationEmploymentInput = {
 
 export const jobApplicationCertificationSchema = z
   .object({
-    certificationAreaId: uuidSchema({
-      name: "Certification Area ID",
-    }).nullish(),
     certificationArea: stringSchema({ name: "Certification Area" }).min(
       1,
       "Certification Area is required",
@@ -109,7 +100,7 @@ export const jobApplicationCertificationSchema = z
     certificateId: stringSchema({ name: "Certificate ID" }).nullish(),
     issueDate: dateStringSchema({ name: "Issue Date" }).nullish(),
     expirationDate: dateStringSchema({ name: "Expiration Date" }).nullish(),
-    certificationState: stringSchema({ name: "Certification State" }).nullish(),
+    address: stringSchema({ name: "Address" }).nullish(),
     doesNotExpire: z.boolean().nullish(),
   })
   .superRefine((data, ctx) => {
@@ -126,7 +117,7 @@ export const defaultJobApplicationCertification: JobApplicationCertificationInpu
   {
     certificationArea: "",
     certificateId: "",
-    certificationState: "",
+    address: "",
   };
 
 export const jobApplicationSchema = z.object({

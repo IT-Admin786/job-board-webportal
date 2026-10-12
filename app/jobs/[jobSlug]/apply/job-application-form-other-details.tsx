@@ -199,23 +199,22 @@ function JobApplicationEducationCard({
   index,
   remove,
 }: JobApplicationEducationCardProps) {
-  const { control, resetField } = useFormContext<
+  const { control, setValue } = useFormContext<
     JobApplicationInput,
     unknown,
     JobApplication
   >();
-  const educationLevel = useWatch({
+  const [educationLevel, isCurrentlyPersuing] = useWatch({
     control,
-    name: `educations.${index}.educationLevel`,
+    name: [
+      `educations.${index}.educationLevel`,
+      `educations.${index}.isCurrentlyPersuing`,
+    ],
   });
   const selectedOption =
     EDUCATION_LEVEL_OPTIONS.find((item) => item.value === educationLevel) ||
     null;
 
-  const isCurrentlyStudent = useWatch({
-    control,
-    name: `educations.${index}.isCurrentlyStudent`,
-  });
   return (
     <Card className="grid md:grid-cols-2 gap-4">
       <div className="col-span-2 text-right">
@@ -254,37 +253,6 @@ function JobApplicationEducationCard({
 
       <Controller
         control={control}
-        name={`educations.${index}.degree`}
-        render={({ field, fieldState: { error, invalid } }) => (
-          <InputWithLabel
-            label="Degree"
-            inputProps={{
-              ...field,
-              invalid,
-            }}
-            required
-            error={error?.message}
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
-        name={`educations.${index}.major`}
-        render={({ field, fieldState: { error, invalid } }) => (
-          <InputWithLabel
-            label="Major"
-            inputProps={{
-              ...field,
-              invalid,
-            }}
-            error={error?.message}
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
         name={`educations.${index}.nameOfSchool`}
         render={({ field, fieldState: { error, invalid } }) => (
           <InputWithLabel
@@ -292,6 +260,7 @@ function JobApplicationEducationCard({
             inputProps={{
               ...field,
               invalid,
+              placeholder: "E.g. Campbell Elementary School",
             }}
             error={error?.message}
             required
@@ -302,16 +271,17 @@ function JobApplicationEducationCard({
 
       <Controller
         control={control}
-        name={`educations.${index}.schoolCountry`}
+        name={`educations.${index}.degree`}
         render={({ field, fieldState: { error, invalid } }) => (
           <InputWithLabel
-            label="School Country"
+            label="Degree"
             inputProps={{
               ...field,
               invalid,
+              placeholder: "E.g. Bachelor of Science in Computer Science",
             }}
-            error={error?.message}
             required
+            error={error?.message}
           />
         )}
       />
@@ -324,63 +294,51 @@ function JobApplicationEducationCard({
             label="GPA"
             inputProps={{
               ...field,
+              value: field.value ?? "",
               onKeyDown: onlyPositiveFloat,
               invalid: invalid,
             }}
             error={error?.message}
-            required
           />
         )}
       />
 
       <Controller
         control={control}
-        name={`educations.${index}.isCurrentlyStudent`}
+        name={`educations.${index}.address`}
+        render={({ field, fieldState: { error, invalid } }) => (
+          <InputWithLabel
+            label="Address"
+            inputProps={{
+              ...field,
+              value: field.value ?? "",
+              invalid,
+              placeholder: "E.g. New York, USA",
+            }}
+            error={error?.message}
+            containerClassName="col-span-2"
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name={`educations.${index}.isCurrentlyPersuing`}
         render={({ field: { value, onChange, ...field } }) => (
           <Checkbox
             label="Currently Pursuing"
             {...field}
             checked={value ?? false}
             onChange={(event) => {
-              onChange(event.target.checked);
-              resetField(`educations.${index}.attendedTo`);
+              const isChecked = event.target.checked;
+              onChange(isChecked);
+              if (isChecked) {
+                setValue(`educations.${index}.graduationDate`, undefined, {
+                  shouldValidate: true,
+                });
+              }
             }}
             className="col-span-2"
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
-        name={`educations.${index}.attendedFrom`}
-        render={({ field, fieldState: { error } }) => (
-          <DatePicker
-            label="Attended From"
-            selected={toDate(field.value)}
-            onSelect={(date) => field.onChange(toDateString(date))}
-            error={error?.message}
-            required
-            fieldClassName="w-full"
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
-        name={`educations.${index}.attendedTo`}
-        render={({ field, fieldState: { error } }) => (
-          <DatePicker
-            label="Attended To"
-            selected={toDate(field.value)}
-            onSelect={(date) => field.onChange(toDateString(date))}
-            error={error?.message}
-            required={
-              isCurrentlyStudent !== undefined || isCurrentlyStudent !== null
-                ? !isCurrentlyStudent
-                : true
-            }
-            disabled={isCurrentlyStudent ?? undefined}
-            fieldClassName="w-full"
           />
         )}
       />
@@ -393,7 +351,9 @@ function JobApplicationEducationCard({
             label="Graduation Date"
             selected={toDate(field.value)}
             onSelect={(date) => field.onChange(toDateString(date))}
+            disabled={isCurrentlyPersuing ?? undefined}
             error={error?.message}
+            required={!isCurrentlyPersuing}
             fieldClassName="w-full"
           />
         )}
@@ -523,7 +483,7 @@ function JobApplicationEmploymentCard({
         render={({ field, fieldState: { error } }) => (
           <DatePicker
             label="To Date"
-            selected={toDate(field.value)}
+            selected={currentlyWorking ? new Date() : toDate(field.value)}
             onSelect={(date) => field.onChange(toDateString(date))}
             minDate={toDate(fromDate)}
             maxDate={new Date()}
@@ -610,14 +570,15 @@ function JobApplicationCertificationCard({
 
       <Controller
         control={control}
-        name={`certifications.${index}.certificationState`}
+        name={`certifications.${index}.address`}
         render={({ field, fieldState: { error, invalid } }) => (
           <InputWithLabel
-            label="State"
+            label="Address"
             inputProps={{
               ...field,
+              value: field.value ?? "",
               invalid,
-              placeholder: "E.g. California",
+              placeholder: "E.g. Metuchen, New Jersey",
             }}
             error={error?.message}
           />
