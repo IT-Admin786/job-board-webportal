@@ -3,11 +3,28 @@ import type {
   EmployerQuestion,
   RadioOption,
 } from "@/lib/types";
+import { PreferredContactMethodEnum } from "@/lib/types/job-application";
+import { capitalize, removeDelimiters } from "@/lib/utils";
 
 export const PREFERRED_CONTACT_METHODS: RadioOption[] = [
-  { value: "email", label: "Email (recommended)" },
-  { value: "phone", label: "Phone" },
-  { value: "either", label: "Either" },
+  {
+    value: PreferredContactMethodEnum.EMAIL,
+    label: capitalize(
+      removeDelimiters(PreferredContactMethodEnum.EMAIL.toLowerCase()),
+    ),
+  },
+  {
+    value: PreferredContactMethodEnum.PHONE,
+    label: capitalize(
+      removeDelimiters(PreferredContactMethodEnum.PHONE.toLowerCase()),
+    ),
+  },
+  {
+    value: PreferredContactMethodEnum.BOTH,
+    label: capitalize(
+      removeDelimiters(PreferredContactMethodEnum.BOTH.toLowerCase()),
+    ),
+  },
 ];
 
 export const EMPLOYER_QUESTIONS: EmployerQuestion[] = [

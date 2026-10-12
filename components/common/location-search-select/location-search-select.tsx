@@ -43,18 +43,17 @@ export function LocationSearchSelect({
   size,
   comboInputProps,
   onLocationChange,
-  defaultValue,
+  value,
+  onValueChange,
 }: LocationSearchSelectProps) {
   const {
     useCurrentLocation,
     isLocating,
-    value,
     items,
     filter,
     emptyText,
-    onValueChange,
     onInputValueChange,
-  } = useLocationSearch({ defaultValue });
+  } = useLocationSearch({ value, onValueChange });
   const {
     showTrigger: _showTrigger,
     className: inputGroupClassName,

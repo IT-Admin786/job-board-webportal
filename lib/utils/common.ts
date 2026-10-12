@@ -18,6 +18,9 @@ import {
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
+    theme: {
+      spacing: ["control-sm", "control-md", "control-lg", "control-textarea"],
+    },
     classGroups: {
       // Add your custom font size keys here
       "font-size": [
@@ -290,4 +293,33 @@ export function getAbsoluteUrl(path: string) {
 
 export function getSchemaFieldName(fieldName?: string) {
   return fieldName ?? "This Field";
+}
+
+type FormArrayError = {
+  hasErrors: boolean;
+  errorMessage: string;
+};
+
+type GetArrayErrorOptions = {
+  error:
+    | {
+        root?: {
+          message?: string;
+        };
+        length?: number;
+      }
+    | undefined;
+  fallback: string;
+};
+
+export function getFormArrayError({
+  error,
+  fallback,
+}: GetArrayErrorOptions): FormArrayError {
+  const message = error?.root?.message;
+
+  return {
+    hasErrors: Boolean(message || error?.length),
+    errorMessage: message ?? fallback,
+  };
 }

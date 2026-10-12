@@ -1,5 +1,6 @@
 import { Header, RequestMethod, RequestOptions } from "@/lib/types";
 import { createQueryParams, debugLog } from "@/lib/utils";
+import { filterNullishFromRecord } from "@/lib/utils/validation";
 import { env } from "@/env";
 
 export async function customFetch(
@@ -7,7 +8,7 @@ export async function customFetch(
   apiVer: string,
   path: string,
   method: string,
-  body?: Record<string, unknown>,
+  body?: Record<string, unknown> | FormData,
   headers?: Header,
   query?: Record<string, unknown>,
 ) {
@@ -15,15 +16,20 @@ export async function customFetch(
 
   const url = new URL(`${apiUrl}/${apiVer}${path}?${queryParams.toString()}`);
 
+  const isBodyFormData = body instanceof FormData;
   return fetch(url, {
     method: method,
     ...headers,
     credentials: "include",
-    body: body ? JSON.stringify(body) : undefined,
+    body: isBodyFormData
+      ? body
+      : body
+        ? JSON.stringify(filterNullishFromRecord(body))
+        : undefined,
   });
 }
 
-export async function api<TBody extends Record<string, unknown>>({
+export async function api<TBody extends Record<string, unknown> | FormData>({
   path,
   method = RequestMethod.GET,
   unwrapResponse = true,
@@ -32,12 +38,14 @@ export async function api<TBody extends Record<string, unknown>>({
   customHeaders,
 }: RequestOptions<TBody>) {
   const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
-
   try {
     const headers: Header = {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers:
+        body instanceof FormData
+          ? {}
+          : {
+              "Content-Type": "application/json",
+            },
       credentials: "include",
       ...customHeaders,
     };

@@ -3,14 +3,36 @@ import { z } from "zod";
 import {
   COUNTRY_NAME_MAX_LENGTH,
   DESCRIPTION_MAX_LENGTH,
+  DOCUMENT_ALLOWED_MIME_TYPES,
+  DOCUMENT_MAX_SIZE_IN_BYTES,
+  DOCUMENT_MAX_SIZE_IN_MB,
   NAME_REGEX,
 } from "@/lib/constants";
-import type { CommonSchemaOptions } from "@/lib/types";
+import { GenderEnum, type CommonSchemaOptions } from "@/lib/types";
 import { getSchemaFieldName } from "@/lib/utils";
 
 export const numberSchema = (options?: CommonSchemaOptions) => {
-  return z.coerce.number<string>(getSchemaFieldName(options?.name));
+  const fieldName = getSchemaFieldName(options?.name);
+  return z.coerce.number<string>(`${fieldName} is invalid`);
 };
+
+export const dateStringSchema = (options?: CommonSchemaOptions) => {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z.coerce.date<string>(`${fieldName} is invalid`);
+};
+
+export const stringSchema = (options?: CommonSchemaOptions) => {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z.string(`${fieldName} is invalid`).trim();
+};
+
+export function uuidSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z.uuid(`${fieldName} is invalid`).trim();
+}
 
 /**
  * Validates a Name field
@@ -19,15 +41,43 @@ export function nameSchema(options?: CommonSchemaOptions) {
   const fieldName = getSchemaFieldName(options?.name);
   const pattern = options?.regex ?? NAME_REGEX;
 
-  return z
-    .string()
-    .trim()
+  return stringSchema(options)
     .min(1, `${fieldName} is required.`)
     .max(
       COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
     )
     .regex(pattern, `${fieldName} contains invalid characters.`);
+}
+
+export function urlSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z.preprocess(
+    (val) => {
+      if (typeof val !== "string") return val;
+
+      let trimmed = val.trim();
+      if (!/^https?:\/\//i.test(trimmed)) {
+        trimmed = `https://${trimmed}`;
+      }
+      return trimmed;
+    },
+    z.url(`${fieldName} is invalid`).trim(),
+  );
+}
+
+export function genderSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+  return z.enum(GenderEnum, `${fieldName} is invalid`);
+}
+
+export function mobileSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+  return numberSchema(options).refine(
+    (value) => value.toString().length === 10,
+    `${fieldName} must be of 10 digits`,
+  );
 }
 
 export const emailSchema = z
@@ -45,5 +95,20 @@ export function descriptionSchema(options?: CommonSchemaOptions) {
     .max(
       DESCRIPTION_MAX_LENGTH,
       `${fieldName} cannot exceed ${DESCRIPTION_MAX_LENGTH} characters`,
+    );
+}
+
+export function documentSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z
+    .file(`${fieldName} is required.`)
+    .max(
+      DOCUMENT_MAX_SIZE_IN_BYTES,
+      `${fieldName} cannot exceed ${DOCUMENT_MAX_SIZE_IN_MB}MB.`,
+    )
+    .mime(
+      DOCUMENT_ALLOWED_MIME_TYPES,
+      `${fieldName} must be a PDF, DOCX or image.`,
     );
 }

@@ -1,0 +1,27 @@
+import { Address } from "@/lib/schemas";
+import { LocationSelectOption } from "./common-components";
+
+export enum PreferredContactMethodEnum {
+  EMAIL = "email",
+  PHONE = "phone",
+  BOTH = "both",
+}
+
+export enum EducationLevel {
+  GRADUATE = "Graduate",
+  UNDERGRADUATE = "Undergraduate",
+  HIGH_SCHOOL = "High School",
+  GED = "GED",
+}
+
+export enum ResumeParseStatusEnum {
+  UPLOADED = "uploaded",
+  PARSE_PENDING = "parse_pending",
+  PARSED = "parsed",
+  PARSE_FAILED = "parse_failed",
+}
+
+export type OnLocationChangeFunction = (
+  onChange: (value: Address | undefined) => void,
+  location: LocationSelectOption | null,
+) => void;

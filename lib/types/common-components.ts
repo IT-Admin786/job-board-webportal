@@ -1,8 +1,9 @@
 import { Combobox } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
 import { ComponentProps, InputHTMLAttributes, ReactNode } from "react";
+import { DayPickerProps } from "react-day-picker";
 
-import { BadgeVariantsProps } from "@/components/ui";
+import { BadgeVariantsProps, Button } from "@/components/ui";
 import type { Carousel } from "@/components/ui/carousel";
 import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
@@ -13,6 +14,7 @@ import {
   FIELD_VARIANTS,
   PAGINATION_ELLIPSIS,
 } from "@/lib/constants";
+import { ApiLocationAutocompleteAddress } from "@/lib/schemas";
 
 export type SelectOptionValue = string | number;
 export type SelectOptionLabel = string;
@@ -62,8 +64,9 @@ export interface InputWithLabelProps extends VariantProps<
 }
 
 export interface LocationSelectOption extends SelectOption {
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
+  address?: ApiLocationAutocompleteAddress;
 }
 
 export interface ComboboxInputProps extends Combobox.Input.Props {
@@ -95,7 +98,8 @@ export interface LocationSearchSelectProps extends Pick<
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   /** Called whenever the selected location changes, including via "use current location". */
   onLocationChange?: (location: LocationSelectOption | null) => void;
-  defaultValue?: LocationSelectOption | null;
+  value: LocationSelectOption | null;
+  onValueChange: (value: LocationSelectOption | null) => void;
 }
 
 export interface SelectWithLabelProps extends VariantProps<
@@ -146,3 +150,15 @@ export interface DetailRowProps
   labelClassName?: string;
   valueClassName?: string;
 }
+export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
+  buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+};
+
+export interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  trigger?: React.ReactElement;
+}
+
+export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;

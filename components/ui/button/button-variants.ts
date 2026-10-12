@@ -11,7 +11,10 @@ export const buttonVariants = cva(
         tertiary: "bg-transparent text-primary hover:bg-primary-subtle",
         ghost:
           "border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground",
-        danger: "bg-destructive text-destructive-foreground hover:opacity-90",
+        danger:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/80",
+        "danger-outline":
+          "border border-destructive text-destructive hover:bg-destructive-subtle",
         link: "border-transparent bg-transparent text-primary underline-offset-4 hover:underline cursor-pointer",
         transparent: "bg-transparent text-foreground hover:bg-transparent",
       },

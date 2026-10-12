@@ -100,7 +100,7 @@ export function ActiveFilters() {
             );
 
             if (date) {
-              filterValue = JOB_DATE_POSTED_OPTION_MAP[date] ?? date;
+              filterValue = JOB_DATE_POSTED_OPTION_MAP()[date] ?? date;
             }
           }
 
