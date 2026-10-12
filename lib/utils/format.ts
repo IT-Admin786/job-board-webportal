@@ -9,17 +9,38 @@ import {
   LOCATION_TYPE_TONE,
   PAY_CYCLE_SUFFIX,
 } from "@/lib/constants";
+import type { ApiJobDetail } from "@/lib/schemas";
 import type {
+  AddressLabelParams,
   BadgeTone,
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
 } from "@/lib/types";
-import { safeDateParse } from "./common";
+import { capitalize, removeDelimiters, safeDateParse } from "./common";
 
 /**
  * Pure presentation helpers. No side effects, no data fetching.
  */
+
+export function getAddressLabel(address: AddressLabelParams) {
+  return `${address.addressLine1 || ""}, ${address.city}, ${address.state}- ${address.zipCode}`;
+}
+
+/** Builds a job's subtitle, e.g. "Northstar Labs · 12 Main St, Austin, TX- 73301 · On site". */
+export function getJobSubtitle({
+  school,
+  address,
+  locationType,
+}: Pick<ApiJobDetail, "school" | "address" | "locationType">): string {
+  return [
+    school?.name,
+    address && getAddressLabel(address),
+    locationType && capitalize(removeDelimiters(locationType)),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Formats a single amount as USD, e.g. "$140K" (compact) or "$140,000.00" (standard). */
 export function formatMoney(value: number, isCompact = false): string {

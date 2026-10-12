@@ -1,4 +1,10 @@
-import { ShareChannel, type PathTree } from "@/lib/types";
+import {
+  GenderEnum,
+  SelectOption,
+  ShareChannel,
+  type PathTree,
+} from "@/lib/types";
+import { capitalize, removeDelimiters } from "@/lib/utils/common";
 
 export const DEFAULT_API_ERROR_MESSAGE =
   "Something went wrong. Please try again in a moment.";
@@ -6,6 +12,22 @@ export const DEFAULT_API_ERROR_MESSAGE =
 export const DEFAULT_PAGE_LIMIT = 10;
 
 export const FALLBACK_VALUE = "-";
+
+export const DOCUMENT_MAX_SIZE_IN_MB = 5;
+
+export const DOCUMENT_MAX_SIZE_IN_BYTES = DOCUMENT_MAX_SIZE_IN_MB * 1024 * 1024;
+
+export const DOCUMENT_ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+export const DOCUMENT_ACCEPT = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
+
+export const DOCUMENT_DESCRIPTION = `PDF, DOCX or image up to ${DOCUMENT_MAX_SIZE_IN_MB}MB`;
 
 export enum DateFormat {
   DATE = "MM-dd-yyyy",
@@ -26,6 +48,7 @@ export const PATH_LABELS = {
   FEATURED: "Featured Jobs",
   DETAIL: "Job Details",
   APPLY: "Apply",
+  APPLICATIONS: "Applications",
 } as const;
 
 export const PATHS = {
@@ -38,6 +61,7 @@ export const PATHS = {
     DETAIL: "/jobs/:id",
     APPLY: "/jobs/:id/apply",
   },
+  APPLICATIONS: "/jobs/applications",
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;
@@ -49,6 +73,24 @@ export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.LINKEDIN]: "LinkedIn",
   [ShareChannel.EMAIL]: "Email",
 };
+
+export const getGenderOptions = (): SelectOption[] => [
+  { value: GenderEnum.MALE, label: capitalize(GenderEnum.MALE.toLowerCase()) },
+  {
+    value: GenderEnum.FEMALE,
+    label: capitalize(GenderEnum.FEMALE.toLowerCase()),
+  },
+  {
+    value: GenderEnum.OTHER,
+    label: capitalize(GenderEnum.OTHER.toLowerCase()),
+  },
+  {
+    value: GenderEnum.PREFER_NOT_TO_SAY,
+    label: capitalize(
+      removeDelimiters(GenderEnum.PREFER_NOT_TO_SAY.toLowerCase()),
+    ),
+  },
+];
 
 export const COUNTRY_NAME_MAX_LENGTH = 100;
 

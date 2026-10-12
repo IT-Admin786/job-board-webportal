@@ -51,21 +51,18 @@ export function Card({
 
 export function CardHeader({ className, children, ...rest }: CardHeaderProps) {
   return (
-    <h2
+    <div
       className={cn("text-heading-sm font-bold text-foreground", className)}
       {...rest}
     >
       {children}
-    </h2>
+    </div>
   );
 }
 
 export function CardTitle({ className, children, ...rest }: CardHeaderProps) {
   return (
-    <h3
-      className={cn("text-body-md font-semibold text-foreground", className)}
-      {...rest}
-    >
+    <h3 className={cn("font-semibold text-foreground", className)} {...rest}>
       {children}
     </h3>
   );

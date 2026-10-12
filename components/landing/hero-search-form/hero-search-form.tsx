@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { XCircle } from "lucide-react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { SearchInput } from "@/components/common";
@@ -9,13 +10,14 @@ import { LocationSearchSelect } from "@/components/common/location-search-select
 import { Button, FieldError } from "@/components/ui";
 
 import { JobHomeSearch, jobHomeSearchSchema } from "@/lib/schemas";
+import { LocationSelectOption } from "@/lib/types";
 import { setLocationAndCoordinates } from "@/lib/utils";
-import { useLocationSearch, useQueryParams } from "@/hooks";
+import { useQueryParams } from "@/hooks";
 
 export function HeroSearchForm() {
   const { setParams } = useQueryParams<JobHomeSearch>();
-
-  const locationSearch = useLocationSearch();
+  const [locationOption, setLocationOption] =
+    useState<LocationSelectOption | null>(null);
 
   const {
     control,
@@ -65,7 +67,8 @@ export function HeroSearchForm() {
                 <LocationSearchSelect
                   name="coordinates"
                   placeholder="City, state, or remote"
-                  {...locationSearch}
+                  value={locationOption}
+                  onValueChange={setLocationOption}
                   comboInputProps={{ className: "min-w-0" }}
                   onLocationChange={(option) => {
                     setLocationAndCoordinates(option, field.onChange, (label) =>

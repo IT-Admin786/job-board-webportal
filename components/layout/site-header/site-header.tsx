@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { useSystemConfig } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
+import { PATHS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface NavLink {
@@ -124,6 +125,13 @@ export function SiteHeader({
         </div>
 
         <div className="flex items-center gap-3">
+          <Button
+            href={PATHS.APPLICATIONS}
+            leadingIcon={<Search size={18} />}
+            size="sm"
+          >
+            Track Your Application
+          </Button>
           {isEmployerModuleEnabled && (
             <Button variant="secondary" size="sm" onClick={onPostJob}>
               Post a Job

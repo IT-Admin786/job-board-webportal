@@ -8,26 +8,27 @@ import type { LocationSelectOption } from "@/lib/types";
 import { useApiSelect } from "@/hooks/use-api-select";
 
 type UseLocationSearchOptions = {
-  defaultValue?: LocationSelectOption | null;
+  value: LocationSelectOption | null;
+  onValueChange: (value: LocationSelectOption | null) => void;
 };
 /** Drives a Select with LocationIQ results; `value` carries the selected location's lat/lng directly. */
-export function useLocationSearch(options?: UseLocationSearchOptions) {
-  const [value, setValue] = useState<LocationSelectOption | null>(
-    options?.defaultValue ?? null,
-  );
+export function useLocationSearch(options: UseLocationSearchOptions) {
   const [isLocating, setIsLocating] = useState(false);
 
-  const { selectOptions, isLoading, setSearch } =
-    useApiSelect<ApiLocationAutocomplete>({
-      queryKey: ["location-search"],
-      fetchFunction: searchLocationsApi,
-      objectToSelectOption: (result) => ({
-        value: result.placeId ?? "",
-        label: result.displayName ?? "",
-        latitude: Number(result.latitude),
-        longitude: Number(result.longitude),
-      }),
-    });
+  const { selectOptions, isLoading, setSearch } = useApiSelect<
+    ApiLocationAutocomplete,
+    LocationSelectOption
+  >({
+    queryKey: ["location-search"],
+    fetchFunction: searchLocationsApi,
+    objectToSelectOption: (result) => ({
+      value: result.placeId ?? "",
+      label: result.displayName ?? "",
+      latitude: Number(result.latitude),
+      longitude: Number(result.longitude),
+      address: result.address,
+    }),
+  });
 
   const useCurrentLocation = () => {
     if (!navigator.geolocation) return;
@@ -46,7 +47,7 @@ export function useLocationSearch(options?: UseLocationSearchOptions) {
           coords.longitude,
         );
 
-        setValue({
+        options.onValueChange({
           value: "current-location",
           label: currentLocationResult.data?.displayName || "Current location",
           latitude: coords.latitude,
@@ -63,9 +64,7 @@ export function useLocationSearch(options?: UseLocationSearchOptions) {
   };
 
   return {
-    items: selectOptions as LocationSelectOption[],
-    value,
-    onValueChange: setValue,
+    items: selectOptions,
     filter: null,
     emptyText: isLoading ? "Searching…" : "No locations found",
     onInputValueChange: (text: string) => setSearch(text),

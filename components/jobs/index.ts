@@ -5,3 +5,4 @@ export * from "./active-filters";
 export * from "./filter-panel";
 export * from "./pagination";
 export * from "./job-detail-view";
+export * from "./application-search-form";
