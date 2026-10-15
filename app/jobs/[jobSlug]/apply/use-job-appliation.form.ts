@@ -4,7 +4,7 @@ import { use, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { searchLocationsApi } from "@/lib/api";
+import { getSimilarJobs, searchLocationsApi } from "@/lib/api";
 import {
   saveJobApplication,
   updateJobApplication,
@@ -13,6 +13,7 @@ import {
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   AddressInput,
+  ApiJob,
   ApiJobDetail,
   defaultJobApplicationCertification,
   defaultJobApplicationEducation,
@@ -44,6 +45,7 @@ export function useJobApplicationForm(
   const [location, setLocation] = useState<LocationSelectOption | null>(null);
   const [submittedApplication, setSubmittedApplication] =
     useState<SavedJobApplication | null>(null);
+  const [similarJobs, setSimilarJobs] = useState<ApiJob[]>([]);
   const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
 
@@ -95,6 +97,9 @@ export function useJobApplicationForm(
         window.location.pathname.replace(/\/apply$/, ""),
       );
       window.scrollTo({ top: 0 });
+      getSimilarJobs(job.slug).then((response) =>
+        setSimilarJobs(response.data ?? []),
+      );
     } else {
       toast.error(message);
     }
@@ -266,6 +271,7 @@ export function useJobApplicationForm(
     job,
     setLocation,
     submittedApplication,
+    similarJobs,
   };
 }
 

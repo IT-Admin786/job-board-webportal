@@ -47,6 +47,7 @@ export function JobApplicationForm({
     setLocation,
     location,
     submittedApplication,
+    similarJobs,
   } = useJobApplicationForm(jobResponsePromise);
 
   if (!success) {
@@ -60,7 +61,7 @@ export function JobApplicationForm({
         appliedAt={submittedApplication.appliedAt}
         jobTitle={job.title}
         company={job.school?.name}
-        similarJobs={job.similarJobs}
+        similarJobs={similarJobs}
       />
     );
   }
