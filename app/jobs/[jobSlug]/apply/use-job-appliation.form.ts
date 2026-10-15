@@ -91,11 +91,6 @@ export function useJobApplicationForm(
           savedApplication?.jobApplicationId ?? jobApplicationId ?? "",
         appliedAt: savedApplication?.appliedAt ?? new Date().toISOString(),
       });
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname.replace(/\/apply$/, ""),
-      );
       window.scrollTo({ top: 0 });
       getSimilarJobs(job.slug).then((response) =>
         setSimilarJobs(response.data ?? []),
