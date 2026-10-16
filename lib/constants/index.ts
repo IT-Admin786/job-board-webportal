@@ -7,3 +7,4 @@ export * from "./slice";
 export * from "./about";
 export * from "./contact";
 export * from "./regex";
+export * from "./blog";
