@@ -15,3 +15,5 @@ export * from "./select-with-label";
 export * from "./share-dialog";
 export * from "./common-carousel";
 export * from "./confirm-modal";
+export * from "./switch-input";
+export * from "./faq-accordion";

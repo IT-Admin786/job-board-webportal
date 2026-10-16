@@ -49,6 +49,11 @@ export const PATH_LABELS = {
   DETAIL: "Job Details",
   APPLY: "Apply",
   APPLICATIONS: "Applications",
+  BLOG: "Blog",
+  HELP: "Help Center",
+  PRIVACY: "Privacy Policy",
+  TERMS: "Terms of Service",
+  BILLING: "Billing & Plans",
 } as const;
 
 export const PATHS = {
@@ -62,6 +67,14 @@ export const PATHS = {
     APPLY: "/jobs/:id/apply",
   },
   APPLICATIONS: "/jobs/applications",
+  BLOG: {
+    LIST: "/blog",
+    DETAIL: "/blog/:slug",
+  },
+  HELP: "/help",
+  PRIVACY: "/privacy",
+  TERMS: "/terms",
+  BILLING: "/billing",
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;

@@ -38,3 +38,8 @@ export enum GenderEnum {
   OTHER = "OTHER",
   PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
 }
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}

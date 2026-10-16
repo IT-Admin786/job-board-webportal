@@ -8,3 +8,7 @@ export * from "./application";
 export * from "./job";
 export * from "./common-components";
 export * from "./common-hooks";
+export * from "./legal";
+export * from "./help";
+export * from "./blog";
+export * from "./billing";
