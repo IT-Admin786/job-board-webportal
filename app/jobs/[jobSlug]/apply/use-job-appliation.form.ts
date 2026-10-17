@@ -4,7 +4,7 @@ import { use, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { searchLocationsApi } from "@/lib/api";
+import { getSimilarJobs, searchLocationsApi } from "@/lib/api";
 import {
   saveJobApplication,
   updateJobApplication,
@@ -13,6 +13,7 @@ import {
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   AddressInput,
+  ApiJob,
   ApiJobDetail,
   defaultJobApplicationCertification,
   defaultJobApplicationEducation,
@@ -31,7 +32,10 @@ import {
   ResumeWorkExperience,
 } from "@/lib/schemas/jobs/contact";
 import { LocationSelectOption } from "@/lib/types";
-import { OnLocationChangeFunction } from "@/lib/types/job-application";
+import {
+  OnLocationChangeFunction,
+  SavedJobApplication,
+} from "@/lib/types/job-application";
 import { getAddressLabel } from "@/lib/utils";
 
 export function useJobApplicationForm(
@@ -39,6 +43,9 @@ export function useJobApplicationForm(
 ) {
   const response = use(jobResponsePromise);
   const [location, setLocation] = useState<LocationSelectOption | null>(null);
+  const [submittedApplication, setSubmittedApplication] =
+    useState<SavedJobApplication | null>(null);
+  const [similarJobs, setSimilarJobs] = useState<ApiJob[]>([]);
   const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
 
@@ -56,6 +63,7 @@ export function useJobApplicationForm(
   const onSubmit = async (data: JobApplication) => {
     let success = false;
     let message: string | string[] = DEFAULT_API_ERROR_MESSAGE;
+    let savedApplication: SavedJobApplication | undefined;
 
     if (!jobApplicationId) {
       const response = await saveJobApplication({
@@ -65,17 +73,28 @@ export function useJobApplicationForm(
 
       success = response.success;
       message = response.message;
+      savedApplication = response.data;
     } else {
       const response = await updateJobApplication(jobApplicationId, data);
 
       success = response.success;
       message = response.message;
+      savedApplication = response.data;
     }
 
     if (success) {
       toast.success(message);
       reset(jobApplicationDefaultValues);
       setLocation(null);
+      setSubmittedApplication({
+        jobApplicationId:
+          savedApplication?.jobApplicationId ?? jobApplicationId ?? "",
+        appliedAt: savedApplication?.appliedAt ?? new Date().toISOString(),
+      });
+      window.scrollTo({ top: 0 });
+      getSimilarJobs(job.slug).then((response) =>
+        setSimilarJobs(response.data ?? []),
+      );
     } else {
       toast.error(message);
     }
@@ -246,6 +265,8 @@ export function useJobApplicationForm(
     success,
     job,
     setLocation,
+    submittedApplication,
+    similarJobs,
   };
 }
 
