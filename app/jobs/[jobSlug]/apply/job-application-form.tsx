@@ -8,6 +8,7 @@ import { Avatar, Button, Card, CardHeader } from "@/components/ui";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import { ApiJobDetail } from "@/lib/schemas";
 import { getFormArrayError, getJobSubtitle } from "@/lib/utils";
+import { ApplicationConfirmation } from "./application-confirmation";
 import { JobApplicationFormContactDetails } from "./job-application-form-contact-details";
 import { JobApplicationOtherDetails } from "./job-application-form-other-details";
 import { useJobApplicationForm } from "./use-job-appliation.form";
@@ -45,10 +46,24 @@ export function JobApplicationForm({
     onLocationChange,
     setLocation,
     location,
+    submittedApplication,
+    similarJobs,
   } = useJobApplicationForm(jobResponsePromise);
 
   if (!success) {
     return <JobApplicationErrorState message={message} />;
+  }
+
+  if (submittedApplication) {
+    return (
+      <ApplicationConfirmation
+        applicationId={submittedApplication.jobApplicationId}
+        appliedAt={submittedApplication.appliedAt}
+        jobTitle={job.title}
+        company={job.school?.name}
+        similarJobs={similarJobs}
+      />
+    );
   }
 
   const { errors, isSubmitting } = form.formState;

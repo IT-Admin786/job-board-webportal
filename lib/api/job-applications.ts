@@ -4,6 +4,7 @@ import {
   uploadResumeDataSchema,
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
+import { SavedJobApplication } from "@/lib/types/job-application";
 import { handleApiError, toFormData } from "@/lib/utils";
 import { api } from "./common/request";
 
@@ -13,7 +14,7 @@ export type SaveJobApplicationPayload = JobApplication & {
 
 export async function saveJobApplication(
   payload: SaveJobApplicationPayload,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<SavedJobApplication>> {
   try {
     const response = await api<FormData>({
       path: "/job-applications",
@@ -30,7 +31,7 @@ export async function saveJobApplication(
 export async function updateJobApplication(
   jobApplicationId: string,
   payload: Partial<SaveJobApplicationPayload>,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<SavedJobApplication>> {
   try {
     const response = await api<FormData>({
       path: `/job-applications/${jobApplicationId}`,

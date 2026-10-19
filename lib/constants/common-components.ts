@@ -48,3 +48,16 @@ export const SIZE_HEIGHT_VARIANTS = cva("", {
     size: "md",
   },
 });
+
+export const DETAIL_ROW_VALUE_VARIANTS = cva("text-right", {
+  variants: {
+    variant: {
+      normal: "font-normal text-foreground",
+      bold: "font-semibold text-foreground",
+      link: "font-medium text-primary hover:underline",
+    },
+  },
+  defaultVariants: {
+    variant: "normal",
+  },
+});

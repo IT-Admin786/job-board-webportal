@@ -25,3 +25,8 @@ export type OnLocationChangeFunction = (
   onChange: (value: Address | undefined) => void,
   location: LocationSelectOption | null,
 ) => void;
+
+export interface SavedJobApplication {
+  jobApplicationId: string;
+  appliedAt?: string | null;
+}
