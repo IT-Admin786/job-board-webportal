@@ -1,41 +1,72 @@
+import { format, isValid, parseISO } from "date-fns";
 import {
   ArrowRight,
-  Bookmark,
   Copy,
   Heart,
   MessageSquare,
   Share2,
   Sparkles,
 } from "lucide-react";
-import type { Metadata, Route } from "next";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-
-import { BlogCommentForm, BlogRelatedJobCard } from "@/components/blog";
-import { ImagePlaceholder } from "@/components/common";
-import { Avatar, Badge, Button, Card, CardHeader } from "@/components/ui";
+import { notFound } from "next/navigation";
 
 import {
-  BLOG_AUTHOR_NAME,
-  BLOG_POST_SECTIONS,
-  BLOG_POST_TABLE_OF_CONTENTS,
-  BLOG_POST_TAGS,
+  BlogCommentForm,
+  BlogCommentList,
+  BlogRelatedJobCard,
+} from "@/components/blog";
+import { ImagePlaceholder, ShareDialog } from "@/components/common";
+import { Avatar, Button, Card, CardHeader } from "@/components/ui";
+
+import { getBlogBySlug } from "@/lib/api";
+import {
   BLOG_RELATED_JOBS,
   BLOG_SHARE_CHANNELS,
+  DateFormat,
   PATHS,
 } from "@/lib/constants";
+import {
+  getBlogAuthorName,
+  getJobDetailLink,
+  getReadTimeInMinutes,
+  pluralize,
+  renderBlogHtml,
+} from "@/lib/utils";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const metadata: Metadata = {
-  title: "Special Education Paid Relocation Jobs",
-  description:
-    "Explore how employer-dependent relocation packages can support your next move and what to ask before accepting an offer.",
-};
+/** No posts are pre-built; each is rendered on first visit, then cached until revalidated. */
+export function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({
+  params,
+}: BlogPostPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const { data: blog } = await getBlogBySlug(slug);
+
+  if (!blog) return {};
+
+  return {
+    title: blog.metaTitle || blog.title,
+    description: blog.metaDescription || blog.excerpt || undefined,
+    keywords: blog.metaKeywords || undefined,
+  };
+}
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  await params;
+  const { slug } = await params;
+  const { data: blog } = await getBlogBySlug(slug);
+
+  if (!blog) notFound();
+
+  const authorName = getBlogAuthorName(blog.author);
+  const publishedDate = blog.publishedAt ? parseISO(blog.publishedAt) : null;
 
   return (
     <main className="flex min-h-screen flex-col bg-background">
@@ -61,30 +92,31 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li>
-              <Link href={"#" as Route} className="hover:text-foreground">
-                Special Education
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-foreground">
-              Article
+            <li aria-current="page" className="line-clamp-1 text-foreground">
+              {blog.title}
             </li>
           </ol>
         </nav>
 
         <header className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
-          <Badge tone="success">Special Education</Badge>
-          <h1 className="text-heading-lg font-bold">
-            Special Education Paid Relocation Jobs
-          </h1>
-          <div className="flex items-center justify-center gap-2 text-body-md text-muted-foreground">
-            <Avatar name={BLOG_AUTHOR_NAME} size={24} shape="circle" />
-            HireScope Editorial Team
-            <span aria-hidden="true">·</span>
-            <time>October 3, 2026</time>
-            <span aria-hidden="true">·</span>
-            <span>9 min read</span>
+          <h1 className="text-heading-lg font-bold">{blog.title}</h1>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-body-md text-muted-foreground">
+            {authorName && (
+              <>
+                <Avatar name={authorName} size={24} shape="circle" />
+                {authorName}
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            {publishedDate && isValid(publishedDate) && (
+              <>
+                <time dateTime={blog.publishedAt ?? undefined}>
+                  {format(publishedDate, DateFormat.LONG_DATE)}
+                </time>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            <span>{getReadTimeInMinutes(blog.content)} min read</span>
           </div>
         </header>
 
@@ -96,7 +128,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               className="text-muted-foreground hover:text-foreground"
               leadingIcon={<Heart size={16} aria-hidden="true" />}
             >
-              0 Likes
+              {pluralize({
+                length: blog.likeCount,
+                singular: "Like",
+                plural: "Likes",
+                showCount: true,
+              })}
             </Button>
             <Button
               variant="transparent"
@@ -104,24 +141,22 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               className="text-muted-foreground hover:text-foreground"
               leadingIcon={<MessageSquare size={16} aria-hidden="true" />}
             >
-              0 Comments
+              {pluralize({
+                length: blog.commentCount,
+                singular: "Comment",
+                plural: "Comments",
+                showCount: true,
+              })}
             </Button>
-            <Button
-              variant="transparent"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              leadingIcon={<Share2 size={16} aria-hidden="true" />}
+            <ShareDialog
+              title={blog?.title}
+              path={getJobDetailLink(blog.slug)}
+              dialogTitle="Share this blog"
             >
-              Share
-            </Button>
-            <Button
-              variant="transparent"
-              size="icon-sm"
-              aria-label="Bookmark article"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <Bookmark size={16} aria-hidden="true" />
-            </Button>
+              <Button variant="ghost" title={`Share ${blog.title}`} size="icon">
+                <Share2 className="size-4" />
+              </Button>
+            </ShareDialog>
           </div>
           <Button
             size="sm"
@@ -132,127 +167,86 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
 
         <figure className="mx-auto flex w-full max-w-3xl flex-col gap-2">
-          <ImagePlaceholder
-            className="h-72 rounded-xl border border-border"
-            aria-label="Special Education Paid Relocation Jobs"
-          />
-          <figcaption className="text-center text-caption text-muted-foreground">
-            Image: Special Education Paid Relocation Jobs
-          </figcaption>
+          {blog.featuredImage ? (
+            <Image
+              src={blog.featuredImage}
+              alt={blog.title}
+              width={1200}
+              height={288}
+              unoptimized
+              priority
+              className="h-72 w-full rounded-xl border border-border object-cover"
+            />
+          ) : (
+            <ImagePlaceholder
+              className="h-72 rounded-xl border border-border"
+              aria-label={blog.title}
+            />
+          )}
         </figure>
 
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-10 lg:grid-cols-4">
-          <aside className="hidden lg:block">
-            <nav
-              aria-label="In this article"
-              className="sticky top-24 flex flex-col gap-3"
-            >
-              <p className="text-label-sm font-semibold uppercase text-muted-foreground">
-                In This Article
+        <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          {blog.excerpt && (
+            <p className="text-body-lg text-muted-foreground">{blog.excerpt}</p>
+          )}
+
+          <div className="rich-text blog-content text-body-md text-muted-foreground">
+            {renderBlogHtml(blog.content)}
+          </div>
+
+          <Card
+            tone="primary-muted"
+            padded="sm"
+            className="flex items-start justify-between gap-4 border-primary/30"
+          >
+            <div>
+              <p className="text-body-md font-medium text-foreground">
+                Ready to find your next role?
               </p>
-              <ul className="flex flex-col gap-2" role="list">
-                {BLOG_POST_TABLE_OF_CONTENTS.map((item, index) => (
-                  <li key={item}>
-                    <Link
-                      href={`#section-${index}` as Route}
-                      className="text-caption text-primary hover:underline"
-                    >
-                      {item}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </aside>
-
-          <article className="flex flex-col gap-6 lg:col-span-3">
-            <p className="text-body-md text-muted-foreground">
-              Searching for Special Education Paid Relocation Jobs can be a
-              smart career move for educators who are open to relocating for the
-              right position... A clear understanding of moving support can help
-              you compare offers and plan your transition.
-            </p>
-
-            <Card
-              tone="primary-muted"
-              padded="sm"
-              className="flex items-start justify-between gap-4 border-primary/30"
-            >
-              <div>
-                <p className="text-body-md font-medium text-foreground">
-                  Ready to find paid relocation jobs?
-                </p>
-                <p className="text-caption text-muted-foreground">
-                  Browse open positions with moving support across the U.S.
-                </p>
-              </div>
-              <Button
-                size="sm"
-                trailingIcon={<ArrowRight size={14} aria-hidden="true" />}
-              >
-                Apply Now
-              </Button>
-            </Card>
-
-            {BLOG_POST_SECTIONS.map((section, index) => (
-              <section
-                key={section.heading}
-                id={`section-${index}`}
-                className="flex flex-col gap-2"
-              >
-                <h2 className="text-heading-sm font-bold">{section.heading}</h2>
-                <p className="text-body-md text-muted-foreground">
-                  {section.body}
-                </p>
-                {section.list && (
-                  <ul className="list-disc space-y-1 pl-5 text-body-md text-muted-foreground">
-                    {section.list.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-body-md font-medium">Tags:</span>
-              {BLOG_POST_TAGS.map((tag) => (
-                <Badge key={tag}>{tag}</Badge>
-              ))}
+              <p className="text-caption text-muted-foreground">
+                Browse open positions across the U.S.
+              </p>
             </div>
+            <Button
+              href={PATHS.JOBS.LIST}
+              size="sm"
+              trailingIcon={<ArrowRight size={14} aria-hidden="true" />}
+            >
+              Browse Jobs
+            </Button>
+          </Card>
 
-            <div className="flex items-center justify-between border-t border-border pt-4">
+          <div className="flex items-center justify-between border-t border-border pt-4">
+            <Button
+              variant="transparent"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+              leadingIcon={<Heart size={14} aria-hidden="true" />}
+            >
+              Like this article ({blog.likeCount})
+            </Button>
+            <div className="flex items-center gap-3">
+              {BLOG_SHARE_CHANNELS.map((channel) => (
+                <Button
+                  key={channel}
+                  variant="transparent"
+                  size="sm"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  {channel}
+                </Button>
+              ))}
               <Button
                 variant="transparent"
                 size="sm"
                 className="text-muted-foreground hover:text-foreground"
-                leadingIcon={<Heart size={14} aria-hidden="true" />}
+                leadingIcon={<Copy size={14} aria-hidden="true" />}
               >
-                Like this article (0)
+                Copy Link
               </Button>
-              <div className="flex items-center gap-3">
-                {BLOG_SHARE_CHANNELS.map((channel) => (
-                  <Button
-                    key={channel}
-                    variant="transparent"
-                    size="sm"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    {channel}
-                  </Button>
-                ))}
-                <Button
-                  variant="transparent"
-                  size="sm"
-                  className="text-muted-foreground hover:text-foreground"
-                  leadingIcon={<Copy size={14} aria-hidden="true" />}
-                >
-                  Copy Link
-                </Button>
-              </div>
             </div>
-          </article>
-        </div>
+          </div>
+        </article>
       </Card>
 
       <Card
@@ -279,12 +273,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           ))}
         </ul>
         <Button
-          href={PATHS.BLOG.LIST}
+          href={PATHS.JOBS.LIST}
           variant="link"
           className="self-center"
           trailingIcon={<ArrowRight size={14} aria-hidden="true" />}
         >
-          View All Special Education Jobs
+          View All Jobs
         </Button>
       </Card>
 
@@ -298,13 +292,25 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         className="max-w-3xl"
       >
         <div className="flex flex-col gap-1">
-          <CardHeader className="text-heading-lg">Comments (0)</CardHeader>
+          <CardHeader className="text-heading-lg">Comments</CardHeader>
           <p className="text-body-md text-muted-foreground">
-            Be the first to comment on this article.
+            Comments are published after review.
           </p>
         </div>
-        <BlogCommentForm />
+        <BlogCommentForm blogId={blog.blogId} />
+        <Card>
+          <BlogCommentList blogId={blog.blogId} />
+        </Card>
       </Card>
     </main>
   );
 }
+
+//  <Button
+//               variant="transparent"
+//               size="icon-sm"
+//               aria-label="Bookmark article"
+//               className="text-muted-foreground hover:text-foreground"
+//             >
+//               <Bookmark size={16} aria-hidden="true" />
+//             </Button>

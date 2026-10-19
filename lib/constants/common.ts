@@ -71,6 +71,8 @@ export const PATHS = {
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;
 
+export const REVALIDATE_SECRET_HEADER = "x-revalidate-secret";
+
 export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.WHATSAPP]: "WhatsApp",
   [ShareChannel.FACEBOOK]: "Facebook",

@@ -1,0 +1,65 @@
+// Blog post body written in the admin portal's rich text editor.
+// Used together with .rich-text, which handles paragraphs, lists and links.
+.blog-content {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-2);
+  }
+
+  h1 {
+    font-size: var(--font-size-heading-lg);
+    line-height: var(--line-height-heading-lg);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-heading-lg);
+  }
+
+  h2 {
+    font-size: var(--font-size-heading-lg);
+    line-height: var(--line-height-heading-lg);
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: var(--font-size-heading-sm);
+    line-height: var(--line-height-heading-sm);
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  iframe,
+  video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-block: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-md);
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    margin-block: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  blockquote {
+    margin-block: var(--space-4);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--color-border);
+    font-style: italic;
+  }
+}

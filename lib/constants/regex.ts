@@ -4,3 +4,9 @@ export const HTTPS_REGEX = /^https?:\/\//;
 
 export const LINKEDIN_URL_REGEX =
   /^https?:\/\/([a-z0-9-]+\.)*linkedin\.com(\/|$)/i;
+
+export const NUMERIC_REGEX = /^\d+$/;
+
+/** Iframe embeds allowed in blog content: YouTube and Vimeo players only. */
+export const TRUSTED_EMBED_URL_REGEX =
+  /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/|^https:\/\/player\.vimeo\.com\/video\//;

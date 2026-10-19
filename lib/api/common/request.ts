@@ -1,4 +1,9 @@
-import { Header, RequestMethod, RequestOptions } from "@/lib/types";
+import {
+  FetchCacheOptions,
+  Header,
+  RequestMethod,
+  RequestOptions,
+} from "@/lib/types";
 import { createQueryParams, debugLog } from "@/lib/utils";
 import { filterNullishFromRecord } from "@/lib/utils/validation";
 import { env } from "@/env";
@@ -11,6 +16,7 @@ export async function customFetch(
   body?: Record<string, unknown> | FormData,
   headers?: Header,
   query?: Record<string, unknown>,
+  fetchOptions?: FetchCacheOptions,
 ) {
   const queryParams = createQueryParams(query);
 
@@ -20,6 +26,7 @@ export async function customFetch(
   return fetch(url, {
     method: method,
     ...headers,
+    ...fetchOptions,
     credentials: "include",
     body: isBodyFormData
       ? body

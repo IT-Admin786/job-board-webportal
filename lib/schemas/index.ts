@@ -4,3 +4,4 @@ export * from "./system-config";
 export * from "./slices";
 export * from "./common";
 export * from "./contact";
+export * from "./blog";
