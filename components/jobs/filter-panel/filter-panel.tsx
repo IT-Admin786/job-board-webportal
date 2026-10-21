@@ -17,7 +17,7 @@ import {
   Slider,
 } from "@/components/ui";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-import { useJobSearchContext } from "@/app/jobs/job-search-provider";
+import { useJobSearchContext } from "@/app/(public)/jobs/job-search-provider";
 
 import { JOB_DATE_POSTED_OPTION_MAP } from "@/lib/constants";
 import {

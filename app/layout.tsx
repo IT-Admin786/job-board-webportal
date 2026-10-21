@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
-import { SiteFooter, SiteHeader } from "@/components/layout";
-
 import "./globals.css";
 import "@/styles/global.scss";
 
@@ -27,11 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <AppProvider>
-          <SiteHeader />
-          {children}
-          <SiteFooter />
-        </AppProvider>
+        <AppProvider>{children}</AppProvider>
         <Toaster closeButton />
       </body>
     </html>

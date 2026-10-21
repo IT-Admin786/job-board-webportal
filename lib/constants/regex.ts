@@ -4,3 +4,5 @@ export const HTTPS_REGEX = /^https?:\/\//;
 
 export const LINKEDIN_URL_REGEX =
   /^https?:\/\/([a-z0-9-]+\.)*linkedin\.com(\/|$)/i;
+
+export const DIGITS_ONLY_REGEX = /^\d*$/;

@@ -1,4 +1,10 @@
-import { FileCheck, HeartHandshake, MapPin, School, type LucideIcon } from "lucide-react";
+import {
+  FileCheck,
+  HeartHandshake,
+  MapPin,
+  School,
+  type LucideIcon,
+} from "lucide-react";
 
 interface AboutHighlight {
   title: string;
@@ -14,22 +20,26 @@ interface AboutAudience {
 export const ABOUT_HIGHLIGHTS: AboutHighlight[] = [
   {
     title: "Jobs close to home",
-    description: "Search roles near your preferred location so your next job fits your life, not just your resume.",
+    description:
+      "Search roles near your preferred location so your next job fits your life, not just your resume.",
     icon: MapPin,
   },
   {
     title: "Schools that care",
-    description: "Discover openings at schools and programs dedicated to supporting students with diverse learning needs.",
+    description:
+      "Discover openings at schools and programs dedicated to supporting students with diverse learning needs.",
     icon: School,
   },
   {
     title: "Simple applications",
-    description: "Apply in a few clear steps, with every detail about the role available before you start.",
+    description:
+      "Apply in a few clear steps, with every detail about the role available before you start.",
     icon: FileCheck,
   },
   {
     title: "Meaningful work",
-    description: "Every role on Rolenaro is a chance to make a lasting difference in a student's life.",
+    description:
+      "Every role on Rolenaro is a chance to make a lasting difference in a student's life.",
     icon: HeartHandshake,
   },
 ];

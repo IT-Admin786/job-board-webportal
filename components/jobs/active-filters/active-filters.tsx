@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useMemo } from "react";
 
 import { Badge, Button } from "@/components/ui";
-import { useJobSearchContext } from "@/app/jobs/job-search-provider";
+import { useJobSearchContext } from "@/app/(public)/jobs/job-search-provider";
 
 import { DateFormat, JOB_DATE_POSTED_OPTION_MAP } from "@/lib/constants";
 import { jobSearchFiltersSchemaKeys } from "@/lib/schemas/jobs/job-search";

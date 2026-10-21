@@ -23,7 +23,10 @@ async function FeaturedJobsResults() {
   }
 
   return (
-    <ul className="flex flex-col gap-3 md:grid md:auto-rows-fr md:grid-cols-2" role="list">
+    <ul
+      className="flex flex-col gap-3 md:grid md:auto-rows-fr md:grid-cols-2"
+      role="list"
+    >
       {jobs.map((job) => (
         <li key={job.jobId}>
           <JobCard job={job} />
