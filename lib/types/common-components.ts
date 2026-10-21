@@ -9,6 +9,7 @@ import type { ComboboxContent } from "@/components/ui/combobox";
 import { ControlVariantsProps } from "@/components/ui/input/control-variants";
 
 import {
+  DETAIL_ROW_VALUE_VARIANTS,
   FIELD_LEGEND_VARIANTS,
   FIELD_VARIANTS,
   PAGINATION_ELLIPSIS,
@@ -140,6 +141,15 @@ export interface ShareTarget {
   url: string;
 }
 
+export interface DetailRowProps
+  extends VariantProps<typeof DETAIL_ROW_VALUE_VARIANTS> {
+  label: string;
+  value: ReactNode;
+  onClick?: () => void;
+  className?: string;
+  labelClassName?: string;
+  valueClassName?: string;
+}
 export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 };
