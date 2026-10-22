@@ -3,7 +3,6 @@
 import type { Route } from "next";
 import Link from "next/link";
 
-import { useSystemConfig } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 
 import { PATHS } from "@/lib/constants";
@@ -59,17 +58,6 @@ export function SiteFooter({
   columns = DEFAULT_COLUMNS,
   copyright = "© 2026 Rolenaro. All rights reserved.",
 }: SiteFooterProps) {
-  const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
-  const isEmployerModuleEnabled = useSystemConfig({
-    key: "IS_EMPLOYER_MODULE_ENABLED",
-  });
-
-  const visibleColumns = columns.filter((column) => {
-    if (column.isCandidateColumn) return isAuthEnabled;
-    if (column.isEmployerColumn) return isEmployerModuleEnabled;
-    return true;
-  });
-
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-app px-6 pb-8 pt-12">
@@ -79,7 +67,7 @@ export function SiteFooter({
             <p className="text-body-sm text-muted-foreground">{tagline}</p>
           </div>
 
-          {visibleColumns.map((column) => (
+          {columns.map((column) => (
             <nav
               key={column.title}
               className="flex flex-col gap-3"

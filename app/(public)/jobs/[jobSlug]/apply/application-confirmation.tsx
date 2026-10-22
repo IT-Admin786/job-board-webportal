@@ -65,7 +65,7 @@ export function ApplicationConfirmation({
           </dl>
         </Card>
         <div className="flex flex-col gap-3 w-full">
-          <Button variant="primary" href={PATHS.APPLICATIONS}>
+          <Button variant="primary" href={"/"}>
             View Application Status
           </Button>
           <Button variant="ghost" href={PATHS.JOBS.LIST}>
