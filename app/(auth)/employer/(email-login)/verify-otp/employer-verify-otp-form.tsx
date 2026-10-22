@@ -19,6 +19,7 @@ import {
 import {
   EmployerVerifyOtp,
   employerVerifyOtpDefaultValues,
+  EmployerVerifyOtpInput,
   employerVerifyOtpSchema,
 } from "@/lib/schemas";
 import { getApiMessage } from "@/lib/utils";
@@ -38,8 +39,8 @@ export function EmployerVerifyOtpForm({ email }: EmployerVerifyOtpFormProps) {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
-  } = useForm<EmployerVerifyOtp>({
+    formState: { isSubmitting, errors },
+  } = useForm<EmployerVerifyOtpInput, unknown, EmployerVerifyOtp>({
     resolver: zodResolver(employerVerifyOtpSchema),
     mode: "onSubmit",
     defaultValues: employerVerifyOtpDefaultValues,
@@ -82,6 +83,9 @@ export function EmployerVerifyOtpForm({ email }: EmployerVerifyOtpFormProps) {
     }
   };
 
+  const otpErrorMessage =
+    errors.otp?.message ?? errors.otp?.find?.((error) => error)?.message;
+
   const resendCountdown = `${Math.floor(secondsUntilResend / 60)}:${String(
     secondsUntilResend % 60,
   ).padStart(2, "0")}`;
@@ -116,15 +120,12 @@ export function EmployerVerifyOtpForm({ email }: EmployerVerifyOtpFormProps) {
             <div className="flex flex-col items-center gap-2">
               <OtpInput
                 value={field.value}
-                length={OTP_LENGTH}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 disabled={isSubmitting}
                 invalid={fieldState.invalid}
               />
-              {fieldState.error && (
-                <FieldError>{fieldState.error.message}</FieldError>
-              )}
+              {otpErrorMessage && <FieldError>{otpErrorMessage}</FieldError>}
             </div>
           )}
         />

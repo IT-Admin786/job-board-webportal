@@ -67,7 +67,7 @@ export async function verifyEmployerOtp({
     const response = await api<VerifyEmployerOtpPayload>({
       path: "/auth/employer/verify-email-login",
       method: RequestMethod.POST,
-      body: { email, otp: Number(otp) },
+      body: { email, otp: Number(otp.join("")) },
     });
 
     return response;

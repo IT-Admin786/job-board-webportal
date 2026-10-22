@@ -8,13 +8,14 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import { DIGITS_ONLY_REGEX } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { onlyPositiveInteger } from "@/lib/utils/validation";
+
+const OTP_DIGIT_LENGTH = 1;
 
 interface OtpInputProps {
-  value: string;
-  length: number;
-  onChange: (value: string) => void;
+  value: string[];
+  onChange: (value: string[]) => void;
   onBlur?: () => void;
   disabled?: boolean;
   invalid?: boolean;
@@ -22,7 +23,6 @@ interface OtpInputProps {
 
 export function OtpInput({
   value,
-  length,
   onChange,
   onBlur,
   disabled = false,
@@ -30,36 +30,47 @@ export function OtpInput({
 }: OtpInputProps) {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const latestValueRef = useRef(value);
-  const digits = Array.from({ length }, (_, index) => value[index] ?? "");
+  const { length } = value;
 
-  useEffect(() => {
-    latestValueRef.current = value;
-  }, [value]);
-
-  const updateValue = (nextValue: string) => {
+  const updateValue = (nextValue: string[]) => {
     latestValueRef.current = nextValue;
     onChange(nextValue);
+  };
+
+  const setDigit = (index: number, digit: string) => {
+    updateValue(value.map((current, i) => (i === index ? digit : current)));
+  };
+
+  const removeDigit = (index: number) => {
+    updateValue([...value.slice(0, index), ...value.slice(index + 1), ""]);
   };
 
   const focusInput = (index: number) => {
     inputRefs.current[Math.min(Math.max(index, 0), length - 1)]?.focus();
   };
 
-  const onDigitChange = (index: number, digit: string) => {
-    if (!DIGITS_ONLY_REGEX.test(digit)) return;
+  const onDigitChange = (index: number, inputValue: string) => {
+    if (!inputValue) {
+      removeDigit(index);
+      focusInput(index - 1);
+      return;
+    }
 
-    const lastDigit = digit.slice(-1);
-    updateValue(
-      `${value.slice(0, index)}${lastDigit}${value.slice(index + 1)}`,
-    );
+    const typedDigit =
+      inputValue.length > OTP_DIGIT_LENGTH
+        ? inputValue.slice(-OTP_DIGIT_LENGTH)
+        : inputValue;
 
-    if (lastDigit) focusInput(index + 1);
+    setDigit(index, typedDigit);
+    focusInput(index + 1);
   };
 
   const onKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Backspace" && !digits[index]) {
+    onlyPositiveInteger(event);
+
+    if (event.key === "Backspace" && !value[index]) {
       event.preventDefault();
-      updateValue(value.slice(0, Math.max(index - 1, 0)));
+      if (index > 0) removeDigit(index - 1);
       focusInput(index - 1);
     } else if (event.key === "ArrowLeft") {
       focusInput(index - 1);
@@ -72,27 +83,32 @@ export function OtpInput({
     event.preventDefault();
     const pastedDigits = event.clipboardData
       .getData("text")
-      .replace(/\D/g, "")
-      .slice(0, length);
+      .trim()
+      .slice(0, length)
+      .split("");
 
-    updateValue(pastedDigits);
+    updateValue(value.map((_, index) => pastedDigits[index] ?? ""));
     focusInput(pastedDigits.length);
   };
 
   const onFocus = (index: number, event: FocusEvent<HTMLInputElement>) => {
-    const filledLength = latestValueRef.current.length;
+    const firstEmptyIndex = latestValueRef.current.indexOf("");
 
-    if (index > filledLength) {
-      focusInput(filledLength);
+    if (firstEmptyIndex !== -1 && index > firstEmptyIndex) {
+      focusInput(firstEmptyIndex);
     } else {
       event.target.select();
     }
   };
 
+  useEffect(() => {
+    latestValueRef.current = value;
+  }, [value]);
+
   return (
     <fieldset className="flex justify-center gap-2" disabled={disabled}>
       <legend className="sr-only">{length}-digit verification code</legend>
-      {digits.map((digit, index) => (
+      {value.map((digit, index) => (
         <input
           key={index}
           ref={(element) => {
@@ -100,6 +116,7 @@ export function OtpInput({
           }}
           value={digit}
           inputMode="numeric"
+          autoFocus={index === 0}
           autoComplete={index === 0 ? "one-time-code" : "off"}
           aria-label={`Digit ${index + 1}`}
           aria-invalid={invalid || undefined}

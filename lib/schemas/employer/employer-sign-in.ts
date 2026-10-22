@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { DIGITS_ONLY_REGEX, OTP_LENGTH } from "@/lib/constants";
-import { emailSchema, stringSchema } from "@/lib/schemas/common";
+import { OTP_LENGTH } from "@/lib/constants";
+import { emailSchema, numberSchema, stringSchema } from "@/lib/schemas/common";
 
 export const employerSignInSchema = z.object({
   email: emailSchema,
@@ -13,14 +13,25 @@ export const employerSignInDefaultValues: EmployerSignIn = {
   email: "",
 };
 
+const otpErrorMessage = `Enter the ${OTP_LENGTH}-digit code`;
+
+const otpDigitSchema = stringSchema({ name: "Verification code" })
+  .min(1, otpErrorMessage)
+  .pipe(
+    numberSchema({ name: "Verification code" })
+      .int(otpErrorMessage)
+      .min(0, otpErrorMessage)
+      .max(9, otpErrorMessage),
+  );
+
 export const employerVerifyOtpSchema = z.object({
-  otp: stringSchema({ name: "Verification code" })
-    .length(OTP_LENGTH, `Enter the ${OTP_LENGTH}-digit code`)
-    .regex(DIGITS_ONLY_REGEX, "Verification code must contain only digits"),
+  otp: z.array(otpDigitSchema).length(OTP_LENGTH, otpErrorMessage),
 });
 
-export type EmployerVerifyOtp = z.infer<typeof employerVerifyOtpSchema>;
+export type EmployerVerifyOtpInput = z.input<typeof employerVerifyOtpSchema>;
 
-export const employerVerifyOtpDefaultValues: EmployerVerifyOtp = {
-  otp: "",
+export type EmployerVerifyOtp = z.output<typeof employerVerifyOtpSchema>;
+
+export const employerVerifyOtpDefaultValues: EmployerVerifyOtpInput = {
+  otp: Array.from({ length: OTP_LENGTH }, () => ""),
 };
