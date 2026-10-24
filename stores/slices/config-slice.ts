@@ -11,7 +11,7 @@ export const createConfigSlice: (
   return (set) => ({
     systemConfig: {
       ...initialState,
-      initializeConfig: (config: Config) =>
+      setConfig: (config: Config) =>
         set((state) => ({
           systemConfig: { ...state.systemConfig, ...config },
         })),

@@ -1,12 +1,12 @@
 import { ChevronDown, CircleHelp, LogOut } from "lucide-react";
 
+import { IconMenuItem } from "@/components/common";
 import {
   Avatar,
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -23,8 +23,6 @@ interface ProfileMenuProps {
   onOpenHelp?: () => void;
   onSignOut?: () => void;
 }
-
-const MENU_ITEM_CLASS_NAME = "min-h-11 gap-3 px-3 text-body-sm";
 
 export function ProfileMenu({
   contact,
@@ -73,34 +71,25 @@ export function ProfileMenu({
         <DropdownMenuSeparator className="mx-0 my-0" />
 
         <DropdownMenuGroup className="p-2">
-          {items.map(({ id, label, icon: Icon }) => (
-            <DropdownMenuItem
+          {items.map(({ id, label, icon }) => (
+            <IconMenuItem
               key={id}
-              className={MENU_ITEM_CLASS_NAME}
+              icon={icon}
               onSelect={() => onNavigate?.(id)}
             >
-              <Icon className="text-muted-foreground" />
               {label}
-            </DropdownMenuItem>
+            </IconMenuItem>
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="mx-0 my-0" />
 
         <DropdownMenuGroup className="p-2">
-          <DropdownMenuItem
-            className={MENU_ITEM_CLASS_NAME}
-            onSelect={onOpenHelp}
-          >
-            <CircleHelp className="text-muted-foreground" />
+          <IconMenuItem icon={CircleHelp} onSelect={onOpenHelp}>
             Help & Support
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className={MENU_ITEM_CLASS_NAME}
-            onSelect={onSignOut}
-          >
-            <LogOut className="text-muted-foreground" />
+          </IconMenuItem>
+          <IconMenuItem icon={LogOut} onSelect={onSignOut}>
             Sign Out
-          </DropdownMenuItem>
+          </IconMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function useEmployerSignOut() {
   const router = useRouter();
-  const initializeAuth = useAuth({ key: "initializeAuth" });
+  const setAuth = useAuth({ key: "setAuth" });
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const signOut = async () => {
@@ -22,7 +22,7 @@ export function useEmployerSignOut() {
       return;
     }
 
-    initializeAuth({ contact: null });
+    setAuth({ contact: null });
     toast.success(getApiMessage(response));
     router.replace(PATHS.HOME);
     router.refresh();

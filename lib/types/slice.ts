@@ -1,11 +1,11 @@
 import { Auth, Config } from "@/lib/schemas";
 
 export interface ConfigState extends Config {
-  initializeConfig: (config: Config) => void;
+  setConfig: (config: Config) => void;
 }
 
 export interface AuthState extends Auth {
-  initializeAuth: (auth: Auth) => void;
+  setAuth: (auth: Auth) => void;
   isAuthenticated: () => boolean;
   isEmployer: () => boolean;
 }

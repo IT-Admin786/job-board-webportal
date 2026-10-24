@@ -5,6 +5,7 @@ import { PATHS } from "@/lib/constants";
 
 export function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
+  const url = req.nextUrl;
   const isEmployerAuthenticated = req.cookies.has("employer_access_token");
 
   const EMPLOYER_AUTH_ROUTES: string[] = [
@@ -19,13 +20,11 @@ export function proxy(req: NextRequest) {
 
   if (isEmployerAuthenticated) {
     if (EMPLOYER_AUTH_ROUTES.includes(pathname)) {
-      return NextResponse.redirect(new URL(PATHS.HOME, req.nextUrl));
+      return NextResponse.redirect(new URL(PATHS.HOME, url));
     }
   } else {
     if (EMPLOYER_PROTECTED_ROUTES.includes(pathname)) {
-      return NextResponse.redirect(
-        new URL(PATHS.EMPLOYER.SIGN_IN, req.nextUrl),
-      );
+      return NextResponse.redirect(new URL(PATHS.EMPLOYER.SIGN_IN, url));
     }
   }
 

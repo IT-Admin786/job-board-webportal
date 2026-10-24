@@ -17,7 +17,7 @@ export const createAuthSlice: (
         return contact !== undefined && contact !== null;
       },
       isEmployer: () => get().auth.contact?.role?.name === EMPLOYER_ROLE,
-      initializeAuth: (auth: Auth) =>
+      setAuth: (auth: Auth) =>
         set((state) => ({ auth: { ...state.auth, ...auth } })),
     },
   });

@@ -50,7 +50,7 @@ export function NotificationsMenu({
         >
           <span className="relative inline-flex">
             <Bell />
-            {hasUnread ? (
+            {hasUnread && (
               <Badge
                 tone="danger"
                 className="absolute -right-1.5 -top-1.5 h-4.5 min-w-4.5 justify-center rounded-full px-1"
@@ -59,7 +59,7 @@ export function NotificationsMenu({
                   ? `${MAX_VISIBLE_UNREAD_COUNT}+`
                   : unreadCount}
               </Badge>
-            ) : null}
+            )}
           </span>
         </Button>
       </DropdownMenuTrigger>
@@ -69,11 +69,11 @@ export function NotificationsMenu({
           <h2 className="text-heading-sm font-semibold text-foreground">
             Notifications
           </h2>
-          {hasNotifications ? (
+          {hasNotifications && (
             <Button variant="link" size="sm" onClick={onMarkAllRead}>
               Mark all as read
             </Button>
-          ) : null}
+          )}
         </header>
         <DropdownMenuSeparator className="mx-0 my-0" />
 
@@ -94,17 +94,17 @@ export function NotificationsMenu({
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="text-body-sm text-foreground">
                       {notification.message}
-                      {notification.isUnread ? (
+                      {notification.isUnread && (
                         <span className="sr-only"> (unread)</span>
-                      ) : null}
+                      )}
                     </span>
                     <span className="flex items-center gap-2">
                       <time className="text-caption text-muted-foreground">
                         {notification.timeLabel}
                       </time>
-                      {notification.isUnread ? (
+                      {notification.isUnread && (
                         <span className="size-1.5 rounded-full bg-primary" />
-                      ) : null}
+                      )}
                     </span>
                   </span>
                 </DropdownMenuItem>
@@ -126,11 +126,11 @@ export function NotificationsMenu({
 
         <DropdownMenuSeparator className="mx-0 my-0" />
         <footer className="flex items-center justify-between gap-3 px-4 py-3">
-          {hasNotifications ? (
+          {hasNotifications && (
             <Button variant="link" size="sm" onClick={onViewAll}>
               View all notifications
             </Button>
-          ) : null}
+          )}
           <Button variant="link" size="sm" onClick={onOpenSettings}>
             {hasNotifications ? "Settings" : "Notification settings"}
           </Button>
