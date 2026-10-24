@@ -4,7 +4,6 @@ import { CornerDownLeft, Filter, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { SwitchInput } from "@/components/common/switch-input/switch-input";
-import { useSystemConfig } from "@/components/context/config-provider";
 import {
   Accordion,
   AccordionContent,
@@ -29,6 +28,7 @@ import {
   type FilterGroup,
 } from "@/lib/types";
 import { capitalize, cn, formatMoney, removeDelimiters } from "@/lib/utils";
+import { useSystemConfig } from "@/hooks";
 import { FilterPanelSkeleton } from "./filter-panel-skeleton";
 
 type SelectedJobFilters = Partial<

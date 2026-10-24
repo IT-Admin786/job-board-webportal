@@ -8,8 +8,15 @@ const getHeaders = async (
   customHeaders: Record<string, string> | undefined = undefined,
 ): Promise<Header> => {
   const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("Authentication");
-  const cookie = `${jwtCookie?.name}=${jwtCookie?.value}`;
+  const jwtCookies = [cookieStore.get("employer_access_token")];
+
+  let cookie = "";
+
+  jwtCookies.forEach((jwtCookie) => {
+    if (jwtCookie) {
+      cookie += `${jwtCookie?.name}=${jwtCookie?.value};`;
+    }
+  });
 
   if (customHeaders)
     return {

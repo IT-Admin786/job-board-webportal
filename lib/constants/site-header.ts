@@ -1,0 +1,35 @@
+import {
+  Bell,
+  Bookmark,
+  Briefcase,
+  Eye,
+  FileText,
+  Settings,
+  User,
+  type LucideIcon,
+} from "lucide-react";
+
+import {
+  NavNotificationIconEnum,
+  type ProfileMenuItem,
+} from "@/lib/types/site-header";
+
+export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
+  { id: "profile", label: "My Profile", icon: User },
+  { id: "applications", label: "My Applications", icon: Briefcase },
+  { id: "saved-jobs", label: "Saved Jobs", icon: Bookmark },
+  { id: "job-alerts", label: "Job Alerts", icon: Bell },
+  { id: "documents", label: "Resume & Documents", icon: FileText },
+  { id: "settings", label: "Account Settings", icon: Settings },
+];
+
+export const NAV_NOTIFICATION_ICONS: Record<
+  NavNotificationIconEnum,
+  LucideIcon
+> = {
+  [NavNotificationIconEnum.APPLICATION]: Briefcase,
+  [NavNotificationIconEnum.VIEWED]: Eye,
+  [NavNotificationIconEnum.ALERT]: Bell,
+};
+
+export const MAX_VISIBLE_UNREAD_COUNT = 9;
