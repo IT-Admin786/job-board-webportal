@@ -11,6 +11,8 @@ export const EMPLOYER_TESTIMONIAL = {
   organization: "Northstar Academy",
 };
 
+export const EMPLOYER_ROLE = "employer";
+
 export const EMPLOYER_DOB_MAX_AGE_IN_YEARS = 100;
 
 export const OTP_LENGTH = 6;

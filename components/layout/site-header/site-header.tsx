@@ -10,7 +10,12 @@ import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
 import { PATHS } from "@/lib/constants";
+import { Contact } from "@/lib/schemas";
+import { NavNotification } from "@/lib/types/site-header";
 import { cn } from "@/lib/utils";
+import { useAuth, useEmployerSignOut } from "@/hooks";
+import { NotificationsMenu } from "./notifications-menu";
+import { ProfileMenu } from "./profile-menu";
 
 interface NavLink {
   label: string;
@@ -21,7 +26,6 @@ interface NavLink {
 interface SiteHeaderProps {
   navLinks?: NavLink[];
   isAuthenticated?: boolean;
-  accountSlot?: React.ReactNode;
   createAccountHref?: Route;
 }
 
@@ -57,12 +61,10 @@ function siteHeaderNavLinkClassName({
   return cn(navLinkVariants({ active }), className);
 }
 
-export function SiteHeader({
-  navLinks = DEFAULT_LINKS,
-  isAuthenticated = false,
-  accountSlot,
-}: SiteHeaderProps) {
+export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { contact, isEmployer } = useAuth();
+  const { signOut } = useEmployerSignOut();
 
   const visibleNavLinks = navLinks;
   const hasNavLinks = visibleNavLinks.length > 0;
@@ -72,7 +74,7 @@ export function SiteHeader({
       <div className="mx-auto flex h-header max-w-app items-center justify-between gap-6 px-6">
         <div className="flex items-center gap-8">
           <Logo />
-          {hasNavLinks ? (
+          {hasNavLinks && (
             <nav
               className="hidden items-center gap-6 desktop-sm:flex"
               aria-label="Primary"
@@ -90,14 +92,15 @@ export function SiteHeader({
                 </Link>
               ))}
             </nav>
-          ) : null}
+          )}
         </div>
 
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-3 desktop-sm:flex">
             <AuthActions
-              isAuthenticated={isAuthenticated}
-              accountSlot={accountSlot}
+              contact={contact}
+              isEmployer={isEmployer()}
+              onSignOut={signOut}
             />
           </div>
           <Button
@@ -113,9 +116,9 @@ export function SiteHeader({
         </div>
       </div>
 
-      {drawerOpen ? (
+      {drawerOpen && (
         <div className="flex flex-col gap-2 border-t border-border px-6 py-4 desktop-sm:hidden">
-          {hasNavLinks ? (
+          {hasNavLinks && (
             <nav aria-label="Mobile">
               {visibleNavLinks.map((link) => (
                 <Link
@@ -127,41 +130,74 @@ export function SiteHeader({
                 </Link>
               ))}
             </nav>
-          ) : null}
+          )}
           <div className="mt-3 flex flex-col gap-3">
             <AuthActions
-              isAuthenticated={isAuthenticated}
-              accountSlot={accountSlot}
+              contact={contact}
+              isEmployer={isEmployer()}
+              onSignOut={signOut}
             />
           </div>
         </div>
-      ) : null}
+      )}
     </header>
   );
 }
 
-type AuthActionsProps = {
-  isAuthenticated: boolean;
-  accountSlot: React.ReactNode;
-};
-function AuthActions({ isAuthenticated, accountSlot }: AuthActionsProps) {
-  return isAuthenticated ? (
-    accountSlot
-  ) : (
+interface AuthActionsProps {
+  contact: Contact | null | undefined;
+  isEmployer: boolean;
+  onSignOut: () => void;
+  notifications?: NavNotification[];
+  unreadCount?: number;
+  onNavigate?: (itemId: string) => void;
+  onOpenHelp?: () => void;
+  onMarkAllRead?: () => void;
+  onSelectNotification?: (id: string) => void;
+  onViewAllNotifications?: () => void;
+  onOpenNotificationSettings?: () => void;
+}
+
+function AuthActions({
+  contact,
+  isEmployer,
+  onSignOut,
+  notifications,
+  unreadCount,
+  onNavigate,
+  onOpenHelp,
+  onMarkAllRead,
+  onSelectNotification,
+  onViewAllNotifications,
+  onOpenNotificationSettings,
+}: AuthActionsProps) {
+  return (
     <>
-      <Button href={PATHS.EMPLOYER.SIGN_UP} size="sm" variant="link">
-        For Employers
-      </Button>
+      <NotificationsMenu
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onMarkAllRead={onMarkAllRead}
+        onSelectNotification={onSelectNotification}
+        onViewAll={onViewAllNotifications}
+        onOpenSettings={onOpenNotificationSettings}
+      />
+      {contact && (
+        <ProfileMenu
+          contact={contact}
+          onNavigate={onNavigate}
+          onOpenHelp={onOpenHelp}
+          onSignOut={onSignOut}
+        />
+      )}
+      {isEmployer ? (
+        <Button variant="link" size="sm">
+          Post a Job
+        </Button>
+      ) : (
+        <Button href={PATHS.EMPLOYER.SIGN_UP} size="sm" variant="link">
+          For Employers
+        </Button>
+      )}
     </>
   );
 }
-// <Button variant="secondary" size="sm" onClick={onPostJob}>
-//   Post a Job
-// </Button>
-
-// <Button variant="tertiary" size="sm"  href={signInHref}>
-//   Sign In
-// </Button>
-// <Button variant="primary" size="sm" href={createAccountHref}>
-//   Create Account
-// </Button>

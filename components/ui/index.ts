@@ -21,3 +21,4 @@ export * from "./dialog";
 export * from "./carousel";
 export * from "./drawer";
 export * from "./calendar";
+export * from "./dropdown-menu";

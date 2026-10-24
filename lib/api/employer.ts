@@ -7,7 +7,7 @@ import { RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { api } from "./common/request";
 
-export type SignUpEmployerPayload = Omit<EmployerSignUp, "agreedToTerms">;
+type SignUpEmployerPayload = Omit<EmployerSignUp, "agreedToTerms">;
 
 export async function signUpEmployer(
   payload: SignUpEmployerPayload,
@@ -68,6 +68,19 @@ export async function verifyEmployerOtp({
       path: "/auth/employer/verify-email-login",
       method: RequestMethod.POST,
       body: { email, otp: Number(otp.join("")) },
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function signOutEmployer(): Promise<ApiResponse> {
+  try {
+    const response = await api({
+      path: "/auth/employer/logout",
+      method: RequestMethod.POST,
     });
 
     return response;
