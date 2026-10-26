@@ -7,7 +7,8 @@ import { ABOUT_AUDIENCES, ABOUT_HIGHLIGHTS, PATHS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Rolenaro connects candidates with schools that value great work.",
+  description:
+    "Rolenaro connects candidates with schools that value great work.",
 };
 
 export default function AboutPage() {
@@ -44,9 +45,9 @@ export default function AboutPage() {
         <p className="text-body-md text-muted-foreground">
           Finding the right role should be simple. Rolenaro brings local job
           openings from schools and programs into one place, with the details
-          that matter — pay, schedule, and benefits — shown up front. Whether you
-          are starting your career or looking for your next step, we help you
-          find work close to home that makes a real difference.
+          that matter — pay, schedule, and benefits — shown up front. Whether
+          you are starting your career or looking for your next step, we help
+          you find work close to home that makes a real difference.
         </p>
       </Card>
 
@@ -91,14 +92,19 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {ABOUT_AUDIENCES.map((audience) => (
             <Card key={audience.title} className="flex flex-col gap-3">
-              <CardTitle className="text-heading-sm">{audience.title}</CardTitle>
+              <CardTitle className="text-heading-sm">
+                {audience.title}
+              </CardTitle>
               <ul className="flex flex-col gap-2" role="list">
                 {audience.points.map((point) => (
                   <li
                     key={point}
                     className="flex items-start gap-2 text-body-md text-muted-foreground"
                   >
-                    <CircleCheck size={20} className="shrink-0 text-success-600" />
+                    <CircleCheck
+                      size={20}
+                      className="shrink-0 text-success-600"
+                    />
                     {point}
                   </li>
                 ))}

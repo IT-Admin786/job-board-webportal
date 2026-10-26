@@ -17,3 +17,4 @@ export * from "./share-dialog";
 export * from "./common-carousel";
 export * from "./detail-row";
 export * from "./confirm-modal";
+export * from "./icon-menu-item";

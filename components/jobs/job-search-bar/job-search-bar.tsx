@@ -8,7 +8,7 @@ import { LocationSearchSelect } from "@/components/common";
 import { SearchInput } from "@/components/common/search-input";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button, FieldError } from "@/components/ui";
-import { useJobSearchContext } from "@/app/jobs/job-search-provider";
+import { useJobSearchContext } from "@/app/(public)/jobs/job-search-provider";
 
 import { getJobCategoriesClient } from "@/lib/api";
 import { ApiJobCategory } from "@/lib/schemas";

@@ -1,5 +1,6 @@
+import { getContactDetails } from "@/lib/api/contact";
 import { getConfig } from "@/lib/api/system-config";
-import { AppStoreProvider } from "./config-provider";
+import { AppStoreProvider } from "./app-store-provider";
 import { AppQueryProvider } from "./query-provider";
 
 type AppProviderProps = {
@@ -7,10 +8,17 @@ type AppProviderProps = {
 };
 
 export async function AppProvider({ children }: AppProviderProps) {
-  const response = await getConfig();
+  const configResponse = await getConfig();
+  const userResponse = await getContactDetails();
+
   return (
     <AppQueryProvider>
-      <AppStoreProvider response={response}>{children}</AppStoreProvider>
+      <AppStoreProvider
+        userResponse={userResponse}
+        configResponse={configResponse}
+      >
+        {children}
+      </AppStoreProvider>
     </AppQueryProvider>
   );
 }

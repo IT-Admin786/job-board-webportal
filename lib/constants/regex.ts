@@ -10,3 +10,4 @@ export const NUMERIC_REGEX = /^\d+$/;
 /** Iframe embeds allowed in blog content: YouTube and Vimeo players only. */
 export const TRUSTED_EMBED_URL_REGEX =
   /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/|^https:\/\/player\.vimeo\.com\/video\//;
+export const DIGITS_ONLY_REGEX = /^\d+$/;

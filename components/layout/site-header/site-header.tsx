@@ -1,17 +1,21 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 
-import { useSystemConfig } from "@/components/context/config-provider";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
 import { PATHS } from "@/lib/constants";
+import { Contact } from "@/lib/schemas";
+import { NavNotification } from "@/lib/types/site-header";
 import { cn } from "@/lib/utils";
+import { useAuth, useEmployerSignOut } from "@/hooks";
+import { NotificationsMenu } from "./notifications-menu";
+import { ProfileMenu } from "./profile-menu";
 
 interface NavLink {
   label: string;
@@ -21,12 +25,7 @@ interface NavLink {
 
 interface SiteHeaderProps {
   navLinks?: NavLink[];
-  /** When true, shows candidate/employer account controls instead of auth CTAs. */
   isAuthenticated?: boolean;
-  /** Slot for authenticated controls (profile menu, notifications). */
-  accountSlot?: React.ReactNode;
-  onPostJob?: () => void;
-  signInHref?: Route;
   createAccountHref?: Route;
 }
 
@@ -62,48 +61,20 @@ function siteHeaderNavLinkClassName({
   return cn(navLinkVariants({ active }), className);
 }
 
-export function SiteHeader({
-  navLinks = DEFAULT_LINKS,
-  isAuthenticated = false,
-  accountSlot,
-  onPostJob,
-  signInHref = "/sign-in" as Route,
-  createAccountHref = "/create-account" as Route,
-}: SiteHeaderProps) {
+export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const isAuthEnabled = useSystemConfig({ key: "IS_AUTH_ENABLED" });
-  const isEmployerModuleEnabled = useSystemConfig({
-    key: "IS_EMPLOYER_MODULE_ENABLED",
-  });
+  const { contact, isEmployer } = useAuth();
+  const { signOut } = useEmployerSignOut();
 
-  const authActions = isAuthEnabled ? (
-    isAuthenticated ? (
-      accountSlot
-    ) : (
-      <>
-        <Link href={"/"} className={siteHeaderNavLinkClassName({})}>
-          For Employers
-        </Link>
-        <Button variant="tertiary" size="sm" href={signInHref}>
-          Sign In
-        </Button>
-        <Button variant="primary" size="sm" href={createAccountHref}>
-          Create Account
-        </Button>
-      </>
-    )
-  ) : null;
-
-  const visibleNavLinks = isEmployerModuleEnabled ? navLinks : [];
+  const visibleNavLinks = navLinks;
   const hasNavLinks = visibleNavLinks.length > 0;
-  const hasDrawerContent = hasNavLinks || Boolean(authActions);
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card">
       <div className="mx-auto flex h-header max-w-app items-center justify-between gap-6 px-6">
         <div className="flex items-center gap-8">
           <Logo />
-          {hasNavLinks ? (
+          {hasNavLinks && (
             <nav
               className="hidden items-center gap-6 desktop-sm:flex"
               aria-label="Primary"
@@ -121,43 +92,33 @@ export function SiteHeader({
                 </Link>
               ))}
             </nav>
-          ) : null}
+          )}
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
-            href={PATHS.APPLICATIONS}
-            leadingIcon={<Search size={18} />}
-            size="sm"
-          >
-            Track Your Application
-          </Button>
-          {isEmployerModuleEnabled && (
-            <Button variant="secondary" size="sm" onClick={onPostJob}>
-              Post a Job
-            </Button>
-          )}
           <div className="hidden items-center gap-3 desktop-sm:flex">
-            {authActions}
+            <AuthActions
+              contact={contact}
+              isEmployer={isEmployer()}
+              onSignOut={signOut}
+            />
           </div>
-          {hasDrawerContent ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={drawerOpen ? "Close menu" : "Open menu"}
-              aria-expanded={drawerOpen}
-              className="desktop-sm:hidden"
-              onClick={() => setDrawerOpen((value) => !value)}
-            >
-              {drawerOpen ? <X /> : <Menu />}
-            </Button>
-          ) : null}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={drawerOpen ? "Close menu" : "Open menu"}
+            aria-expanded={drawerOpen}
+            className="desktop-sm:hidden"
+            onClick={() => setDrawerOpen((value) => !value)}
+          >
+            {drawerOpen ? <X /> : <Menu />}
+          </Button>
         </div>
       </div>
 
-      {drawerOpen && hasDrawerContent ? (
+      {drawerOpen && (
         <div className="flex flex-col gap-2 border-t border-border px-6 py-4 desktop-sm:hidden">
-          {hasNavLinks ? (
+          {hasNavLinks && (
             <nav aria-label="Mobile">
               {visibleNavLinks.map((link) => (
                 <Link
@@ -169,10 +130,74 @@ export function SiteHeader({
                 </Link>
               ))}
             </nav>
-          ) : null}
-          <div className="mt-3 flex flex-col gap-3">{authActions}</div>
+          )}
+          <div className="mt-3 flex flex-col gap-3">
+            <AuthActions
+              contact={contact}
+              isEmployer={isEmployer()}
+              onSignOut={signOut}
+            />
+          </div>
         </div>
-      ) : null}
+      )}
     </header>
+  );
+}
+
+interface AuthActionsProps {
+  contact: Contact | null | undefined;
+  isEmployer: boolean;
+  onSignOut: () => void;
+  notifications?: NavNotification[];
+  unreadCount?: number;
+  onNavigate?: (itemId: string) => void;
+  onOpenHelp?: () => void;
+  onMarkAllRead?: () => void;
+  onSelectNotification?: (id: string) => void;
+  onViewAllNotifications?: () => void;
+  onOpenNotificationSettings?: () => void;
+}
+
+function AuthActions({
+  contact,
+  isEmployer,
+  onSignOut,
+  notifications,
+  unreadCount,
+  onNavigate,
+  onOpenHelp,
+  onMarkAllRead,
+  onSelectNotification,
+  onViewAllNotifications,
+  onOpenNotificationSettings,
+}: AuthActionsProps) {
+  return (
+    <>
+      <NotificationsMenu
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onMarkAllRead={onMarkAllRead}
+        onSelectNotification={onSelectNotification}
+        onViewAll={onViewAllNotifications}
+        onOpenSettings={onOpenNotificationSettings}
+      />
+      {contact && (
+        <ProfileMenu
+          contact={contact}
+          onNavigate={onNavigate}
+          onOpenHelp={onOpenHelp}
+          onSignOut={onSignOut}
+        />
+      )}
+      {isEmployer ? (
+        <Button variant="link" size="sm">
+          Post a Job
+        </Button>
+      ) : (
+        <Button href={PATHS.EMPLOYER.SIGN_UP} size="sm" variant="link">
+          For Employers
+        </Button>
+      )}
+    </>
   );
 }

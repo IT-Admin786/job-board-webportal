@@ -1,9 +1,21 @@
-import { Config } from "@/lib/schemas";
+import { Auth, Config } from "@/lib/schemas";
 
 export interface ConfigState extends Config {
-  initializeConfig: (config: Config) => void;
+  setConfig: (config: Config) => void;
 }
 
-export type AppInitState = Config;
+export interface AuthState extends Auth {
+  setAuth: (auth: Auth) => void;
+  isAuthenticated: () => boolean;
+  isEmployer: () => boolean;
+}
 
-export type AppState = ConfigState;
+export interface AppInitState {
+  systemConfig: Config;
+  auth: Auth;
+}
+
+export interface AppState {
+  systemConfig: ConfigState;
+  auth: AuthState;
+}

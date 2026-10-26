@@ -59,3 +59,9 @@ export interface JobPreferences {
   isSalaryNegotiable?: boolean;
   availableStartLabel?: string;
 }
+
+export enum EmailMobileTypeEnum {
+  PERSONAL = "personal",
+  WORK = "work",
+  UNKNOWN = "unknown",
+}
