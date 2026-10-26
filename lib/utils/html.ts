@@ -14,7 +14,6 @@ export function stripHtml(html: string | null | undefined): string {
     .trim();
 }
 
-const NEW_TAB_TARGET = "_blank";
 const NEW_TAB_REL = "noopener noreferrer nofollow";
 
 // Links from the admin editor open in a new tab. Only "_blank" is kept, and it
@@ -22,7 +21,7 @@ const NEW_TAB_REL = "noopener noreferrer nofollow";
 const secureLinkTarget: ElementHook = (node) => {
   if (node.tagName !== "A" || !node.hasAttribute("target")) return;
 
-  if (node.getAttribute("target") === NEW_TAB_TARGET) {
+  if (node.getAttribute("target") === "_blank") {
     node.setAttribute("rel", NEW_TAB_REL);
   } else {
     node.removeAttribute("target");

@@ -3,10 +3,10 @@ import type { Route } from "next";
 import {
   BLOG_POPULAR_TAGS_LIMIT,
   BLOG_POST_CACHE_TAG_PREFIX,
+  BLOG_READING_WPM,
   PATHS,
-  WORDS_PER_MINUTE,
 } from "@/lib/constants";
-import type { ApiBlog, ApiBlogAuthor, ApiBlogTag } from "@/lib/schemas";
+import type { ApiBlog, ApiBlogTag } from "@/lib/schemas";
 import { BlogListQueryParams, BlogSortByEnum } from "@/lib/types/blog";
 import { stripHtml } from "./html";
 
@@ -23,13 +23,7 @@ export function getBlogCacheTag(slug: string): string {
 export function getReadTimeInMinutes(html: string): number {
   const wordCount = stripHtml(html).split(" ").filter(Boolean).length;
 
-  return Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
-}
-
-export function getBlogAuthorName(
-  author: ApiBlogAuthor | null | undefined,
-): string {
-  return [author?.firstName, author?.lastName].filter(Boolean).join(" ");
+  return Math.max(1, Math.ceil(wordCount / BLOG_READING_WPM));
 }
 
 export function isBlogSortBy(value: unknown): value is BlogSortByEnum {
@@ -37,16 +31,24 @@ export function isBlogSortBy(value: unknown): value is BlogSortByEnum {
 }
 
 /** Builds a /blog link that keeps the given filters and always starts at page 1. */
-export function getBlogListLink(params: BlogListQueryParams): Route {
+export function getBlogListLink(params?: BlogListQueryParams): Route {
+  let basePath: Route = PATHS.BLOG.LIST as Route;
   const query = new URLSearchParams();
 
-  Object.entries(params).forEach(([key, value]) => {
-    if (value) query.set(key, String(value));
-  });
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        query.set(key, String(value));
+      }
+    });
 
-  const search = query.toString();
+    const search = query.toString();
+    if (search) {
+      basePath = `${basePath}?${search}` as Route;
+    }
+  }
 
-  return (search ? `${PATHS.BLOG.LIST}?${search}` : PATHS.BLOG.LIST) as Route;
+  return basePath;
 }
 
 /** Unique tags of the given blogs, for the sidebar's Popular Tags. */

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { BLOG_LIST_CACHE_TAG, REVALIDATE_SECRET_HEADER } from "@/lib/constants";
 import { revalidateBlogBodySchema } from "@/lib/schemas";
-import { getBlogCacheTag } from "@/lib/utils";
+import { debugLog, getBlogCacheTag } from "@/lib/utils";
 import { env } from "@/env";
 
 function isValidSecret(received: string | null, expected: string) {
@@ -24,8 +24,10 @@ function isValidSecret(received: string | null, expected: string) {
  */
 export async function POST(request: NextRequest) {
   if (!env.REVALIDATE_SECRET) {
+    debugLog.error("REVALIDATE_SECRET is not set; blog revalidation skipped");
+
     return NextResponse.json(
-      { success: false, message: "Revalidation is not configured" },
+      { success: false, message: "Internal Server Error" },
       { status: 500 },
     );
   }
@@ -42,25 +44,34 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const body = revalidateBlogBodySchema.safeParse(
-    await request.json().catch(() => ({})),
-  );
+  try {
+    const body = revalidateBlogBodySchema.safeParse(
+      await request.json().catch(() => ({})),
+    );
 
-  if (!body.success) {
+    if (!body.success) {
+      return NextResponse.json(
+        { success: false, message: "Invalid request body" },
+        { status: 400 },
+      );
+    }
+
+    const slugs = new Set(body.data.slugs);
+    const tags = [BLOG_LIST_CACHE_TAG, ...[...slugs].map(getBlogCacheTag)];
+
+    tags.forEach((tag) => revalidateTag(tag, { expire: 0 }));
+
+    return NextResponse.json({
+      success: true,
+      message: "Blog cache revalidated",
+      data: { tags },
+    });
+  } catch (e) {
+    debugLog.error("Blog cache revalidation failed", e);
+
     return NextResponse.json(
-      { success: false, message: "Invalid request body" },
-      { status: 400 },
+      { success: false, message: "Internal Server Error" },
+      { status: 500 },
     );
   }
-
-  const slugs = new Set(body.data.slugs);
-  const tags = [BLOG_LIST_CACHE_TAG, ...[...slugs].map(getBlogCacheTag)];
-
-  tags.forEach((tag) => revalidateTag(tag, { expire: 0 }));
-
-  return NextResponse.json({
-    success: true,
-    message: "Blog cache revalidated",
-    data: { tags },
-  });
 }

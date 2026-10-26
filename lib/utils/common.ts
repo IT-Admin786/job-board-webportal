@@ -187,7 +187,7 @@ export function safeDateFormat(
 export const pluralize = (options: PluralizeOptions): string => {
   let pluralizedWord = options.showCount ? options.length.toString() + " " : "";
 
-  if (options.length !== 1) {
+  if (options.length >= 1) {
     pluralizedWord += options.plural;
   } else {
     pluralizedWord += options.singular;
@@ -195,6 +195,11 @@ export const pluralize = (options: PluralizeOptions): string => {
 
   return pluralizedWord;
 };
+
+
+export function getFullName(firstName: string, lastName?: string | null) {
+  return `${firstName} ${lastName ?? ""}`;
+}
 
 export function safeDateParse(
   dateString: string | null | undefined,

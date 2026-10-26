@@ -25,7 +25,7 @@ import {
   PATHS,
 } from "@/lib/constants";
 import {
-  getBlogAuthorName,
+  getFullName,
   getJobDetailLink,
   getJobsByCategoryLink,
   getReadTimeInMinutes,
@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const relatedJobs = blog.latestJobs.slice(0, BLOG_RELATED_JOBS_LIMIT);
 
-  const authorName = getBlogAuthorName(blog.author);
+  const authorName = getFullName(blog?.author?.firstName ?? "", blog.author?.lastName);
   const publishedDate = blog.publishedAt ? parseISO(blog.publishedAt) : null;
 
   return (

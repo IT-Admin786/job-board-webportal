@@ -1,6 +1,11 @@
 import { Combobox } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
-import { ComponentProps, InputHTMLAttributes, ReactNode } from "react";
+import {
+  ComponentProps,
+  InputHTMLAttributes,
+  ReactNode,
+  TextareaHTMLAttributes,
+} from "react";
 import { DayPickerProps } from "react-day-picker";
 
 import { BadgeVariantsProps, Button } from "@/components/ui";
@@ -46,6 +51,14 @@ export interface InputProps
   value?: string | number | null | undefined;
 }
 
+export interface TextareaProps
+  extends
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    Pick<ControlVariantsProps, "size"> {
+  ref?: React.Ref<HTMLTextAreaElement>;
+  invalid?: boolean;
+}
+
 export type FieldLegendVariantsProps = VariantProps<
   typeof FIELD_LEGEND_VARIANTS
 >;
@@ -58,6 +71,18 @@ export interface InputWithLabelProps extends VariantProps<
   labelProps?: Omit<LabelProps, "required" | "children">;
   description?: string;
   inputProps: InputProps;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+}
+
+export interface TextareaWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
+  label: React.ReactNode;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  description?: string;
+  textareaProps: TextareaProps;
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -141,8 +166,9 @@ export interface ShareTarget {
   url: string;
 }
 
-export interface DetailRowProps
-  extends VariantProps<typeof DETAIL_ROW_VALUE_VARIANTS> {
+export interface DetailRowProps extends VariantProps<
+  typeof DETAIL_ROW_VALUE_VARIANTS
+> {
   label: string;
   value: ReactNode;
   onClick?: () => void;

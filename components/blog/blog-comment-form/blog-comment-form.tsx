@@ -5,14 +5,8 @@ import { useId } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { InputWithLabel } from "@/components/common";
-import {
-  Button,
-  Field,
-  FieldError,
-  FieldLabel,
-  Textarea,
-} from "@/components/ui";
+import { InputWithLabel, TextareaWithLabel } from "@/components/common";
+import { Button } from "@/components/ui";
 
 import { createBlogComment } from "@/lib/api/blog-comments";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
@@ -77,25 +71,21 @@ export function BlogCommentForm({
         control={control}
         name="comment"
         render={({ field, fieldState }) => (
-          <Field invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={`${formId}-comment`} required>
-              {isReply ? "Reply" : "Comment"}
-            </FieldLabel>
-            <Textarea
-              {...field}
-              id={`${formId}-comment`}
-              rows={isReply ? 3 : 4}
-              placeholder={
-                isReply ? "Write your reply..." : "Share your thoughts..."
-              }
-              disabled={isSubmitting}
-              invalid={fieldState.invalid}
-              autoFocus={isReply}
-            />
-            {fieldState.error && (
-              <FieldError>{fieldState.error.message}</FieldError>
-            )}
-          </Field>
+          <TextareaWithLabel
+            label={isReply ? "Reply" : "Comment"}
+            required
+            error={fieldState.error?.message}
+            labelProps={{ htmlFor: `${formId}-comment` }}
+            textareaProps={{
+              ...field,
+              id: `${formId}-comment`,
+              rows: isReply ? 3 : 4,
+              placeholder: isReply ? "Write your reply..." : "Share your thoughts...",
+              disabled: isSubmitting,
+              invalid: fieldState.invalid,
+              autoFocus: isReply,
+            }}
+          />
         )}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

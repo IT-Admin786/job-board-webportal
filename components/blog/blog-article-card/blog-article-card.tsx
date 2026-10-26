@@ -8,8 +8,8 @@ import { Avatar, Button, Card, CardTitle } from "@/components/ui";
 import { DateFormat } from "@/lib/constants";
 import type { ApiBlog } from "@/lib/schemas";
 import {
-  getBlogAuthorName,
   getBlogPostLink,
+  getFullName,
   getReadTimeInMinutes,
 } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ interface BlogArticleCardProps {
 }
 
 export function BlogArticleCard({ blog }: BlogArticleCardProps) {
-  const authorName = getBlogAuthorName(blog.author);
+  const authorName = getFullName(blog?.author?.firstName ?? "", blog.author?.lastName);
   const publishedDate = blog.publishedAt ? parseISO(blog.publishedAt) : null;
 
   return (

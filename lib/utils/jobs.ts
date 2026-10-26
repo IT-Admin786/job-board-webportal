@@ -12,14 +12,21 @@ export function getJobDetailLink(jobId: string): Route {
 export function getJobsByCategoryLink(
   category: JobDetailCategory | null | undefined,
 ): Route {
-  if (!category) return PATHS.JOBS.LIST;
-
-  const query = new URLSearchParams({
-    jobCategoryId: category.jobCategoryId,
-    categoryName: category.name,
-  });
-
-  return `${PATHS.JOBS.LIST}?${query}` as Route;
+  const query = new URLSearchParams();
+  let basePath:Route = `${PATHS.JOBS.LIST}`
+  if(category){
+    Object.entries(category).forEach(([key,value],index)=>{
+       if (value !== undefined && value !== null && value !== "") {
+        query.set(key, String(value));
+      }
+    })
+    
+    const search = query.toString();
+      if (search) {
+        basePath = `${basePath}?${search}` as Route;
+      }
+    }
+  return basePath;
 }
 
 export function getJobApplyLink(jobId: string): Route {

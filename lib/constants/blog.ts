@@ -10,7 +10,7 @@ export const BLOG_CACHE_MAX_AGE_SECONDS = 3600;
 
 export const BLOG_PAGE_LIMIT = 6;
 
-export const WORDS_PER_MINUTE = 200;
+export const BLOG_READING_WPM = 200;
 
 export const BLOG_COMMENTS_PAGE_LIMIT = 5;
 
