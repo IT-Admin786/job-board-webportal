@@ -1,16 +1,8 @@
 import { BLOG_COMMENTS_PAGE_LIMIT } from "@/lib/constants";
-import {
-  ApiBlogComment,
-  BlogCommentForm,
-  blogCommentListApiSchema,
-} from "@/lib/schemas";
-import { RequestMethod } from "@/lib/types";
+import { ApiBlogComment, blogCommentListApiSchema } from "@/lib/schemas";
+import { CreateBlogCommentPayload, RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { api } from "./common/request";
-
-export type CreateBlogCommentPayload = BlogCommentForm & {
-  parentCommentId?: string;
-};
 
 /** Approved comments of a published blog, each with its approved replies. */
 export async function getBlogComments(
