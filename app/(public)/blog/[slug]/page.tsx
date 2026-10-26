@@ -12,17 +12,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  BlogCommentForm,
-  BlogCommentList,
-  BlogRelatedJobCard,
-} from "@/components/blog";
+import { BlogCommentForm, BlogCommentList } from "@/components/blog";
 import { ImagePlaceholder, ShareDialog } from "@/components/common";
+import { JobCard } from "@/components/jobs";
 import { Avatar, Button, Card, CardHeader } from "@/components/ui";
 
 import { getBlogBySlug } from "@/lib/api";
 import {
-  BLOG_RELATED_JOBS,
+  BLOG_RELATED_JOBS_LIMIT,
   BLOG_SHARE_CHANNELS,
   DateFormat,
   PATHS,
@@ -30,6 +27,7 @@ import {
 import {
   getBlogAuthorName,
   getJobDetailLink,
+  getJobsByCategoryLink,
   getReadTimeInMinutes,
   pluralize,
   renderBlogHtml,
@@ -64,6 +62,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { data: blog } = await getBlogBySlug(slug);
 
   if (!blog) notFound();
+
+  const relatedJobs = blog.latestJobs.slice(0, BLOG_RELATED_JOBS_LIMIT);
 
   const authorName = getBlogAuthorName(blog.author);
   const publishedDate = blog.publishedAt ? parseISO(blog.publishedAt) : null;
@@ -249,38 +249,40 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </article>
       </Card>
 
-      <Card
-        as="section"
-        padded="none"
-        edge="flush"
-        tone="transparent"
-        layout="container"
-        aria-label="Jobs related to this article"
-      >
-        <div className="flex flex-col items-center gap-1 text-center">
-          <CardHeader className="text-heading-lg">
-            Jobs Related to This Article
-          </CardHeader>
-          <p className="text-body-md text-muted-foreground">
-            Explore open special education positions
-          </p>
-        </div>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3" role="list">
-          {BLOG_RELATED_JOBS.map((job) => (
-            <li key={job.title}>
-              <BlogRelatedJobCard job={job} />
-            </li>
-          ))}
-        </ul>
-        <Button
-          href={PATHS.JOBS.LIST}
-          variant="link"
-          className="self-center"
-          trailingIcon={<ArrowRight size={14} aria-hidden="true" />}
+      {relatedJobs.length > 0 && (
+        <Card
+          as="section"
+          padded="none"
+          edge="flush"
+          tone="transparent"
+          layout="container"
+          aria-labelledby="related-jobs-heading"
         >
-          View All Jobs
-        </Button>
-      </Card>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <CardHeader id="related-jobs-heading" className="text-heading-lg">
+              Jobs Related to This Article
+            </CardHeader>
+            <p className="text-body-md text-muted-foreground">
+              Latest open positions in the same field as this article
+            </p>
+          </div>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3" role="list">
+            {relatedJobs.map((job) => (
+              <li key={job.jobId}>
+                <JobCard job={job} variant="compact" />
+              </li>
+            ))}
+          </ul>
+          <Button
+            href={getJobsByCategoryLink(blog.jobCategory)}
+            variant="link"
+            className="self-center"
+            trailingIcon={<ArrowRight size={14} aria-hidden="true" />}
+          >
+            View All Jobs
+          </Button>
+        </Card>
+      )}
 
       <Card
         as="section"

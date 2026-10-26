@@ -53,11 +53,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const tags = [BLOG_LIST_CACHE_TAG];
-
-  if (body.data.slug) {
-    tags.push(getBlogCacheTag(body.data.slug));
-  }
+  const slugs = new Set(body.data.slugs);
+  const tags = [BLOG_LIST_CACHE_TAG, ...[...slugs].map(getBlogCacheTag)];
 
   tags.forEach((tag) => revalidateTag(tag, { expire: 0 }));
 

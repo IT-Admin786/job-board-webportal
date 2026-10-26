@@ -2,21 +2,20 @@ import type { Metadata } from "next";
 
 import {
   BlogArticleCard,
+  BlogCategoryFilter,
+  BlogEmptyState,
   BlogPagination,
+  BlogSearchInput,
   BlogSidebar,
   BlogSortFilter,
 } from "@/components/blog";
-import { SearchInput } from "@/components/common";
-import { Button, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 
 import { getBlogs } from "@/lib/api";
-import {
-  BLOG_CATEGORIES,
-  BLOG_DEFAULT_SORT,
-  BLOG_PAGE_LIMIT,
-  PATHS,
-} from "@/lib/constants";
-import { isBlogSortBy } from "@/lib/utils";
+import { BLOG_DEFAULT_SORT, BLOG_PAGE_LIMIT } from "@/lib/constants";
+import { uuidSchema } from "@/lib/schemas";
+import type { BlogListQueryParams } from "@/lib/types";
+import { getPopularTags, isBlogSortBy } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Blogs & News",
@@ -25,21 +24,40 @@ export const metadata: Metadata = {
 };
 
 interface BlogListingPageProps {
-  searchParams: Promise<{ page?: string; search?: string; sortBy?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    search?: string;
+    sortBy?: string;
+    tagId?: string;
+    jobCategoryId?: string;
+  }>;
 }
 
 export default async function BlogListingPage({
   searchParams,
 }: BlogListingPageProps) {
-  const { page, search, sortBy } = await searchParams;
+  const { page, search, sortBy, tagId, jobCategoryId } = await searchParams;
   const currentPage = Math.max(1, Number(page) || 1);
-
-  const { data: blogs = [], total = 0 } = await getBlogs({
-    page: String(currentPage),
-    limit: String(BLOG_PAGE_LIMIT),
+  const filters: BlogListQueryParams = {
     search: search || undefined,
     sortBy: isBlogSortBy(sortBy) ? sortBy : BLOG_DEFAULT_SORT,
+    tagId: uuidSchema().safeParse(tagId).success ? tagId : undefined,
+    jobCategoryId: uuidSchema().safeParse(jobCategoryId).success
+      ? jobCategoryId
+      : undefined,
+  };
+
+  const {
+    success,
+    data: blogs = [],
+    total = 0,
+    jobCategoryCounts,
+  } = await getBlogs({
+    ...filters,
+    page: String(currentPage),
+    limit: String(BLOG_PAGE_LIMIT),
   });
+  const tags = getPopularTags(blogs);
 
   const totalPages = Math.ceil(total / BLOG_PAGE_LIMIT);
   const firstShown = (currentPage - 1) * BLOG_PAGE_LIMIT + 1;
@@ -64,18 +82,7 @@ export default async function BlogListingPage({
             Career tips, education insights, and district news for job seekers
             and employers.
           </p>
-          <form
-            action={PATHS.BLOG.LIST}
-            role="search"
-            className="w-full max-w-md"
-          >
-            <SearchInput
-              name="search"
-              defaultValue={search}
-              placeholder="Search articles..."
-              aria-label="Search articles"
-            />
-          </form>
+          <BlogSearchInput filters={filters} />
         </div>
       </Card>
 
@@ -88,19 +95,10 @@ export default async function BlogListingPage({
         aria-label="Articles"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-1 flex-wrap gap-2">
-            {BLOG_CATEGORIES.map((category, index) => (
-              <Button
-                key={category.slug}
-                size="sm"
-                variant={index === 0 ? "primary" : "ghost"}
-                aria-pressed={index === 0}
-                className="rounded-full"
-              >
-                {category.label}
-              </Button>
-            ))}
-          </div>
+          <BlogCategoryFilter
+            categories={jobCategoryCounts}
+            filters={filters}
+          />
           <BlogSortFilter />
         </div>
 
@@ -115,11 +113,7 @@ export default async function BlogListingPage({
                 ))}
               </ul>
             ) : (
-              <p className="text-body-md text-muted-foreground">
-                {search
-                  ? `No articles found for "${search}".`
-                  : "No articles published yet."}
-              </p>
+              <BlogEmptyState filters={filters} hasError={!success} />
             )}
 
             {total > 0 && (
@@ -137,7 +131,11 @@ export default async function BlogListingPage({
             )}
           </div>
 
-          <BlogSidebar />
+          <BlogSidebar
+            categories={jobCategoryCounts}
+            tags={tags}
+            filters={filters}
+          />
         </div>
       </Card>
     </main>

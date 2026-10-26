@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { jobApiSchema } from "@/lib/schemas/jobs/job";
+import { jobDetailCategorySchema } from "@/lib/schemas/jobs/job-detail-view";
+
 export const blogAuthorApiSchema = z.object({
   staffId: z.string(),
   firstName: z.string(),
@@ -24,6 +27,13 @@ export const blogMediaApiSchema = z.object({
   media: media,
 });
 
+export const blogTagApiSchema = z.object({
+  tagId: z.string(),
+  name: z.string(),
+});
+
+export type ApiBlogTag = z.infer<typeof blogTagApiSchema>;
+
 export const blogApiSchema = z.object({
   blogId: z.string(),
   title: z.string(),
@@ -38,18 +48,36 @@ export const blogApiSchema = z.object({
   likeCount: z.number(),
   commentCount: z.number(),
   author: blogAuthorApiSchema.nullish(),
+  categories: z.array(blogTagApiSchema).default([]),
+  jobCategoryId: z.string().nullish(),
 });
 
 export type ApiBlog = z.infer<typeof blogApiSchema>;
 
-export const blogListApiSchema = z.array(blogApiSchema);
+export const blogJobCategoryCountApiSchema = z.object({
+  jobCategoryId: z.string(),
+  name: z.string(),
+  blogCount: z.number(),
+});
+
+export type ApiBlogJobCategoryCount = z.infer<
+  typeof blogJobCategoryCountApiSchema
+>;
+
+export const blogListApiSchema = z.object({
+  blogs: z.array(blogApiSchema),
+  total: z.number(),
+  jobCategoryCounts: z.array(blogJobCategoryCountApiSchema).optional(),
+});
 
 export const blogDetailApiSchema = blogApiSchema.extend({
   blogMedia: z.array(blogMediaApiSchema),
+  latestJobs: z.array(jobApiSchema).default([]),
+  jobCategory: jobDetailCategorySchema.nullish(),
 });
 
 export type ApiBlogDetail = z.infer<typeof blogDetailApiSchema>;
 
 export const revalidateBlogBodySchema = z.object({
-  slug: z.string().trim().min(1).optional(),
+  slugs: z.array(z.string().trim().min(1)).optional(),
 });

@@ -5,6 +5,7 @@ import {
 import {
   ApiBlog,
   ApiBlogDetail,
+  ApiBlogJobCategoryCount,
   blogDetailApiSchema,
   blogListApiSchema,
 } from "@/lib/schemas";
@@ -16,9 +17,11 @@ import { publicServerApi } from "./common/server-request";
  * Published blogs. Cached until the revalidate route expires
  * BLOG_LIST_CACHE_TAG, or at most BLOG_CACHE_MAX_AGE_SECONDS as a fallback.
  */
-export async function getBlogs(
-  query?: BlogListQueryParams,
-): Promise<ApiPaginationResponse<ApiBlog[]>> {
+export async function getBlogs(query?: BlogListQueryParams): Promise<
+  ApiPaginationResponse<ApiBlog[]> & {
+    jobCategoryCounts: ApiBlogJobCategoryCount[];
+  }
+> {
   try {
     const response = await publicServerApi({
       path: "/blogs",
@@ -32,12 +35,18 @@ export async function getBlogs(
       },
     });
 
+    const list = response?.data
+      ? blogListApiSchema.parse(response.data)
+      : undefined;
+
     return {
       ...response,
-      data: response?.data ? blogListApiSchema.parse(response.data) : [],
+      data: list?.blogs ?? [],
+      total: list?.total ?? 0,
+      jobCategoryCounts: list?.jobCategoryCounts ?? [],
     };
   } catch (e) {
-    return handleApiError(e);
+    return { ...handleApiError(e), jobCategoryCounts: [] };
   }
 }
 
