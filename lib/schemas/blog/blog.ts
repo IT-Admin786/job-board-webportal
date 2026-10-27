@@ -81,3 +81,6 @@ export type ApiBlogDetail = z.infer<typeof blogDetailApiSchema>;
 export const revalidateBlogBodySchema = z.object({
   slugs: z.array(z.string().trim().min(1)).optional(),
 });
+
+/** Blog IDs the reader liked, as stored in localStorage; anything else reads as none. */
+export const likedBlogIdsSchema = z.array(z.string()).catch([]);

@@ -6,7 +6,11 @@ import {
   BLOG_READING_WPM,
   PATHS,
 } from "@/lib/constants";
-import type { ApiBlog, ApiBlogTag } from "@/lib/schemas";
+import type {
+  ApiBlog,
+  ApiBlogJobCategoryCount,
+  ApiBlogTag,
+} from "@/lib/schemas";
 import { BlogListQueryParams, BlogSortByEnum } from "@/lib/types/blog";
 import { stripHtml } from "./html";
 
@@ -61,4 +65,16 @@ export function getPopularTags(
   );
 
   return [...tags.values()].slice(0, limit);
+}
+
+/** Categories that have blogs, plus the selected one so it can still be cleared. */
+export function getCategoriesWithBlogs(
+  categories: ApiBlogJobCategoryCount[],
+  selectedJobCategoryId?: string,
+): ApiBlogJobCategoryCount[] {
+  return categories.filter(
+    (category) =>
+      category.blogCount > 0 ||
+      category.jobCategoryId === selectedJobCategoryId,
+  );
 }

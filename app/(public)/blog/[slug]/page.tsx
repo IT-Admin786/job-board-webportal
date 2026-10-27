@@ -2,7 +2,6 @@ import { format, isValid, parseISO } from "date-fns";
 import {
   ArrowRight,
   Copy,
-  Heart,
   MessageSquare,
   Share2,
   Sparkles,
@@ -12,7 +11,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { BlogCommentForm, BlogCommentList } from "@/components/blog";
+import {
+  BlogCommentForm,
+  BlogCommentList,
+  BlogLikeButton,
+} from "@/components/blog";
 import { ImagePlaceholder, ShareDialog } from "@/components/common";
 import { JobCard } from "@/components/jobs";
 import { Avatar, Button, Card, CardHeader } from "@/components/ui";
@@ -122,19 +125,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button
-              variant="transparent"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              leadingIcon={<Heart size={16} aria-hidden="true" />}
-            >
-              {pluralize({
-                length: blog.likeCount,
-                singular: "Like",
-                plural: "Likes",
-                showCount: true,
-              })}
-            </Button>
+            <BlogLikeButton
+              blogId={blog.blogId}
+              initialLikeCount={blog.likeCount}
+            />
             <Button
               variant="transparent"
               size="sm"
@@ -217,14 +211,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </Card>
 
           <div className="flex items-center justify-between border-t border-border pt-4">
-            <Button
-              variant="transparent"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              leadingIcon={<Heart size={14} aria-hidden="true" />}
-            >
-              Like this article ({blog.likeCount})
-            </Button>
+            <BlogLikeButton
+              blogId={blog.blogId}
+              initialLikeCount={blog.likeCount}
+              label="Like this article"
+              iconSize={14}
+            />
             <div className="flex items-center gap-3">
               {BLOG_SHARE_CHANNELS.map((channel) => (
                 <Button

@@ -16,6 +16,8 @@ export const BLOG_COMMENTS_PAGE_LIMIT = 5;
 
 export const BLOG_COMMENT_AUTHOR_LABEL = "Anonymous Reader";
 
+export const LIKED_BLOGS_STORAGE_KEY = "liked-blogs";
+
 export const COMMENT_PHONE_MIN_LENGTH = 6;
 
 export const COMMENT_PHONE_MAX_LENGTH = 20;

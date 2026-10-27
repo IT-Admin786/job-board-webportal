@@ -2,7 +2,7 @@ import { Button } from "@/components/ui";
 
 import type { ApiBlogJobCategoryCount } from "@/lib/schemas";
 import type { BlogListQueryParams } from "@/lib/types";
-import { getBlogListLink } from "@/lib/utils";
+import { getBlogListLink, getCategoriesWithBlogs } from "@/lib/utils";
 
 interface BlogCategoryFilterProps {
   categories: ApiBlogJobCategoryCount[];
@@ -15,10 +15,9 @@ export function BlogCategoryFilter({
   categories,
   filters,
 }: BlogCategoryFilterProps) {
-  const visibleCategories = categories.filter(
-    (category) =>
-      category.blogCount > 0 ||
-      category.jobCategoryId === filters.jobCategoryId,
+  const visibleCategories = getCategoriesWithBlogs(
+    categories,
+    filters.jobCategoryId,
   );
 
   return (
