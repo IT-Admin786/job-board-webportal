@@ -48,6 +48,7 @@ export const PATH_LABELS = {
   FEATURED: "Featured Jobs",
   DETAIL: "Job Details",
   APPLY: "Apply",
+  BLOG: "Blog",
   EMPLOYER: "Employer",
   SIGN_UP: "Sign Up",
   SIGN_IN: "Sign In",
@@ -64,6 +65,10 @@ export const PATHS = {
     DETAIL: "/jobs/:id",
     APPLY: "/jobs/:id/apply",
   },
+  BLOG: {
+    LIST: "/blog",
+    DETAIL: "/blog/:slug",
+  },
   EMPLOYER: {
     SIGN_UP: "/employer/sign-up",
     SIGN_IN: "/employer/sign-in",
@@ -72,6 +77,8 @@ export const PATHS = {
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;
+
+export const REVALIDATE_SECRET_HEADER = "x-revalidate-secret";
 
 export const SHARE_CHANNEL_LABELS: Record<ShareChannel, string> = {
   [ShareChannel.WHATSAPP]: "WhatsApp",

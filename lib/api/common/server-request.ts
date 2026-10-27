@@ -41,6 +41,43 @@ export default async function serverApi<TBody extends Record<string, unknown>>({
   }
 }
 
+/**
+ * Server fetch for public, cacheable data. It skips the auth cookie on purpose:
+ * reading cookies would make every page using it dynamic, so its HTML could
+ * never be cached and revalidated on demand.
+ */
+export async function publicServerApi({
+  path,
+  query,
+  fetchOptions,
+}: Pick<RequestOptions<never>, "path" | "query" | "fetchOptions">) {
+  const { API_URL, API_VER } = env;
+
+  try {
+    const response = await customFetch(
+      API_URL,
+      API_VER,
+      path,
+      RequestMethod.GET,
+      undefined,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        credentials: undefined,
+      },
+      query,
+      fetchOptions,
+    );
+
+    return await response.json();
+  } catch (error) {
+    debugLog.info(error);
+    throw error;
+  }
+}
+
 export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete("Authentication");

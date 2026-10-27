@@ -1,0 +1,159 @@
+// Blog post body written in the admin portal's rich text editor.
+// Used together with .rich-text. Typography and spacing mirror the admin
+// editor (job-board-admin-webportal styles/components/_html-editor.scss) so a
+// post looks the same as it did while it was written.
+.blog-content {
+  // Floated media (data-align) must not leak out of the article body.
+  display: flow-root;
+  font-size: 1rem;
+  line-height: 1.6;
+
+  // The editor adds no space between paragraphs, lists or list items.
+  p + p,
+  ul,
+  ol,
+  li + li {
+    margin-top: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.5rem;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.25;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: 1.125rem;
+  }
+
+  // Inline font sizes keep the surrounding block's line height, as in the editor.
+  [style*="font-size"] {
+    line-height: inherit;
+  }
+
+  blockquote {
+    margin-block: 0;
+    padding-left: 1rem;
+    border-left: 2px solid var(--color-border);
+    font-style: normal;
+  }
+
+  // Media without a layout sits on its own line at its natural size with an
+  // 8px margin; YouTube fills the width up to 36rem.
+  img,
+  video,
+  iframe {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-md);
+  }
+
+  iframe {
+    width: 100%;
+    max-width: 36rem;
+    aspect-ratio: 16 / 9;
+  }
+
+  iframe[data-width] {
+    max-width: 100%;
+  }
+
+  // Media layout chosen in the admin editor (data-align / data-width).
+  [data-width="25%"] {
+    width: 25%;
+  }
+
+  [data-width="50%"] {
+    width: 50%;
+  }
+
+  [data-width="100%"] {
+    width: 100%;
+  }
+
+  :is(iframe, video)[data-width] {
+    min-width: min(320px, 100%);
+  }
+
+  [data-spacing="medium"] {
+    --media-gap: var(--space-8);
+  }
+
+  [data-spacing="large"] {
+    --media-gap: var(--space-12);
+  }
+
+  [data-spacing] {
+    margin-block: var(--media-gap);
+  }
+
+  [data-align="left"] {
+    float: left;
+    margin: 0 var(--media-gap, var(--space-4)) var(--space-2) 0;
+  }
+
+  [data-align="right"] {
+    float: right;
+    margin: 0 0 var(--space-2) var(--media-gap, var(--space-4));
+  }
+
+  [data-align="center"] {
+    display: block;
+    margin: var(--media-gap, var(--space-4)) auto;
+  }
+
+  // Like a flex/grid gap: no space on the outer edges of the content.
+  :is([data-align], [data-spacing]) {
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol,
+  blockquote {
+    display: flow-root;
+  }
+
+  @media (max-width: 640px) {
+    [data-align],
+    [data-width] {
+      float: none;
+      width: 100%;
+      margin-inline: 0;
+    }
+  }
+}

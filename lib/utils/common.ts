@@ -196,6 +196,11 @@ export const pluralize = (options: PluralizeOptions): string => {
   return pluralizedWord;
 };
 
+
+export function getFullName(firstName: string, lastName?: string | null) {
+  return `${firstName} ${lastName ?? ""}`;
+}
+
 export function safeDateParse(
   dateString: string | null | undefined,
   dateFormat: DateFormat = DateFormat.DATE,

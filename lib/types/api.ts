@@ -11,6 +11,8 @@ export enum RequestMethod {
   PATCH = "PATCH",
 }
 
+export type FetchCacheOptions = Pick<RequestInit, "cache" | "next">;
+
 export type RequestOptions<T extends Record<string, unknown> | FormData> = {
   path: string;
   method?: RequestMethod;
@@ -18,4 +20,5 @@ export type RequestOptions<T extends Record<string, unknown> | FormData> = {
   unwrapResponse?: boolean;
   body?: T;
   query?: Record<string, unknown>;
+  fetchOptions?: FetchCacheOptions;
 };

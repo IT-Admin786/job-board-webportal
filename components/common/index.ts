@@ -5,6 +5,7 @@ export * from "./image-placeholder";
 export * from "./input-with-label";
 export * from "./map-placeholder";
 export * from "./search-input";
+export * from "./textarea-with-label";
 export * from "./select";
 export * from "./select-with-label";
 
