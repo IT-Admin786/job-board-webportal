@@ -23,28 +23,23 @@ function isValidSecret(received: string | null, expected: string) {
  * so the next visitor gets freshly fetched content.
  */
 export async function POST(request: NextRequest) {
-  if (!env.REVALIDATE_SECRET) {
-    debugLog.error("REVALIDATE_SECRET is not set; blog revalidation skipped");
-
-    return NextResponse.json(
-      { success: false, message: "Internal Server Error" },
-      { status: 500 },
-    );
-  }
-
-  if (
-    !isValidSecret(
-      request.headers.get(REVALIDATE_SECRET_HEADER),
-      env.REVALIDATE_SECRET,
-    )
-  ) {
-    return NextResponse.json(
-      { success: false, message: "Invalid revalidate secret" },
-      { status: 401 },
-    );
-  }
-
   try {
+    if (!env.REVALIDATE_SECRET) {
+      throw new Error("REVALIDATE_SECRET is not set");
+    }
+
+    if (
+      !isValidSecret(
+        request.headers.get(REVALIDATE_SECRET_HEADER),
+        env.REVALIDATE_SECRET,
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Invalid revalidate secret" },
+        { status: 401 },
+      );
+    }
+
     const body = revalidateBlogBodySchema.safeParse(
       await request.json().catch(() => ({})),
     );

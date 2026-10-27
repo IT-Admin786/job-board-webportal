@@ -32,7 +32,7 @@ export function isBlogSortBy(value: unknown): value is BlogSortByEnum {
 
 /** Builds a /blog link that keeps the given filters and always starts at page 1. */
 export function getBlogListLink(params?: BlogListQueryParams): Route {
-  let basePath: Route = PATHS.BLOG.LIST as Route;
+  let basePath: Route = PATHS.BLOG.LIST;
   const query = new URLSearchParams();
 
   if (params) {
@@ -44,7 +44,7 @@ export function getBlogListLink(params?: BlogListQueryParams): Route {
 
     const search = query.toString();
     if (search) {
-      basePath = `${basePath}?${search}` as Route;
+      basePath = `${basePath}?${search}`;
     }
   }
 

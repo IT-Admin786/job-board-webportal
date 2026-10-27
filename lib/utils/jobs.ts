@@ -15,7 +15,7 @@ export function getJobsByCategoryLink(
   const query = new URLSearchParams();
   let basePath:Route = `${PATHS.JOBS.LIST}`
   if(category){
-    Object.entries(category).forEach(([key,value],index)=>{
+    Object.entries(category).forEach(([key,value])=>{
        if (value !== undefined && value !== null && value !== "") {
         query.set(key, String(value));
       }
@@ -23,7 +23,7 @@ export function getJobsByCategoryLink(
     
     const search = query.toString();
       if (search) {
-        basePath = `${basePath}?${search}` as Route;
+        basePath = `${basePath}?${search}`;
       }
     }
   return basePath;

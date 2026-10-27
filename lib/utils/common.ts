@@ -187,7 +187,7 @@ export function safeDateFormat(
 export const pluralize = (options: PluralizeOptions): string => {
   let pluralizedWord = options.showCount ? options.length.toString() + " " : "";
 
-  if (options.length >= 1) {
+  if (options.length !== 1) {
     pluralizedWord += options.plural;
   } else {
     pluralizedWord += options.singular;
