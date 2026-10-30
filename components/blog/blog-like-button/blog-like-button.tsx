@@ -8,7 +8,7 @@ import { Button } from "@/components/ui";
 import { cn, pluralize } from "@/lib/utils";
 
 interface BlogLikeButtonProps {
-  /** Shown as "<label> (<count>)"; defaults to "<count> Like(s)". */
+  /** Shown as "<label> (<count>)" until liked; otherwise "<count> Like(s)". */
   label?: string;
   iconSize?: number;
 }
@@ -37,7 +37,7 @@ export function BlogLikeButton({ label, iconSize = 16 }: BlogLikeButtonProps) {
         />
       }
     >
-      {label
+      {label && !isLiked
         ? `${label} (${likeCount})`
         : pluralize({
             length: likeCount,

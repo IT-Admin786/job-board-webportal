@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { uuidSchema } from "@/lib/schemas/common";
 import { jobApiSchema } from "@/lib/schemas/jobs/job";
 import { jobDetailCategorySchema } from "@/lib/schemas/jobs/job-detail-view";
 
@@ -83,4 +84,6 @@ export const revalidateBlogBodySchema = z.object({
 });
 
 /** Blog IDs the reader liked, as stored in localStorage; anything else reads as none. */
-export const likedBlogIdsSchema = z.array(z.string()).catch([]);
+export const likedBlogIdsSchema = z
+  .array(uuidSchema({ name: "Blog ID" }))
+  .catch([]);

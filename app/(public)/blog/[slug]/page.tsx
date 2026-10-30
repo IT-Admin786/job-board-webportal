@@ -1,11 +1,5 @@
 import { format, isValid, parseISO } from "date-fns";
-import {
-  ArrowRight,
-  Copy,
-  MessageSquare,
-  Share2,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, MessageSquare, Share2, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,21 +10,16 @@ import {
   BlogCommentList,
   BlogLikeButton,
 } from "@/components/blog";
-import { ImagePlaceholder, ShareDialog } from "@/components/common";
+import { CopyButton, ImagePlaceholder, ShareDialog } from "@/components/common";
 import { BlogLikeProvider } from "@/components/context/blog-like-provider";
 import { JobCard } from "@/components/jobs";
 import { Avatar, Button, Card, CardHeader } from "@/components/ui";
 
 import { getBlogBySlug } from "@/lib/api";
+import { BLOG_RELATED_JOBS_LIMIT, DateFormat, PATHS } from "@/lib/constants";
 import {
-  BLOG_RELATED_JOBS_LIMIT,
-  BLOG_SHARE_CHANNELS,
-  DateFormat,
-  PATHS,
-} from "@/lib/constants";
-import {
+  getBlogPostLink,
   getFullName,
-  getJobDetailLink,
   getJobsByCategoryLink,
   getReadTimeInMinutes,
   pluralize,
@@ -146,7 +135,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </Button>
               <ShareDialog
                 title={blog?.title}
-                path={getJobDetailLink(blog.slug)}
+                path={getBlogPostLink(blog.slug)}
                 dialogTitle="Share this blog"
               >
                 <Button
@@ -221,26 +210,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             <div className="flex items-center justify-between border-t border-border pt-4">
               <BlogLikeButton label="Like this article" iconSize={14} />
-              <div className="flex items-center gap-3">
-                {BLOG_SHARE_CHANNELS.map((channel) => (
-                  <Button
-                    key={channel}
-                    variant="transparent"
-                    size="sm"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    {channel}
-                  </Button>
-                ))}
-                <Button
-                  variant="transparent"
-                  size="sm"
-                  className="text-muted-foreground hover:text-foreground"
-                  leadingIcon={<Copy size={14} aria-hidden="true" />}
-                >
-                  Copy Link
-                </Button>
-              </div>
+              <CopyButton
+                value={getBlogPostLink(blog.slug)}
+                label="Copy Link"
+                copiedLabel="Link copied"
+                variant="transparent"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground"
+                iconSize={14}
+              />
             </div>
           </article>
         </Card>

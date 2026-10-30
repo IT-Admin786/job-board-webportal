@@ -33,5 +33,3 @@ export const BLOG_SORT_OPTIONS: SelectOption[] = [
 export const BLOG_POPULAR_TAGS_LIMIT = 10;
 
 export const BLOG_RELATED_JOBS_LIMIT = 3;
-
-export const BLOG_SHARE_CHANNELS = ["Twitter/X", "LinkedIn", "Facebook"];
