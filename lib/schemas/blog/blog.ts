@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { uuidSchema } from "@/lib/schemas/common";
 import { jobApiSchema } from "@/lib/schemas/jobs/job";
 import { jobDetailCategorySchema } from "@/lib/schemas/jobs/job-detail-view";
 
@@ -81,3 +82,13 @@ export type ApiBlogDetail = z.infer<typeof blogDetailApiSchema>;
 export const revalidateBlogBodySchema = z.object({
   slugs: z.array(z.string().trim().min(1)).optional(),
 });
+
+/** Blog IDs the reader liked, as stored in localStorage; anything else reads as none. */
+export const likedBlogIdsSchema = z
+  .array(uuidSchema({ name: "Blog ID" }))
+  .catch([]);
+
+/** Response of POST /blogs/:blogId/like and /unlike: the blog's like count after the change. */
+export const blogLikeApiSchema = z.object({ likeCount: z.number() });
+
+export type ApiBlogLike = z.infer<typeof blogLikeApiSchema>;

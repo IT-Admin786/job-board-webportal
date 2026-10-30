@@ -4,6 +4,7 @@ import { Mail, Share2 } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 
 import { CommonCarousel } from "@/components/common/common-carousel";
+import { CopyButton } from "@/components/common/copy-button";
 import {
   FacebookIcon,
   LinkedinIcon,
@@ -77,7 +78,7 @@ function ShareDialogBody({
   title,
   path,
 }: Pick<ShareDialogProps, "title" | "path">) {
-  const { copyLink, nativeShare, canNativeShare, isCopied } = useShareLink();
+  const { nativeShare, canNativeShare } = useShareLink();
   const url = getAbsoluteUrl(path);
   const shareOptions: ShareOptionProps[] = Object.values(ShareChannel).map(
     (channel) => ({
@@ -116,14 +117,12 @@ function ShareDialogBody({
         >
           {url}
         </div>
-        <Button
+        <CopyButton
+          value={url}
           variant="ghost"
           size="md"
           className="text-foreground"
-          onClick={() => copyLink(url)}
-        >
-          {isCopied ? "Copied" : "Copy"}
-        </Button>
+        />
       </div>
     </div>
   );

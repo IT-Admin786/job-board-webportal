@@ -8,3 +8,4 @@ export * from "./blog-sort-filter";
 export * from "./blog-search-input";
 export * from "./blog-empty-state";
 export * from "./blog-category-filter";
+export * from "./blog-like-button";

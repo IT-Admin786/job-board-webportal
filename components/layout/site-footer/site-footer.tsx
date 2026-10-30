@@ -48,6 +48,7 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
     title: "Company",
     links: [
       { label: "About", href: PATHS.ABOUT },
+      { label: "Blog", href: PATHS.BLOG.LIST },
       { label: "Contact", href: PATHS.CONTACT },
     ],
   },
