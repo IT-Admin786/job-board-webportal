@@ -25,8 +25,8 @@ function setLikedBlogIds(blogIds: string[]) {
 }
 
 /**
- * The backend revalidates the blog's cached page on every like, so other
- * readers get the new count; this reader's count is updated locally.
+ * The like count always comes from the backend: the server-rendered value on
+ * load, then the count returned by the like/unlike API.
  */
 export function useBlogLike(blogId: string, initialLikeCount: number) {
   const isLiked = useSyncExternalStore(
@@ -49,7 +49,7 @@ export function useBlogLike(blogId: string, initialLikeCount: number) {
 
       const otherBlogIds = getLikedBlogIds().filter((id) => id !== blogId);
       setLikedBlogIds(isLiked ? otherBlogIds : [...otherBlogIds, blogId]);
-      setLikeCount((count) => count + (isLiked ? -1 : 1));
+      if (response.data) setLikeCount(response.data.likeCount);
     });
 
   return { isLiked, likeCount, isPending, toggleLike };

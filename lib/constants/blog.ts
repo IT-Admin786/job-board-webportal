@@ -32,4 +32,7 @@ export const BLOG_SORT_OPTIONS: SelectOption[] = [
 
 export const BLOG_POPULAR_TAGS_LIMIT = 10;
 
+/** Categories shown next to "All" in the list filter; the sidebar shows all. */
+export const BLOG_CATEGORY_FILTER_LIMIT = 6;
+
 export const BLOG_RELATED_JOBS_LIMIT = 3;
