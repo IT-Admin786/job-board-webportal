@@ -2,7 +2,7 @@ import { Button } from "@/components/ui";
 
 import type { ApiBlogJobCategoryCount } from "@/lib/schemas";
 import type { BlogListQueryParams } from "@/lib/types";
-import { getBlogListLink, getCategoriesWithBlogs } from "@/lib/utils";
+import { getBlogListLink } from "@/lib/utils";
 
 interface BlogCategoryFilterProps {
   categories: ApiBlogJobCategoryCount[];
@@ -10,16 +10,11 @@ interface BlogCategoryFilterProps {
   filters: BlogListQueryParams;
 }
 
-/** "All" plus the categories that have articles (and the selected one, even if empty). */
+/** "All" plus the categories returned by the API. */
 export function BlogCategoryFilter({
   categories,
   filters,
 }: BlogCategoryFilterProps) {
-  const visibleCategories = getCategoriesWithBlogs(
-    categories,
-    filters.jobCategoryId,
-  );
-
   return (
     <nav
       aria-label="Article categories"
@@ -34,7 +29,7 @@ export function BlogCategoryFilter({
       >
         All
       </Button>
-      {visibleCategories.map((category) => {
+      {categories.map((category) => {
         const isSelected = category.jobCategoryId === filters.jobCategoryId;
 
         return (
