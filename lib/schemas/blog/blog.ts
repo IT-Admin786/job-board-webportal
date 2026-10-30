@@ -87,3 +87,8 @@ export const revalidateBlogBodySchema = z.object({
 export const likedBlogIdsSchema = z
   .array(uuidSchema({ name: "Blog ID" }))
   .catch([]);
+
+/** Response of POST /blogs/:blogId/like and /unlike: the blog's like count after the change. */
+export const blogLikeApiSchema = z.object({ likeCount: z.number() });
+
+export type ApiBlogLike = z.infer<typeof blogLikeApiSchema>;

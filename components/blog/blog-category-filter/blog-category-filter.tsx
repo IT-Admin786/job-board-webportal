@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui";
 
+import { BLOG_CATEGORY_FILTER_LIMIT } from "@/lib/constants";
 import type { ApiBlogJobCategoryCount } from "@/lib/schemas";
 import type { BlogListQueryParams } from "@/lib/types";
 import { getBlogListLink } from "@/lib/utils";
@@ -10,7 +11,7 @@ interface BlogCategoryFilterProps {
   filters: BlogListQueryParams;
 }
 
-/** "All" plus the categories returned by the API. */
+/** "All" plus the first BLOG_CATEGORY_FILTER_LIMIT categories returned by the API. */
 export function BlogCategoryFilter({
   categories,
   filters,
@@ -29,7 +30,7 @@ export function BlogCategoryFilter({
       >
         All
       </Button>
-      {categories.map((category) => {
+      {categories.slice(0, BLOG_CATEGORY_FILTER_LIMIT).map((category) => {
         const isSelected = category.jobCategoryId === filters.jobCategoryId;
 
         return (
