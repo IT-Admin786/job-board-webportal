@@ -17,7 +17,12 @@ import type {
   JobLocationTypeEnum,
   JobPayCycleEnum,
 } from "@/lib/types";
-import { capitalize, removeDelimiters, safeDateParse } from "./common";
+import {
+  capitalize,
+  removeDelimiters,
+  safeDateFormat,
+  safeDateParse,
+} from "./common";
 
 /**
  * Pure presentation helpers. No side effects, no data fetching.
@@ -115,4 +120,12 @@ export function getAvatarToneClassName(jobId: string): string {
   const tone = AVATAR_TONE_ORDER[firstLetterAscii % AVATAR_TONE_ORDER.length];
 
   return AVATAR_TONE_CLASSES[tone];
+}
+
+/** Formats an API "yyyy-MM-dd" date for display, e.g. "07-01-2025". */
+export function formatApiDate(dateString: string | null | undefined): string {
+  return safeDateFormat(
+    safeDateParse(dateString, DateFormat.DATE_IN_Y_M_D),
+    DateFormat.DATE,
+  );
 }

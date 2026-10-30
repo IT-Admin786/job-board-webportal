@@ -1,3 +1,24 @@
+import type { LucideIcon } from "lucide-react";
+import type { Route } from "next";
+
+import type { ApiEmployerDashboardSummary } from "@/lib/schemas";
+
+/** A link in the employer console sidebar. */
+export interface EmployerNavItem {
+  label: string;
+  href: Route;
+  icon: LucideIcon;
+}
+
+/** A headline count on the employer dashboard, read from the summary API. */
+export interface EmployerDashboardStat {
+  key: keyof ApiEmployerDashboardSummary;
+  label: string;
+  icon: LucideIcon;
+  /** Background and text color of the icon circle. */
+  iconClassName: string;
+}
+
 /** Status of an employer's job posting. */
 export type EmployerJobStatus =
   "active" | "paused" | "draft" | "expiring" | "closed";

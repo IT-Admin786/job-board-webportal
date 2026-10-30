@@ -62,7 +62,7 @@ export function EmployerVerifyOtpForm({ email }: EmployerVerifyOtpFormProps) {
 
     if (response.success) {
       toast.success(getApiMessage(response));
-      router.replace(PATHS.HOME);
+      router.replace(PATHS.EMPLOYER.DASHBOARD);
     } else {
       toast.error(getApiMessage(response));
       reset(employerVerifyOtpDefaultValues);
