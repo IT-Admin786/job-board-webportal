@@ -1,12 +1,19 @@
 import { z } from "zod";
 
+import {
+  dateStringSchema,
+  nameSchema,
+  numberSchema,
+  stringSchema,
+  uuidSchema,
+} from "@/lib/schemas/common";
 import { JobApplicationStatusEnum, JobStatusEnum } from "@/lib/types/job";
 
 /** Response shape for GET /employer/jobs/dashboard-summary. */
 export const employerDashboardSummaryApiSchema = z.object({
-  activeJobs: z.number(),
-  totalApplicants: z.number(),
-  expiringSoon: z.number(),
+  activeJobs: numberSchema({ name: "Active Jobs" }),
+  totalApplicants: numberSchema({ name: "Total Applicants" }),
+  expiringSoon: numberSchema({ name: "Expiring Soon" }),
 });
 
 export type ApiEmployerDashboardSummary = z.infer<
@@ -15,29 +22,29 @@ export type ApiEmployerDashboardSummary = z.infer<
 
 /** A row of GET /employer/jobs/performance. Dates come as "yyyy-MM-dd". */
 export const jobPerformanceApiSchema = z.object({
-  jobId: z.string(),
-  title: z.string(),
+  jobId: uuidSchema({ name: "Job ID" }),
+  title: stringSchema({ name: "Job Title" }),
   status: z.enum(JobStatusEnum).nullish(),
-  totalApplicants: z.number(),
-  postedOn: z.string().nullish(),
-  expiresAt: z.string().nullish(),
+  totalApplicants: numberSchema({ name: "Total Applicants" }),
+  postedOn: stringSchema({ name: "Posted On" }).nullish(),
+  expiresAt: stringSchema({ name: "Expires At" }).nullish(),
 });
 
 export type ApiJobPerformance = z.infer<typeof jobPerformanceApiSchema>;
 
 export const jobPerformanceListApiSchema = z.array(jobPerformanceApiSchema);
 
-/** A row of GET /employer/jobs/applicants/recent. appliedAt is an ISO timestamp. */
+/** A row of GET /employer/jobs/applicants/recent. */
 export const recentApplicantApiSchema = z.object({
-  jobApplicationId: z.string(),
-  firstName: z.string().nullish(),
-  middleName: z.string().nullish(),
-  lastName: z.string().nullish(),
+  jobApplicationId: uuidSchema({ name: "Job Application ID" }),
+  firstName: nameSchema({ name: "First Name" }).nullish(),
+  middleName: stringSchema({ name: "Middle Name" }).nullish(),
+  lastName: nameSchema({ name: "Last Name" }).nullish(),
   status: z.enum(JobApplicationStatusEnum).nullish(),
-  appliedAt: z.string().nullish(),
+  appliedAt: dateStringSchema({ name: "Applied At" }).nullish(),
   job: z.object({
-    jobId: z.string(),
-    title: z.string(),
+    jobId: uuidSchema({ name: "Job ID" }),
+    title: stringSchema({ name: "Job Title" }),
   }),
 });
 

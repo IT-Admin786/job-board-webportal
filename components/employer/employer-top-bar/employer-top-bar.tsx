@@ -2,9 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
 
-import { EmployerSearchInput } from "@/components/employer/employer-search-input";
 import { Logo, ProfileMenu } from "@/components/layout";
 import { Button } from "@/components/ui";
 
@@ -32,9 +30,6 @@ export function EmployerTopBar() {
       </div>
 
       <div className="flex items-center gap-3">
-        <Suspense>
-          <EmployerSearchInput key={pathname} />
-        </Suspense>
         {contact && <ProfileMenu contact={contact} onSignOut={signOut} />}
         <Button
           size="sm"

@@ -8,18 +8,12 @@ export const metadata: Metadata = {
   title: "Employer Dashboard",
 };
 
-interface PageProps {
-  searchParams: Promise<{ search?: string }>;
-}
-
-export default async function Page({ searchParams }: PageProps) {
-  const { search } = await searchParams;
-
+export default function Page() {
   return (
     <>
       <DashboardSummary />
-      <JobPerformance search={search} />
-      <RecentApplicants search={search} />
+      <JobPerformance />
+      <RecentApplicants />
     </>
   );
 }

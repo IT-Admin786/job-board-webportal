@@ -1,19 +1,21 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
+import { SearchInput } from "@/components/common";
 import { RecentApplicantsTable } from "@/components/employer";
 import { Card, CardTitle } from "@/components/ui";
 
+import { useDebounce } from "@/hooks";
 import { getEmployerRecentApplicants } from "@/lib/api";
 import { DASHBOARD_RECENT_APPLICANTS_LIMIT } from "@/lib/constants";
 
-interface RecentApplicantsProps {
+export function RecentApplicants() {
+  const [query, setQuery] = useState("");
   /** Matches the candidate's name. */
-  search?: string;
-}
+  const search = useDebounce({ value: query }).trim();
 
-export function RecentApplicants({ search }: RecentApplicantsProps) {
   const {
     data: applicants,
     isPending,
@@ -27,7 +29,7 @@ export function RecentApplicants({ search }: RecentApplicantsProps) {
     queryFn: async () => {
       const response = await getEmployerRecentApplicants({
         limit: String(DASHBOARD_RECENT_APPLICANTS_LIMIT),
-        search,
+        search: search || undefined,
       });
 
       if (!response.success) {
@@ -49,10 +51,23 @@ export function RecentApplicants({ search }: RecentApplicantsProps) {
       aria-labelledby="recent-applicants-heading"
       className="overflow-hidden m-4"
     >
-      <div className="border-b border-border-subtle px-6 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5">
         <CardTitle id="recent-applicants-heading" className="text-heading-sm">
           Recent Applicants
         </CardTitle>
+        <div role="search" className="flex items-center w-full sm:w-64 h-4">
+          <SearchInput
+            type="text"
+            enterKeyHint="search"
+            value={query}
+            size="sm"
+            onChange={(event) => setQuery(event.target.value)}
+            isNotEmpty={query.length > 0}
+            onClear={() => setQuery("")}
+            placeholder="Search applicants..."
+            aria-label="Search applicants by name"
+          />
+        </div>
       </div>
 
       {isError && (

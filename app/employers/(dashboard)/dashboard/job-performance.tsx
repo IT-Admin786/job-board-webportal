@@ -1,19 +1,21 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
+import { SearchInput } from "@/components/common";
 import { JobPerformanceTable } from "@/components/employer";
 import { Card, CardTitle } from "@/components/ui";
 
+import { useDebounce } from "@/hooks";
 import { getEmployerJobPerformance } from "@/lib/api";
 import { DASHBOARD_JOB_PERFORMANCE_LIMIT } from "@/lib/constants";
 
-interface JobPerformanceProps {
+export function JobPerformance() {
+  const [query, setQuery] = useState("");
   /** Matches the job title. */
-  search?: string;
-}
+  const search = useDebounce({ value: query }).trim();
 
-export function JobPerformance({ search }: JobPerformanceProps) {
   const {
     data: jobs,
     isPending,
@@ -27,7 +29,7 @@ export function JobPerformance({ search }: JobPerformanceProps) {
     queryFn: async () => {
       const response = await getEmployerJobPerformance({
         limit: String(DASHBOARD_JOB_PERFORMANCE_LIMIT),
-        search,
+        search: search || undefined,
       });
 
       if (!response.success) {
@@ -49,10 +51,23 @@ export function JobPerformance({ search }: JobPerformanceProps) {
       aria-labelledby="job-performance-heading"
       className="overflow-hidden m-4"
     >
-      <div className="border-b border-border-subtle px-6 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5">
         <CardTitle id="job-performance-heading" className="text-heading-sm">
           Job Performance
         </CardTitle>
+        <div role="search" className="flex items-center w-full sm:w-64 h-4">
+          <SearchInput
+            type="text"
+            enterKeyHint="search"
+            value={query}
+            size="sm"
+            onChange={(event) => setQuery(event.target.value)}
+            isNotEmpty={query.length > 0}
+            onClear={() => setQuery("")}
+            placeholder="Search jobs..."
+            aria-label="Search jobs by title"
+          />
+        </div>
       </div>
 
       {isError && (
