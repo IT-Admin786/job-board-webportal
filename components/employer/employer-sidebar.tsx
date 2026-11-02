@@ -31,7 +31,7 @@ export function EmployerSidebar() {
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2.5 text-body-md font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
                     isActive &&
-                    "bg-primary-subtle font-semibold text-primary hover:bg-primary-subtle hover:text-primary",
+                      "bg-primary-subtle font-semibold text-primary hover:bg-primary-subtle hover:text-primary",
                   )}
                 >
                   <Icon className="size-4" aria-hidden="true" />

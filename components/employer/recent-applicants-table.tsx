@@ -1,9 +1,9 @@
-import { ApplicationStatusBadge } from "@/components/employer/application-status-badge";
 import { Avatar, Skeleton } from "@/components/ui";
 
 import { DateFormat, RECENT_APPLICANTS_COLUMNS } from "@/lib/constants";
 import { ApiRecentApplicant } from "@/lib/schemas";
 import { getFullName, safeDateFormat } from "@/lib/utils";
+import { ApplicationStatusBadge } from "./application-status-badge";
 
 interface RecentApplicantsTableProps {
   applicants: ApiRecentApplicant[];

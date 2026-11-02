@@ -1,9 +1,9 @@
-import { JobStatusBadge } from "@/components/employer/job-status-badge";
 import { Skeleton } from "@/components/ui";
 
 import { JOB_PERFORMANCE_COLUMNS } from "@/lib/constants";
 import { ApiJobPerformance } from "@/lib/schemas";
 import { formatApiDate } from "@/lib/utils";
+import { JobStatusBadge } from "./job-status-badge";
 
 interface JobPerformanceTableProps {
   jobs: ApiJobPerformance[];

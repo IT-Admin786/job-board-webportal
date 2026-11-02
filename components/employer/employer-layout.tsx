@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { EmployerSidebar } from "@/components/employer/employer-sidebar/employer-sidebar";
-import { EmployerTopBar } from "@/components/employer/employer-top-bar/employer-top-bar";
+import { EmployerSidebar } from "./employer-sidebar";
+import { EmployerTopBar } from "./employer-top-bar";
 
 interface EmployerLayoutProps {
   children: ReactNode;

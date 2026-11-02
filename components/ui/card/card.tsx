@@ -13,6 +13,10 @@ interface CardHeaderProps extends HTMLAttributes<HTMLHeadingElement> {
   children: ReactNode;
 }
 
+interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
+  children: ReactNode;
+}
+
 export function Card({
   as: Tag = "article",
   edge = "rounded",
@@ -55,6 +59,18 @@ export function CardHeader({ className, children, ...rest }: CardHeaderProps) {
       className={cn("text-heading-sm font-bold text-foreground", className)}
       {...rest}
     >
+      {children}
+    </div>
+  );
+}
+
+export function CardContent({
+  className,
+  children,
+  ...rest
+}: CardContentProps) {
+  return (
+    <div className={cn("text-body-md", className)} {...rest}>
       {children}
     </div>
   );

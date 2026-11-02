@@ -5,16 +5,16 @@ import { useState } from "react";
 
 import { SearchInput } from "@/components/common";
 import { RecentApplicantsTable } from "@/components/employer";
-import { Card, CardTitle } from "@/components/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
-import { useDebounce } from "@/hooks";
 import { getEmployerRecentApplicants } from "@/lib/api";
 import { DASHBOARD_RECENT_APPLICANTS_LIMIT } from "@/lib/constants";
+import { useDebounce } from "@/hooks";
 
 export function RecentApplicants() {
   const [query, setQuery] = useState("");
   /** Matches the candidate's name. */
-  const search = useDebounce({ value: query }).trim();
+  const search = useDebounce({ value: query });
 
   const {
     data: applicants,
@@ -51,7 +51,7 @@ export function RecentApplicants() {
       aria-labelledby="recent-applicants-heading"
       className="overflow-hidden m-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5 text-body-md font-normal">
         <CardTitle id="recent-applicants-heading" className="text-heading-sm">
           Recent Applicants
         </CardTitle>
@@ -68,31 +68,33 @@ export function RecentApplicants() {
             aria-label="Search applicants by name"
           />
         </div>
-      </div>
+      </CardHeader>
 
-      {isError && (
-        <p className="px-6 py-8 text-body-md text-destructive" role="alert">
-          Recent applicants couldn&apos;t be loaded. Refresh the page to try
-          again.
-        </p>
-      )}
+      <CardContent>
+        {isError && (
+          <p className="px-6 py-8 text-body-md text-destructive" role="alert">
+            Recent applicants couldn&apos;t be loaded. Refresh the page to try
+            again.
+          </p>
+        )}
 
-      {isEmpty && (
-        <p className="px-6 py-8 text-body-md text-muted-foreground">
-          {search ? (
-            <>No applicants match &ldquo;{search}&rdquo;.</>
-          ) : (
-            "No one has applied to your jobs yet."
-          )}
-        </p>
-      )}
+        {isEmpty && (
+          <p className="px-6 py-8 text-body-md text-muted-foreground">
+            {search ? (
+              <>No applicants match &ldquo;{search}&rdquo;.</>
+            ) : (
+              "No one has applied to your jobs yet."
+            )}
+          </p>
+        )}
 
-      {!isError && !isEmpty && (
-        <RecentApplicantsTable
-          applicants={applicants ?? []}
-          isLoading={isPending}
-        />
-      )}
+        {!isError && !isEmpty && (
+          <RecentApplicantsTable
+            applicants={applicants ?? []}
+            isLoading={isPending}
+          />
+        )}
+      </CardContent>
     </Card>
   );
 }

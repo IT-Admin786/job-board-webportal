@@ -17,18 +17,16 @@ interface BlogSearchInputProps {
 export function BlogSearchInput({ filters }: BlogSearchInputProps) {
   const router = useRouter();
   const [query, setQuery] = useState(filters.search ?? "");
-  const debouncedQuery = useDebounce({ value: query });
+  const search = useDebounce({ value: query });
 
   useEffect(() => {
-    const search = debouncedQuery.trim();
-
     if (search === (filters.search ?? "")) return;
 
     router.replace(
       getBlogListLink({ ...filters, search: search || undefined }),
       { scroll: false },
     );
-  }, [debouncedQuery, filters, router]);
+  }, [search, filters, router]);
 
   return (
     <div role="search" className="w-full max-w-md">

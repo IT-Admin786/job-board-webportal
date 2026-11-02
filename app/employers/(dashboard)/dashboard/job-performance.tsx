@@ -5,16 +5,16 @@ import { useState } from "react";
 
 import { SearchInput } from "@/components/common";
 import { JobPerformanceTable } from "@/components/employer";
-import { Card, CardTitle } from "@/components/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
-import { useDebounce } from "@/hooks";
 import { getEmployerJobPerformance } from "@/lib/api";
 import { DASHBOARD_JOB_PERFORMANCE_LIMIT } from "@/lib/constants";
+import { useDebounce } from "@/hooks";
 
 export function JobPerformance() {
   const [query, setQuery] = useState("");
   /** Matches the job title. */
-  const search = useDebounce({ value: query }).trim();
+  const search = useDebounce({ value: query });
 
   const {
     data: jobs,
@@ -51,7 +51,7 @@ export function JobPerformance() {
       aria-labelledby="job-performance-heading"
       className="overflow-hidden m-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5 text-body-md font-normal">
         <CardTitle id="job-performance-heading" className="text-heading-sm">
           Job Performance
         </CardTitle>
@@ -68,28 +68,30 @@ export function JobPerformance() {
             aria-label="Search jobs by title"
           />
         </div>
-      </div>
+      </CardHeader>
 
-      {isError && (
-        <p className="px-6 py-8 text-body-md text-destructive" role="alert">
-          Job performance couldn&apos;t be loaded. Refresh the page to try
-          again.
-        </p>
-      )}
+      <CardContent>
+        {isError && (
+          <p className="px-6 py-8 text-body-md text-destructive" role="alert">
+            Job performance couldn&apos;t be loaded. Refresh the page to try
+            again.
+          </p>
+        )}
 
-      {isEmpty && (
-        <p className="px-6 py-8 text-body-md text-muted-foreground">
-          {search ? (
-            <>No jobs match &ldquo;{search}&rdquo;.</>
-          ) : (
-            "You haven't posted any jobs yet."
-          )}
-        </p>
-      )}
+        {isEmpty && (
+          <p className="px-6 py-8 text-body-md text-muted-foreground">
+            {search ? (
+              <>No jobs match &ldquo;{search}&rdquo;.</>
+            ) : (
+              "You haven't posted any jobs yet."
+            )}
+          </p>
+        )}
 
-      {!isError && !isEmpty && (
-        <JobPerformanceTable jobs={jobs ?? []} isLoading={isPending} />
-      )}
+        {!isError && !isEmpty && (
+          <JobPerformanceTable jobs={jobs ?? []} isLoading={isPending} />
+        )}
+      </CardContent>
     </Card>
   );
 }

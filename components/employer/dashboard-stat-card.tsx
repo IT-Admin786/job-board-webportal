@@ -40,7 +40,7 @@ export function DashboardStatCard({
     </Card>
   ) : (
     <DashboardStatCardSkeleton />
-  )
+  );
 }
 
 const DashboardStatCardSkeleton = () => {
@@ -59,5 +59,5 @@ const DashboardStatCardSkeleton = () => {
         <Skeleton className="h-4 w-20" />
       </div>
     </Card>
-  )
-}
+  );
+};

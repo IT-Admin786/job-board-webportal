@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
 
-type UseDebounce<T extends string> = {
-  value: T;
+type UseDebounce = {
+  value: string;
   delay?: number;
-  callback?: (value: T) => void;
+  callback?: (value: string) => void;
 };
 
-export function useDebounce<T extends string>({
+/** Returns `value` trimmed, once it has stopped changing for `delay` ms. */
+export function useDebounce({
   value,
   delay = 300,
   callback,
-}: UseDebounce<T>): T {
-  const [debouncedValue, setDebouncedValue] = useState(value);
+}: UseDebounce): string {
+  const [debouncedValue, setDebouncedValue] = useState(value.trim());
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedValue(() => value);
-      callback?.(value);
+      const trimmedValue = value.trim();
+      setDebouncedValue(trimmedValue);
+      callback?.(trimmedValue);
     }, delay);
 
     return () => clearTimeout(timer);
