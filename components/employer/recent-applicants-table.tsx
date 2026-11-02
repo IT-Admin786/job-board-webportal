@@ -37,45 +37,45 @@ export function RecentApplicantsTable({
       <TableBody>
         {isLoading
           ? Array.from({ length: skeletonRowCount }, (_, index) => (
-            <TableRow key={index}>
-              {RECENT_APPLICANTS_COLUMNS.map((column) => (
-                <TableCell key={column}>
-                  <Skeleton className="h-4 w-20" />
-                </TableCell>
-              ))}
-            </TableRow>
-          ))
-          : applicants.map((applicant) => {
-            const fullName = getFullName(
-              applicant.firstName ?? "",
-              applicant.lastName,
-            );
-
-            return (
-              <TableRow
-                key={applicant.jobApplicationId}
-                className="text-muted-foreground"
-              >
-                <TableCell>
-                  <span className="flex items-center gap-3">
-                    <Avatar name={fullName} size={32} shape="circle" />
-                    <span className="font-semibold text-foreground">
-                      {fullName}
-                    </span>
-                  </span>
-                </TableCell>
-                <TableCell className="text-foreground">
-                  {applicant.job.title}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {safeDateFormat(applicant.appliedAt, DateFormat.DATE)}
-                </TableCell>
-                <TableCell>
-                  <ApplicationStatusBadge status={applicant.status} />
-                </TableCell>
+              <TableRow key={index}>
+                {RECENT_APPLICANTS_COLUMNS.map((column) => (
+                  <TableCell key={column}>
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                ))}
               </TableRow>
-            );
-          })}
+            ))
+          : applicants.map((applicant) => {
+              const fullName = getFullName(
+                applicant.firstName ?? "",
+                applicant.lastName,
+              );
+
+              return (
+                <TableRow
+                  key={applicant.jobApplicationId}
+                  className="text-muted-foreground"
+                >
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <Avatar name={fullName} size={32} shape="circle" />
+                      <span className="font-semibold text-foreground">
+                        {fullName}
+                      </span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-foreground">
+                    {applicant.job.title}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {safeDateFormat(applicant.appliedAt, DateFormat.DATE)}
+                  </TableCell>
+                  <TableCell>
+                    <ApplicationStatusBadge status={applicant.status} />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
       </TableBody>
     </Table>
   );

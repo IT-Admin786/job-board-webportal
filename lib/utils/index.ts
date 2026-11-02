@@ -4,3 +4,4 @@ export * from "./jobs";
 export * from "./html";
 export * from "./form-data";
 export * from "./blog";
+export * from "./employer";

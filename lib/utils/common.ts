@@ -7,6 +7,7 @@ import {
   DateFormat,
   DEFAULT_API_ERROR_MESSAGE,
   FALLBACK_VALUE,
+  GMAIL_COMPOSE_URL,
 } from "@/lib/constants/common";
 import { PAGINATION_ELLIPSIS } from "@/lib/constants/common-components";
 import {
@@ -196,7 +197,6 @@ export const pluralize = (options: PluralizeOptions): string => {
   return pluralizedWord;
 };
 
-
 export function getFullName(firstName: string, lastName?: string | null) {
   return `${firstName} ${lastName ?? ""}`;
 }
@@ -327,4 +327,14 @@ export function getFormArrayError({
     hasErrors: Boolean(message || error?.length),
     errorMessage: message ?? fallback,
   };
+}
+
+/** Opens Gmail in the browser with a new email to `email`. */
+export function getGmailComposeUrl(email: string) {
+  return `${GMAIL_COMPOSE_URL}&to=${encodeURIComponent(email)}`;
+}
+
+/** Opens the device's calling app; formatting like "(555) 234-5678" is dropped. */
+export function getPhoneCallUrl(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }

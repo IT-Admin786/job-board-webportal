@@ -16,6 +16,7 @@ export function proxy(req: NextRequest) {
 
   const EMPLOYER_PROTECTED_ROUTES: string[] = [
     PATHS.EMPLOYER.DASHBOARD,
+    PATHS.EMPLOYER.APPLICATIONS,
   ] satisfies Route[];
 
   if (isEmployerAuthenticated) {

@@ -9,6 +9,8 @@ import {
 } from "@/lib/schemas/common";
 import { JobApplicationStatusEnum, JobStatusEnum } from "@/lib/types/job";
 
+export const jobApplicationStatusSchema = z.enum(JobApplicationStatusEnum);
+
 /** Response shape for GET /employer/jobs/dashboard-summary. */
 export const employerDashboardSummaryApiSchema = z.object({
   activeJobs: numberSchema({ name: "Active Jobs" }),
@@ -40,7 +42,7 @@ export const recentApplicantApiSchema = z.object({
   firstName: nameSchema({ name: "First Name" }).nullish(),
   middleName: stringSchema({ name: "Middle Name" }).nullish(),
   lastName: nameSchema({ name: "Last Name" }).nullish(),
-  status: z.enum(JobApplicationStatusEnum).nullish(),
+  status: jobApplicationStatusSchema.nullish(),
   appliedAt: dateStringSchema({ name: "Applied At" }).nullish(),
   job: z.object({
     jobId: uuidSchema({ name: "Job ID" }),
@@ -51,3 +53,15 @@ export const recentApplicantApiSchema = z.object({
 export type ApiRecentApplicant = z.infer<typeof recentApplicantApiSchema>;
 
 export const recentApplicantListApiSchema = z.array(recentApplicantApiSchema);
+
+/** A row of GET /employer/jobs/applicants. */
+export const applicantApiSchema = recentApplicantApiSchema.extend({
+  yearsOfExperience: numberSchema({ name: "Years of Experience" }).nullish(),
+  city: stringSchema({ name: "City" }).nullish(),
+  state: stringSchema({ name: "State" }).nullish(),
+  country: stringSchema({ name: "Country" }).nullish(),
+});
+
+export type ApiApplicant = z.infer<typeof applicantApiSchema>;
+
+export const applicantListApiSchema = z.array(applicantApiSchema);

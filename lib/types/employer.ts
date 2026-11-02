@@ -2,6 +2,12 @@ import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 
 import type { ApiEmployerDashboardSummary } from "@/lib/schemas";
+import type { SelectOption } from "./common-components";
+import type {
+  ApplicantSortByEnum,
+  JobApplicationStatusEnum,
+  SortOrderEnum,
+} from "./job";
 
 /** A link in the employer console sidebar. */
 export interface EmployerNavItem {
@@ -68,4 +74,91 @@ export interface EmployerChecklistItem {
   id: string;
   label: string;
   isComplete: boolean;
+}
+
+export interface ApplicationResumeExperience {
+  id: string;
+  title: string;
+  companyName: string;
+  periodLabel: string;
+  highlights: string[];
+}
+
+export interface ApplicationResumeEducation {
+  id: string;
+  degree: string;
+  institution: string;
+  graduatedLabel: string;
+}
+
+export interface ApplicationScreeningAnswer {
+  id: string;
+  question: string;
+  answer: string;
+  meetsRequirement?: boolean;
+}
+
+export interface ApplicationTeamNote {
+  id: string;
+  author: string;
+  createdAt: string;
+  content: string;
+}
+
+export interface ApplicationActivity {
+  id: string;
+  title: string;
+  /** Who or what caused it, e.g. "by Sarah Chen". */
+  detail: string;
+  createdAt: string;
+}
+
+export interface ApplicationMatchCriterion {
+  id: string;
+  label: string;
+  isMet: boolean;
+}
+
+/** Everything an employer sees when reviewing one application. */
+export interface EmployerApplicationDetail {
+  jobApplicationId: string;
+  firstName: string;
+  lastName: string;
+  headline: string;
+  location?: string;
+  experienceLabel?: string;
+  /** Out of 5. */
+  rating?: number;
+  status: JobApplicationStatusEnum;
+  job: { jobId: string; title: string };
+  appliedAt: string;
+  source: string;
+  assignedTo?: string;
+  email: string;
+  phone?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  experience: ApplicationResumeExperience[];
+  education: ApplicationResumeEducation[];
+  screeningAnswers: ApplicationScreeningAnswer[];
+  teamNotes: ApplicationTeamNote[];
+  activity: ApplicationActivity[];
+  matchPercent: number;
+  matchCriteria: ApplicationMatchCriterion[];
+}
+
+/** A "Sort by" choice on the applications list. */
+export interface ApplicantSortOption extends SelectOption {
+  value: string;
+  sortBy: ApplicantSortByEnum;
+  sortOrder: SortOrderEnum;
+}
+
+/** Filters set in the applications filter drawer. */
+export interface ApplicationFilters {
+  jobId: string;
+  stage: string;
+  location: string;
+  dateFrom?: Date;
+  dateTo?: Date;
 }
