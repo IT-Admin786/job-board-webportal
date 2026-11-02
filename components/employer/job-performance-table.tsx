@@ -1,4 +1,12 @@
-import { Skeleton } from "@/components/ui";
+import {
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui";
 
 import { JOB_PERFORMANCE_COLUMNS } from "@/lib/constants";
 import { ApiJobPerformance } from "@/lib/schemas";
@@ -17,56 +25,45 @@ export function JobPerformanceTable({
   skeletonRowCount = 3,
 }: JobPerformanceTableProps) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-body-sm">
-        <thead className="bg-muted">
-          <tr>
-            {JOB_PERFORMANCE_COLUMNS.map((column) => (
-              <th
-                key={column}
-                scope="col"
-                className="px-6 py-3 text-left text-label-sm font-semibold whitespace-nowrap text-muted-foreground"
-              >
-                {column}
-              </th>
+    <Table>
+      <TableHeader>
+        <TableRow className="border-t-0">
+          {JOB_PERFORMANCE_COLUMNS.map((column) => (
+            <TableHead key={column}>{column}</TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {isLoading
+          ? Array.from({ length: skeletonRowCount }, (_, index) => (
+              <TableRow key={index}>
+                {JOB_PERFORMANCE_COLUMNS.map((column) => (
+                  <TableCell key={column}>
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          : jobs.map((job) => (
+              <TableRow key={job.jobId} className="text-muted-foreground">
+                <TableCell className="font-semibold text-foreground">
+                  {job.title}
+                </TableCell>
+                <TableCell>
+                  <JobStatusBadge status={job.status} />
+                </TableCell>
+                <TableCell className="text-foreground tabular-nums">
+                  {job.totalApplicants.toLocaleString()}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {formatApiDate(job.postedOn)}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {formatApiDate(job.expiresAt)}
+                </TableCell>
+              </TableRow>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {isLoading
-            ? Array.from({ length: skeletonRowCount }, (_, index) => (
-                <tr key={index} className="border-t border-border-subtle">
-                  {JOB_PERFORMANCE_COLUMNS.map((column) => (
-                    <td key={column} className="px-6 py-4">
-                      <Skeleton className="h-4 w-20" />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            : jobs.map((job) => (
-                <tr
-                  key={job.jobId}
-                  className="border-t border-border-subtle text-muted-foreground"
-                >
-                  <td className="px-6 py-4 font-semibold text-foreground">
-                    {job.title}
-                  </td>
-                  <td className="px-6 py-4">
-                    <JobStatusBadge status={job.status} />
-                  </td>
-                  <td className="px-6 py-4 text-foreground tabular-nums">
-                    {job.totalApplicants.toLocaleString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {formatApiDate(job.postedOn)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {formatApiDate(job.expiresAt)}
-                  </td>
-                </tr>
-              ))}
-        </tbody>
-      </table>
-    </div>
+      </TableBody>
+    </Table>
   );
 }
