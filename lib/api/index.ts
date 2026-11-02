@@ -3,6 +3,7 @@ export * from "./blog-likes";
 export * from "./blogs";
 export * from "./common";
 export * from "./employer";
+export * from "./employer-dashboard";
 export * from "./home";
 export * from "./job-categories";
 export * from "./jobs";

@@ -190,8 +190,8 @@ function AuthActions({
         />
       )}
       {isEmployer ? (
-        <Button variant="link" size="sm">
-          Post a Job
+        <Button href={PATHS.EMPLOYER.DASHBOARD} size="sm" variant="link">
+          Dashboard
         </Button>
       ) : (
         <Button href={PATHS.EMPLOYER.SIGN_UP} size="sm" variant="link">

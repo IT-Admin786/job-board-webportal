@@ -36,6 +36,38 @@ export enum JobShowPayByEnum {
   ANNUALLY = "annually",
 }
 
+export enum JobStatusEnum {
+  PENDING = "pending",
+  OPEN = "open",
+  CLOSED = "closed",
+  PAUSED = "paused",
+}
+
+export enum JobPerformanceSortByEnum {
+  MOST_RECENT = "most_recent",
+  MOST_APPLICANTS = "most_applicants",
+  EXPIRING_SOON = "expiring_soon",
+}
+
+export type JobPerformanceQueryParams = BaseApiQueryParams & {
+  status?: JobStatusEnum;
+  sortBy?: JobPerformanceSortByEnum;
+};
+
+export enum JobApplicationStatusEnum {
+  DRAFT = "draft",
+  APPLIED = "applied",
+  SHORTLISTED = "shortlisted",
+  HIRED = "hired",
+  REJECTED = "rejected",
+}
+
+/** `search` matches the candidate's name. */
+export type RecentApplicantsQueryParams = BaseApiQueryParams & {
+  jobId?: string;
+  status?: JobApplicationStatusEnum;
+};
+
 export interface SalaryRange {
   min: number;
   max: number;

@@ -15,12 +15,12 @@ export function proxy(req: NextRequest) {
   ] satisfies Route[];
 
   const EMPLOYER_PROTECTED_ROUTES: string[] = [
-    "/employer/applications",
+    PATHS.EMPLOYER.DASHBOARD,
   ] satisfies Route[];
 
   if (isEmployerAuthenticated) {
     if (EMPLOYER_AUTH_ROUTES.includes(pathname)) {
-      return NextResponse.redirect(new URL(PATHS.HOME, url));
+      return NextResponse.redirect(new URL(PATHS.EMPLOYER.DASHBOARD, url));
     }
   } else {
     if (EMPLOYER_PROTECTED_ROUTES.includes(pathname)) {
@@ -32,7 +32,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/employer/:path*"],
+  matcher: ["/employers/:path*"],
 };
 
 // export const config = {
