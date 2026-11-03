@@ -19,3 +19,4 @@ export * from "./detail-row";
 export * from "./confirm-modal";
 export * from "./copy-button";
 export * from "./icon-menu-item";
+export * from "./common-table";

@@ -13,6 +13,7 @@ import {
   BadgeTone,
   EmployerDashboardStat,
   EmployerNavItem,
+  FilterOptionEnum,
   JobApplicationStatusEnum,
   JobStatusEnum,
   SelectOption,
@@ -80,14 +81,6 @@ export const EMPLOYER_DASHBOARD_STATS: EmployerDashboardStat[] = [
 
 export const DASHBOARD_JOB_PERFORMANCE_LIMIT = 6;
 
-export const JOB_PERFORMANCE_COLUMNS = [
-  "Job Title",
-  "Status",
-  "Applicants",
-  "Posted",
-  "Expires",
-];
-
 export const JOB_STATUS_LABELS: Record<JobStatusEnum, string> = {
   [JobStatusEnum.OPEN]: "Active",
   [JobStatusEnum.PENDING]: "Pending",
@@ -103,13 +96,6 @@ export const JOB_STATUS_TONE: Record<JobStatusEnum, BadgeTone> = {
 };
 
 export const DASHBOARD_RECENT_APPLICANTS_LIMIT = 5;
-
-export const RECENT_APPLICANTS_COLUMNS = [
-  "Candidate",
-  "Applied For",
-  "Date",
-  "Stage",
-];
 
 export const APPLICATION_STATUS_LABELS: Record<
   JobApplicationStatusEnum,
@@ -138,20 +124,9 @@ export const APPLICATIONS_PAGE_LIMIT = 10;
 /** Enough to list every job in the "Viewing applications for" filter. */
 export const APPLICATIONS_JOB_FILTER_LIMIT = 100;
 
-export const ALL_FILTER_VALUE = "all";
-
-export const APPLICATIONS_COLUMNS = [
-  "Candidate",
-  "Job Applied For",
-  "Date",
-  "Experience",
-  "Stage",
-  "Action",
-];
-
 export const DEFAULT_APPLICATION_FILTERS: ApplicationFilters = {
-  jobId: ALL_FILTER_VALUE,
-  stage: ALL_FILTER_VALUE,
+  jobId: FilterOptionEnum.ALL,
+  stage: FilterOptionEnum.ALL,
   location: "",
 };
 
@@ -190,7 +165,7 @@ export const APPLICANT_SORT_OPTIONS: ApplicantSortOption[] = [
 
 /** Drafts never reach employers, so they are not a filter option. */
 export const APPLICATION_STAGE_FILTER_OPTIONS: SelectOption[] = [
-  { value: ALL_FILTER_VALUE, label: "All Stages" },
+  { value: FilterOptionEnum.ALL, label: "All Stages" },
   ...Object.values(JobApplicationStatusEnum)
     .filter((status) => status !== JobApplicationStatusEnum.DRAFT)
     .map((status) => ({
@@ -201,11 +176,11 @@ export const APPLICATION_STAGE_FILTER_OPTIONS: SelectOption[] = [
 
 export const APPLICATION_STAGE_OPTIONS =
   APPLICATION_STAGE_FILTER_OPTIONS.filter(
-    ({ value }) => value !== ALL_FILTER_VALUE,
+    ({ value }) => value !== FilterOptionEnum.ALL,
   );
 
 export const ALL_JOBS_FILTER_OPTION: SelectOption = {
-  value: ALL_FILTER_VALUE,
+  value: FilterOptionEnum.ALL,
   label: "All Jobs",
 };
 

@@ -32,6 +32,11 @@ export interface CommonSchemaOptions {
   regex?: RegExp;
 }
 
+/** Select value meaning "don't filter by this field". */
+export enum FilterOptionEnum {
+  ALL = "all",
+}
+
 export enum GenderEnum {
   MALE = "MALE",
   FEMALE = "FEMALE",

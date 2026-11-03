@@ -1,82 +1,75 @@
-import {
-  Avatar,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui";
+"use client";
 
-import { DateFormat, RECENT_APPLICANTS_COLUMNS } from "@/lib/constants";
+import { ColumnDef } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+
+import { CommonTable } from "@/components/common";
+import { Avatar } from "@/components/ui";
+
+import { DateFormat } from "@/lib/constants";
 import { ApiRecentApplicant } from "@/lib/schemas";
 import { getFullName, safeDateFormat } from "@/lib/utils";
+import { useTable } from "@/hooks";
 import { ApplicationStatusBadge } from "./application-status-badge";
 
 interface RecentApplicantsTableProps {
   applicants: ApiRecentApplicant[];
   isLoading?: boolean;
-  skeletonRowCount?: number;
+  errorMessage?: ReactNode;
+  emptyMessage?: ReactNode;
 }
+
+const RECENT_APPLICANTS_TABLE_COLUMNS: ColumnDef<ApiRecentApplicant>[] = [
+  {
+    id: "candidate",
+    header: "Candidate",
+    cell: ({ row }) => {
+      const fullName = getFullName(
+        row.original.firstName ?? "",
+        row.original.lastName,
+      ).trim();
+
+      return (
+        <span className="flex items-center gap-3">
+          <Avatar name={fullName} size={32} shape="circle" />
+          <span className="font-semibold text-foreground">{fullName}</span>
+        </span>
+      );
+    },
+  },
+  {
+    id: "jobTitle",
+    header: "Applied For",
+    cell: ({ row }) => row.original.job.title,
+    meta: { className: "text-foreground" },
+  },
+  {
+    accessorKey: "appliedAt",
+    header: "Date",
+    cell: ({ row }) => safeDateFormat(row.original.appliedAt, DateFormat.DATE),
+    meta: { className: "whitespace-nowrap" },
+  },
+  {
+    accessorKey: "status",
+    header: "Stage",
+    cell: ({ row }) => <ApplicationStatusBadge status={row.original.status} />,
+  },
+];
 
 export function RecentApplicantsTable({
   applicants,
-  isLoading = false,
-  skeletonRowCount = 3,
+  isLoading,
+  errorMessage,
+  emptyMessage,
 }: RecentApplicantsTableProps) {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow className="border-t-0">
-          {RECENT_APPLICANTS_COLUMNS.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {isLoading
-          ? Array.from({ length: skeletonRowCount }, (_, index) => (
-              <TableRow key={index}>
-                {RECENT_APPLICANTS_COLUMNS.map((column) => (
-                  <TableCell key={column}>
-                    <Skeleton className="h-4 w-20" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          : applicants.map((applicant) => {
-              const fullName = getFullName(
-                applicant.firstName ?? "",
-                applicant.lastName,
-              );
+  const table = useTable(applicants, RECENT_APPLICANTS_TABLE_COLUMNS);
 
-              return (
-                <TableRow
-                  key={applicant.jobApplicationId}
-                  className="text-muted-foreground"
-                >
-                  <TableCell>
-                    <span className="flex items-center gap-3">
-                      <Avatar name={fullName} size={32} shape="circle" />
-                      <span className="font-semibold text-foreground">
-                        {fullName}
-                      </span>
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-foreground">
-                    {applicant.job.title}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {safeDateFormat(applicant.appliedAt, DateFormat.DATE)}
-                  </TableCell>
-                  <TableCell>
-                    <ApplicationStatusBadge status={applicant.status} />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-      </TableBody>
-    </Table>
+  return (
+    <CommonTable
+      table={table}
+      isLoading={isLoading}
+      errorMessage={errorMessage}
+      emptyMessage={emptyMessage}
+    />
   );
 }

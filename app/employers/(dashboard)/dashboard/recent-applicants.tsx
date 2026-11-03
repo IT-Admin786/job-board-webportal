@@ -41,7 +41,14 @@ export function RecentApplicants() {
     placeholderData: keepPreviousData,
   });
 
-  const isEmpty = !isPending && !isError && applicants.length === 0;
+  const errorMessage = isError
+    ? "Recent applicants couldn't be loaded. Refresh the page to try again."
+    : undefined;
+  const emptyMessage = search ? (
+    <>No applicants match &ldquo;{search}&rdquo;.</>
+  ) : (
+    "No one has applied to your jobs yet."
+  );
 
   return (
     <Card
@@ -71,29 +78,12 @@ export function RecentApplicants() {
       </CardHeader>
 
       <CardContent>
-        {isError && (
-          <p className="px-6 py-8 text-body-md text-destructive" role="alert">
-            Recent applicants couldn&apos;t be loaded. Refresh the page to try
-            again.
-          </p>
-        )}
-
-        {isEmpty && (
-          <p className="px-6 py-8 text-body-md text-muted-foreground">
-            {search ? (
-              <>No applicants match &ldquo;{search}&rdquo;.</>
-            ) : (
-              "No one has applied to your jobs yet."
-            )}
-          </p>
-        )}
-
-        {!isError && !isEmpty && (
-          <RecentApplicantsTable
-            applicants={applicants ?? []}
-            isLoading={isPending}
-          />
-        )}
+        <RecentApplicantsTable
+          applicants={applicants ?? []}
+          isLoading={isPending}
+          errorMessage={errorMessage}
+          emptyMessage={emptyMessage}
+        />
       </CardContent>
     </Card>
   );

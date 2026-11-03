@@ -1,7 +1,7 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 
 import { CommonSelect, SearchInput } from "@/components/common";
 import { ApplicationsTable } from "@/components/employer";
@@ -10,7 +10,6 @@ import { Card, CardContent } from "@/components/ui";
 
 import { getEmployerApplicants, getEmployerJobPerformance } from "@/lib/api";
 import {
-  ALL_FILTER_VALUE,
   ALL_JOBS_FILTER_OPTION,
   APPLICANT_SORT_OPTIONS,
   APPLICATIONS_JOB_FILTER_LIMIT,
@@ -19,7 +18,11 @@ import {
   DEFAULT_APPLICATION_FILTERS,
 } from "@/lib/constants";
 import { jobApplicationStatusSchema } from "@/lib/schemas";
-import { ApplicationFilters } from "@/lib/types";
+import {
+  ApplicantsQueryParams,
+  ApplicationFilters,
+  FilterOptionEnum,
+} from "@/lib/types";
 import { safeDateFormat } from "@/lib/utils";
 import { useDebounce } from "@/hooks";
 import { ApplicationsFilterDrawer } from "./applications-filter-drawer";
@@ -62,9 +65,20 @@ export function ApplicationsList() {
     })),
   ];
 
-  const { data, isPending, isError } = useQuery({
-    queryKey: [
-      "employer-applications",
+  const queryParams = useMemo<ApplicantsQueryParams>(
+    () => ({
+      page: String(page),
+      limit: String(APPLICATIONS_PAGE_LIMIT),
+      search: search || undefined,
+      jobId: filters.jobId === FilterOptionEnum.ALL ? undefined : filters.jobId,
+      stage: jobApplicationStatusSchema.safeParse(filters.stage).data,
+      location: location || undefined,
+      dateFrom: dateFrom ?? undefined,
+      dateTo: dateTo ?? undefined,
+      sortBy: sort.sortBy,
+      sortOrder: sort.sortOrder,
+    }),
+    [
       page,
       search,
       filters.jobId,
@@ -72,21 +86,14 @@ export function ApplicationsList() {
       location,
       dateFrom,
       dateTo,
-      sort.value,
+      sort,
     ],
+  );
+
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["employer-applications"],
     queryFn: async () => {
-      const response = await getEmployerApplicants({
-        page: String(page),
-        limit: String(APPLICATIONS_PAGE_LIMIT),
-        search: search || undefined,
-        jobId: filters.jobId === ALL_FILTER_VALUE ? undefined : filters.jobId,
-        stage: jobApplicationStatusSchema.safeParse(filters.stage).data,
-        location: location || undefined,
-        dateFrom: dateFrom ?? undefined,
-        dateTo: dateTo ?? undefined,
-        sortBy: sort.sortBy,
-        sortOrder: sort.sortOrder,
-      });
+      const response = await getEmployerApplicants(queryParams);
 
       if (!response.success) {
         throw new Error(String(response.message));
@@ -94,8 +101,12 @@ export function ApplicationsList() {
 
       return { applications: response.data ?? [], total: response.total ?? 0 };
     },
-    placeholderData: keepPreviousData,
+    enabled: false,
   });
+
+  useEffect(() => {
+    refetch();
+  }, [refetch, queryParams]);
 
   const changeFilters = (changes: Partial<ApplicationFilters>) => {
     setFilters((current) => ({ ...current, ...changes }));
@@ -107,14 +118,20 @@ export function ApplicationsList() {
   const totalPages = Math.ceil(total / APPLICATIONS_PAGE_LIMIT);
   const firstShown = (page - 1) * APPLICATIONS_PAGE_LIMIT + 1;
   const lastShown = firstShown + applications.length - 1;
-  const isEmpty = !isPending && !isError && applications.length === 0;
   const activeFilterCount = [
-    filters.jobId !== ALL_FILTER_VALUE,
-    filters.stage !== ALL_FILTER_VALUE,
+    filters.jobId !== FilterOptionEnum.ALL,
+    filters.stage !== FilterOptionEnum.ALL,
     Boolean(location),
     Boolean(dateFrom || dateTo),
   ].filter(Boolean).length;
   const hasFilters = Boolean(search) || activeFilterCount > 0;
+
+  const errorMessage = isError
+    ? "Applications couldn't be loaded. Refresh the page to try again."
+    : undefined;
+  const emptyMessage = hasFilters
+    ? "No applications match your search or filters."
+    : "No one has applied to your jobs yet.";
 
   return (
     <div className="flex flex-col gap-5 p-4 md:p-8">
@@ -161,27 +178,12 @@ export function ApplicationsList() {
 
       <Card as="section" padded="none" raised className="overflow-hidden">
         <CardContent>
-          {isError && (
-            <p className="px-6 py-8 text-destructive" role="alert">
-              Applications couldn&apos;t be loaded. Refresh the page to try
-              again.
-            </p>
-          )}
-
-          {isEmpty && (
-            <p className="px-6 py-8 text-muted-foreground">
-              {hasFilters
-                ? "No applications match your search or filters."
-                : "No one has applied to your jobs yet."}
-            </p>
-          )}
-
-          {!isError && !isEmpty && (
-            <ApplicationsTable
-              applications={applications}
-              isLoading={isPending}
-            />
-          )}
+          <ApplicationsTable
+            applications={applications}
+            isLoading={isPending}
+            errorMessage={errorMessage}
+            emptyMessage={emptyMessage}
+          />
         </CardContent>
       </Card>
 

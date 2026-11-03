@@ -11,3 +11,4 @@ export * from "./home";
 export * from "./job";
 export * from "./site-header";
 
+export * from "./table";
