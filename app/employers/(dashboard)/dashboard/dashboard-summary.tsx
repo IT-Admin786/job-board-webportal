@@ -1,6 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 import { DashboardStatCard } from "@/components/employer";
 
@@ -25,6 +27,14 @@ export function DashboardSummary() {
     },
   });
 
+  useEffect(() => {
+    if (isError) {
+      toast.error(
+        "The summary couldn't be loaded. Refresh the page to try again.",
+      );
+    }
+  }, [isError]);
+
   return (
     <section aria-label="Summary" className="flex flex-col gap-2 p-4">
       <ul
@@ -43,12 +53,6 @@ export function DashboardSummary() {
           </li>
         ))}
       </ul>
-
-      {isError && (
-        <p className="text-body-sm text-destructive" role="alert">
-          The summary couldn&apos;t be loaded. Refresh the page to try again.
-        </p>
-      )}
     </section>
   );
 }

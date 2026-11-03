@@ -55,6 +55,7 @@ export const PATH_LABELS = {
   VERIFY_OTP: "Verify OTP",
   DASHBOARD: "Dashboard",
   APPLICATIONS: "Applications",
+  APPLICATION_DETAIL: "Application",
 } as const;
 
 export const PATHS = {
@@ -76,6 +77,8 @@ export const PATHS = {
     SIGN_IN: "/employers/sign-in",
     VERIFY_OTP: "/employers/verify-otp",
     DASHBOARD: "/employers/dashboard",
+    APPLICATIONS: "/employers/applications",
+    APPLICATION_DETAIL: "/employers/applications/:id",
   },
 } satisfies PathTree;
 
@@ -112,3 +115,6 @@ export const getGenderOptions = (): SelectOption[] => [
 export const COUNTRY_NAME_MAX_LENGTH = 100;
 
 export const DESCRIPTION_MAX_LENGTH = 1000;
+
+/** Gmail's compose window; `to` pre-fills the recipient. */
+export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1";

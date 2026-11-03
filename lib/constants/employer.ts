@@ -1,11 +1,24 @@
-import { Briefcase, LayoutDashboard, TriangleAlert, Users } from "lucide-react";
+import {
+  Briefcase,
+  FileUser,
+  LayoutDashboard,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 
 import {
+  ApplicantSortByEnum,
+  ApplicantSortOption,
+  ApplicationFilters,
   BadgeTone,
   EmployerDashboardStat,
   EmployerNavItem,
+  FilterOptionEnum,
   JobApplicationStatusEnum,
   JobStatusEnum,
+  PreferredContactMethodEnum,
+  SelectOption,
+  SortOrderEnum,
 } from "@/lib/types";
 import { PATHS } from "./common";
 
@@ -38,6 +51,11 @@ export const EMPLOYER_NAV_ITEMS: EmployerNavItem[] = [
     href: PATHS.EMPLOYER.DASHBOARD,
     icon: LayoutDashboard,
   },
+  {
+    label: "Applications",
+    href: PATHS.EMPLOYER.APPLICATIONS,
+    icon: FileUser,
+  },
 ];
 
 export const EMPLOYER_DASHBOARD_STATS: EmployerDashboardStat[] = [
@@ -64,14 +82,6 @@ export const EMPLOYER_DASHBOARD_STATS: EmployerDashboardStat[] = [
 
 export const DASHBOARD_JOB_PERFORMANCE_LIMIT = 6;
 
-export const JOB_PERFORMANCE_COLUMNS = [
-  "Job Title",
-  "Status",
-  "Applicants",
-  "Posted",
-  "Expires",
-];
-
 export const JOB_STATUS_LABELS: Record<JobStatusEnum, string> = {
   [JobStatusEnum.OPEN]: "Active",
   [JobStatusEnum.PENDING]: "Pending",
@@ -87,13 +97,6 @@ export const JOB_STATUS_TONE: Record<JobStatusEnum, BadgeTone> = {
 };
 
 export const DASHBOARD_RECENT_APPLICANTS_LIMIT = 5;
-
-export const RECENT_APPLICANTS_COLUMNS = [
-  "Candidate",
-  "Applied For",
-  "Date",
-  "Stage",
-];
 
 export const APPLICATION_STATUS_LABELS: Record<
   JobApplicationStatusEnum,
@@ -115,4 +118,98 @@ export const APPLICATION_STATUS_TONE: Record<
   [JobApplicationStatusEnum.SHORTLISTED]: "info",
   [JobApplicationStatusEnum.HIRED]: "success",
   [JobApplicationStatusEnum.REJECTED]: "danger",
+};
+
+export const APPLICATIONS_PAGE_LIMIT = 10;
+
+/** Enough to list every job in the "Viewing applications for" filter. */
+export const APPLICATIONS_JOB_FILTER_LIMIT = 100;
+
+export const DEFAULT_APPLICATION_FILTERS: ApplicationFilters = {
+  jobId: FilterOptionEnum.ALL,
+  stage: FilterOptionEnum.ALL,
+  location: "",
+};
+
+export const APPLICANT_SORT_OPTIONS: ApplicantSortOption[] = [
+  {
+    value: "newest",
+    label: "Newest First",
+    sortBy: ApplicantSortByEnum.APPLICATION_DATE,
+    sortOrder: SortOrderEnum.DESC,
+  },
+  {
+    value: "oldest",
+    label: "Oldest First",
+    sortBy: ApplicantSortByEnum.APPLICATION_DATE,
+    sortOrder: SortOrderEnum.ASC,
+  },
+  {
+    value: "name",
+    label: "Candidate Name",
+    sortBy: ApplicantSortByEnum.CANDIDATE_NAME,
+    sortOrder: SortOrderEnum.ASC,
+  },
+  {
+    value: "experience",
+    label: "Most Experience",
+    sortBy: ApplicantSortByEnum.EXPERIENCE,
+    sortOrder: SortOrderEnum.DESC,
+  },
+  {
+    value: "stage",
+    label: "Stage",
+    sortBy: ApplicantSortByEnum.CURRENT_STAGE,
+    sortOrder: SortOrderEnum.ASC,
+  },
+];
+
+/** Drafts never reach employers, so they are not a filter option. */
+export const APPLICATION_STAGE_FILTER_OPTIONS: SelectOption[] = [
+  { value: FilterOptionEnum.ALL, label: "All Stages" },
+  ...Object.values(JobApplicationStatusEnum)
+    .filter((status) => status !== JobApplicationStatusEnum.DRAFT)
+    .map((status) => ({
+      value: status,
+      label: APPLICATION_STATUS_LABELS[status],
+    })),
+];
+
+export const APPLICATION_STAGE_OPTIONS =
+  APPLICATION_STAGE_FILTER_OPTIONS.filter(
+    ({ value }) => value !== FilterOptionEnum.ALL,
+  );
+
+export const ALL_JOBS_FILTER_OPTION: SelectOption = {
+  value: FilterOptionEnum.ALL,
+  label: "All Jobs",
+};
+
+export const UNASSIGNED_LABEL = "Unassigned";
+
+/** Shown for employer actions the backend doesn't support yet. */
+export const ACTION_NOT_AVAILABLE_MESSAGE =
+  "This action will be available soon.";
+
+/** The stage the primary action on an application moves it to. */
+export const NEXT_APPLICATION_STATUS: Partial<
+  Record<JobApplicationStatusEnum, JobApplicationStatusEnum>
+> = {
+  [JobApplicationStatusEnum.APPLIED]: JobApplicationStatusEnum.SHORTLISTED,
+  [JobApplicationStatusEnum.SHORTLISTED]: JobApplicationStatusEnum.HIRED,
+};
+
+export const PREFERRED_CONTACT_METHOD_LABELS: Record<
+  PreferredContactMethodEnum,
+  string
+> = {
+  [PreferredContactMethodEnum.EMAIL]: "Email",
+  [PreferredContactMethodEnum.MOBILE]: "Phone",
+  [PreferredContactMethodEnum.BOTH]: "Email or phone",
+};
+
+/** Match scores at or above these percentages count as strong or fair. */
+export const MATCH_SCORE_THRESHOLDS = {
+  STRONG: 75,
+  FAIR: 50,
 };

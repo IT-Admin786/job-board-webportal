@@ -21,7 +21,7 @@ export function EmployerSidebar() {
       >
         <ul className="flex flex-col gap-1" role="list">
           {EMPLOYER_NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-            const isActive = pathname === href;
+            const isActive = pathname.startsWith(href);
 
             return (
               <li key={href}>

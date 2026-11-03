@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 
 import type { ApiEmployerDashboardSummary } from "@/lib/schemas";
+import type { SelectOption } from "./common-components";
+import type { ApplicantSortByEnum, SortOrderEnum } from "./job";
 
 /** A link in the employer console sidebar. */
 export interface EmployerNavItem {
@@ -68,4 +70,27 @@ export interface EmployerChecklistItem {
   id: string;
   label: string;
   isComplete: boolean;
+}
+
+/** A "Sort by" choice on the applications list. */
+export interface ApplicantSortOption extends SelectOption {
+  value: string;
+  sortBy: ApplicantSortByEnum;
+  sortOrder: SortOrderEnum;
+}
+
+/** Filters set in the applications filter drawer. */
+export interface ApplicationFilters {
+  jobId: string;
+  stage: string;
+  location: string;
+  dateFrom?: Date;
+  dateTo?: Date;
+}
+
+/** One requirement checked when scoring how well an applicant matches a job. */
+export interface MatchCriterion {
+  id: string;
+  label: string;
+  isMet: boolean;
 }

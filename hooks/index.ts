@@ -7,3 +7,4 @@ export * from "./use-share-link";
 export * from "./use-system-config";
 export * from "./use-auth";
 export * from "./use-employer-sign-out";
+export * from "./use-table";

@@ -14,8 +14,8 @@ export function EmployerTopBar() {
   const contact = useAuth({ key: "contact" });
   const { signOut } = useEmployerSignOut();
 
-  const pageTitle = EMPLOYER_NAV_ITEMS.find(
-    ({ href }) => href === pathname,
+  const pageTitle = EMPLOYER_NAV_ITEMS.find(({ href }) =>
+    pathname.startsWith(href),
   )?.label;
 
   return (

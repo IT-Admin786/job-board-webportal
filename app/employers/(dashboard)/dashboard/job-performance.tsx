@@ -41,7 +41,14 @@ export function JobPerformance() {
     placeholderData: keepPreviousData,
   });
 
-  const isEmpty = !isPending && !isError && jobs.length === 0;
+  const errorMessage = isError
+    ? "Job performance couldn't be loaded. Refresh the page to try again."
+    : undefined;
+  const emptyMessage = search ? (
+    <>No jobs match &ldquo;{search}&rdquo;.</>
+  ) : (
+    "You haven't posted any jobs yet."
+  );
 
   return (
     <Card
@@ -71,26 +78,12 @@ export function JobPerformance() {
       </CardHeader>
 
       <CardContent>
-        {isError && (
-          <p className="px-6 py-8 text-body-md text-destructive" role="alert">
-            Job performance couldn&apos;t be loaded. Refresh the page to try
-            again.
-          </p>
-        )}
-
-        {isEmpty && (
-          <p className="px-6 py-8 text-body-md text-muted-foreground">
-            {search ? (
-              <>No jobs match &ldquo;{search}&rdquo;.</>
-            ) : (
-              "You haven't posted any jobs yet."
-            )}
-          </p>
-        )}
-
-        {!isError && !isEmpty && (
-          <JobPerformanceTable jobs={jobs ?? []} isLoading={isPending} />
-        )}
+        <JobPerformanceTable
+          jobs={jobs ?? []}
+          isLoading={isPending}
+          errorMessage={errorMessage}
+          emptyMessage={emptyMessage}
+        />
       </CardContent>
     </Card>
   );

@@ -68,6 +68,35 @@ export type RecentApplicantsQueryParams = BaseApiQueryParams & {
   status?: JobApplicationStatusEnum;
 };
 
+export enum PreferredContactMethodEnum {
+  EMAIL = "email",
+  MOBILE = "mobile",
+  BOTH = "both",
+}
+
+export enum ApplicantSortByEnum {
+  APPLICATION_DATE = "application_date",
+  CANDIDATE_NAME = "candidate_name",
+  EXPERIENCE = "experience",
+  CURRENT_STAGE = "current_stage",
+}
+
+export enum SortOrderEnum {
+  ASC = "ASC",
+  DESC = "DESC",
+}
+
+/** `search` matches the candidate's name or email; dates are "yyyy-MM-dd". */
+export type ApplicantsQueryParams = BaseApiQueryParams & {
+  jobId?: string;
+  stage?: JobApplicationStatusEnum;
+  location?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: ApplicantSortByEnum;
+  sortOrder?: SortOrderEnum;
+};
+
 export interface SalaryRange {
   min: number;
   max: number;

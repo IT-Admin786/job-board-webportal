@@ -1,69 +1,67 @@
-import {
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui";
+"use client";
 
-import { JOB_PERFORMANCE_COLUMNS } from "@/lib/constants";
+import { ColumnDef } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+
+import { CommonTable } from "@/components/common";
+
 import { ApiJobPerformance } from "@/lib/schemas";
 import { formatApiDate } from "@/lib/utils";
+import { useTable } from "@/hooks";
 import { JobStatusBadge } from "./job-status-badge";
 
 interface JobPerformanceTableProps {
   jobs: ApiJobPerformance[];
   isLoading?: boolean;
-  skeletonRowCount?: number;
+  errorMessage?: ReactNode;
+  emptyMessage?: ReactNode;
 }
+
+const JOB_PERFORMANCE_TABLE_COLUMNS: ColumnDef<ApiJobPerformance>[] = [
+  {
+    accessorKey: "title",
+    header: "Job Title",
+    meta: { className: "font-semibold text-foreground" },
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => <JobStatusBadge status={row.original.status} />,
+  },
+  {
+    accessorKey: "totalApplicants",
+    header: "Applicants",
+    cell: ({ row }) => row.original.totalApplicants.toLocaleString(),
+    meta: { className: "text-foreground tabular-nums" },
+  },
+  {
+    accessorKey: "postedOn",
+    header: "Posted",
+    cell: ({ row }) => formatApiDate(row.original.postedOn),
+    meta: { className: "whitespace-nowrap" },
+  },
+  {
+    accessorKey: "expiresAt",
+    header: "Expires",
+    cell: ({ row }) => formatApiDate(row.original.expiresAt),
+    meta: { className: "whitespace-nowrap" },
+  },
+];
 
 export function JobPerformanceTable({
   jobs,
-  isLoading = false,
-  skeletonRowCount = 3,
+  isLoading,
+  errorMessage,
+  emptyMessage,
 }: JobPerformanceTableProps) {
+  const table = useTable(jobs, JOB_PERFORMANCE_TABLE_COLUMNS);
+
   return (
-    <Table>
-      <TableHeader>
-        <TableRow className="border-t-0">
-          {JOB_PERFORMANCE_COLUMNS.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {isLoading
-          ? Array.from({ length: skeletonRowCount }, (_, index) => (
-              <TableRow key={index}>
-                {JOB_PERFORMANCE_COLUMNS.map((column) => (
-                  <TableCell key={column}>
-                    <Skeleton className="h-4 w-20" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          : jobs.map((job) => (
-              <TableRow key={job.jobId} className="text-muted-foreground">
-                <TableCell className="font-semibold text-foreground">
-                  {job.title}
-                </TableCell>
-                <TableCell>
-                  <JobStatusBadge status={job.status} />
-                </TableCell>
-                <TableCell className="text-foreground tabular-nums">
-                  {job.totalApplicants.toLocaleString()}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatApiDate(job.postedOn)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatApiDate(job.expiresAt)}
-                </TableCell>
-              </TableRow>
-            ))}
-      </TableBody>
-    </Table>
+    <CommonTable
+      table={table}
+      isLoading={isLoading}
+      errorMessage={errorMessage}
+      emptyMessage={emptyMessage}
+    />
   );
 }
