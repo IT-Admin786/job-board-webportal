@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, RefreshCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +11,9 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "@/components/ui";
 
 import {
@@ -21,26 +24,31 @@ import {
   NEXT_APPLICATION_STATUS,
   UNASSIGNED_LABEL,
 } from "@/lib/constants";
-import { jobApplicationStatusSchema } from "@/lib/schemas";
-import { EmployerApplicationDetail } from "@/lib/types";
-import { safeDateFormat } from "@/lib/utils";
+import { ApiApplicantDetails, jobApplicationStatusSchema } from "@/lib/schemas";
+import { getFullName, safeDateFormat } from "@/lib/utils";
 
 interface ApplicationActionsProps {
-  application: EmployerApplicationDetail;
+  application: ApiApplicantDetails;
 }
 
 const notAvailableYet = () => toast.info(ACTION_NOT_AVAILABLE_MESSAGE);
 
 export function ApplicationActions({ application }: ApplicationActionsProps) {
-  const [status, setStatus] = useState(application.status);
-  const nextStatus = NEXT_APPLICATION_STATUS[status];
+  const currentStatus = application.status ?? undefined;
+  const [targetStatus, setTargetStatus] = useState(
+    currentStatus && (NEXT_APPLICATION_STATUS[currentStatus] ?? currentStatus),
+  );
+  const reviewer = application.reviewer;
 
   const facts = [
     {
       label: "Applied:",
       value: safeDateFormat(application.appliedAt, DateFormat.DATE),
     },
-    { label: "Source:", value: application.source },
+    {
+      label: "Reviewed:",
+      value: safeDateFormat(application.reviewedAt, DateFormat.DATE),
+    },
   ];
 
   return (
@@ -57,21 +65,22 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
       <CardContent className="flex flex-col gap-4">
         <CommonSelect
           options={APPLICATION_STAGE_OPTIONS}
-          value={status}
+          value={targetStatus}
           onValueChange={(value) => {
             const { data } = jobApplicationStatusSchema.safeParse(value);
-            if (data) setStatus(data);
+            if (data) setTargetStatus(data);
           }}
           aria-label="Move to stage"
           className="w-full"
         />
-        {nextStatus && (
+        {targetStatus && (
           <Button
             fullWidth
             trailingIcon={<ArrowRight className="size-4" />}
+            disabled={targetStatus === currentStatus}
             onClick={notAvailableYet}
           >
-            Move to {APPLICATION_STATUS_LABELS[nextStatus]}
+            Move to {APPLICATION_STATUS_LABELS[targetStatus]}
           </Button>
         )}
 
@@ -99,10 +108,22 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Assigned:</dt>
             <dd className="flex items-center gap-1 text-foreground">
-              {application.assignedTo ?? UNASSIGNED_LABEL}
-              <Button variant="link" size="sm" onClick={notAvailableYet}>
-                Reassign
-              </Button>
+              {reviewer
+                ? getFullName(reviewer.firstName, reviewer.lastName)
+                : UNASSIGNED_LABEL}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    aria-label="Reassign reviewer"
+                    onClick={notAvailableYet}
+                  >
+                    <RefreshCcw size={14} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{reviewer ? "Reassign" : "Assign"} reviewer</TooltipContent>
+              </Tooltip>
             </dd>
           </div>
         </dl>

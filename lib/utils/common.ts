@@ -197,6 +197,13 @@ export const pluralize = (options: PluralizeOptions): string => {
   return pluralizedWord;
 };
 
+/** "Yes", "No", or the fallback when the answer is missing. */
+export function getYesNoLabel(value?: boolean | null) {
+  if (value === null || value === undefined) return FALLBACK_VALUE;
+
+  return value ? "Yes" : "No";
+}
+
 export function getFullName(firstName: string, lastName?: string | null) {
   return `${firstName} ${lastName ?? ""}`;
 }

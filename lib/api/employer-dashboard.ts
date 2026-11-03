@@ -1,8 +1,10 @@
 import {
   ApiApplicant,
+  ApiApplicantDetails,
   ApiEmployerDashboardSummary,
   ApiJobPerformance,
   ApiRecentApplicant,
+  applicantDetailsApiSchema,
   applicantListApiSchema,
   employerDashboardSummaryApiSchema,
   jobPerformanceListApiSchema,
@@ -89,6 +91,26 @@ export async function getEmployerApplicants(
     return {
       ...response,
       data: response?.data ? applicantListApiSchema.parse(response.data) : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** One application to the logged in employer's jobs, with its documents. */
+export async function getEmployerApplicantDetails(
+  jobApplicationId: string,
+): Promise<ApiResponse<ApiApplicantDetails>> {
+  try {
+    const response = await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}`,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? applicantDetailsApiSchema.parse(response.data)
+        : undefined,
     };
   } catch (e) {
     return handleApiError(e);

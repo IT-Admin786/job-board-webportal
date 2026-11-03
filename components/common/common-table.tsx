@@ -1,4 +1,5 @@
 import { flexRender, RowData, Table as TableType } from "@tanstack/react-table";
+import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -10,8 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
-
-import { cn } from "@/lib/utils";
 
 interface CommonTableProps<T extends RowData> {
   table: TableType<T>;
@@ -66,13 +65,13 @@ export function CommonTable<T extends RowData>({
           <TableRow>
             <TableCell
               colSpan={columns.length}
-              role={errorMessage ? "alert" : undefined}
-              className={cn(
-                "py-8 text-body-md",
-                errorMessage ? "text-destructive" : "text-muted-foreground",
-              )}
+              className="h-24 text-center text-body-md"
             >
-              {errorMessage ?? emptyMessage}
+              {errorMessage ? (
+                <TableError message={errorMessage} />
+              ) : (
+                emptyMessage
+              )}
             </TableCell>
           </TableRow>
         ) : (
@@ -91,5 +90,17 @@ export function CommonTable<T extends RowData>({
         )}
       </TableBody>
     </Table>
+  );
+}
+
+interface TableErrorProps {
+  message: ReactNode;
+}
+
+function TableError({ message }: TableErrorProps) {
+  return (
+    <div role="alert" className="flex items-center justify-center gap-2">
+      <TriangleAlert size={20} aria-hidden="true" /> {message}
+    </div>
   );
 }

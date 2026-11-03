@@ -16,6 +16,7 @@ import {
   FilterOptionEnum,
   JobApplicationStatusEnum,
   JobStatusEnum,
+  PreferredContactMethodEnum,
   SelectOption,
   SortOrderEnum,
 } from "@/lib/types";
@@ -198,4 +199,17 @@ export const NEXT_APPLICATION_STATUS: Partial<
   [JobApplicationStatusEnum.SHORTLISTED]: JobApplicationStatusEnum.HIRED,
 };
 
-export const APPLICATION_RATING_MAX = 5;
+export const PREFERRED_CONTACT_METHOD_LABELS: Record<
+  PreferredContactMethodEnum,
+  string
+> = {
+  [PreferredContactMethodEnum.EMAIL]: "Email",
+  [PreferredContactMethodEnum.MOBILE]: "Phone",
+  [PreferredContactMethodEnum.BOTH]: "Email or phone",
+};
+
+/** Match scores at or above these percentages count as strong or fair. */
+export const MATCH_SCORE_THRESHOLDS = {
+  STRONG: 75,
+  FAIR: 50,
+};

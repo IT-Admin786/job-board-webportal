@@ -68,6 +68,12 @@ export type RecentApplicantsQueryParams = BaseApiQueryParams & {
   status?: JobApplicationStatusEnum;
 };
 
+export enum PreferredContactMethodEnum {
+  EMAIL = "email",
+  MOBILE = "mobile",
+  BOTH = "both",
+}
+
 export enum ApplicantSortByEnum {
   APPLICATION_DATE = "application_date",
   CANDIDATE_NAME = "candidate_name",

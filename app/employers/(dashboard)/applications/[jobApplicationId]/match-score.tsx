@@ -1,13 +1,14 @@
 import { Check, TriangleAlert } from "lucide-react";
 
+import { ScoreRing } from "@/components/common";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
-import { ApplicationMatchCriterion } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { MatchCriterion } from "@/lib/types";
+import { cn, getMatchScoreToneClassName } from "@/lib/utils";
 
 interface MatchScoreProps {
   percent: number;
-  criteria: ApplicationMatchCriterion[];
+  criteria: MatchCriterion[];
 }
 
 export function MatchScore({ percent, criteria }: MatchScoreProps) {
@@ -19,11 +20,11 @@ export function MatchScore({ percent, criteria }: MatchScoreProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="my-5 flex justify-center">
-          <span className="flex size-20 items-center justify-center rounded-full border-4 border-success text-heading-lg font-bold text-success">
-            {percent}%
-          </span>
-        </div>
+        <ScoreRing
+          percent={percent}
+          toneClassName={getMatchScoreToneClassName(percent)}
+          className="mx-auto my-5"
+        />
         <ul className="flex flex-col gap-2 text-body-sm" role="list">
           {criteria.map(({ id, label, isMet }) => {
             const Icon = isMet ? Check : TriangleAlert;

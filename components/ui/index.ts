@@ -23,3 +23,4 @@ export * from "./drawer";
 export * from "./calendar";
 export * from "./dropdown-menu";
 export * from "./table";
+export * from "./tooltip";
