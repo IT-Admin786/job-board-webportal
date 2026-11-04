@@ -8,13 +8,17 @@ import { toast } from "sonner";
 
 import { Skeleton } from "@/components/ui";
 
-import { getEmployerApplicantDetails } from "@/lib/api";
+import {
+  getEmployerApplicantDetails,
+  getEmployerApplicantScreeningAnswers,
+} from "@/lib/api";
 import { PATHS } from "@/lib/constants";
 import { getFullName } from "@/lib/utils";
 import { ApplicationActions } from "./application-actions";
 import { ApplicationDocuments } from "./application-documents";
 import { ApplicationHeader } from "./application-header";
 import { ApplicationInfo } from "./application-info";
+import { ApplicationScreeningQuestions } from "./application-screening-questions";
 
 interface ApplicationDetailProps {
   jobApplicationId: string;
@@ -40,16 +44,35 @@ export function ApplicationDetail({
     },
   });
 
+  const {
+    data: screeningAnswers,
+    isPending: isScreeningAnswersPending,
+    isError: isScreeningAnswersError,
+  } = useQuery({
+    queryKey: ["employer-applicant-screening-answers", jobApplicationId],
+    queryFn: async () => {
+      const response =
+        await getEmployerApplicantScreeningAnswers(jobApplicationId);
+
+      if (!response.success || !response.data) {
+        throw new Error(String(response.message));
+      }
+
+      return response.data;
+    },
+  });
+
   useEffect(() => {
-    if (isError) {
-      toast.error(
-        "This application couldn't be loaded. Refresh the page to try again.",
-      );
+    if (isScreeningAnswersError) {
+      toast.error("Screening questions couldn't be loaded. Refresh the page to try again.");
     }
-  }, [isError]);
+    if (isError) {
+      toast.error("This application couldn't be loaded. Refresh the page to try again.");
+    }
+  }, [isScreeningAnswersError, isError]);
 
   const fullName = application
-    ? getFullName(application.firstName ?? "", application.lastName).trim()
+    ? getFullName(application.firstName ?? "", application.lastName)
     : "";
 
   return (
@@ -101,6 +124,15 @@ export function ApplicationDetail({
               coverLetter={application.coverLetter}
             />
             <ApplicationInfo application={application} />
+
+            {isScreeningAnswersPending && (
+              <Skeleton className="h-48 w-full rounded-xl" />
+            )}
+            {screeningAnswers && (
+              <ApplicationScreeningQuestions
+                questions={screeningAnswers.questions}
+              />
+            )}
           </div>
 
           <aside className="flex flex-col gap-5">

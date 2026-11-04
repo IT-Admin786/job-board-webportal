@@ -86,6 +86,14 @@ export enum SortOrderEnum {
   DESC = "DESC",
 }
 
+export enum ScreeningQuestionInputTypeEnum {
+  BOOLEAN = "boolean",
+  DATE = "date",
+  NUMERIC = "numeric",
+  RADIO = "radio",
+  CHECKBOX = "checkbox",
+}
+
 /** `search` matches the candidate's name or email; dates are "yyyy-MM-dd". */
 export type ApplicantsQueryParams = BaseApiQueryParams & {
   jobId?: string;

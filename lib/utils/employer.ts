@@ -1,6 +1,14 @@
 import type { Route } from "next";
 
-import { MATCH_SCORE_THRESHOLDS, PATHS } from "@/lib/constants";
+import {
+  DateFormat,
+  FALLBACK_VALUE,
+  MATCH_SCORE_THRESHOLDS,
+  PATHS,
+} from "@/lib/constants";
+import { ApiScreeningQuestion } from "@/lib/schemas";
+import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
+import { getYesNoLabel, safeDateFormat } from "./common";
 
 export function getEmployerApplicationDetailLink(
   jobApplicationId: string,
@@ -17,4 +25,41 @@ export function getMatchScoreToneClassName(percent: number) {
   if (percent >= MATCH_SCORE_THRESHOLDS.FAIR) return "text-warning";
 
   return "text-destructive";
+}
+
+/** The ideal answer of a screening question, formatted for its input type. */
+export function getScreeningIdealAnswerLabel({
+  questionInputType,
+  options,
+  idealAnswers,
+  minValue,
+  maxValue,
+}: ApiScreeningQuestion) {
+  const answers = idealAnswers.map(({ idealAnswer }) => idealAnswer);
+
+  if (questionInputType === ScreeningQuestionInputTypeEnum.NUMERIC) {
+    if (minValue != null && maxValue != null)
+      return `${minValue} – ${maxValue}`;
+    if (minValue != null) return `At least ${minValue}`;
+    if (maxValue != null) return `At most ${maxValue}`;
+  }
+
+  if (answers.length === 0) return FALLBACK_VALUE;
+
+  switch (questionInputType) {
+    case ScreeningQuestionInputTypeEnum.BOOLEAN:
+      return getYesNoLabel(answers[0] === "true");
+    case ScreeningQuestionInputTypeEnum.DATE:
+      return safeDateFormat(answers[0], DateFormat.DATE);
+    case ScreeningQuestionInputTypeEnum.RADIO:
+    case ScreeningQuestionInputTypeEnum.CHECKBOX:
+      return answers
+        .map(
+          (answer) =>
+            options.find(({ value }) => value === answer)?.label ?? answer,
+        )
+        .join(", ");
+    default:
+      return answers.join(", ");
+  }
 }
