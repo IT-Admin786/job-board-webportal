@@ -27,9 +27,16 @@ import { safeDateFormat } from "@/lib/utils";
 import { useDebounce } from "@/hooks";
 import { ApplicationsFilterDrawer } from "./applications-filter-drawer";
 
-export function ApplicationsList() {
+interface ApplicationsListProps {
+  initialJobId?: string;
+}
+
+export function ApplicationsList({ initialJobId }: ApplicationsListProps) {
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState(DEFAULT_APPLICATION_FILTERS);
+  const [filters, setFilters] = useState<ApplicationFilters>({
+    ...DEFAULT_APPLICATION_FILTERS,
+    jobId: initialJobId ?? DEFAULT_APPLICATION_FILTERS.jobId,
+  });
   const [sortValue, setSortValue] = useState(APPLICANT_SORT_OPTIONS[0].value);
   const [page, setPage] = useState(1);
   /** Matches the candidate's name or email. */

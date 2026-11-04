@@ -1,9 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 
-import type { ApiEmployerDashboardSummary } from "@/lib/schemas";
+import type {
+  ApiEmployerDashboardSummary,
+  ApiJobPerformance,
+} from "@/lib/schemas";
 import type { SelectOption } from "./common-components";
-import type { ApplicantSortByEnum, SortOrderEnum } from "./job";
+import type {
+  ApplicantSortByEnum,
+  JobPerformanceSortByEnum,
+  JobStatusEnum,
+  SortOrderEnum,
+} from "./job";
 
 /** A link in the employer console sidebar. */
 export interface EmployerNavItem {
@@ -93,4 +101,46 @@ export interface MatchCriterion {
   id: string;
   label: string;
   isMet: boolean;
+}
+
+/** Filters set in the employer jobs filter drawer. */
+export interface EmployerJobFilters {
+  status: string;
+}
+
+/** A "Sort by" choice on the employer jobs list. */
+export interface EmployerJobSortOption extends SelectOption {
+  value: JobPerformanceSortByEnum;
+}
+
+/** A row action that moves one of the employer's jobs to another status. */
+export interface JobStatusTransition {
+  label: string;
+  icon: LucideIcon;
+  status: JobStatusEnum;
+  /** Destructive transitions are confirmed before they run. */
+  isDestructive?: boolean;
+}
+
+/** The fields of a job the employer job row actions need. */
+export type EmployerJobActionTarget = Pick<
+  ApiJobPerformance,
+  "jobId" | "title" | "status"
+>;
+
+export interface UseEmployerJobActionsOptions {
+  /** View, Preview and View Applicants; off where they're already buttons. */
+  showNavigationActions?: boolean;
+}
+
+/** A rich-text section of a job, shown on the employer job details page. */
+export interface JobContentSection {
+  key:
+    | "description"
+    | "responsibilities"
+    | "requirements"
+    | "preferredQualifications"
+    | "benefits"
+    | "workSchedule";
+  title: string;
 }

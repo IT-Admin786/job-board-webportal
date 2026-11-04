@@ -27,9 +27,11 @@ import {
 
 interface JobDetailViewProps {
   job: JobDetailViewJob;
+  /** The employer's preview: sharing and applying are turned off. */
+  isPreview?: boolean;
 }
 
-export function JobDetailView({ job }: JobDetailViewProps) {
+export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
   const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
   const salaryLabel = hasSalary
     ? formatMoneyRange(job.minPay ?? 0, job.maxPay ?? 0, true)
@@ -76,19 +78,21 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             {/* <Button variant="secondary" size="sm" leadingIcon={<Bookmark size={16} />}>
               Save Job
             </Button> */}
-            <ShareDialog
-              title={job.title}
-              path={getJobDetailLink(job.slug)}
-              dialogTitle="Share this job"
-            >
-              <Button
-                variant="link"
-                size="sm"
-                leadingIcon={<Share2 size={16} />}
+            {!isPreview && (
+              <ShareDialog
+                title={job.title}
+                path={getJobDetailLink(job.slug)}
+                dialogTitle="Share this job"
               >
-                Share
-              </Button>
-            </ShareDialog>
+                <Button
+                  variant="link"
+                  size="sm"
+                  leadingIcon={<Share2 size={16} />}
+                >
+                  Share
+                </Button>
+              </ShareDialog>
+            )}
           </div>
         </div>
       </header>
@@ -281,7 +285,11 @@ export function JobDetailView({ job }: JobDetailViewProps) {
             ) : null}
 
             <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
-              {job.applyFromUrl ? (
+              {isPreview ? (
+                <Button fullWidth disabled title="Disabled in preview">
+                  Apply Now
+                </Button>
+              ) : job.applyFromUrl ? (
                 <Button
                   fullWidth
                   leadingIcon={<ExternalLink size={16} />}

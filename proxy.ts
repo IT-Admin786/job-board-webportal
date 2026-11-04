@@ -16,7 +16,9 @@ export function proxy(req: NextRequest) {
 
   const EMPLOYER_PROTECTED_ROUTES: string[] = [
     PATHS.EMPLOYER.DASHBOARD,
+    PATHS.EMPLOYER.JOBS,
     PATHS.EMPLOYER.APPLICATIONS,
+    PATHS.EMPLOYER.POST_JOB,
   ] satisfies Route[];
 
   if (isEmployerAuthenticated) {
@@ -24,7 +26,11 @@ export function proxy(req: NextRequest) {
       return NextResponse.redirect(new URL(PATHS.EMPLOYER.DASHBOARD, url));
     }
   } else {
-    if (EMPLOYER_PROTECTED_ROUTES.includes(pathname)) {
+    const isProtectedRoute = EMPLOYER_PROTECTED_ROUTES.some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`),
+    );
+
+    if (isProtectedRoute) {
       return NextResponse.redirect(new URL(PATHS.EMPLOYER.SIGN_IN, url));
     }
   }

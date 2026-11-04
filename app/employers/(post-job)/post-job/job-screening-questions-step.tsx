@@ -1,0 +1,227 @@
+"use client";
+
+import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useFieldArray, useFormContext } from "react-hook-form";
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Badge,
+  Button,
+} from "@/components/ui";
+
+import {
+  JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
+  JOB_SCREENING_RESPONSE_TYPE_LABELS,
+} from "@/lib/constants";
+import {
+  JobScreeningQuestion,
+  JobScreeningQuestions,
+  jobScreeningQuestionTemplates,
+} from "@/lib/schemas";
+import { JobScreeningQuestionTemplateEnum } from "@/lib/types";
+import { getJobScreeningIdealAnswerLabel } from "@/lib/utils";
+import { JobScreeningQuestionModal } from "./job-screening-question-modal";
+import { JobScreeningSimulation } from "./job-screening-simulation";
+import { PostJobStepHeader } from "./post-job-step-header";
+
+interface ScreeningQuestionModalState {
+  defaultValues: JobScreeningQuestion;
+  index?: number;
+}
+
+interface JobScreeningQuestionsStepProps {
+  onSimulationChange: (isSimulating: boolean) => void;
+}
+
+export function JobScreeningQuestionsStep({
+  onSimulationChange,
+}: JobScreeningQuestionsStepProps) {
+  const { control, getValues } = useFormContext<JobScreeningQuestions>();
+  const { fields, append, update, remove } = useFieldArray({
+    control,
+    name: "screeningQuestions",
+    keyName: "fieldKey",
+  });
+  const [modalState, setModalState] =
+    useState<ScreeningQuestionModalState | null>(null);
+  const [simulationQuestions, setSimulationQuestions] = useState<
+    JobScreeningQuestion[] | null
+  >(null);
+
+  const changeSimulationQuestions = (
+    questions: JobScreeningQuestion[] | null,
+  ) => {
+    setSimulationQuestions(questions);
+    onSimulationChange(Boolean(questions));
+  };
+
+  useEffect(() => () => onSimulationChange(false), [onSimulationChange]);
+
+  const onSave = (question: JobScreeningQuestion) => {
+    if (modalState?.index !== undefined) {
+      update(modalState.index, question);
+    } else {
+      append(question);
+    }
+  };
+
+  if (simulationQuestions) {
+    return (
+      <JobScreeningSimulation
+        questions={simulationQuestions}
+        onExit={() => changeSimulationQuestions(null)}
+      />
+    );
+  }
+
+  return (
+    <>
+      <PostJobStepHeader
+        title="Screening Questions"
+        description="Help identify the most qualified applicants by asking targeted questions. Applicants must answer every question."
+      />
+
+      <section
+        aria-label="Add a screening question"
+        className="flex flex-col gap-3"
+      >
+        <h3 className="text-label-md font-semibold text-foreground">
+          Start from a ready-made question
+        </h3>
+        <ul className="flex flex-wrap gap-2">
+          {Object.values(JobScreeningQuestionTemplateEnum).map((template) => (
+            <li key={template}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full"
+                leadingIcon={<Plus className="size-3.5" />}
+                onClick={() =>
+                  setModalState({
+                    defaultValues: {
+                      ...jobScreeningQuestionTemplates[template],
+                      template,
+                    },
+                  })
+                }
+              >
+                {JOB_SCREENING_QUESTION_TEMPLATE_LABELS[template]}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {fields.length > 0 ? (
+        <section aria-label="Added questions" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-label-md font-semibold text-foreground">
+              Added Questions ({fields.length})
+            </h3>
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<CirclePlay className="size-4" />}
+              onClick={() =>
+                changeSimulationQuestions(getValues("screeningQuestions"))
+              }
+            >
+              Try out your questions
+            </Button>
+          </div>
+
+          <Accordion
+            type="multiple"
+            className="rounded-lg border border-border px-4"
+          >
+            {fields.map(({ fieldKey, ...question }, index) => (
+              <AccordionItem key={fieldKey} value={fieldKey}>
+                <div className="relative">
+                  <AccordionTrigger className="items-center hover:no-underline">
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1 pr-20">
+                      <Badge>
+                        {
+                          JOB_SCREENING_RESPONSE_TYPE_LABELS[
+                            question.responseType
+                          ]
+                        }
+                      </Badge>
+                      <span className="truncate text-body-md">
+                        {question.question}
+                      </span>
+                    </span>
+                  </AccordionTrigger>
+                  <div className="absolute top-1/2 right-6 flex -translate-y-1/2 gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="border-transparent"
+                      aria-label={`Edit question ${index + 1}`}
+                      onClick={() =>
+                        setModalState({ defaultValues: question, index })
+                      }
+                    >
+                      <Pencil className="size-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="border-transparent hover:text-destructive"
+                      aria-label={`Remove question ${index + 1}`}
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
+                <AccordionContent>
+                  <dl className="grid gap-3 pb-2 text-body-sm sm:grid-cols-2">
+                    {question.options && (
+                      <div className="sm:col-span-2">
+                        <dt className="text-muted-foreground">Options</dt>
+                        <dd className="font-medium">
+                          {question.options.join(", ")}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt className="text-muted-foreground">Ideal Answer</dt>
+                      <dd className="font-medium">
+                        {getJobScreeningIdealAnswerLabel(question)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Deal Breaker</dt>
+                      <dd className="font-medium">
+                        {question.isEssential ? "Yes" : "No"}
+                      </dd>
+                    </div>
+                  </dl>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
+      ) : (
+        <p className="rounded-lg border border-dashed border-border p-6 text-center text-body-sm text-muted-foreground">
+          No screening questions yet. Questions are optional, so you can
+          continue without adding any.
+        </p>
+      )}
+
+      {modalState && (
+        <JobScreeningQuestionModal
+          isOpen
+          onClose={() => setModalState(null)}
+          defaultValues={modalState.defaultValues}
+          isEdit={modalState.index !== undefined}
+          onSave={onSave}
+        />
+      )}
+    </>
+  );
+}

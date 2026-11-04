@@ -21,3 +21,7 @@ export * from "./copy-button";
 export * from "./icon-menu-item";
 export * from "./common-table";
 export * from "./score-ring";
+export * from "./choice-card-group";
+export * from "./html-editor";
+export * from "./info-tooltip";
+export * from "./action-menu";
