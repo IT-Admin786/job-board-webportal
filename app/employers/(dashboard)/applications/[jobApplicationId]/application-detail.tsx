@@ -7,6 +7,8 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Skeleton } from "@/components/ui";
+import { ApplicationActivityHistory } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-activity-history";
+import { ApplicationTeamNotes } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-team-notes";
 
 import {
   getEmployerApplicantDetails,
@@ -64,10 +66,14 @@ export function ApplicationDetail({
 
   useEffect(() => {
     if (isScreeningAnswersError) {
-      toast.error("Screening questions couldn't be loaded. Refresh the page to try again.");
+      toast.error(
+        "Screening questions couldn't be loaded. Refresh the page to try again.",
+      );
     }
     if (isError) {
-      toast.error("This application couldn't be loaded. Refresh the page to try again.");
+      toast.error(
+        "This application couldn't be loaded. Refresh the page to try again.",
+      );
     }
   }, [isScreeningAnswersError, isError]);
 
@@ -133,6 +139,8 @@ export function ApplicationDetail({
                 questions={screeningAnswers.questions}
               />
             )}
+            <ApplicationTeamNotes jobApplicationId={jobApplicationId} />
+            <ApplicationActivityHistory jobApplicationId={jobApplicationId} />
           </div>
 
           <aside className="flex flex-col gap-5">

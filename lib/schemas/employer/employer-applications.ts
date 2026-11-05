@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { APPLICANT_NOTE_MAX_LENGTH } from "@/lib/constants";
 import {
   dateStringSchema,
   nameSchema,
@@ -8,6 +9,7 @@ import {
   uuidSchema,
 } from "@/lib/schemas/common";
 import {
+  JobApplicationActivityTypeEnum,
   PreferredContactMethodEnum,
   ScreeningQuestionInputTypeEnum,
 } from "@/lib/types/job";
@@ -108,7 +110,7 @@ export const screeningQuestionApiSchema = z.object({
 export type ApiScreeningQuestion = z.infer<typeof screeningQuestionApiSchema>;
 
 const screeningMatchScoreApiSchema = z.object({
-  percentage:  numberSchema({ name: "Match Percentage" }).nullish(),
+  percentage: numberSchema({ name: "Match Percentage" }).nullish(),
   matchedQuestions: numberSchema({ name: "Matched Questions" }),
   unmatchedQuestions: numberSchema({ name: "Unmatched Questions" }),
   notEvaluatedQuestions: numberSchema({ name: "Not Evaluated Questions" }),
@@ -123,3 +125,54 @@ export const screeningAnswerApiSchema = z.object({
 });
 
 export type ApiScreeningAnswer = z.infer<typeof screeningAnswerApiSchema>;
+
+const applicantNoteContactApiSchema = z.object({
+  contactId: uuidSchema({ name: "Contact ID" }),
+  firstName: nameSchema({ name: "First Name" }),
+  lastName: nameSchema({ name: "Last Name" }).nullish(),
+  profileUrl: stringSchema({ name: "Profile Picture" }).nullish(),
+});
+
+/** A row of GET /employer/jobs/applicants/:jobApplicationId/activities. */
+export const applicantActivityApiSchema = z.object({
+  jobApplicationActivityId: uuidSchema({ name: "Activity ID" }),
+  activityType: z.enum(JobApplicationActivityTypeEnum),
+  description: stringSchema({ name: "Description" }),
+  createdAt: dateStringSchema({ name: "Activity Time" }),
+  performer: applicantNoteContactApiSchema.nullish(),
+});
+
+export type ApiApplicantActivity = z.infer<typeof applicantActivityApiSchema>;
+
+export const applicantActivityListApiSchema = z.array(
+  applicantActivityApiSchema,
+);
+
+/** A row of GET /employer/jobs/applicants/:jobApplicationId/notes. */
+export const applicantNoteApiSchema = z.object({
+  jobApplicationNoteId: uuidSchema({ name: "Note ID" }),
+  note: stringSchema({ name: "Note" }),
+  createdBy: uuidSchema({ name: "Created By" }),
+  updatedBy: uuidSchema({ name: "Updated By" }).nullish(),
+  creator: applicantNoteContactApiSchema,
+  createdAt: dateStringSchema({ name: "Created At" }),
+});
+
+export type ApiApplicantNote = z.infer<typeof applicantNoteApiSchema>;
+
+export const applicantNoteListApiSchema = z.array(applicantNoteApiSchema);
+
+export const applicantNoteFormSchema = z.object({
+  note: stringSchema({ name: "Note" })
+    .min(1, "Note is required")
+    .max(
+      APPLICANT_NOTE_MAX_LENGTH,
+      `Note must be at most ${APPLICANT_NOTE_MAX_LENGTH} characters`,
+    ),
+});
+
+export type ApplicantNoteForm = z.infer<typeof applicantNoteFormSchema>;
+
+export const applicantNoteFormDefaultValues: ApplicantNoteForm = {
+  note: "",
+};

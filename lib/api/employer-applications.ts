@@ -1,12 +1,22 @@
 import {
   ApiApplicant,
+  ApiApplicantActivity,
   ApiApplicantDetails,
+  ApiApplicantNote,
   ApiScreeningAnswer,
+  applicantActivityListApiSchema,
   applicantDetailsApiSchema,
   applicantListApiSchema,
+  applicantNoteListApiSchema,
   screeningAnswerApiSchema,
 } from "@/lib/schemas";
-import { ApplicantsQueryParams } from "@/lib/types";
+import {
+  ApplicantActivitiesQueryParams,
+  ApplicantNotePayload,
+  ApplicantNotesQueryParams,
+  ApplicantsQueryParams,
+  RequestMethod,
+} from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { api } from "./common/request";
 
@@ -62,6 +72,97 @@ export async function getEmployerApplicantScreeningAnswers(
         ? screeningAnswerApiSchema.parse(response.data)
         : undefined,
     };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Activity history of one application, newest first. */
+export async function getEmployerApplicantActivities(
+  jobApplicationId: string,
+  query?: ApplicantActivitiesQueryParams,
+): Promise<ApiPaginationResponse<ApiApplicantActivity[]>> {
+  try {
+    const response = await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}/activities`,
+      query,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? applicantActivityListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Team notes on one application, newest first. */
+export async function getEmployerApplicantNotes(
+  jobApplicationId: string,
+  query?: ApplicantNotesQueryParams,
+): Promise<ApiPaginationResponse<ApiApplicantNote[]>> {
+  try {
+    const response = await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}/notes`,
+      query,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? applicantNoteListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function createEmployerApplicantNote(
+  jobApplicationId: string,
+  payload: ApplicantNotePayload,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}/notes`,
+      method: RequestMethod.POST,
+      body: payload,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Only the note's author can update it. */
+export async function updateEmployerApplicantNote(
+  jobApplicationId: string,
+  jobApplicationNoteId: string,
+  payload: ApplicantNotePayload,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}/notes/${jobApplicationNoteId}`,
+      method: RequestMethod.PUT,
+      body: payload,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Only the note's author can delete it. */
+export async function deleteEmployerApplicantNote(
+  jobApplicationId: string,
+  jobApplicationNoteId: string,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}/notes/${jobApplicationNoteId}`,
+      method: RequestMethod.DELETE,
+    });
   } catch (e) {
     return handleApiError(e);
   }
