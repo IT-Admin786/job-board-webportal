@@ -1,7 +1,11 @@
 import {
+  ArrowRight,
   Briefcase,
+  Eye,
   FileUser,
   LayoutDashboard,
+  LucideIcon,
+  StickyNote,
   TriangleAlert,
   Users,
 } from "lucide-react";
@@ -14,6 +18,7 @@ import {
   EmployerDashboardStat,
   EmployerNavItem,
   FilterOptionEnum,
+  JobApplicationActivityTypeEnum,
   JobApplicationStatusEnum,
   JobStatusEnum,
   PreferredContactMethodEnum,
@@ -212,4 +217,22 @@ export const PREFERRED_CONTACT_METHOD_LABELS: Record<
 export const MATCH_SCORE_THRESHOLDS = {
   STRONG: 75,
   FAIR: 50,
+};
+
+export const APPLICANT_ACTIVITIES_PAGE_LIMIT = 20;
+
+export const APPLICANT_NOTES_PAGE_LIMIT = 20;
+
+export const APPLICANT_NOTE_MAX_LENGTH = 5000;
+
+export const APPLICANT_ACTIVITY_ICONS: Record<
+  JobApplicationActivityTypeEnum,
+  LucideIcon
+> = {
+  [JobApplicationActivityTypeEnum.APPLIED]: FileUser,
+  [JobApplicationActivityTypeEnum.STATUS_CHANGED]: ArrowRight,
+  [JobApplicationActivityTypeEnum.REVIEWED]: Eye,
+  [JobApplicationActivityTypeEnum.NOTE_ADDED]: StickyNote,
+  [JobApplicationActivityTypeEnum.NOTE_UPDATED]: StickyNote,
+  [JobApplicationActivityTypeEnum.NOTE_DELETED]: StickyNote,
 };

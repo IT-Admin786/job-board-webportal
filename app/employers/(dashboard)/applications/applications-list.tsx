@@ -90,17 +90,13 @@ export function ApplicationsList() {
     ],
   );
 
-  const { data, isPending, isError, refetch } = useQuery({
+  const {
+    data: response,
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: ["employer-applications"],
-    queryFn: async () => {
-      const response = await getEmployerApplicants(queryParams);
-
-      if (!response.success) {
-        throw new Error(String(response.message));
-      }
-
-      return { applications: response.data ?? [], total: response.total ?? 0 };
-    },
+    queryFn: () => getEmployerApplicants(queryParams),
     enabled: false,
   });
 
@@ -113,8 +109,9 @@ export function ApplicationsList() {
     setPage(1);
   };
 
-  const applications = data?.applications ?? [];
-  const total = data?.total ?? 0;
+  const applications = response?.data ?? [];
+  const total = response?.total ?? 0;
+  const isError = response?.success === false;
   const totalPages = Math.ceil(total / APPLICATIONS_PAGE_LIMIT);
   const firstShown = (page - 1) * APPLICATIONS_PAGE_LIMIT + 1;
   const lastShown = firstShown + applications.length - 1;
