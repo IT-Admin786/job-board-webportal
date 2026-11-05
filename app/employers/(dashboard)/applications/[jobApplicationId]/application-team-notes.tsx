@@ -2,10 +2,9 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, TriangleAlert } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApplicationNoteForm } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-note-form";
-import { ApplicationTeamNote } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-team-note";
 import {
   Card,
   CardContent,
@@ -13,8 +12,9 @@ import {
   CardTitle,
   Skeleton,
 } from "@/components/ui";
+import { ApplicationNoteForm } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-note-form";
+import { ApplicationTeamNote } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-team-note";
 
-import { useAuth } from "@/hooks";
 import {
   createEmployerApplicantNote,
   getEmployerApplicantNotes,
@@ -24,7 +24,7 @@ import {
   DEFAULT_API_ERROR_MESSAGE,
 } from "@/lib/constants";
 import { ApplicantNoteForm } from "@/lib/schemas";
-import { useState } from "react";
+import { useAuth } from "@/hooks";
 
 interface ApplicationTeamNotesProps {
   jobApplicationId: string;
@@ -38,23 +38,15 @@ export function ApplicationTeamNotes({
 
   const [isAddingNote, setIsAddingNote] = useState(false);
 
-
-  const {
-    data: notes,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: response, isPending } = useQuery({
     queryKey: ["employer-applicant-notes", jobApplicationId],
-    queryFn: async () => {
-      const response = await getEmployerApplicantNotes(jobApplicationId, {
+    queryFn: () =>
+      getEmployerApplicantNotes(jobApplicationId, {
         limit: String(APPLICANT_NOTES_PAGE_LIMIT),
-      });
-
-      if (!response.success) throw new Error(String(response.message));
-
-      return response.data;
-    },
+      }),
   });
+
+  const notes = response?.success ? response.data : undefined;
 
   const refreshNotesAndActivity = () =>
     Promise.all([
@@ -82,9 +74,10 @@ export function ApplicationTeamNotes({
     return true;
   };
 
-  const errorMessage = isError
-    ? "Team notes couldn't be loaded. Refresh the page to try again."
-    : undefined;
+  const errorMessage =
+    response && !response.success
+      ? "Team notes couldn't be loaded. Refresh the page to try again."
+      : undefined;
 
   return (
     <Card as="section" raised aria-labelledby="team-notes-heading">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { TriangleAlert } from "lucide-react";
+import { Dot, TriangleAlert } from "lucide-react";
 
 import {
   Card,
@@ -28,26 +28,20 @@ const SYSTEM_PERFORMER_LABEL = "System";
 export function ApplicationActivityHistory({
   jobApplicationId,
 }: ApplicationActivityHistoryProps) {
-  const {
-    data: activities,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: response, isPending } = useQuery({
     queryKey: ["employer-applicant-activities", jobApplicationId],
-    queryFn: async () => {
-      const response = await getEmployerApplicantActivities(jobApplicationId, {
+    queryFn: () =>
+      getEmployerApplicantActivities(jobApplicationId, {
         limit: String(APPLICANT_ACTIVITIES_PAGE_LIMIT),
-      });
-
-      if (!response.success) throw new Error(String(response.message));
-
-      return response.data;
-    },
+      }),
   });
 
-  const errorMessage = isError
-    ? "Activity history couldn't be loaded. Refresh the page to try again."
-    : undefined;
+  const activities = response?.success ? response.data : undefined;
+
+  const errorMessage =
+    response && !response.success
+      ? "Activity history couldn't be loaded. Refresh the page to try again."
+      : undefined;
 
   return (
     <Card as="section" raised aria-labelledby="activity-history-heading">
@@ -100,8 +94,9 @@ export function ApplicationActivityHistory({
                   <p className="text-body-sm font-medium text-foreground">
                     {activity.description}
                   </p>
-                  <p className="text-caption text-muted-foreground">
-                    {performerName} ·{" "}
+                  <p className="flex items-center text-caption text-muted-foreground">
+                    {performerName}
+                    <Dot className="size-4" aria-hidden="true" />
                     <time dateTime={activity.createdAt.toISOString()}>
                       {safeDateFormat(activity.createdAt, DateFormat.DATE_TIME)}
                     </time>

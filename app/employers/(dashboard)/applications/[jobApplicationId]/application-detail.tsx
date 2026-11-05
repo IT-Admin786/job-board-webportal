@@ -29,40 +29,21 @@ interface ApplicationDetailProps {
 export function ApplicationDetail({
   jobApplicationId,
 }: ApplicationDetailProps) {
-  const {
-    data: application,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: applicationResponse, isPending } = useQuery({
     queryKey: ["employer-applicant-details", jobApplicationId],
-    queryFn: async () => {
-      const response = await getEmployerApplicantDetails(jobApplicationId);
-
-      if (!response.success || !response.data) {
-        throw new Error(String(response.message));
-      }
-
-      return response.data;
-    },
+    queryFn: () => getEmployerApplicantDetails(jobApplicationId),
   });
 
-  const {
-    data: screeningAnswers,
-    isPending: isScreeningAnswersPending,
-    isError: isScreeningAnswersError,
-  } = useQuery({
-    queryKey: ["employer-applicant-screening-answers", jobApplicationId],
-    queryFn: async () => {
-      const response =
-        await getEmployerApplicantScreeningAnswers(jobApplicationId);
+  const { data: screeningResponse, isPending: isScreeningAnswersPending } =
+    useQuery({
+      queryKey: ["employer-applicant-screening-answers", jobApplicationId],
+      queryFn: () => getEmployerApplicantScreeningAnswers(jobApplicationId),
+    });
 
-      if (!response.success || !response.data) {
-        throw new Error(String(response.message));
-      }
-
-      return response.data;
-    },
-  });
+  const application = applicationResponse?.data;
+  const isError = applicationResponse?.success === false;
+  const screeningAnswers = screeningResponse?.data;
+  const isScreeningAnswersError = screeningResponse?.success === false;
 
   useEffect(() => {
     if (isScreeningAnswersError) {

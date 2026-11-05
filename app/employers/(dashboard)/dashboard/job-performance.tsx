@@ -16,30 +16,22 @@ export function JobPerformance() {
   /** Matches the job title. */
   const search = useDebounce({ value: query });
 
-  const {
-    data: jobs,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: response, isPending } = useQuery({
     queryKey: [
       "employer-job-performance",
       DASHBOARD_JOB_PERFORMANCE_LIMIT,
       search,
     ],
-    queryFn: async () => {
-      const response = await getEmployerJobPerformance({
+    queryFn: () =>
+      getEmployerJobPerformance({
         limit: String(DASHBOARD_JOB_PERFORMANCE_LIMIT),
         search: search || undefined,
-      });
-
-      if (!response.success) {
-        throw new Error(String(response.message));
-      }
-
-      return response.data ?? [];
-    },
+      }),
     placeholderData: keepPreviousData,
   });
+
+  const jobs = response?.data ?? [];
+  const isError = response?.success === false;
 
   const errorMessage = isError
     ? "Job performance couldn't be loaded. Refresh the page to try again."
