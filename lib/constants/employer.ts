@@ -236,3 +236,11 @@ export const APPLICANT_ACTIVITY_ICONS: Record<
   [JobApplicationActivityTypeEnum.NOTE_UPDATED]: StickyNote,
   [JobApplicationActivityTypeEnum.NOTE_DELETED]: StickyNote,
 };
+
+export const EMPLOYER_ACCESS_TOKEN_COOKIE = "employer_access_token";
+
+export const EMPLOYER_SESSION_EXPIRED_MESSAGE =
+  "Your session has expired. Please sign in again.";
+
+/** Floor for the logout timer, so a session renewed at the last moment can't cause a tight re-check loop. */
+export const EMPLOYER_SESSION_TIMER_MIN_DELAY_MS = 1000;

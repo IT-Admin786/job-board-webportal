@@ -13,6 +13,8 @@ export const DEFAULT_PAGE_LIMIT = 10;
 
 export const FALLBACK_VALUE = "-";
 
+export const UNAUTHORIZED_STATUS_CODE = 401;
+
 export const DOCUMENT_MAX_SIZE_IN_MB = 5;
 
 export const DOCUMENT_MAX_SIZE_IN_BYTES = DOCUMENT_MAX_SIZE_IN_MB * 1024 * 1024;
@@ -56,6 +58,7 @@ export const PATH_LABELS = {
   DASHBOARD: "Dashboard",
   APPLICATIONS: "Applications",
   APPLICATION_DETAIL: "Application",
+  SESSION_EXPIRED: "Session Expired",
 } as const;
 
 export const PATHS = {
@@ -79,6 +82,7 @@ export const PATHS = {
     DASHBOARD: "/employers/dashboard",
     APPLICATIONS: "/employers/applications",
     APPLICATION_DETAIL: "/employers/applications/:id",
+    SESSION_EXPIRED: "/employers/session-expired",
   },
 } satisfies PathTree;
 
