@@ -345,22 +345,3 @@ export function getGmailComposeUrl(email: string) {
 export function getPhoneCallUrl(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
-
-/** Expiry of a JWT in epoch milliseconds, read from its payload without verifying it. */
-export function getJwtExpiresAt(token: string) {
-  try {
-    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const { exp } = JSON.parse(atob(payload));
-
-    return typeof exp === "number" ? exp * 1000 : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Milliseconds until a JWT expires, measured with this machine's clock. */
-export function getJwtExpiresInMs(token: string) {
-  const expiresAt = getJwtExpiresAt(token);
-
-  return expiresAt === null ? null : expiresAt - Date.now();
-}

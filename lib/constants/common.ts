@@ -58,7 +58,6 @@ export const PATH_LABELS = {
   DASHBOARD: "Dashboard",
   APPLICATIONS: "Applications",
   APPLICATION_DETAIL: "Application",
-  SESSION_EXPIRED: "Session Expired",
 } as const;
 
 export const PATHS = {
@@ -82,7 +81,6 @@ export const PATHS = {
     DASHBOARD: "/employers/dashboard",
     APPLICATIONS: "/employers/applications",
     APPLICATION_DETAIL: "/employers/applications/:id",
-    SESSION_EXPIRED: "/employers/session-expired",
   },
 } satisfies PathTree;
 
