@@ -236,3 +236,6 @@ export const APPLICANT_ACTIVITY_ICONS: Record<
   [JobApplicationActivityTypeEnum.NOTE_UPDATED]: StickyNote,
   [JobApplicationActivityTypeEnum.NOTE_DELETED]: StickyNote,
 };
+
+/** Employer-only API routes; a 401 from these means the employer's session has ended. */
+export const EMPLOYER_API_PATH_PREFIX = "/employer/";

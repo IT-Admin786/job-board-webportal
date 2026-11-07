@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 
-import { EmployerLayout } from "@/components/employer";
+import { EmployerAuthGuard, EmployerLayout } from "@/components/employer";
 
 export default function EmployerDashboardLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <EmployerLayout>{children}</EmployerLayout>;
+  return (
+    <EmployerAuthGuard>
+      <EmployerLayout>{children}</EmployerLayout>
+    </EmployerAuthGuard>
+  );
 }

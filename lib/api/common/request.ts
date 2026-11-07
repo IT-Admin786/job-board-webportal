@@ -1,4 +1,9 @@
 import {
+  EMPLOYER_API_PATH_PREFIX,
+  PATHS,
+  UNAUTHORIZED_STATUS_CODE,
+} from "@/lib/constants";
+import {
   FetchCacheOptions,
   Header,
   RequestMethod,
@@ -23,7 +28,7 @@ export async function customFetch(
   const url = new URL(`${apiUrl}/${apiVer}${path}?${queryParams.toString()}`);
 
   const isBodyFormData = body instanceof FormData;
-  return fetch(url, {
+  const response = await fetch(url, {
     method: method,
     ...headers,
     ...fetchOptions,
@@ -34,6 +39,16 @@ export async function customFetch(
         ? JSON.stringify(filterNullishFromRecord(body))
         : undefined,
   });
+
+  if (
+    response.status === UNAUTHORIZED_STATUS_CODE &&
+    typeof window !== "undefined" &&
+    path.startsWith(EMPLOYER_API_PATH_PREFIX)
+  ) {
+    window.location.replace(PATHS.EMPLOYER.SIGN_IN);
+  }
+
+  return response;
 }
 
 export async function api<TBody extends Record<string, unknown> | FormData>({
