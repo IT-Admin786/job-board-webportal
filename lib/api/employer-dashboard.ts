@@ -1,17 +1,12 @@
 import {
-  ApiApplicant,
-  ApiApplicantDetails,
   ApiEmployerDashboardSummary,
   ApiJobPerformance,
   ApiRecentApplicant,
-  applicantDetailsApiSchema,
-  applicantListApiSchema,
   employerDashboardSummaryApiSchema,
   jobPerformanceListApiSchema,
   recentApplicantListApiSchema,
 } from "@/lib/schemas";
 import {
-  ApplicantsQueryParams,
   JobPerformanceQueryParams,
   RecentApplicantsQueryParams,
 } from "@/lib/types";
@@ -72,45 +67,6 @@ export async function getEmployerRecentApplicants(
       data: response?.data
         ? recentApplicantListApiSchema.parse(response.data)
         : [],
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
-
-/** Every application to the logged in employer's jobs, drafts excluded. */
-export async function getEmployerApplicants(
-  query?: ApplicantsQueryParams,
-): Promise<ApiPaginationResponse<ApiApplicant[]>> {
-  try {
-    const response = await api({
-      path: "/employer/jobs/applicants",
-      query,
-    });
-
-    return {
-      ...response,
-      data: response?.data ? applicantListApiSchema.parse(response.data) : [],
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
-
-/** One application to the logged in employer's jobs, with its documents. */
-export async function getEmployerApplicantDetails(
-  jobApplicationId: string,
-): Promise<ApiResponse<ApiApplicantDetails>> {
-  try {
-    const response = await api({
-      path: `/employer/jobs/applicants/${jobApplicationId}`,
-    });
-
-    return {
-      ...response,
-      data: response?.data
-        ? applicantDetailsApiSchema.parse(response.data)
-        : undefined,
     };
   } catch (e) {
     return handleApiError(e);

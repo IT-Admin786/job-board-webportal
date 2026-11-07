@@ -86,6 +86,14 @@ export enum SortOrderEnum {
   DESC = "DESC",
 }
 
+export enum ScreeningQuestionInputTypeEnum {
+  BOOLEAN = "boolean",
+  DATE = "date",
+  NUMERIC = "numeric",
+  RADIO = "radio",
+  CHECKBOX = "checkbox",
+}
+
 /** `search` matches the candidate's name or email; dates are "yyyy-MM-dd". */
 export type ApplicantsQueryParams = BaseApiQueryParams & {
   jobId?: string;
@@ -214,4 +222,25 @@ export interface JobDetail extends JobSummary {
   salaryCaption: string;
   applicantsLabel: string;
   similarJobs: ApiJob[];
+}
+
+export enum JobApplicationActivityTypeEnum {
+  APPLIED = "applied",
+  STATUS_CHANGED = "status_changed",
+  REVIEWED = "reviewed",
+  NOTE_ADDED = "note_added",
+  NOTE_UPDATED = "note_updated",
+  NOTE_DELETED = "note_deleted",
+}
+
+export type ApplicantActivitiesQueryParams = BaseApiQueryParams & {
+  sortOrder?: SortOrderEnum;
+};
+
+export type ApplicantNotesQueryParams = BaseApiQueryParams & {
+  sortOrder?: SortOrderEnum;
+};
+
+export interface ApplicantNotePayload extends Record<string, unknown> {
+  note: string;
 }

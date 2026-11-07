@@ -13,6 +13,8 @@ export const DEFAULT_PAGE_LIMIT = 10;
 
 export const FALLBACK_VALUE = "-";
 
+export const UNAUTHORIZED_STATUS_CODE = 401;
+
 export const DOCUMENT_MAX_SIZE_IN_MB = 5;
 
 export const DOCUMENT_MAX_SIZE_IN_BYTES = DOCUMENT_MAX_SIZE_IN_MB * 1024 * 1024;

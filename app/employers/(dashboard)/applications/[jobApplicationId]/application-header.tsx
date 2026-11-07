@@ -20,7 +20,7 @@ export function ApplicationHeader({ application }: ApplicationHeaderProps) {
   const fullName = getFullName(
     application.firstName ?? "",
     application.lastName,
-  ).trim();
+  );
   const location = [application.city, application.state]
     .filter(Boolean)
     .join(", ");

@@ -1,22 +1,16 @@
 import { z } from "zod";
 
 import {
+  addressApiSchema,
   dateStringSchema,
+  jobApiSchema,
+  jobCategoryApiSchema,
   nameSchema,
   numberSchema,
   stringSchema,
   uuidSchema,
-} from "@/lib/schemas/common";
-import {
-  addressApiSchema,
-  jobApiSchema,
-  jobCategoryApiSchema,
-} from "@/lib/schemas/jobs";
-import {
-  JobApplicationStatusEnum,
-  JobStatusEnum,
-  PreferredContactMethodEnum,
-} from "@/lib/types/job";
+} from "@/lib/schemas";
+import { JobApplicationStatusEnum, JobStatusEnum } from "@/lib/types";
 import { jobProfileApiSchema } from "./post-job";
 
 export const jobApplicationStatusSchema = z.enum(JobApplicationStatusEnum);
@@ -76,68 +70,3 @@ export const recentApplicantApiSchema = z.object({
 export type ApiRecentApplicant = z.infer<typeof recentApplicantApiSchema>;
 
 export const recentApplicantListApiSchema = z.array(recentApplicantApiSchema);
-
-/** A row of GET /employer/jobs/applicants. */
-export const applicantApiSchema = recentApplicantApiSchema.extend({
-  yearsOfExperience: numberSchema({ name: "Years of Experience" }).nullish(),
-  city: stringSchema({ name: "City" }).nullish(),
-  state: stringSchema({ name: "State" }).nullish(),
-  country: stringSchema({ name: "Country" }).nullish(),
-});
-
-export type ApiApplicant = z.infer<typeof applicantApiSchema>;
-
-export const applicantListApiSchema = z.array(applicantApiSchema);
-
-export const applicantAttachmentApiSchema = z.object({
-  jobAttachmentId: uuidSchema({ name: "Attachment ID" }),
-  name: stringSchema({ name: "File Name" }),
-  attachmentUrl: stringSchema({ name: "File URL" }),
-  mimeType: stringSchema({ name: "File Type" }).nullish(),
-  size: numberSchema({ name: "File Size" }).nullish(),
-});
-
-export type ApiApplicantAttachment = z.infer<
-  typeof applicantAttachmentApiSchema
->;
-
-/** Response shape for GET /employer/jobs/applicants/:jobApplicationId. */
-export const applicantDetailsApiSchema = z.object({
-  jobApplicationId: uuidSchema({ name: "Job Application ID" }),
-  firstName: nameSchema({ name: "First Name" }).nullish(),
-  middleName: stringSchema({ name: "Middle Name" }).nullish(),
-  lastName: nameSchema({ name: "Last Name" }).nullish(),
-  email: stringSchema({ name: "Email" }).nullish(),
-  primaryMobile: stringSchema({ name: "Mobile" }).nullish(),
-  alternateMobile: stringSchema({ name: "Alternate Mobile" }).nullish(),
-  linkedinUrl: stringSchema({ name: "LinkedIn URL" }).nullish(),
-  profilePicture: stringSchema({ name: "Profile Picture" }).nullish(),
-  yearsOfExperience: numberSchema({ name: "Years of Experience" }).nullish(),
-  city: stringSchema({ name: "City" }).nullish(),
-  state: stringSchema({ name: "State" }).nullish(),
-  country: stringSchema({ name: "Country" }).nullish(),
-  postalCode: stringSchema({ name: "Postal Code" }).nullish(),
-  isAuthorizedToWork: z.boolean().nullish(),
-  willingToRelocate: z.boolean().nullish(),
-  referralSource: stringSchema({ name: "Referral Source" }).nullish(),
-  preferredContactMethod: z.enum(PreferredContactMethodEnum).nullish(),
-  status: jobApplicationStatusSchema.nullish(),
-  appliedAt: dateStringSchema({ name: "Applied At" }).nullish(),
-  reviewedAt: dateStringSchema({ name: "Reviewed At" }).nullish(),
-  remark: stringSchema({ name: "Remark" }).nullish(),
-  resume: applicantAttachmentApiSchema.nullish(),
-  coverLetter: applicantAttachmentApiSchema.nullish(),
-  job: z.object({
-    jobId: uuidSchema({ name: "Job ID" }),
-    title: stringSchema({ name: "Job Title" }),
-  }),
-  reviewer: z
-    .object({
-      contactId: uuidSchema({ name: "Reviewer ID" }),
-      firstName: nameSchema({ name: "Reviewer First Name" }),
-      lastName: nameSchema({ name: "Reviewer Last Name" }).nullish(),
-    })
-    .nullish(),
-});
-
-export type ApiApplicantDetails = z.infer<typeof applicantDetailsApiSchema>;

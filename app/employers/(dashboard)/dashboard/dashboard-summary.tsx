@@ -10,22 +10,13 @@ import { getEmployerDashboardSummary } from "@/lib/api";
 import { EMPLOYER_DASHBOARD_STATS } from "@/lib/constants";
 
 export function DashboardSummary() {
-  const {
-    data: summary,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: response, isPending } = useQuery({
     queryKey: ["employer-dashboard-summary"],
-    queryFn: async () => {
-      const response = await getEmployerDashboardSummary();
-
-      if (!response.success) {
-        throw new Error(String(response.message));
-      }
-
-      return response.data;
-    },
+    queryFn: () => getEmployerDashboardSummary(),
   });
+
+  const summary = response?.data;
+  const isError = response?.success === false;
 
   useEffect(() => {
     if (isError) {

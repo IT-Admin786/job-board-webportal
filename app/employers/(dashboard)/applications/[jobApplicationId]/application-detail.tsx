@@ -7,14 +7,20 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Skeleton } from "@/components/ui";
+import { ApplicationActivityHistory } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-activity-history";
+import { ApplicationTeamNotes } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-team-notes";
 
-import { getEmployerApplicantDetails } from "@/lib/api";
+import {
+  getEmployerApplicantDetails,
+  getEmployerApplicantScreeningAnswers,
+} from "@/lib/api";
 import { PATHS } from "@/lib/constants";
 import { getFullName } from "@/lib/utils";
 import { ApplicationActions } from "./application-actions";
 import { ApplicationDocuments } from "./application-documents";
 import { ApplicationHeader } from "./application-header";
 import { ApplicationInfo } from "./application-info";
+import { ApplicationScreeningQuestions } from "./application-screening-questions";
 
 interface ApplicationDetailProps {
   jobApplicationId: string;
@@ -23,33 +29,37 @@ interface ApplicationDetailProps {
 export function ApplicationDetail({
   jobApplicationId,
 }: ApplicationDetailProps) {
-  const {
-    data: application,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: applicationResponse, isPending } = useQuery({
     queryKey: ["employer-applicant-details", jobApplicationId],
-    queryFn: async () => {
-      const response = await getEmployerApplicantDetails(jobApplicationId);
-
-      if (!response.success || !response.data) {
-        throw new Error(String(response.message));
-      }
-
-      return response.data;
-    },
+    queryFn: () => getEmployerApplicantDetails(jobApplicationId),
   });
 
+  const { data: screeningResponse, isPending: isScreeningAnswersPending } =
+    useQuery({
+      queryKey: ["employer-applicant-screening-answers", jobApplicationId],
+      queryFn: () => getEmployerApplicantScreeningAnswers(jobApplicationId),
+    });
+
+  const application = applicationResponse?.data;
+  const isError = applicationResponse?.success === false;
+  const screeningAnswers = screeningResponse?.data;
+  const isScreeningAnswersError = screeningResponse?.success === false;
+
   useEffect(() => {
+    if (isScreeningAnswersError) {
+      toast.error(
+        "Screening questions couldn't be loaded. Refresh the page to try again.",
+      );
+    }
     if (isError) {
       toast.error(
         "This application couldn't be loaded. Refresh the page to try again.",
       );
     }
-  }, [isError]);
+  }, [isScreeningAnswersError, isError]);
 
   const fullName = application
-    ? getFullName(application.firstName ?? "", application.lastName).trim()
+    ? getFullName(application.firstName ?? "", application.lastName)
     : "";
 
   return (
@@ -101,6 +111,17 @@ export function ApplicationDetail({
               coverLetter={application.coverLetter}
             />
             <ApplicationInfo application={application} />
+
+            {isScreeningAnswersPending && (
+              <Skeleton className="h-48 w-full rounded-xl" />
+            )}
+            {screeningAnswers && (
+              <ApplicationScreeningQuestions
+                questions={screeningAnswers.questions}
+              />
+            )}
+            <ApplicationTeamNotes jobApplicationId={jobApplicationId} />
+            <ApplicationActivityHistory jobApplicationId={jobApplicationId} />
           </div>
 
           <aside className="flex flex-col gap-5">

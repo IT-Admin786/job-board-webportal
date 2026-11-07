@@ -28,6 +28,7 @@ export const contactMobileSchema = z.object({
 });
 
 export const contactSchema = z.object({
+  contactId: uuidSchema().nullish(),
   firstName: nameSchema(),
   lastName: nameSchema(),
   profileUrl: urlSchema().nullish(),

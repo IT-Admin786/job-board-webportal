@@ -16,30 +16,22 @@ export function RecentApplicants() {
   /** Matches the candidate's name. */
   const search = useDebounce({ value: query });
 
-  const {
-    data: applicants,
-    isPending,
-    isError,
-  } = useQuery({
+  const { data: response, isPending } = useQuery({
     queryKey: [
       "employer-recent-applicants",
       DASHBOARD_RECENT_APPLICANTS_LIMIT,
       search,
     ],
-    queryFn: async () => {
-      const response = await getEmployerRecentApplicants({
+    queryFn: () =>
+      getEmployerRecentApplicants({
         limit: String(DASHBOARD_RECENT_APPLICANTS_LIMIT),
         search: search || undefined,
-      });
-
-      if (!response.success) {
-        throw new Error(String(response.message));
-      }
-
-      return response.data ?? [];
-    },
+      }),
     placeholderData: keepPreviousData,
   });
+
+  const applicants = response?.data ?? [];
+  const isError = response?.success === false;
 
   const errorMessage = isError
     ? "Recent applicants couldn't be loaded. Refresh the page to try again."

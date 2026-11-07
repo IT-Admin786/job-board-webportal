@@ -1,12 +1,16 @@
 import {
+  ArrowRight,
   Briefcase,
   CirclePause,
   CirclePlay,
   CircleX,
+  Eye,
   FileUser,
   LayoutDashboard,
+  LucideIcon,
   RotateCcw,
   Send,
+  StickyNote,
   TriangleAlert,
   Users,
 } from "lucide-react";
@@ -21,6 +25,7 @@ import {
   EmployerJobSortOption,
   EmployerNavItem,
   FilterOptionEnum,
+  JobApplicationActivityTypeEnum,
   JobApplicationStatusEnum,
   JobContentSection,
   JobPerformanceSortByEnum,
@@ -286,3 +291,23 @@ export const JOB_CONTENT_SECTIONS: JobContentSection[] = [
   { key: "benefits", title: "Benefits" },
   { key: "workSchedule", title: "Work Schedule" },
 ];
+export const APPLICANT_ACTIVITIES_PAGE_LIMIT = 20;
+
+export const APPLICANT_NOTES_PAGE_LIMIT = 20;
+
+export const APPLICANT_NOTE_MAX_LENGTH = 5000;
+
+export const APPLICANT_ACTIVITY_ICONS: Record<
+  JobApplicationActivityTypeEnum,
+  LucideIcon
+> = {
+  [JobApplicationActivityTypeEnum.APPLIED]: FileUser,
+  [JobApplicationActivityTypeEnum.STATUS_CHANGED]: ArrowRight,
+  [JobApplicationActivityTypeEnum.REVIEWED]: Eye,
+  [JobApplicationActivityTypeEnum.NOTE_ADDED]: StickyNote,
+  [JobApplicationActivityTypeEnum.NOTE_UPDATED]: StickyNote,
+  [JobApplicationActivityTypeEnum.NOTE_DELETED]: StickyNote,
+};
+
+/** Employer-only API routes; a 401 from these means the employer's session has ended. */
+export const EMPLOYER_API_PATH_PREFIX = "/employer/";
