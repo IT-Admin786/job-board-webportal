@@ -12,9 +12,12 @@ interface PostJobHeaderProps {
 
 export function PostJobHeader({ isSaving, onSaveDraft }: PostJobHeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-border bg-card px-4 py-4 md:px-6">
+    <header className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-4 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <Logo href={PATHS.EMPLOYER.DASHBOARD} />
+        <Logo
+          href={PATHS.EMPLOYER.DASHBOARD}
+          wordmarkClassName="max-sm:hidden"
+        />
         <span aria-hidden="true" className="h-6 w-px bg-border" />
         <h1 className="truncate text-heading-sm font-bold text-foreground">
           Post a Job
@@ -31,7 +34,7 @@ export function PostJobHeader({ isSaving, onSaveDraft }: PostJobHeaderProps) {
           Save Draft
         </Button>
         <Button
-          href={PATHS.EMPLOYER.DASHBOARD}
+          href={PATHS.EMPLOYER.JOBS}
           variant="ghost"
           size="icon-sm"
           aria-label="Close and go back to the dashboard"

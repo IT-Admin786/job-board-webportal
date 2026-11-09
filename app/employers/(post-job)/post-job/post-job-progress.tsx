@@ -25,10 +25,7 @@ export function PostJobProgress({
   return (
     <nav aria-label="Post a Job progress" className={className}>
       <ol
-        className={cn(
-          "flex",
-          isVertical ? "flex-col" : "items-start justify-center gap-4",
-        )}
+        className={cn("flex", isVertical ? "flex-col" : "w-full items-start")}
       >
         {STEPS.map(([key, stepNumber]) => {
           const label = formatEnumKey(key);
@@ -41,7 +38,7 @@ export function PostJobProgress({
               key={label}
               className={cn(
                 "relative",
-                isVertical ? "flex gap-3" : "flex w-16 flex-col items-center",
+                isVertical ? "flex gap-3" : "flex flex-1 flex-col items-center",
               )}
             >
               {!isLast && (
@@ -51,7 +48,7 @@ export function PostJobProgress({
                     "absolute bg-border",
                     isVertical
                       ? "top-9 bottom-1 left-4 w-0.5 -translate-x-1/2"
-                      : "top-4 left-1/2 ml-5 h-0.5 w-10",
+                      : "top-4 left-1/2 h-0.5 w-full",
                     isComplete && "bg-primary",
                   )}
                 />
@@ -62,7 +59,7 @@ export function PostJobProgress({
                 aria-current={isCurrent ? "step" : undefined}
                 onClick={() => onStepClick(stepNumber)}
                 className={cn(
-                  "group flex disabled:cursor-default",
+                  "group relative flex disabled:cursor-default",
                   isVertical
                     ? "items-start gap-3 pb-8 text-left"
                     : "flex-col items-center gap-2 text-center",
@@ -87,6 +84,7 @@ export function PostJobProgress({
                   className={cn(
                     "text-muted-foreground",
                     isVertical ? "pt-1.5 text-body-md" : "text-label-sm",
+                    !isVertical && !isCurrent && "max-sm:sr-only",
                     isCurrent && "font-semibold text-foreground",
                   )}
                 >

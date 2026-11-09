@@ -141,6 +141,8 @@ export function JobScreeningQuestionsStep({
     remove(index);
   };
 
+  const addedTemplates = new Set(fields.map(({ template }) => template));
+
   if (simulationQuestions) {
     return (
       <JobScreeningSimulation
@@ -172,6 +174,10 @@ export function JobScreeningQuestionsStep({
                 size="sm"
                 className="rounded-full"
                 leadingIcon={<Plus className="size-3.5" />}
+                disabled={
+                  template !== JobScreeningQuestionTemplateEnum.CUSTOM &&
+                  addedTemplates.has(template)
+                }
                 onClick={() =>
                   setModalState({
                     defaultValues: {

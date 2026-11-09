@@ -44,13 +44,13 @@ export function PostJobForm() {
   return (
     <TooltipProvider>
       <PostJobHeader isSaving={isSaving} onSaveDraft={saveDraft} />
-      <main className="flex flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
+      <main className="flex flex-1 flex-col gap-6 px-4 py-6 sm:py-8 md:px-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
         <PostJobProgress
           step={step}
           disabled={isProgressDisabled}
           orientation="horizontal"
           onStepClick={goToStep}
-          className="lg:hidden"
+          className="mx-auto w-full max-w-3xl lg:hidden"
         />
         <PostJobProgress
           step={step}
@@ -61,7 +61,7 @@ export function PostJobForm() {
         />
         <section
           aria-label={`Step ${step} of ${POST_JOB_STEP_COUNT}`}
-          className="mx-auto flex h-fit w-full max-w-3xl flex-col gap-6 lg:mx-0 rounded-xl border border-border bg-card p-6 shadow-sm md:p-8"
+          className="mx-auto flex h-fit w-full max-w-3xl flex-col gap-6 lg:mx-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6 md:p-8"
         >
           {step === PostJobStepEnum.DETAILS && (
             <FormProvider {...detailForm}>

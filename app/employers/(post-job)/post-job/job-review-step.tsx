@@ -71,9 +71,9 @@ function ReviewSection({
   children,
 }: ReviewSectionProps) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-border p-5">
+    <section className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:p-5">
       <header className="flex items-center justify-between gap-3">
-        <h3 className="text-heading-sm font-semibold text-foreground">
+        <h3 className="min-w-0 text-heading-sm font-semibold break-words text-foreground">
           {title}
         </h3>
         <Button
