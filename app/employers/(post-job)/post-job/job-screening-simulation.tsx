@@ -53,7 +53,7 @@ export function JobScreeningSimulation({
       aria-label="Try out screening questions"
       className="flex flex-col gap-4"
     >
-      <header className="sticky top-0 z-10 -mx-6 flex flex-col gap-2 border-b border-border bg-card px-6 py-4 md:-mx-8 md:px-8">
+      <header className="sticky top-0 z-10 -mx-4 flex flex-col gap-2 border-b border-border bg-card px-4 py-4 sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-heading-lg font-bold text-foreground">
             {result ? "Simulation Outcome" : "Try Out Questions"}

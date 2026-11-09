@@ -8,6 +8,7 @@ interface LogoProps {
   brandName?: string;
   href?: Route;
   className?: string;
+  wordmarkClassName?: string;
 }
 
 /**
@@ -18,6 +19,7 @@ export function Logo({
   brandName = "Rolenaro",
   href = "/",
   className,
+  wordmarkClassName,
 }: LogoProps) {
   return (
     <Link
@@ -45,7 +47,12 @@ export function Logo({
           />
         </svg>
       </span>
-      <span className="text-(length:--text-heading-lg) leading-(--text-heading-lg--line-height) tracking-(--text-heading-lg--letter-spacing) font-bold text-foreground">
+      <span
+        className={cn(
+          "text-(length:--text-heading-lg) leading-(--text-heading-lg--line-height) tracking-(--text-heading-lg--letter-spacing) font-bold text-foreground",
+          wordmarkClassName,
+        )}
+      >
         {brandName}
       </span>
     </Link>
