@@ -183,30 +183,6 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
               ) : null}
             </Card>
           ) : null}
-
-          {job.similarJobs.length > 0 ? (
-            <section
-              aria-label="Similar jobs nearby"
-              className="flex flex-col gap-3"
-            >
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                Similar Jobs Nearby
-              </h2>
-              <ul
-                className={cn(
-                  "flex gap-3",
-                  job.similarJobs.length > 3 && "overflow-x-auto pb-2",
-                )}
-                role="list"
-              >
-                {job.similarJobs.map((similar) => (
-                  <li key={similar.jobId} className="w-64 shrink-0">
-                    <JobCard job={similar} variant="compact" />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
         </div>
 
         <aside
@@ -324,6 +300,27 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
           </Card>
         </aside>
       </div>
+
+      {job.similarJobs.length > 0 ? (
+        <section
+          aria-label="Similar jobs nearby"
+          className="mx-auto flex w-full max-w-app flex-col gap-3 px-6 pb-6"
+        >
+          <h2 className="text-heading-sm font-semibold text-foreground">
+            Similar Jobs Nearby
+          </h2>
+          <ul
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2"
+            role="list"
+          >
+            {job.similarJobs.map((similar) => (
+              <li key={similar.jobId} className="w-64 shrink-0 snap-start">
+                <JobCard job={similar} variant="compact" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
   );
 }

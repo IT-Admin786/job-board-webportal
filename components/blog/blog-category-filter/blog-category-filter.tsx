@@ -19,14 +19,14 @@ export function BlogCategoryFilter({
   return (
     <nav
       aria-label="Article categories"
-      className="flex flex-1 flex-wrap gap-2"
+      className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1"
     >
       <Button
         href={getBlogListLink({ ...filters, jobCategoryId: undefined })}
         size="sm"
         variant={filters.jobCategoryId ? "ghost" : "primary"}
         aria-current={filters.jobCategoryId ? undefined : "page"}
-        className="rounded-full"
+        className="shrink-0 rounded-full"
       >
         All
       </Button>
@@ -43,7 +43,7 @@ export function BlogCategoryFilter({
             size="sm"
             variant={isSelected ? "primary" : "ghost"}
             aria-current={isSelected ? "page" : undefined}
-            className="rounded-full"
+            className="shrink-0 rounded-full"
           >
             {category.name}
           </Button>

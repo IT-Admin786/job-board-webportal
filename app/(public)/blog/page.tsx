@@ -94,7 +94,7 @@ export default async function BlogListingPage({
         layout="container"
         aria-label="Articles"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <BlogCategoryFilter
             categories={jobCategoryCounts}
             filters={filters}
