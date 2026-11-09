@@ -14,6 +14,7 @@ import {
 import {
   ActionOption,
   EmployerJobActionTarget,
+  JobStatusEnum,
   JobStatusTransition,
   UseEmployerJobActionsOptions,
 } from "@/lib/types";
@@ -22,6 +23,7 @@ import {
   getEmployerJobApplicationsLink,
   getEmployerJobDetailLink,
   getEmployerJobPreviewLink,
+  getJobDetailLink,
 } from "@/lib/utils";
 
 interface StatusChange {
@@ -73,6 +75,7 @@ export function useEmployerJobActions({
   const getActions = useCallback(
     (job: EmployerJobActionTarget): ActionOption[] => {
       const transitions = job.status ? JOB_STATUS_TRANSITIONS[job.status] : [];
+      const isLive = job.status === JobStatusEnum.OPEN;
       const navigationActions: ActionOption[] = showNavigationActions
         ? [
             {
@@ -81,9 +84,14 @@ export function useEmployerJobActions({
               onClick: () => router.push(getEmployerJobDetailLink(job.jobId)),
             },
             {
-              label: "Preview Job",
+              label: isLive ? "Live View" : "Preview Job",
               icon: ScanEye,
-              onClick: () => router.push(getEmployerJobPreviewLink(job.jobId)),
+              onClick: () =>
+                router.push(
+                  isLive
+                    ? getJobDetailLink(job.slug)
+                    : getEmployerJobPreviewLink(job.jobId),
+                ),
             },
             {
               label: "View Applicants",
