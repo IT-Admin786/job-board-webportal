@@ -1,10 +1,15 @@
 import {
   ArrowRight,
   Briefcase,
+  CirclePause,
+  CirclePlay,
+  CircleX,
   Eye,
   FileUser,
   LayoutDashboard,
   LucideIcon,
+  RotateCcw,
+  Send,
   StickyNote,
   TriangleAlert,
   Users,
@@ -16,11 +21,16 @@ import {
   ApplicationFilters,
   BadgeTone,
   EmployerDashboardStat,
+  EmployerJobFilters,
+  EmployerJobSortOption,
   EmployerNavItem,
   FilterOptionEnum,
   JobApplicationActivityTypeEnum,
   JobApplicationStatusEnum,
+  JobContentSection,
+  JobPerformanceSortByEnum,
   JobStatusEnum,
+  JobStatusTransition,
   PreferredContactMethodEnum,
   SelectOption,
   SortOrderEnum,
@@ -55,6 +65,11 @@ export const EMPLOYER_NAV_ITEMS: EmployerNavItem[] = [
     label: "Dashboard",
     href: PATHS.EMPLOYER.DASHBOARD,
     icon: LayoutDashboard,
+  },
+  {
+    label: "Jobs",
+    href: PATHS.EMPLOYER.JOBS,
+    icon: Briefcase,
   },
   {
     label: "Applications",
@@ -219,6 +234,63 @@ export const MATCH_SCORE_THRESHOLDS = {
   FAIR: 50,
 };
 
+export const EMPLOYER_JOBS_PAGE_LIMIT = 10;
+
+export const DEFAULT_EMPLOYER_JOB_FILTERS: EmployerJobFilters = {
+  status: FilterOptionEnum.ALL,
+};
+
+export const JOB_STATUS_FILTER_OPTIONS: SelectOption[] = [
+  { value: FilterOptionEnum.ALL, label: "All Statuses" },
+  ...Object.values(JobStatusEnum).map((status) => ({
+    value: status,
+    label: JOB_STATUS_LABELS[status],
+  })),
+];
+
+export const EMPLOYER_JOB_SORT_OPTIONS: EmployerJobSortOption[] = [
+  { value: JobPerformanceSortByEnum.MOST_RECENT, label: "Most Recent" },
+  { value: JobPerformanceSortByEnum.MOST_APPLICANTS, label: "Most Applicants" },
+  { value: JobPerformanceSortByEnum.EXPIRING_SOON, label: "Expiring Soon" },
+];
+
+const CLOSE_JOB_TRANSITION: JobStatusTransition = {
+  label: "Close Job",
+  icon: CircleX,
+  status: JobStatusEnum.CLOSED,
+  isDestructive: true,
+};
+
+/** The status changes offered in a job's row actions, by its current status. */
+export const JOB_STATUS_TRANSITIONS: Record<
+  JobStatusEnum,
+  JobStatusTransition[]
+> = {
+  [JobStatusEnum.PENDING]: [
+    { label: "Publish Job", icon: Send, status: JobStatusEnum.OPEN },
+  ],
+  [JobStatusEnum.OPEN]: [
+    { label: "Pause Job", icon: CirclePause, status: JobStatusEnum.PAUSED },
+    CLOSE_JOB_TRANSITION,
+  ],
+  [JobStatusEnum.PAUSED]: [
+    { label: "Resume Job", icon: CirclePlay, status: JobStatusEnum.OPEN },
+    CLOSE_JOB_TRANSITION,
+  ],
+  [JobStatusEnum.CLOSED]: [
+    { label: "Reopen Job", icon: RotateCcw, status: JobStatusEnum.OPEN },
+  ],
+};
+
+/** Same headings as the public job page, so employers see what candidates see. */
+export const JOB_CONTENT_SECTIONS: JobContentSection[] = [
+  { key: "description", title: "About the Role" },
+  { key: "responsibilities", title: "Responsibilities" },
+  { key: "requirements", title: "Requirements" },
+  { key: "preferredQualifications", title: "Preferred Qualifications" },
+  { key: "benefits", title: "Benefits" },
+  { key: "workSchedule", title: "Work Schedule" },
+];
 export const APPLICANT_ACTIVITIES_PAGE_LIMIT = 20;
 
 export const APPLICANT_NOTES_PAGE_LIMIT = 20;

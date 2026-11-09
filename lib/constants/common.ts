@@ -56,8 +56,11 @@ export const PATH_LABELS = {
   SIGN_IN: "Sign In",
   VERIFY_OTP: "Verify OTP",
   DASHBOARD: "Dashboard",
+  JOB_DETAIL: "Job",
+  JOB_PREVIEW: "Job Preview",
   APPLICATIONS: "Applications",
   APPLICATION_DETAIL: "Application",
+  POST_JOB: "Post a Job",
 } as const;
 
 export const PATHS = {
@@ -79,8 +82,12 @@ export const PATHS = {
     SIGN_IN: "/employers/sign-in",
     VERIFY_OTP: "/employers/verify-otp",
     DASHBOARD: "/employers/dashboard",
+    JOBS: "/employers/jobs",
+    JOB_DETAIL: "/employers/jobs/:id",
+    JOB_PREVIEW: "/employers/jobs/:id/preview",
     APPLICATIONS: "/employers/applications",
     APPLICATION_DETAIL: "/employers/applications/:id",
+    POST_JOB: "/employers/post-job",
   },
 } satisfies PathTree;
 

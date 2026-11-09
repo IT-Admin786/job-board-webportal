@@ -20,6 +20,21 @@ export function getEmployerApplicationDetailLink(
 }
 
 /** Text colour for a match score: green when strong, amber when fair, red when weak. */
+export function getEmployerJobDetailLink(jobId: string): Route {
+  return PATHS.EMPLOYER.JOB_DETAIL.replace(":id", jobId) as Route;
+}
+
+export function getEmployerJobPreviewLink(jobId: string): Route {
+  return PATHS.EMPLOYER.JOB_PREVIEW.replace(":id", jobId) as Route;
+}
+
+/** The applications list, filtered to one job's applicants. */
+export function getEmployerJobApplicationsLink(jobId: string): Route {
+  const query = new URLSearchParams({ jobId });
+
+  return `${PATHS.EMPLOYER.APPLICATIONS}?${query}` as Route;
+}
+
 export function getMatchScoreToneClassName(percent: number) {
   if (percent >= MATCH_SCORE_THRESHOLDS.STRONG) return "text-success";
   if (percent >= MATCH_SCORE_THRESHOLDS.FAIR) return "text-warning";

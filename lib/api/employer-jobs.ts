@@ -1,0 +1,212 @@
+import {
+  ApiEmployerJob,
+  ApiEmployerJobDetail,
+  ApiEmployerSchool,
+  ApiJobBenefitTemplate,
+  ApiJobDetail,
+  ApiJobProfile,
+  ApiJobProfileTemplate,
+  ApiJobScreeningQuestion,
+  employerJobApiSchema,
+  employerJobDetailApiSchema,
+  employerSchoolApiSchema,
+  jobBenefitTemplateListApiSchema,
+  jobDetailApiSchema,
+  jobProfileListApiSchema,
+  jobProfileTemplateListApiSchema,
+  jobScreeningQuestionApiSchema,
+} from "@/lib/schemas";
+import {
+  JobProfileTemplateQueryParams,
+  JobScreeningQuestionPayload,
+  RequestMethod,
+} from "@/lib/types";
+import { handleApiError } from "@/lib/utils";
+import { api } from "./common/request";
+
+type EmployerJobPayload = Record<string, unknown>;
+
+/** The logged in employer's school with its address; null when there is none. */
+export async function getEmployerSchool(): Promise<
+  ApiResponse<ApiEmployerSchool | null>
+> {
+  try {
+    const response = await api({ path: "/employer/schools/me" });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerSchoolApiSchema.parse(response.data)
+        : null,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Active job profiles an employer can base a job on. */
+export async function getJobProfilesClient(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiJobProfile[]>> {
+  try {
+    const response = await api({ path: "/job-profiles", query });
+
+    return {
+      ...response,
+      data: response?.data ? jobProfileListApiSchema.parse(response.data) : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** One of the logged in employer's jobs, with its category, profile and address. */
+export async function getEmployerJob(
+  jobId: string,
+): Promise<ApiResponse<ApiEmployerJobDetail>> {
+  try {
+    const response = await api({ path: `/employer/jobs/${jobId}/details` });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerJobDetailApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** One of the logged in employer's jobs as candidates see it, whatever its status. */
+export async function getEmployerJobPreview(
+  jobId: string,
+): Promise<ApiResponse<ApiJobDetail>> {
+  try {
+    const response = await api({ path: `/employer/jobs/${jobId}/preview` });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobDetailApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Posts a job for the logged in employer's school, as a draft unless `status` is open. */
+export async function createEmployerJob(
+  payload: EmployerJobPayload,
+): Promise<ApiResponse<ApiEmployerJob>> {
+  try {
+    const response = await api({
+      path: "/employer/jobs",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerJobApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function updateEmployerJob(
+  jobId: string,
+  payload: EmployerJobPayload,
+): Promise<ApiResponse<ApiEmployerJob>> {
+  try {
+    const response = await api({
+      path: `/employer/jobs/${jobId}`,
+      method: RequestMethod.PUT,
+      body: payload,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerJobApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function createJobScreeningQuestion(
+  jobId: string,
+  payload: JobScreeningQuestionPayload,
+): Promise<ApiResponse<ApiJobScreeningQuestion>> {
+  try {
+    const response = await api({
+      path: "/job-screening-questions",
+      method: RequestMethod.POST,
+      body: { ...payload, jobId },
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobScreeningQuestionApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function deleteJobScreeningQuestion(
+  jobScreeningQuestionId: string,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/job-screening-questions/${jobScreeningQuestionId}`,
+      method: RequestMethod.DELETE,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Active job profile templates an employer can start a description from. */
+export async function getJobProfileTemplates(
+  query?: JobProfileTemplateQueryParams,
+): Promise<ApiPaginationResponse<ApiJobProfileTemplate[]>> {
+  try {
+    const response = await api({ path: "/job-profile-templates", query });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobProfileTemplateListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Active job benefit templates an employer can start the benefits from. */
+export async function getJobBenefitTemplates(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiJobBenefitTemplate[]>> {
+  try {
+    const response = await api({ path: "/job-benefit-templates", query });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobBenefitTemplateListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}

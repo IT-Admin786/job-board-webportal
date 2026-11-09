@@ -40,6 +40,7 @@ export function LocationSearchSelect({
   name,
   "aria-label": ariaLabel,
   placeholder = "City or ZIP code",
+  disabled = false,
   size,
   comboInputProps,
   onLocationChange,
@@ -65,6 +66,7 @@ export function LocationSearchSelect({
     <Combobox
       modal
       name={name}
+      disabled={disabled}
       items={items}
       value={value}
       onValueChange={(value) => {
@@ -87,13 +89,16 @@ export function LocationSearchSelect({
         <ComboboxPrimitive.Input
           render={<InputGroupInput />}
           placeholder={placeholder}
+          disabled={disabled}
           title={ariaLabel}
           aria-label={ariaLabel}
           {...restInputProps}
         />
-        <InputGroupAddon align="inline-end">
-          <ComboboxClear />
-        </InputGroupAddon>
+        {!disabled && (
+          <InputGroupAddon align="inline-end">
+            <ComboboxClear />
+          </InputGroupAddon>
+        )}
       </ComboboxPrimitive.InputGroup>
 
       <ComboboxContent

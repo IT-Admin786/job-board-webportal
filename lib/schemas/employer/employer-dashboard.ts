@@ -1,15 +1,21 @@
 import { z } from "zod";
 
 import {
+  addressApiSchema,
   dateStringSchema,
+  jobApiSchema,
+  jobCategoryApiSchema,
   nameSchema,
   numberSchema,
   stringSchema,
   uuidSchema,
-} from "@/lib/schemas/common";
-import { JobApplicationStatusEnum, JobStatusEnum } from "@/lib/types/job";
+} from "@/lib/schemas";
+import { JobApplicationStatusEnum, JobStatusEnum } from "@/lib/types";
+import { jobProfileApiSchema } from "./post-job";
 
 export const jobApplicationStatusSchema = z.enum(JobApplicationStatusEnum);
+
+export const jobStatusSchema = z.enum(JobStatusEnum);
 
 /** Response shape for GET /employer/jobs/dashboard-summary. */
 export const employerDashboardSummaryApiSchema = z.object({
@@ -26,7 +32,8 @@ export type ApiEmployerDashboardSummary = z.infer<
 export const jobPerformanceApiSchema = z.object({
   jobId: uuidSchema({ name: "Job ID" }),
   title: stringSchema({ name: "Job Title" }),
-  status: z.enum(JobStatusEnum).nullish(),
+  slug: stringSchema({ name: "Job Slug" }),
+  status: jobStatusSchema.nullish(),
   totalApplicants: numberSchema({ name: "Total Applicants" }),
   postedOn: stringSchema({ name: "Posted On" }).nullish(),
   expiresAt: stringSchema({ name: "Expires At" }).nullish(),
@@ -35,6 +42,16 @@ export const jobPerformanceApiSchema = z.object({
 export type ApiJobPerformance = z.infer<typeof jobPerformanceApiSchema>;
 
 export const jobPerformanceListApiSchema = z.array(jobPerformanceApiSchema);
+
+/** Response shape for GET /employer/jobs/:jobId/details. */
+export const employerJobDetailApiSchema = jobApiSchema.extend({
+  status: jobStatusSchema.nullish(),
+  category: jobCategoryApiSchema.nullish(),
+  profile: jobProfileApiSchema.nullish(),
+  address: addressApiSchema.nullish(),
+});
+
+export type ApiEmployerJobDetail = z.infer<typeof employerJobDetailApiSchema>;
 
 /** A row of GET /employer/jobs/applicants/recent. */
 export const recentApplicantApiSchema = z.object({

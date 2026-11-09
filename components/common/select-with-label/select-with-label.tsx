@@ -22,6 +22,7 @@ export const SelectWithLabel = ({
   onAddNew,
   addNewLabel,
   error,
+  ref,
 }: SelectWithLabelProps) => {
   return (
     <Field orientation={orientation} className={containerClassName}>
@@ -37,6 +38,7 @@ export const SelectWithLabel = ({
       <div>
         <Select
           {...comboboxProps}
+          ref={ref}
           isLoading={isLoading}
           comboInputProps={comboInputProps}
           comboboxListProps={comboboxListProps}

@@ -1,0 +1,23 @@
+.html-editor {
+  .tiptap {
+    outline: none;
+    min-height: 8rem;
+    max-height: 32rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  blockquote {
+    border-left: 2px solid var(--color-border);
+    padding-left: 1rem;
+    color: var(--color-muted-foreground);
+  }
+
+  p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-muted-foreground);
+    pointer-events: none;
+  }
+}

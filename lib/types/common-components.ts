@@ -1,9 +1,11 @@
 import { Combobox } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
+import { LucideIcon } from "lucide-react";
 import {
   ComponentProps,
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   TextareaHTMLAttributes,
 } from "react";
 import { DayPickerProps } from "react-day-picker";
@@ -111,6 +113,8 @@ export interface SelectProps<SOpt extends SelectOption>
   comboboxListProps?: Combobox.List.Props;
   onAddNew?: () => void;
   addNewLabel?: string;
+  /** Lands on the visible trigger or input, so forms can focus it. */
+  ref?: React.RefCallback<HTMLElement>;
 }
 
 export interface LocationSearchSelectProps extends Pick<
@@ -120,6 +124,7 @@ export interface LocationSearchSelectProps extends Pick<
   name?: string;
   "aria-label"?: string;
   placeholder?: string;
+  disabled?: boolean;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   /** Called whenever the selected location changes, including via "use current location". */
   onLocationChange?: (location: LocationSelectOption | null) => void;
@@ -145,6 +150,7 @@ export interface SelectWithLabelProps extends VariantProps<
   emptyText?: string;
   onAddNew?: () => void;
   addNewLabel?: string;
+  ref?: React.RefCallback<HTMLElement>;
 }
 
 export interface CommonCarouselProps {
@@ -188,3 +194,27 @@ export interface ModalProps {
 }
 
 export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
+
+export interface HtmlEditorHandle {
+  focus: () => void;
+}
+
+export interface HtmlEditorProps {
+  value?: string | null;
+  onChange?: (html: string) => void;
+  onBlur?: () => void;
+  placeholder?: string;
+  disabled?: boolean;
+  invalid?: boolean;
+  className?: string;
+  ref?: Ref<HtmlEditorHandle>;
+}
+
+/** An entry in an `ActionMenu` dropdown. */
+export interface ActionOption {
+  label: string;
+  icon?: LucideIcon;
+  onClick: () => void;
+  variant?: "default" | "destructive";
+  disabled?: boolean;
+}

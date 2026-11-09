@@ -1,0 +1,130 @@
+"use client";
+
+import { FormProvider } from "react-hook-form";
+
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+import { POST_JOB_STEP_COUNT } from "@/lib/constants";
+import { PostJobStepEnum } from "@/lib/types";
+import { JobCompensationStep } from "./job-compensation-step";
+import { JobDescriptionStep } from "./job-description-step";
+import { JobDetailsStep } from "./job-details-step";
+import { JobReviewStep } from "./job-review-step";
+import { JobScreeningQuestionsStep } from "./job-screening-questions-step";
+import { PostJobActionBar } from "./post-job-action-bar";
+import { PostJobHeader } from "./post-job-header";
+import { PostJobProgress } from "./post-job-progress";
+import { usePostJobForm } from "./use-post-job-form";
+
+export function PostJobForm() {
+  const {
+    step,
+    isSaving,
+    isSimulating,
+    setIsSimulating,
+    profileOption,
+    setProfileOption,
+    categoryOption,
+    setCategoryOption,
+    school,
+    isSchoolLoading,
+    detailForm,
+    compensationForm,
+    descriptionForm,
+    screeningForm,
+    jobId,
+    goToStep,
+    saveDraft,
+    publishJob,
+  } = usePostJobForm();
+
+  const isLastStep = step === POST_JOB_STEP_COUNT;
+  const isProgressDisabled = isSaving || isSimulating;
+
+  return (
+    <TooltipProvider>
+      <PostJobHeader isSaving={isSaving} onSaveDraft={saveDraft} />
+      <main className="flex flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
+        <PostJobProgress
+          step={step}
+          disabled={isProgressDisabled}
+          orientation="horizontal"
+          onStepClick={goToStep}
+          className="lg:hidden"
+        />
+        <PostJobProgress
+          step={step}
+          disabled={isProgressDisabled}
+          orientation="vertical"
+          onStepClick={goToStep}
+          className="hidden shrink-0 lg:sticky lg:top-8 lg:block"
+        />
+        <section
+          aria-label={`Step ${step} of ${POST_JOB_STEP_COUNT}`}
+          className="mx-auto flex h-fit w-full max-w-3xl flex-col gap-6 lg:mx-0 rounded-xl border border-border bg-card p-6 shadow-sm md:p-8"
+        >
+          {step === PostJobStepEnum.DETAILS && (
+            <FormProvider {...detailForm}>
+              <JobDetailsStep
+                profileOption={profileOption}
+                onProfileChange={setProfileOption}
+                categoryOption={categoryOption}
+                onCategoryChange={setCategoryOption}
+                schoolName={school?.name}
+                isSchoolLoading={isSchoolLoading}
+              />
+            </FormProvider>
+          )}
+          {step === PostJobStepEnum.COMPENSATION && (
+            <FormProvider {...compensationForm}>
+              <JobCompensationStep />
+            </FormProvider>
+          )}
+          {step === PostJobStepEnum.DESCRIPTION && (
+            <FormProvider {...descriptionForm}>
+              <JobDescriptionStep
+                templateSource={{
+                  details: detailForm.getValues(),
+                  compensation: compensationForm.getValues(),
+                  categoryLabel: categoryOption?.label,
+                  profileLabel: profileOption?.label,
+                  schoolName: school?.name,
+                }}
+              />
+            </FormProvider>
+          )}
+          {step === PostJobStepEnum.SCREENING && (
+            <FormProvider {...screeningForm}>
+              <JobScreeningQuestionsStep
+                jobId={jobId}
+                onSimulationChange={setIsSimulating}
+              />
+            </FormProvider>
+          )}
+          {step === PostJobStepEnum.REVIEW && (
+            <JobReviewStep
+              detailControl={detailForm.control}
+              compensationControl={compensationForm.control}
+              descriptionControl={descriptionForm.control}
+              screeningControl={screeningForm.control}
+              categoryLabel={categoryOption?.label}
+              profileLabel={profileOption?.label}
+              onEditStep={goToStep}
+            />
+          )}
+        </section>
+      </main>
+
+      {!isSimulating && (
+        <PostJobActionBar
+          isFirstStep={step === PostJobStepEnum.DETAILS}
+          isLastStep={isLastStep}
+          isSaving={isSaving}
+          onBack={() => goToStep(step - 1)}
+          onContinue={() => (isLastStep ? publishJob() : goToStep(step + 1))}
+          onSaveDraft={saveDraft}
+        />
+      )}
+    </TooltipProvider>
+  );
+}

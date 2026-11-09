@@ -32,6 +32,7 @@ export function EmployerTopBar() {
       <div className="flex items-center gap-3">
         {contact && <ProfileMenu contact={contact} onSignOut={signOut} />}
         <Button
+          href={PATHS.EMPLOYER.POST_JOB}
           size="sm"
           leadingIcon={<Plus className="size-4" />}
           className="hidden sm:inline-flex"
