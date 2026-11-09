@@ -30,7 +30,7 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
     title: "Candidates",
     isCandidateColumn: true,
     links: [
-      { label: "Find Jobs", href: PATHS.HOME },
+      { label: "Find Jobs", href: PATHS.JOBS.LIST },
       { label: "Saved Jobs", href: PATHS.HOME },
       { label: "Career Resources", href: PATHS.HOME },
     ],
@@ -39,9 +39,9 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
     title: "Employers",
     isEmployerColumn: true,
     links: [
-      { label: "Post a Job", href: PATHS.HOME },
+      { label: "Post a Job", href: PATHS.EMPLOYER.POST_JOB },
       { label: "Pricing", href: PATHS.HOME },
-      { label: "Employer Dashboard", href: PATHS.HOME },
+      { label: "Employer Dashboard", href: PATHS.EMPLOYER.DASHBOARD },
     ],
   },
   {
