@@ -165,8 +165,10 @@ export function ApplicationsList({ initialJobId }: ApplicationsListProps) {
           onChange={changeFilters}
           onClear={() => changeFilters(DEFAULT_APPLICATION_FILTERS)}
         />
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <span className="text-body-sm text-muted-foreground">Sort by:</span>
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none sm:ml-auto">
+          <span className="hidden text-body-sm whitespace-nowrap text-muted-foreground sm:inline">
+            Sort by:
+          </span>
           <CommonSelect
             options={APPLICANT_SORT_OPTIONS}
             value={sortValue}
@@ -175,7 +177,7 @@ export function ApplicationsList({ initialJobId }: ApplicationsListProps) {
               setPage(1);
             }}
             aria-label="Sort applications"
-            className="w-44 bg-card"
+            className="w-full bg-card sm:w-44"
           />
         </div>
       </div>

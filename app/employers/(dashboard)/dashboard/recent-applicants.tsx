@@ -48,13 +48,13 @@ export function RecentApplicants() {
       padded="none"
       raised
       aria-labelledby="recent-applicants-heading"
-      className="overflow-hidden m-4"
+      className="overflow-hidden"
     >
       <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-5 text-body-md font-normal">
         <CardTitle id="recent-applicants-heading" className="text-heading-sm">
           Recent Applicants
         </CardTitle>
-        <div role="search" className="flex items-center w-full sm:w-64 h-4">
+        <div role="search" className="w-full sm:w-64">
           <SearchInput
             type="text"
             enterKeyHint="search"

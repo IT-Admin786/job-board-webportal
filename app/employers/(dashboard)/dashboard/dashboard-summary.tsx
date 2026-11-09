@@ -27,9 +27,9 @@ export function DashboardSummary() {
   }, [isError]);
 
   return (
-    <section aria-label="Summary" className="flex flex-col gap-2 p-4">
+    <section aria-label="Summary">
       <ul
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         role="list"
       >
         {EMPLOYER_DASHBOARD_STATS.map(({ key, label, icon, iconClassName }) => (

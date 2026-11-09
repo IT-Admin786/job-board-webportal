@@ -52,7 +52,12 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
   ];
 
   return (
-    <Card as="section" raised aria-labelledby="move-to-stage-heading">
+    <Card
+      as="section"
+      padded="md"
+      raised
+      aria-labelledby="move-to-stage-heading"
+    >
       <CardHeader className="mb-4">
         <CardTitle
           id="move-to-stage-heading"
@@ -122,7 +127,9 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
                     <RefreshCcw size={14} />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>{reviewer ? "Reassign" : "Assign"} reviewer</TooltipContent>
+                <TooltipContent>
+                  {reviewer ? "Reassign" : "Assign"} reviewer
+                </TooltipContent>
               </Tooltip>
             </dd>
           </div>

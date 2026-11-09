@@ -19,7 +19,7 @@ export function ApplicationDocuments({
   ];
 
   return (
-    <Card as="section" raised aria-labelledby="documents-heading">
+    <Card as="section" padded="md" raised aria-labelledby="documents-heading">
       <CardHeader className="mb-4">
         <CardTitle id="documents-heading" className="text-heading-sm">
           Documents

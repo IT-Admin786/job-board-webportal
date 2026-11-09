@@ -1,11 +1,18 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
-import { EmployerLayout } from "@/components/employer";
+import { PageLoader } from "@/components/common";
+import { EmployerLayout, EmployerProvider } from "@/components/employer";
 
 export default function EmployerDashboardLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <EmployerLayout>{children}</EmployerLayout>;
+  return (
+    <Suspense fallback={<PageLoader message="Loading employer dashboard..." />}>
+      <EmployerProvider>
+        <EmployerLayout>{children}</EmployerLayout>
+      </EmployerProvider>
+    </Suspense>
+  );
 }

@@ -13,8 +13,8 @@ interface MatchScoreProps {
 
 export function MatchScore({ percent, criteria }: MatchScoreProps) {
   return (
-    <Card as="section" raised aria-labelledby="match-score-heading">
-      <CardHeader>
+    <Card as="section" padded="md" raised aria-labelledby="match-score-heading">
+      <CardHeader className="mb-4">
         <CardTitle id="match-score-heading" className="text-heading-sm">
           Match Score
         </CardTitle>
