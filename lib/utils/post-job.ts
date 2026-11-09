@@ -1,10 +1,7 @@
 import {
   DateFormat,
-  JOB_CONTRACT_TYPE_LABELS,
-  JOB_PAY_CYCLE_LABELS,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
-  JOB_SHOW_PAY_BY_LABELS,
   JOB_SHOW_PAY_BY_SUFFIX,
 } from "@/lib/constants";
 import type {
@@ -19,15 +16,19 @@ import type {
   JobScreeningSimulationResult,
 } from "@/lib/schemas";
 import {
+  JobContractTypeEnum,
+  JobPayCycleEnum,
   JobScreeningQuestionInputTypeEnum,
   JobScreeningQuestionPayload,
   JobScreeningResponseTypeEnum,
+  JobShowPayByEnum,
   JobStatusEnum,
   JobTemplatePlaceholderValues,
   JobTemplateSource,
   LocationSelectOption,
 } from "@/lib/types";
 import { safeDateFormat, safeDateParse } from "./common";
+import { getEnumLabel } from "./enum";
 import { formatMoney } from "./format";
 import { stripHtml } from "./html";
 
@@ -341,12 +342,12 @@ export function getJobTemplatePlaceholderValues({
     postedOn: safeDateFormat(new Date(), DateFormat.DATE, "") ?? "",
     expiresAt: safeDateFormat(expiresAt, DateFormat.DATE, "") ?? "",
     noOfPositions: String(details.noOfPositions),
-    contractType: contractType ? JOB_CONTRACT_TYPE_LABELS[contractType] : "",
+    contractType: getEnumLabel(JobContractTypeEnum, contractType),
     minPay: typeof minPay === "number" ? formatMoney(minPay) : "",
     maxPay: typeof maxPay === "number" ? formatMoney(maxPay) : "",
     expectedHours: expectedHours == null ? "" : String(expectedHours),
-    showPayBy: showPayBy ? JOB_SHOW_PAY_BY_LABELS[showPayBy] : "",
-    paymentCycle: paymentCycle ? JOB_PAY_CYCLE_LABELS[paymentCycle] : "",
+    showPayBy: getEnumLabel(JobShowPayByEnum, showPayBy),
+    paymentCycle: getEnumLabel(JobPayCycleEnum, paymentCycle),
   };
 }
 

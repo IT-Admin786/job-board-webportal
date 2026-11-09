@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type Ref } from "react";
 
 import {
   Button,
@@ -23,6 +23,7 @@ interface JobScreeningOptionsFieldProps {
   onIdealAnswersChange: (idealAnswers: string[]) => void;
   error?: string;
   optionErrors?: (string | undefined)[];
+  getOptionRef?: (index: number) => Ref<HTMLInputElement>;
 }
 
 export function JobScreeningOptionsField({
@@ -32,6 +33,7 @@ export function JobScreeningOptionsField({
   onIdealAnswersChange,
   error,
   optionErrors,
+  getOptionRef,
 }: JobScreeningOptionsFieldProps) {
   const optionListRef = useRef<HTMLOListElement>(null);
   const canRemoveOption = options.length > JOB_SCREENING_MIN_OPTIONS;
@@ -99,6 +101,7 @@ export function JobScreeningOptionsField({
             isChecked={idealAnswers.includes(option)}
             canRemove={canRemoveOption && !idealAnswers.includes(option)}
             error={optionErrors?.[index]}
+            inputRef={getOptionRef?.(index)}
             onOptionChange={(value) => updateOption(index, value)}
             onCheckedChange={(isChecked) =>
               toggleIdealAnswer(option, isChecked)

@@ -7,11 +7,7 @@ import { Badge, Button } from "@/components/ui";
 
 import {
   DateFormat,
-  JOB_CONTRACT_TYPE_LABELS,
-  JOB_LOCATION_TYPE_LABELS,
-  JOB_PAY_CYCLE_LABELS,
   JOB_SCREENING_RESPONSE_TYPE_LABELS,
-  JOB_SHOW_PAY_BY_LABELS,
 } from "@/lib/constants";
 import {
   JobCompensation,
@@ -19,8 +15,15 @@ import {
   JobDetails,
   JobScreeningQuestions,
 } from "@/lib/schemas";
-import { PostJobStepEnum } from "@/lib/types";
 import {
+  JobContractTypeEnum,
+  JobLocationTypeEnum,
+  JobPayCycleEnum,
+  JobShowPayByEnum,
+  PostJobStepEnum,
+} from "@/lib/types";
+import {
+  getEnumLabel,
   getJobAddressLabel,
   getJobPayLabel,
   getJobScreeningIdealAnswerLabel,
@@ -147,13 +150,13 @@ export function JobReviewStep({
           {compensation.contractType && (
             <li>
               <Badge tone="info">
-                {JOB_CONTRACT_TYPE_LABELS[compensation.contractType]}
+                {getEnumLabel(JobContractTypeEnum, compensation.contractType)}
               </Badge>
             </li>
           )}
           <li>
             <Badge tone="accent">
-              {JOB_LOCATION_TYPE_LABELS[details.locationType]}
+              {getEnumLabel(JobLocationTypeEnum, details.locationType)}
             </Badge>
           </li>
           {details.urgentlyNeeded && (
@@ -178,7 +181,7 @@ export function JobReviewStep({
           />
           <ReviewItem
             label="Work Model"
-            value={JOB_LOCATION_TYPE_LABELS[details.locationType]}
+            value={getEnumLabel(JobLocationTypeEnum, details.locationType)}
           />
           <ReviewItem label="Location" value={jobLocation} />
           <ReviewItem label="Application Deadline" value={deadline} />
@@ -199,14 +202,14 @@ export function JobReviewStep({
             label="Employment Type"
             value={
               compensation.contractType &&
-              JOB_CONTRACT_TYPE_LABELS[compensation.contractType]
+              getEnumLabel(JobContractTypeEnum, compensation.contractType)
             }
           />
           <ReviewItem
             label="Pay Type"
             value={
               compensation.showPayBy &&
-              JOB_SHOW_PAY_BY_LABELS[compensation.showPayBy]
+              getEnumLabel(JobShowPayByEnum, compensation.showPayBy)
             }
           />
           <ReviewItem label="Pay" value={getJobPayLabel(compensation)} />
@@ -214,7 +217,7 @@ export function JobReviewStep({
             label="Payment Cycle"
             value={
               compensation.paymentCycle &&
-              JOB_PAY_CYCLE_LABELS[compensation.paymentCycle]
+              getEnumLabel(JobPayCycleEnum, compensation.paymentCycle)
             }
           />
         </dl>

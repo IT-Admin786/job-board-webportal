@@ -25,3 +25,4 @@ export * from "./choice-card-group";
 export * from "./html-editor";
 export * from "./info-tooltip";
 export * from "./action-menu";
+export * from "./stepper";

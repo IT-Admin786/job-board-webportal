@@ -17,7 +17,6 @@ import {
 import { JobCompensation } from "@/lib/schemas";
 import { getJobPayLabel } from "@/lib/utils";
 import { onlyPositiveFloat } from "@/lib/utils/validation";
-import { PostJobField } from "./post-job-field";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 const toPayAmount = (value: string) => (value === "" ? null : Number(value));
@@ -33,134 +32,123 @@ export function JobCompensationStep() {
         description="Clear pay information attracts more qualified applicants."
       />
 
-      <PostJobField name="contractType">
-        <Controller
-          name="contractType"
-          control={control}
-          render={({ field, fieldState }) => (
-            <SelectWithLabel
-              label="Employment Type"
-              placeholder="Select employment type"
-              error={fieldState.error?.message}
-              comboboxProps={{
-                items: JOB_CONTRACT_TYPE_OPTIONS,
-                value:
-                  JOB_CONTRACT_TYPE_OPTIONS.find(
-                    (option) => option.value === field.value,
-                  ) ?? null,
-                onValueChange: (option) =>
-                  field.onChange(option?.value ?? null),
-              }}
-              comboInputProps={{ showClear: false }}
-            />
-          )}
-        />
-      </PostJobField>
+      <Controller
+        name="contractType"
+        control={control}
+        render={({ field, fieldState }) => (
+          <SelectWithLabel
+            ref={field.ref}
+            label="Employment Type"
+            placeholder="Select employment type"
+            error={fieldState.error?.message}
+            comboboxProps={{
+              items: JOB_CONTRACT_TYPE_OPTIONS,
+              value:
+                JOB_CONTRACT_TYPE_OPTIONS.find(
+                  (option) => option.value === field.value,
+                ) ?? null,
+              onValueChange: (option) => field.onChange(option?.value ?? null),
+            }}
+            comboInputProps={{ showClear: false }}
+          />
+        )}
+      />
 
-      <PostJobField name="showPayBy">
-        <Controller
-          name="showPayBy"
-          control={control}
-          render={({ field, fieldState }) => (
-            <ChoiceCardGroup
-              label="Pay Type"
-              options={JOB_SHOW_PAY_BY_OPTIONS}
-              value={field.value}
-              onValueChange={field.onChange}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-      </PostJobField>
+      <Controller
+        name="showPayBy"
+        control={control}
+        render={({ field, fieldState }) => (
+          <ChoiceCardGroup
+            ref={field.ref}
+            label="Pay Type"
+            options={JOB_SHOW_PAY_BY_OPTIONS}
+            value={field.value}
+            onValueChange={field.onChange}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <PostJobField name="minPay">
-          <Controller
-            name="minPay"
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputWithLabel
-                label="Minimum Pay"
-                error={fieldState.error?.message}
-                inputProps={{
-                  ...field,
-                  value: field.value ?? "",
-                  onChange: (event) =>
-                    field.onChange(toPayAmount(event.target.value)),
-                  type: "number",
-                  inputMode: "decimal",
-                  placeholder: "e.g. 40000",
-                  autoComplete: "off",
-                  onKeyDown: onlyPositiveFloat,
-                  invalid: fieldState.invalid,
-                }}
-              />
-            )}
-          />
-        </PostJobField>
-        <PostJobField name="maxPay">
-          <Controller
-            name="maxPay"
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputWithLabel
-                label="Maximum Pay"
-                error={fieldState.error?.message}
-                inputProps={{
-                  ...field,
-                  value: field.value ?? "",
-                  onChange: (event) =>
-                    field.onChange(toPayAmount(event.target.value)),
-                  type: "number",
-                  inputMode: "decimal",
-                  placeholder: "e.g. 60000",
-                  autoComplete: "off",
-                  onKeyDown: onlyPositiveFloat,
-                  invalid: fieldState.invalid,
-                }}
-              />
-            )}
-          />
-        </PostJobField>
-      </div>
-
-      <PostJobField name="paymentCycle">
         <Controller
-          name="paymentCycle"
+          name="minPay"
           control={control}
           render={({ field, fieldState }) => (
-            <SelectWithLabel
-              label="Payment Cycle"
-              placeholder="Select how often pay is given"
+            <InputWithLabel
+              label="Minimum Pay"
               error={fieldState.error?.message}
-              comboboxProps={{
-                items: JOB_PAYMENT_CYCLE_OPTIONS,
-                value:
-                  JOB_PAYMENT_CYCLE_OPTIONS.find(
-                    (option) => option.value === field.value,
-                  ) ?? null,
-                onValueChange: (option) =>
-                  field.onChange(option?.value ?? null),
+              inputProps={{
+                ...field,
+                value: field.value ?? "",
+                onChange: (event) =>
+                  field.onChange(toPayAmount(event.target.value)),
+                type: "number",
+                inputMode: "decimal",
+                placeholder: "e.g. 40000",
+                autoComplete: "off",
+                onKeyDown: onlyPositiveFloat,
+                invalid: fieldState.invalid,
               }}
-              comboInputProps={{ showClear: false }}
             />
           )}
         />
-      </PostJobField>
-
-      <PostJobField name="doNotDisclosePay">
         <Controller
-          name="doNotDisclosePay"
+          name="maxPay"
           control={control}
-          render={({ field }) => (
-            <Checkbox
-              label="Don't show the pay to candidates"
-              checked={field.value}
-              onChange={(event) => field.onChange(event.target.checked)}
+          render={({ field, fieldState }) => (
+            <InputWithLabel
+              label="Maximum Pay"
+              error={fieldState.error?.message}
+              inputProps={{
+                ...field,
+                value: field.value ?? "",
+                onChange: (event) =>
+                  field.onChange(toPayAmount(event.target.value)),
+                type: "number",
+                inputMode: "decimal",
+                placeholder: "e.g. 60000",
+                autoComplete: "off",
+                onKeyDown: onlyPositiveFloat,
+                invalid: fieldState.invalid,
+              }}
             />
           )}
         />
-      </PostJobField>
+      </div>
+
+      <Controller
+        name="paymentCycle"
+        control={control}
+        render={({ field, fieldState }) => (
+          <SelectWithLabel
+            ref={field.ref}
+            label="Payment Cycle"
+            placeholder="Select how often pay is given"
+            error={fieldState.error?.message}
+            comboboxProps={{
+              items: JOB_PAYMENT_CYCLE_OPTIONS,
+              value:
+                JOB_PAYMENT_CYCLE_OPTIONS.find(
+                  (option) => option.value === field.value,
+                ) ?? null,
+              onValueChange: (option) => field.onChange(option?.value ?? null),
+            }}
+            comboInputProps={{ showClear: false }}
+          />
+        )}
+      />
+
+      <Controller
+        name="doNotDisclosePay"
+        control={control}
+        render={({ field }) => (
+          <Checkbox
+            label="Don't show the pay to candidates"
+            checked={field.value}
+            onChange={(event) => field.onChange(event.target.checked)}
+          />
+        )}
+      />
 
       <aside
         aria-label="Pay preview"

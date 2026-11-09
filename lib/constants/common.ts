@@ -127,13 +127,3 @@ export const DESCRIPTION_MAX_LENGTH = 1000;
 
 /** Gmail's compose window; `to` pre-fills the recipient. */
 export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1";
-
-/** Marks the wrapper of a form field so its first error can be focused. */
-export const FORM_FIELD_ATTRIBUTE = "data-field";
-
-/** Text-like controls are focused before checkboxes, radios and buttons. */
-export const FOCUSABLE_TEXT_CONTROL_SELECTOR =
-  'input:not([type="checkbox"]):not([type="radio"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]';
-
-export const FOCUSABLE_CONTROL_SELECTOR =
-  'input:not([disabled]), button:not([disabled]), textarea:not([disabled]), [contenteditable="true"]';

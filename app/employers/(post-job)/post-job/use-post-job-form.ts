@@ -2,15 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FieldValues, useForm, UseFormReturn } from "react-hook-form";
+import { useForm, UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useStepper } from "@/components/context";
 
 import {
   createEmployerJob,
-  createJobScreeningQuestion,
-  deleteJobScreeningQuestion,
   getEmployerSchool,
   updateEmployerJob,
 } from "@/lib/api";
@@ -31,13 +29,11 @@ import {
 } from "@/lib/schemas";
 import { JobStatusEnum, PostJobStepEnum, SelectOption } from "@/lib/types";
 import {
-  focusFirstInvalidField,
   getApiMessage,
   getEmployerJobDescriptionPayload,
   getEmployerJobDetailsPayload,
   getEmployerJobPayload,
   getJobAddressFromSchool,
-  getJobScreeningQuestionPayload,
 } from "@/lib/utils";
 
 export function usePostJobForm() {
@@ -50,13 +46,8 @@ export function usePostJobForm() {
   const [categoryOption, setCategoryOption] = useState<SelectOption | null>(
     null,
   );
-  const stepContainerRef = useRef<HTMLElement>(null);
-  /** Step whose first invalid field is focused once it renders. */
-  const stepToFocusRef = useRef<number | null>(null);
   /** Address last sent, so an unchanged one isn't saved again as a new row. */
   const savedAddressRef = useRef<string | null>(null);
-  /** Payload last saved for each screening question, keyed by its id. */
-  const savedScreeningQuestionsRef = useRef(new Map<string, string>());
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(jobDetailsSchema),
@@ -71,15 +62,6 @@ export function usePostJobForm() {
       return response.success ? (response.data ?? null) : null;
     },
   });
-
-  useEffect(() => {
-    if (!school?.address) return;
-
-    detailForm.setValue("isSchoolAddress", true);
-    detailForm.setValue("address", getJobAddressFromSchool(school.address), {
-      shouldValidate: true,
-    });
-  }, [school, detailForm]);
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
@@ -99,6 +81,7 @@ export function usePostJobForm() {
   /**
    * Validates through handleSubmit rather than trigger(), so the form counts as
    * submitted and re-validates on change, clearing each error once it's fixed.
+   * handleSubmit also focuses the first invalid field that has a ref.
    */
   const isFormValid = (form: Pick<UseFormReturn, "handleSubmit">) =>
     new Promise<boolean>((resolve) =>
@@ -107,22 +90,6 @@ export function usePostJobForm() {
         () => resolve(false),
       )(),
     );
-
-  const focusStepError = <T extends FieldValues>(form: UseFormReturn<T>) =>
-    focusFirstInvalidField(stepContainerRef.current, form.formState.errors);
-
-  /** Validates the step on screen and focuses its first invalid field. */
-  const validateForm = async <T extends FieldValues>(
-    form: UseFormReturn<T>,
-  ) => {
-    const isValid = await isFormValid(form);
-
-    if (!isValid) {
-      focusStepError(form);
-    }
-
-    return isValid;
-  };
 
   const saveJob = async (
     payload: Record<string, unknown>,
@@ -165,90 +132,25 @@ export function usePostJobForm() {
   };
 
   const saveDetails = async () => {
-    if (!(await validateForm(detailForm))) return false;
+    if (!(await isFormValid(detailForm))) return false;
 
     return saveWithDetails((detailsPayload) => detailsPayload);
   };
 
   const saveCompensation = async () => {
-    if (!(await validateForm(compensationForm))) return false;
+    if (!(await isFormValid(compensationForm))) return false;
 
     return saveJob(jobCompensationSchema.parse(compensationForm.getValues()));
   };
 
   const saveDescription = async () => {
-    if (!(await validateForm(descriptionForm))) return false;
+    if (!(await isFormValid(descriptionForm))) return false;
 
     return saveJob(
       getEmployerJobDescriptionPayload(
         jobDescriptionSchema.parse(descriptionForm.getValues()),
       ),
     );
-  };
-
-  /** Creates, replaces and removes questions so the backend matches the form. */
-  const saveScreeningQuestions = async () => {
-    if (!jobId || !(await validateForm(screeningForm))) return false;
-
-    const savedQuestions = savedScreeningQuestionsRef.current;
-    const { screeningQuestions } = screeningForm.getValues();
-    const keptIds = new Set(
-      screeningQuestions.map(
-        ({ jobScreeningQuestionId }) => jobScreeningQuestionId,
-      ),
-    );
-
-    for (const savedId of savedQuestions.keys()) {
-      if (keptIds.has(savedId)) continue;
-
-      const response = await deleteJobScreeningQuestion(savedId);
-
-      if (!response.success) {
-        toast.error(getApiMessage(response));
-        return false;
-      }
-
-      savedQuestions.delete(savedId);
-    }
-
-    for (const [index, question] of screeningQuestions.entries()) {
-      const payload = getJobScreeningQuestionPayload(question);
-      const serializedPayload = JSON.stringify(payload);
-      const savedId = question.jobScreeningQuestionId;
-
-      if (savedId && savedQuestions.get(savedId) === serializedPayload) {
-        continue;
-      }
-
-      // An edited question is replaced, since an update can't clear values.
-      if (savedId) {
-        const response = await deleteJobScreeningQuestion(savedId);
-
-        if (!response.success) {
-          toast.error(getApiMessage(response));
-          return false;
-        }
-
-        savedQuestions.delete(savedId);
-      }
-
-      const response = await createJobScreeningQuestion(jobId, payload);
-
-      if (!response.success || !response.data) {
-        toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
-        return false;
-      }
-
-      const { jobScreeningQuestionId } = response.data;
-
-      savedQuestions.set(jobScreeningQuestionId, serializedPayload);
-      screeningForm.setValue(
-        `screeningQuestions.${index}.jobScreeningQuestionId`,
-        jobScreeningQuestionId,
-      );
-    }
-
-    return true;
   };
 
   const STEP_FORMS = {
@@ -262,7 +164,6 @@ export function usePostJobForm() {
   const goToFirstInvalidStep = async () => {
     for (const [formStep, form] of Object.entries(STEP_FORMS)) {
       if (!(await isFormValid(form))) {
-        stepToFocusRef.current = Number(formStep);
         setStep(Number(formStep));
         toast.error("Fix the highlighted fields before you continue.");
         return true;
@@ -271,18 +172,6 @@ export function usePostJobForm() {
 
     return false;
   };
-
-  useEffect(() => {
-    if (stepToFocusRef.current !== step) return;
-
-    stepToFocusRef.current = null;
-    const form = STEP_FORMS[step as keyof typeof STEP_FORMS];
-    const frame = requestAnimationFrame(() =>
-      focusFirstInvalidField(stepContainerRef.current, form.formState.errors),
-    );
-
-    return () => cancelAnimationFrame(frame);
-  });
 
   const saveWholeJob = async (status?: JobStatusEnum) => {
     if (await goToFirstInvalidStep()) return false;
@@ -306,7 +195,7 @@ export function usePostJobForm() {
       case PostJobStepEnum.DESCRIPTION:
         return saveDescription();
       case PostJobStepEnum.SCREENING:
-        return saveScreeningQuestions();
+        return isFormValid(screeningForm);
       case PostJobStepEnum.REVIEW:
         return saveWholeJob();
       default:
@@ -363,8 +252,18 @@ export function usePostJobForm() {
     }
   };
 
+  useEffect(() => {
+    if (!school?.address) return;
+
+    detailForm.setValue("isSchoolAddress", true);
+    detailForm.setValue("address", getJobAddressFromSchool(school.address), {
+      shouldValidate: true,
+    });
+  }, [school, detailForm]);
+
   return {
     step,
+    jobId,
     isSaving,
     isSimulating,
     setIsSimulating,
@@ -374,7 +273,6 @@ export function usePostJobForm() {
     setCategoryOption,
     school,
     isSchoolLoading,
-    stepContainerRef,
     detailForm,
     compensationForm,
     descriptionForm,

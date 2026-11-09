@@ -10,64 +10,35 @@ import {
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
+  PostJobStepEnum,
   SelectOption,
 } from "@/lib/types";
+import { formatEnumKey, getEnumEntries, getEnumLabel } from "@/lib/utils/enum";
 
-export const POST_JOB_STEP_LABELS = [
-  "Details",
-  "Compensation",
-  "Description",
-  "Screening",
-  "Review",
-];
+export const POST_JOB_STEP_COUNT = getEnumEntries(PostJobStepEnum).length;
 
-export const POST_JOB_STEP_COUNT = POST_JOB_STEP_LABELS.length;
-
-export const JOB_CONTRACT_TYPE_LABELS: Record<JobContractTypeEnum, string> = {
-  [JobContractTypeEnum.FULL_TIME]: "Full Time",
-  [JobContractTypeEnum.PART_TIME]: "Part Time",
-  [JobContractTypeEnum.CONTRACT]: "Contract",
-  [JobContractTypeEnum.TEMPORARY]: "Temporary",
-  [JobContractTypeEnum.INTERNSHIP]: "Internship",
-};
-
-export const JOB_CONTRACT_TYPE_OPTIONS: SelectOption[] = Object.values(
+export const JOB_CONTRACT_TYPE_OPTIONS: SelectOption[] = getEnumEntries(
   JobContractTypeEnum,
-).map((value) => ({ value, label: JOB_CONTRACT_TYPE_LABELS[value] }));
-
-export const JOB_LOCATION_TYPE_LABELS: Record<JobLocationTypeEnum, string> = {
-  [JobLocationTypeEnum.ON_SITE]: "On Site",
-  [JobLocationTypeEnum.HYBRID]: "Hybrid",
-  [JobLocationTypeEnum.REMOTE]: "Remote",
-};
+).map(([key, value]) => ({ value, label: formatEnumKey(key) }));
 
 export const JOB_LOCATION_TYPE_OPTIONS: ChoiceCardOption<JobLocationTypeEnum>[] =
   [
     {
       value: JobLocationTypeEnum.ON_SITE,
-      label: JOB_LOCATION_TYPE_LABELS[JobLocationTypeEnum.ON_SITE],
+      label: getEnumLabel(JobLocationTypeEnum, JobLocationTypeEnum.ON_SITE),
       description: "Works at the job location every day.",
     },
     {
       value: JobLocationTypeEnum.HYBRID,
-      label: JOB_LOCATION_TYPE_LABELS[JobLocationTypeEnum.HYBRID],
+      label: getEnumLabel(JobLocationTypeEnum, JobLocationTypeEnum.HYBRID),
       description: "Splits time between the job location and home.",
     },
     {
       value: JobLocationTypeEnum.REMOTE,
-      label: JOB_LOCATION_TYPE_LABELS[JobLocationTypeEnum.REMOTE],
+      label: getEnumLabel(JobLocationTypeEnum, JobLocationTypeEnum.REMOTE),
       description: "Works from home or anywhere else.",
     },
   ];
-
-export const JOB_PAY_CYCLE_LABELS: Record<JobPayCycleEnum, string> = {
-  [JobPayCycleEnum.HOURLY]: "Hourly",
-  [JobPayCycleEnum.DAILY]: "Daily",
-  [JobPayCycleEnum.WEEKLY]: "Weekly",
-  [JobPayCycleEnum.MONTHLY]: "Monthly",
-  [JobPayCycleEnum.ANNUALLY]: "Annually",
-  [JobPayCycleEnum.YEARLY]: "Yearly",
-};
 
 /** The backend accepts every pay cycle except "annually". */
 export const JOB_PAYMENT_CYCLE_OPTIONS: SelectOption[] = [
@@ -76,22 +47,17 @@ export const JOB_PAYMENT_CYCLE_OPTIONS: SelectOption[] = [
   JobPayCycleEnum.WEEKLY,
   JobPayCycleEnum.MONTHLY,
   JobPayCycleEnum.YEARLY,
-].map((value) => ({ value, label: JOB_PAY_CYCLE_LABELS[value] }));
-
-export const JOB_SHOW_PAY_BY_LABELS: Record<JobShowPayByEnum, string> = {
-  [JobShowPayByEnum.ANNUALLY]: "Annually",
-  [JobShowPayByEnum.HOURLY]: "Hourly",
-};
+].map((value) => ({ value, label: getEnumLabel(JobPayCycleEnum, value) }));
 
 export const JOB_SHOW_PAY_BY_OPTIONS: ChoiceCardOption<JobShowPayByEnum>[] = [
   {
     value: JobShowPayByEnum.ANNUALLY,
-    label: JOB_SHOW_PAY_BY_LABELS[JobShowPayByEnum.ANNUALLY],
+    label: getEnumLabel(JobShowPayByEnum, JobShowPayByEnum.ANNUALLY),
     description: "Show the pay as a yearly amount.",
   },
   {
     value: JobShowPayByEnum.HOURLY,
-    label: JOB_SHOW_PAY_BY_LABELS[JobShowPayByEnum.HOURLY],
+    label: getEnumLabel(JobShowPayByEnum, JobShowPayByEnum.HOURLY),
     description: "Show the pay as an hourly rate.",
   },
 ];

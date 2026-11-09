@@ -35,14 +35,14 @@ const requiredAddressFields = [
 
 /** Job location. Filled from the school and locked when the school has one. */
 export const jobAddressSchema = z.object({
-  addressLine1: z.string(),
-  addressLine2: z.string(),
-  city: z.string(),
-  state: z.string(),
-  stateCode: z.string().nullish(),
-  zipCode: z.string(),
-  country: z.string(),
-  countryCode: z.string().nullish(),
+  addressLine1: stringSchema({ name: "Address line 1" }),
+  addressLine2: stringSchema({ name: "Address line 2" }),
+  city: stringSchema({ name: "City" }),
+  state: stringSchema({ name: "State" }),
+  stateCode: stringSchema({ name: "State code" }).nullish(),
+  zipCode: stringSchema({ name: "Zip code" }),
+  country: stringSchema({ name: "Country" }),
+  countryCode: stringSchema({ name: "Country code" }).nullish(),
   latitude: z.number().nullish(),
   longitude: z.number().nullish(),
 });
@@ -70,14 +70,20 @@ export const jobDetailsSchema = z
         JOB_TITLE_MAX_LENGTH,
         `Job title cannot exceed ${JOB_TITLE_MAX_LENGTH} characters.`,
       ),
-    jobProfileId: z.string().nullish(),
-    jobCategoryId: z.string().min(1, "Category is required."),
+    jobProfileId: stringSchema({ name: "Job profile" }).nullish(),
+    jobCategoryId: stringSchema({ name: "Category" }).min(
+      1,
+      "Category is required.",
+    ),
     noOfPositions: z
       .number("Number of openings is invalid.")
       .int()
       .min(1, "There must be at least one opening."),
     locationType: z.enum(JobLocationTypeEnum, "Work model is required."),
-    expiresAt: z.string().min(1, "Application deadline is required."),
+    expiresAt: stringSchema({ name: "Application deadline" }).min(
+      1,
+      "Application deadline is required.",
+    ),
     urgentlyNeeded: z.boolean(),
     isSchoolAddress: z.boolean(),
     address: jobAddressSchema,
@@ -157,14 +163,17 @@ export const jobCompensationDefaultValues: JobCompensation = {
 };
 
 export const jobDescriptionSchema = z.object({
-  description: z
-    .string()
-    .refine((html) => stripHtml(html).length > 0, "Description is required."),
-  responsibilities: z.string().nullish(),
-  requirements: z.string().nullish(),
-  benefits: z.string().nullish(),
-  preferredQualifications: z.string().nullish(),
-  workSchedule: z.string().nullish(),
+  description: stringSchema({ name: "Description" }).refine(
+    (html) => stripHtml(html).length > 0,
+    "Description is required.",
+  ),
+  responsibilities: stringSchema({ name: "Responsibilities" }).nullish(),
+  requirements: stringSchema({ name: "Requirements" }).nullish(),
+  benefits: stringSchema({ name: "Benefits" }).nullish(),
+  preferredQualifications: stringSchema({
+    name: "Preferred qualifications",
+  }).nullish(),
+  workSchedule: stringSchema({ name: "Work schedule" }).nullish(),
   expectedHours: z
     .number("Expected hours is invalid.")
     .int()
@@ -186,7 +195,9 @@ export const jobDescriptionDefaultValues: JobDescription = {
 
 export const jobScreeningQuestionSchema = z
   .object({
-    jobScreeningQuestionId: z.string().nullish(),
+    jobScreeningQuestionId: stringSchema({
+      name: "Screening question ID",
+    }).nullish(),
     template: z.enum(JobScreeningQuestionTemplateEnum).nullish(),
     question: stringSchema({ name: "Question" })
       .min(1, "Question is required.")
@@ -197,23 +208,21 @@ export const jobScreeningQuestionSchema = z
     responseType: z.enum(JobScreeningResponseTypeEnum),
     options: z
       .array(
-        z
-          .string()
-          .max(
-            JOB_SCREENING_OPTION_MAX_LENGTH,
-            `Option must be at most ${JOB_SCREENING_OPTION_MAX_LENGTH} characters.`,
-          ),
+        stringSchema({ name: "Option" }).max(
+          JOB_SCREENING_OPTION_MAX_LENGTH,
+          `Option must be at most ${JOB_SCREENING_OPTION_MAX_LENGTH} characters.`,
+        ),
       )
       .max(
         JOB_SCREENING_MAX_OPTIONS,
         `You can add at most ${JOB_SCREENING_MAX_OPTIONS} options.`,
       )
       .nullish(),
-    idealAnswer: z.string().nullish(),
+    idealAnswer: stringSchema({ name: "Ideal answer" }).nullish(),
     isRange: z.boolean().nullish(),
     minValue: z.number().min(0, "Minimum value cannot be negative.").nullish(),
     maxValue: z.number().min(0, "Maximum value cannot be negative.").nullish(),
-    idealAnswers: z.array(z.string()).nullish(),
+    idealAnswers: z.array(stringSchema({ name: "Ideal answer" })).nullish(),
     isEssential: z.boolean(),
   })
   .superRefine((val, ctx) => {
@@ -363,7 +372,12 @@ export const jobScreeningQuestionTemplates: Record<
 
 export const jobScreeningSimulationSchema = z.object({
   answers: z
-    .array(z.union([z.string(), z.array(z.string())]))
+    .array(
+      z.union([
+        stringSchema({ name: "Answer" }),
+        z.array(stringSchema({ name: "Answer" })),
+      ]),
+    )
     .superRefine((answers, ctx) => {
       answers.forEach((answer, index) => {
         const isAnswered = Array.isArray(answer)
@@ -404,7 +418,7 @@ export interface JobScreeningSimulationResult {
 /** A row of GET /job-profiles, only the fields the wizard reads. */
 export const jobProfileApiSchema = z.object({
   jobProfileId: uuidSchema({ name: "Job Profile ID" }),
-  name: z.string(),
+  name: stringSchema({ name: "Name" }),
 });
 
 export type ApiJobProfile = z.infer<typeof jobProfileApiSchema>;
@@ -414,17 +428,17 @@ export const jobProfileListApiSchema = z.array(jobProfileApiSchema);
 /** Response of GET /employer/schools/me, only the fields the wizard reads. */
 export const employerSchoolApiSchema = z.object({
   schoolId: uuidSchema({ name: "School ID" }),
-  name: z.string(),
+  name: stringSchema({ name: "Name" }),
   address: z
     .object({
-      addressLine1: z.string().nullish(),
-      addressLine2: z.string().nullish(),
-      city: z.string().nullish(),
-      state: z.string().nullish(),
-      stateCode: z.string().nullish(),
+      addressLine1: stringSchema({ name: "Address line 1" }).nullish(),
+      addressLine2: stringSchema({ name: "Address line 2" }).nullish(),
+      city: stringSchema({ name: "City" }).nullish(),
+      state: stringSchema({ name: "State" }).nullish(),
+      stateCode: stringSchema({ name: "State code" }).nullish(),
       zipCode: z.coerce.string().nullish(),
-      country: z.string().nullish(),
-      countryCode: z.string().nullish(),
+      country: stringSchema({ name: "Country" }).nullish(),
+      countryCode: stringSchema({ name: "Country code" }).nullish(),
     })
     .nullish(),
 });
@@ -434,8 +448,8 @@ export type ApiEmployerSchool = z.infer<typeof employerSchoolApiSchema>;
 /** Response of POST/PUT /employer/jobs, only the fields the wizard reads. */
 export const employerJobApiSchema = z.object({
   jobId: uuidSchema({ name: "Job ID" }),
-  title: z.string(),
-  slug: z.string(),
+  title: stringSchema({ name: "Title" }),
+  slug: stringSchema({ name: "Slug" }),
   status: z.enum(JobStatusEnum).nullish(),
 });
 
@@ -454,9 +468,9 @@ export type ApiJobScreeningQuestion = z.infer<
 export const jobProfileTemplateApiSchema = z.object({
   jobProfileTemplateId: uuidSchema({ name: "Job Profile Template ID" }),
   jobProfileId: uuidSchema({ name: "Job Profile ID" }),
-  name: z.string(),
+  name: stringSchema({ name: "Name" }),
   type: z.enum(JobProfileTemplateTypeEnum),
-  content: z.string(),
+  content: stringSchema({ name: "Content" }),
 });
 
 export type ApiJobProfileTemplate = z.infer<typeof jobProfileTemplateApiSchema>;
@@ -468,8 +482,8 @@ export const jobProfileTemplateListApiSchema = z.array(
 /** A row of GET /job-benefit-templates, only the fields the wizard reads. */
 export const jobBenefitTemplateApiSchema = z.object({
   jobBenefitTemplateId: uuidSchema({ name: "Job Benefit Template ID" }),
-  name: z.string(),
-  content: z.string(),
+  name: stringSchema({ name: "Name" }),
+  content: stringSchema({ name: "Content" }),
 });
 
 export type ApiJobBenefitTemplate = z.infer<typeof jobBenefitTemplateApiSchema>;

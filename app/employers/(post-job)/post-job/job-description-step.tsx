@@ -14,7 +14,6 @@ import {
 import { onlyPositiveInteger } from "@/lib/utils/validation";
 import { useJobTemplates } from "@/hooks";
 import { JobTemplateSelect } from "./job-template-select";
-import { PostJobField } from "./post-job-field";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobDescriptionStepProps {
@@ -94,68 +93,63 @@ export function JobDescriptionStep({
       />
 
       {EDITOR_FIELDS.map(({ name, label, placeholder, required }) => (
-        <PostJobField key={name} name={name}>
-          <Controller
-            name={name}
-            control={control}
-            render={({ field, fieldState }) => (
-              <HtmlEditorWithLabel
-                label={label}
-                required={required}
-                error={fieldState.error?.message}
-                actions={
-                  name !== "workSchedule" && (
-                    <JobTemplateSelect
-                      fieldLabel={label}
-                      templates={templatesByField[name] ?? []}
-                      isLoading={areTemplatesLoading}
-                      hasContent={Boolean(stripHtml(field.value))}
-                      onApply={(content) => applyTemplate(name, content)}
-                    />
-                  )
-                }
-                editorProps={{
-                  ref: field.ref,
-                  value: field.value,
-                  onChange: field.onChange,
-                  onBlur: field.onBlur,
-                  placeholder,
-                }}
-              />
-            )}
-          />
-        </PostJobField>
-      ))}
-
-      <PostJobField name="expectedHours">
         <Controller
-          name="expectedHours"
+          key={name}
+          name={name}
           control={control}
           render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Expected Hours per Week"
-              containerClassName="sm:max-w-xs"
+            <HtmlEditorWithLabel
+              label={label}
+              required={required}
               error={fieldState.error?.message}
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) =>
-                  field.onChange(
-                    event.target.value === ""
-                      ? null
-                      : Number(event.target.value),
-                  ),
-                type: "number",
-                inputMode: "numeric",
-                placeholder: "e.g. 40",
-                autoComplete: "off",
-                onKeyDown: onlyPositiveInteger,
-                invalid: fieldState.invalid,
+              actions={
+                name !== "workSchedule" && (
+                  <JobTemplateSelect
+                    fieldLabel={label}
+                    templates={templatesByField[name] ?? []}
+                    isLoading={areTemplatesLoading}
+                    hasContent={Boolean(stripHtml(field.value))}
+                    onApply={(content) => applyTemplate(name, content)}
+                  />
+                )
+              }
+              editorProps={{
+                ref: field.ref,
+                value: field.value,
+                onChange: field.onChange,
+                onBlur: field.onBlur,
+                placeholder,
               }}
             />
           )}
         />
-      </PostJobField>
+      ))}
+
+      <Controller
+        name="expectedHours"
+        control={control}
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Expected Hours per Week"
+            containerClassName="sm:max-w-xs"
+            error={fieldState.error?.message}
+            inputProps={{
+              ...field,
+              value: field.value ?? "",
+              onChange: (event) =>
+                field.onChange(
+                  event.target.value === "" ? null : Number(event.target.value),
+                ),
+              type: "number",
+              inputMode: "numeric",
+              placeholder: "e.g. 40",
+              autoComplete: "off",
+              onKeyDown: onlyPositiveInteger,
+              invalid: fieldState.invalid,
+            }}
+          />
+        )}
+      />
     </>
   );
 }

@@ -113,6 +113,8 @@ export interface SelectProps<SOpt extends SelectOption>
   comboboxListProps?: Combobox.List.Props;
   onAddNew?: () => void;
   addNewLabel?: string;
+  /** Lands on the visible trigger or input, so forms can focus it. */
+  ref?: React.RefCallback<HTMLElement>;
 }
 
 export interface LocationSearchSelectProps extends Pick<
@@ -148,6 +150,7 @@ export interface SelectWithLabelProps extends VariantProps<
   emptyText?: string;
   onAddNew?: () => void;
   addNewLabel?: string;
+  ref?: React.RefCallback<HTMLElement>;
 }
 
 export interface CommonCarouselProps {

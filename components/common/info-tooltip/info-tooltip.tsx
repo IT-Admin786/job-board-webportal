@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
@@ -19,13 +20,14 @@ export function InfoTooltip({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
-          type="button"
+        <Button
+          variant="transparent"
+          size="icon-2xs"
           aria-label={ariaLabel}
-          className="text-muted-foreground hover:text-foreground"
+          className="rounded-full border-0 text-muted-foreground hover:text-foreground"
         >
           <Info className="size-4" />
-        </button>
+        </Button>
       </TooltipTrigger>
       <TooltipContent className="max-w-xs">{content}</TooltipContent>
     </Tooltip>

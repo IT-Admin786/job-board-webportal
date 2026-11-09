@@ -66,6 +66,7 @@ export function JobAddressFields({
               aria-label="Job location"
               placeholder="Street, city or ZIP code"
               disabled={isSchoolAddress}
+              comboInputProps={{ ref: field.ref }}
               value={location}
               onValueChange={changeLocation}
             />

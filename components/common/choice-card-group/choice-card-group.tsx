@@ -1,8 +1,14 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type Ref } from "react";
 
-import { FieldDescription, FieldError, FieldSet } from "@/components/ui/field";
+import {
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 
 import type { ChoiceCardOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -19,6 +25,8 @@ interface ChoiceCardGroupProps<T extends string> {
   disabled?: boolean;
   error?: string;
   className?: string;
+  /** Lands on the selected radio, or the first one, so forms can focus it. */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** Radio group drawn as bordered cards, each with a title and helper text. */
@@ -33,33 +41,39 @@ export function ChoiceCardGroup<T extends string>({
   disabled,
   error,
   className,
+  ref,
 }: ChoiceCardGroupProps<T>) {
   const name = useId();
+  const focusIndex = Math.max(
+    options.findIndex((option) => option.value === value),
+    0,
+  );
 
   return (
     <FieldSet aria-label={label ? undefined : ariaLabel} className="gap-2">
       {label && (
-        <legend className="mb-2 text-label-md font-semibold text-foreground">
+        <FieldLegend className="mb-2 text-label-md">
           {label}
           {required && <span className="ml-0.5 text-destructive">*</span>}
-        </legend>
+        </FieldLegend>
       )}
       {description && <FieldDescription>{description}</FieldDescription>}
 
       <div className={cn("grid gap-3 sm:grid-cols-2", className)}>
-        {options.map((option) => {
+        {options.map((option, index) => {
           const isSelected = value === option.value;
 
           return (
-            <label
+            <FieldLabel
               key={option.value}
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border-2 border-border p-4 transition-colors hover:border-border-strong has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+                "cursor-pointer items-start gap-3 font-normal select-auto rounded-lg border-2 border-border p-4 transition-colors hover:border-border-strong has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
                 isSelected &&
                   "border-primary bg-primary-subtle hover:border-primary",
               )}
             >
               <input
+                ref={index === focusIndex ? ref : undefined}
                 type="radio"
                 className="peer sr-only"
                 name={name}
@@ -92,7 +106,7 @@ export function ChoiceCardGroup<T extends string>({
                   </span>
                 )}
               </span>
-            </label>
+            </FieldLabel>
           );
         })}
       </div>

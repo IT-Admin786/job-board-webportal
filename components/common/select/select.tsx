@@ -35,6 +35,7 @@ export function Select<SOpt extends SelectOption>({
   comboboxContentProps,
   comboboxListProps,
   size,
+  ref,
   ...props
 }: SelectProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
@@ -59,6 +60,7 @@ export function Select<SOpt extends SelectOption>({
           )}
         >
           <ComboboxTrigger
+            ref={ref}
             render={
               <Button
                 variant="ghost"
@@ -87,6 +89,7 @@ export function Select<SOpt extends SelectOption>({
         <ComboboxInput
           showClear
           {...comboInputProps}
+          ref={ref}
           className={cn(sizeClassName, comboInputProps?.className)}
           placeholder={inputPlaceholder}
           disabled={isLoading}

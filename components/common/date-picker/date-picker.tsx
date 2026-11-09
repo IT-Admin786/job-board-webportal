@@ -2,7 +2,7 @@
 
 import { addYears, subYears } from "date-fns";
 import { CalendarDays } from "lucide-react";
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import { Matcher } from "react-day-picker";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ type DatePickerProps = Omit<CalendarProps, "mode"> & {
   maxDate?: Date;
   fieldClassName?: string;
   onSelect?: (date: Date | undefined) => void;
+  /** Lands on the trigger button, so forms can focus it. */
+  ref?: Ref<HTMLButtonElement>;
 };
 
 export function DatePicker({
@@ -41,6 +43,7 @@ export function DatePicker({
   minDate,
   maxDate,
   required,
+  ref,
   ...props
 }: DatePickerProps) {
   const id = useId();
@@ -69,6 +72,7 @@ export function DatePicker({
       <Popover>
         <PopoverTrigger asChild>
           <Button
+            ref={ref}
             variant="ghost"
             id={id}
             className="flex-col h-8 border-input gap-4 font-normal w-full"

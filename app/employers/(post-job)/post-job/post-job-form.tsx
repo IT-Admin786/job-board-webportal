@@ -28,11 +28,11 @@ export function PostJobForm() {
     setCategoryOption,
     school,
     isSchoolLoading,
-    stepContainerRef,
     detailForm,
     compensationForm,
     descriptionForm,
     screeningForm,
+    jobId,
     goToStep,
     saveDraft,
     publishJob,
@@ -60,7 +60,6 @@ export function PostJobForm() {
           className="hidden shrink-0 lg:sticky lg:top-8 lg:block"
         />
         <section
-          ref={stepContainerRef}
           aria-label={`Step ${step} of ${POST_JOB_STEP_COUNT}`}
           className="mx-auto flex h-fit w-full max-w-3xl flex-col gap-6 lg:mx-0 rounded-xl border border-border bg-card p-6 shadow-sm md:p-8"
         >
@@ -96,7 +95,10 @@ export function PostJobForm() {
           )}
           {step === PostJobStepEnum.SCREENING && (
             <FormProvider {...screeningForm}>
-              <JobScreeningQuestionsStep onSimulationChange={setIsSimulating} />
+              <JobScreeningQuestionsStep
+                jobId={jobId}
+                onSimulationChange={setIsSimulating}
+              />
             </FormProvider>
           )}
           {step === PostJobStepEnum.REVIEW && (

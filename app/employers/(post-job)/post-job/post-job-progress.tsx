@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 
-import { POST_JOB_STEP_LABELS } from "@/lib/constants";
-import { cn } from "@/lib/utils";
+import { PostJobStepEnum } from "@/lib/types";
+import { cn, formatEnumKey, getEnumEntries } from "@/lib/utils";
 
 interface PostJobProgressProps {
   step: number;
@@ -10,6 +10,8 @@ interface PostJobProgressProps {
   onStepClick: (step: number) => void;
   className?: string;
 }
+
+const STEPS = getEnumEntries(PostJobStepEnum);
 
 export function PostJobProgress({
   step: currentStep,
@@ -28,11 +30,11 @@ export function PostJobProgress({
           isVertical ? "flex-col" : "items-start justify-center gap-4",
         )}
       >
-        {POST_JOB_STEP_LABELS.map((label, index) => {
-          const stepNumber = index + 1;
+        {STEPS.map(([key, stepNumber]) => {
+          const label = formatEnumKey(key);
           const isComplete = stepNumber < currentStep;
           const isCurrent = stepNumber === currentStep;
-          const isLast = stepNumber === POST_JOB_STEP_LABELS.length;
+          const isLast = stepNumber === STEPS.length;
 
           return (
             <li

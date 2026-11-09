@@ -3,6 +3,7 @@
 import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 
 import {
   Accordion,
@@ -14,6 +15,11 @@ import {
 } from "@/components/ui";
 
 import {
+  createJobScreeningQuestion,
+  deleteJobScreeningQuestion,
+} from "@/lib/api";
+import {
+  DEFAULT_API_ERROR_MESSAGE,
   JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
   JOB_SCREENING_RESPONSE_TYPE_LABELS,
 } from "@/lib/constants";
@@ -23,7 +29,11 @@ import {
   jobScreeningQuestionTemplates,
 } from "@/lib/schemas";
 import { JobScreeningQuestionTemplateEnum } from "@/lib/types";
-import { getJobScreeningIdealAnswerLabel } from "@/lib/utils";
+import {
+  getApiMessage,
+  getJobScreeningIdealAnswerLabel,
+  getJobScreeningQuestionPayload,
+} from "@/lib/utils";
 import { JobScreeningQuestionModal } from "./job-screening-question-modal";
 import { JobScreeningSimulation } from "./job-screening-simulation";
 import { PostJobStepHeader } from "./post-job-step-header";
@@ -34,10 +44,12 @@ interface ScreeningQuestionModalState {
 }
 
 interface JobScreeningQuestionsStepProps {
+  jobId: string | null;
   onSimulationChange: (isSimulating: boolean) => void;
 }
 
 export function JobScreeningQuestionsStep({
+  jobId,
   onSimulationChange,
 }: JobScreeningQuestionsStepProps) {
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
@@ -48,6 +60,7 @@ export function JobScreeningQuestionsStep({
   });
   const [modalState, setModalState] =
     useState<ScreeningQuestionModalState | null>(null);
+  const [removingIndex, setRemovingIndex] = useState<number | null>(null);
   const [simulationQuestions, setSimulationQuestions] = useState<
     JobScreeningQuestion[] | null
   >(null);
@@ -61,12 +74,71 @@ export function JobScreeningQuestionsStep({
 
   useEffect(() => () => onSimulationChange(false), [onSimulationChange]);
 
-  const onSave = (question: JobScreeningQuestion) => {
-    if (modalState?.index !== undefined) {
-      update(modalState.index, question);
-    } else {
-      append(question);
+  /**
+   * Creates the question, then deletes the version it replaces, since an
+   * update can't clear values. A failed delete rolls the new question back.
+   */
+  const saveQuestion = async (question: JobScreeningQuestion) => {
+    if (!jobId) {
+      toast.error(DEFAULT_API_ERROR_MESSAGE);
+      return false;
     }
+
+    const response = await createJobScreeningQuestion(
+      jobId,
+      getJobScreeningQuestionPayload(question),
+    );
+
+    if (!response.success || !response.data) {
+      toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
+      return false;
+    }
+
+    const { jobScreeningQuestionId } = response.data;
+    const index = modalState?.index;
+    const replacedId =
+      index === undefined
+        ? null
+        : getValues(`screeningQuestions.${index}.jobScreeningQuestionId`);
+
+    if (replacedId) {
+      const deleteResponse = await deleteJobScreeningQuestion(replacedId);
+
+      if (!deleteResponse.success) {
+        await deleteJobScreeningQuestion(jobScreeningQuestionId);
+        toast.error(getApiMessage(deleteResponse) || DEFAULT_API_ERROR_MESSAGE);
+        return false;
+      }
+    }
+
+    const savedQuestion = { ...question, jobScreeningQuestionId };
+
+    if (index === undefined) {
+      append(savedQuestion);
+    } else {
+      update(index, savedQuestion);
+    }
+
+    return true;
+  };
+
+  const removeQuestion = async (index: number) => {
+    const questionId = getValues(
+      `screeningQuestions.${index}.jobScreeningQuestionId`,
+    );
+
+    if (questionId) {
+      setRemovingIndex(index);
+      const response = await deleteJobScreeningQuestion(questionId);
+      setRemovingIndex(null);
+
+      if (!response.success) {
+        toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
+        return;
+      }
+    }
+
+    remove(index);
   };
 
   if (simulationQuestions) {
@@ -161,6 +233,7 @@ export function JobScreeningQuestionsStep({
                       size="icon-sm"
                       className="border-transparent"
                       aria-label={`Edit question ${index + 1}`}
+                      disabled={removingIndex !== null}
                       onClick={() =>
                         setModalState({ defaultValues: question, index })
                       }
@@ -172,7 +245,9 @@ export function JobScreeningQuestionsStep({
                       size="icon-sm"
                       className="border-transparent hover:text-destructive"
                       aria-label={`Remove question ${index + 1}`}
-                      onClick={() => remove(index)}
+                      loading={removingIndex === index}
+                      disabled={removingIndex !== null}
+                      onClick={() => removeQuestion(index)}
                     >
                       <Trash2 className="size-3.5" />
                     </Button>
@@ -219,7 +294,7 @@ export function JobScreeningQuestionsStep({
           onClose={() => setModalState(null)}
           defaultValues={modalState.defaultValues}
           isEdit={modalState.index !== undefined}
-          onSave={onSave}
+          onSave={saveQuestion}
         />
       )}
     </>
