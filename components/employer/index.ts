@@ -12,3 +12,4 @@ export * from "./job-performance-table";
 export * from "./job-status-badge";
 export * from "./recent-applicants-table";
 
+export * from "./employer-auth-sync";
