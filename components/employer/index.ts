@@ -5,7 +5,6 @@ export * from "./employer-jobs-table";
 export * from "./employer-layout";
 export * from "./employer-mobile-nav";
 export * from "./employer-nav-links";
-export * from "./employer-provider";
 export * from "./employer-sidebar";
 export * from "./employer-top-bar";
 export * from "./job-performance-table";

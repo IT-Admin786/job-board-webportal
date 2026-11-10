@@ -2,7 +2,7 @@
 
 import { createContext, useState } from "react";
 
-import { Employer } from "@/lib/schemas";
+import { Contact } from "@/lib/schemas";
 import { ApiConfig } from "@/lib/schemas/system-config";
 import { AppStore, createAppStore } from "@/stores/app-store";
 import { parseResponseIntoState } from "./parse-app-store";
@@ -10,14 +10,14 @@ import { parseResponseIntoState } from "./parse-app-store";
 type AppStoreProviderProps = {
   children: React.ReactNode;
   configResponse: ApiPaginationResponse<ApiConfig[]>;
-  employerResponse: ApiResponse<Employer>;
+  userResponse: ApiResponse<Contact>;
 };
 
 export const AppStoreContext = createContext<AppStore | null>(null);
 
 export function AppStoreProvider({
   configResponse,
-  employerResponse,
+  userResponse,
   children,
 }: AppStoreProviderProps) {
   const [appStore] = useState<AppStore>(() => {
@@ -25,7 +25,7 @@ export function AppStoreProvider({
 
     return createAppStore({
       systemConfig: configData,
-      auth: { contact: employerResponse.data },
+      auth: { contact: userResponse.data },
     });
   });
 

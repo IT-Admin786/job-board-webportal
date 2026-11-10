@@ -23,9 +23,7 @@ export * from "./detail-row";
 export * from "./html-editor";
 export * from "./icon-menu-item";
 export * from "./info-tooltip";
-export * from "./page-error";
-export * from "./page-loader";
+export * from "./not-found-content";
 export * from "./score-ring";
 export * from "./share-dialog";
 export * from "./stepper";
-
