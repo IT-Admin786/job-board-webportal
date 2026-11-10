@@ -301,7 +301,7 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
         </aside>
       </div>
 
-      {job.similarJobs.length > 0 ? (
+      {job.similarJobs.length > 0 && (
         <section
           aria-label="Similar jobs nearby"
           className="mx-auto flex w-full max-w-app flex-col gap-3 px-6 pb-6"
@@ -320,7 +320,7 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
             ))}
           </ul>
         </section>
-      ) : null}
+      )}
     </main>
   );
 }

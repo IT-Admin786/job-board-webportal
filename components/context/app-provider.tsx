@@ -1,4 +1,4 @@
-import { getContactDetails } from "@/lib/api/contact";
+import { getEmployerDetails } from "@/lib/api/employer-session";
 import { getConfig } from "@/lib/api/system-config";
 import { AppStoreProvider } from "./app-store-provider";
 import { AppQueryProvider } from "./query-provider";
@@ -8,13 +8,15 @@ type AppProviderProps = {
 };
 
 export async function AppProvider({ children }: AppProviderProps) {
-  const configResponse = await getConfig();
-  const userResponse = await getContactDetails();
+  const [configResponse, employerResponse] = await Promise.all([
+    getConfig(),
+    getEmployerDetails(),
+  ]);
 
   return (
     <AppQueryProvider>
       <AppStoreProvider
-        userResponse={userResponse}
+        employerResponse={employerResponse}
         configResponse={configResponse}
       >
         {children}
