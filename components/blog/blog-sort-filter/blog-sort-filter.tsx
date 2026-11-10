@@ -17,8 +17,10 @@ export function BlogSortFilter() {
     : BLOG_DEFAULT_SORT;
 
   return (
-    <div className="flex items-center gap-2 text-body-md text-muted-foreground">
-      <span id="blog-sort-label">Sort by:</span>
+    <div className="flex shrink-0 items-center gap-2 text-body-md text-muted-foreground">
+      <span id="blog-sort-label" className="whitespace-nowrap">
+        Sort by:
+      </span>
       <CommonSelect
         aria-labelledby="blog-sort-label"
         options={BLOG_SORT_OPTIONS}

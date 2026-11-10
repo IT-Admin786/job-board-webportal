@@ -32,7 +32,7 @@ export type ApiEmployerDashboardSummary = z.infer<
 export const jobPerformanceApiSchema = z.object({
   jobId: uuidSchema({ name: "Job ID" }),
   title: stringSchema({ name: "Job Title" }),
-  slug: stringSchema({ name: "Job Slug" }),
+  slug: stringSchema({ name: "Job Slug" }).nullish(),
   status: jobStatusSchema.nullish(),
   totalApplicants: numberSchema({ name: "Total Applicants" }),
   postedOn: stringSchema({ name: "Posted On" }).nullish(),

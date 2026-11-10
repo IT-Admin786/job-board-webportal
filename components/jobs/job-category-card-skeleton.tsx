@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui";
 export function JobCategoryCardSkeleton() {
   return (
     <div className="flex flex-col items-center gap-2">
-      <Skeleton className="size-48 rounded-full" />
+      <Skeleton className="aspect-square w-full max-w-48 rounded-full" />
       <Skeleton className="h-4 w-20" />
     </div>
   );
@@ -18,7 +18,7 @@ export function JobCategoryListSkeleton({
   count = 5,
 }: JobCategoryListSkeletonProps) {
   return (
-    <div className="max-w-5xl grid grid-cols-1 mx-auto gap-12 md:grid-cols-5">
+    <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 md:grid-cols-5 md:gap-12">
       {Array.from({ length: count }, (_, index) => (
         <JobCategoryCardSkeleton key={index} />
       ))}
