@@ -9,6 +9,7 @@ import { PostJobStepEnum } from "@/lib/types";
 import { JobCompensationStep } from "./job-compensation-step";
 import { JobDescriptionStep } from "./job-description-step";
 import { JobDetailsStep } from "./job-details-step";
+import { JobPublished } from "./job-published";
 import { JobReviewStep } from "./job-review-step";
 import { JobScreeningQuestionsStep } from "./job-screening-questions-step";
 import { PostJobActionBar } from "./post-job-action-bar";
@@ -36,10 +37,24 @@ export function PostJobForm() {
     goToStep,
     saveDraft,
     publishJob,
+    publishedJob,
+    publishedAt,
+    postAnotherJob,
   } = usePostJobForm();
 
   const isLastStep = step === POST_JOB_STEP_COUNT;
   const isProgressDisabled = isSaving || isSimulating;
+
+  if (publishedJob && publishedAt) {
+    return (
+      <JobPublished
+        job={publishedJob}
+        publishedAt={publishedAt}
+        companyName={school?.name}
+        onPostAnother={postAnotherJob}
+      />
+    );
+  }
 
   return (
     <TooltipProvider>

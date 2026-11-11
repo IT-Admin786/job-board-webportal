@@ -14,6 +14,8 @@ import {
 } from "@/lib/api";
 import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
 import {
+  ApiEmployerJob,
+  ApiEmployerSchool,
   JobCompensation,
   jobCompensationDefaultValues,
   jobCompensationSchema,
@@ -36,10 +38,23 @@ import {
   getJobAddressFromSchool,
 } from "@/lib/utils";
 
+function applySchoolAddress(
+  detailForm: UseFormReturn<JobDetails>,
+  address: ApiEmployerSchool["address"],
+) {
+  if (!address) return;
+
+  detailForm.setValue("isSchoolAddress", true);
+  detailForm.setValue("address", getJobAddressFromSchool(address), {
+    shouldValidate: true,
+  });
+}
+
 export function usePostJobForm() {
   const router = useRouter();
   const { step, setStep } = useStepper();
-  const [jobId, setJobId] = useState<string | null>(null);
+  const [savedJob, setSavedJob] = useState<ApiEmployerJob | null>(null);
+  const [publishedAt, setPublishedAt] = useState<Date | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [profileOption, setProfileOption] = useState<SelectOption | null>(null);
@@ -94,6 +109,7 @@ export function usePostJobForm() {
   const saveJob = async (
     payload: Record<string, unknown>,
   ): Promise<boolean> => {
+    const jobId = savedJob?.jobId;
     const response = jobId
       ? await updateEmployerJob(jobId, payload)
       : await createEmployerJob(payload);
@@ -103,7 +119,7 @@ export function usePostJobForm() {
       return false;
     }
 
-    setJobId(response.data.jobId);
+    setSavedJob(response.data);
     return true;
   };
 
@@ -229,16 +245,12 @@ export function usePostJobForm() {
     }
   };
 
-  const exitToDashboard = (message: string) => {
-    toast.success(message);
-    router.push(PATHS.EMPLOYER.DASHBOARD);
-  };
-
   const saveDraft = async () => {
     const isSaved = await withSaving(() => saveStep(step));
 
     if (isSaved) {
-      exitToDashboard("Job saved as a draft.");
+      toast.success("Job saved as a draft.");
+      router.push(PATHS.EMPLOYER.DASHBOARD);
     }
   };
 
@@ -248,22 +260,33 @@ export function usePostJobForm() {
     );
 
     if (isPublished) {
-      exitToDashboard("Job posted successfully.");
+      setPublishedAt(new Date());
     }
   };
 
-  useEffect(() => {
-    if (!school?.address) return;
+  const postAnotherJob = () => {
+    detailForm.reset(jobDetailsDefaultValues);
+    compensationForm.reset(jobCompensationDefaultValues);
+    descriptionForm.reset(jobDescriptionDefaultValues);
+    screeningForm.reset(jobScreeningQuestionsDefaultValues);
+    setProfileOption(null);
+    setCategoryOption(null);
+    setSavedJob(null);
+    setPublishedAt(null);
+    savedAddressRef.current = null;
+    applySchoolAddress(detailForm, school?.address);
+    setStep(PostJobStepEnum.DETAILS);
+  };
 
-    detailForm.setValue("isSchoolAddress", true);
-    detailForm.setValue("address", getJobAddressFromSchool(school.address), {
-      shouldValidate: true,
-    });
+  useEffect(() => {
+    applySchoolAddress(detailForm, school?.address);
   }, [school, detailForm]);
 
   return {
     step,
-    jobId,
+    jobId: savedJob?.jobId ?? null,
+    publishedJob: publishedAt ? savedJob : null,
+    publishedAt,
     isSaving,
     isSimulating,
     setIsSimulating,
@@ -280,5 +303,6 @@ export function usePostJobForm() {
     goToStep,
     saveDraft,
     publishJob,
+    postAnotherJob,
   };
 }
