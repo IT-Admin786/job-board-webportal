@@ -15,6 +15,7 @@ import {
   ApplicantNotePayload,
   ApplicantNotesQueryParams,
   ApplicantsQueryParams,
+  ApplicantStatusPayload,
   RequestMethod,
 } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
@@ -162,6 +163,22 @@ export async function deleteEmployerApplicantNote(
     return await api({
       path: `/employer/jobs/applicants/${jobApplicationId}/notes/${jobApplicationNoteId}`,
       method: RequestMethod.DELETE,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Moves an application to another stage; the backend records the activity. */
+export async function updateEmployerApplicantStatus(
+  jobApplicationId: string,
+  payload: ApplicantStatusPayload,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/employer/jobs/applicants/${jobApplicationId}/status`,
+      method: RequestMethod.PATCH,
+      body: payload,
     });
   } catch (e) {
     return handleApiError(e);
