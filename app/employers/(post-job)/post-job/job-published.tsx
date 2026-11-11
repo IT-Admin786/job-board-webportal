@@ -20,6 +20,7 @@ import {
 interface JobPublishedProps {
   job: ApiEmployerJob;
   publishedAt: Date;
+  message: string;
   companyName?: string | null;
   onPostAnother: () => void;
 }
@@ -27,6 +28,7 @@ interface JobPublishedProps {
 export function JobPublished({
   job,
   publishedAt,
+  message,
   companyName,
   onPostAnother,
 }: JobPublishedProps) {
@@ -48,11 +50,8 @@ export function JobPublished({
         />
         <div className="flex flex-col gap-2 text-center">
           <h1 className="text-heading-lg font-bold text-foreground">
-            Your job is live!
+            {message}
           </h1>
-          <p className="text-body-lg text-muted-foreground">
-            {job.title} has been published and is now visible to candidates.
-          </p>
         </div>
 
         <Card raised className="flex w-full flex-col gap-4">

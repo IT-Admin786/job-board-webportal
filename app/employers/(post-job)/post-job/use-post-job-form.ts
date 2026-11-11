@@ -55,6 +55,7 @@ export function usePostJobForm() {
   const { step, setStep } = useStepper();
   const [savedJob, setSavedJob] = useState<ApiEmployerJob | null>(null);
   const [publishedAt, setPublishedAt] = useState<Date | null>(null);
+  const [saveMessage, setSaveMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [profileOption, setProfileOption] = useState<SelectOption | null>(null);
@@ -120,6 +121,7 @@ export function usePostJobForm() {
     }
 
     setSavedJob(response.data);
+    setSaveMessage(getApiMessage(response));
     return true;
   };
 
@@ -273,6 +275,7 @@ export function usePostJobForm() {
     setCategoryOption(null);
     setSavedJob(null);
     setPublishedAt(null);
+    setSaveMessage("");
     savedAddressRef.current = null;
     applySchoolAddress(detailForm, school?.address);
     setStep(PostJobStepEnum.DETAILS);
@@ -287,6 +290,7 @@ export function usePostJobForm() {
     jobId: savedJob?.jobId ?? null,
     publishedJob: publishedAt ? savedJob : null,
     publishedAt,
+    publishMessage: saveMessage,
     isSaving,
     isSimulating,
     setIsSimulating,

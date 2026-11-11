@@ -39,6 +39,7 @@ export function PostJobForm() {
     publishJob,
     publishedJob,
     publishedAt,
+    publishMessage,
     postAnotherJob,
   } = usePostJobForm();
 
@@ -50,6 +51,7 @@ export function PostJobForm() {
       <JobPublished
         job={publishedJob}
         publishedAt={publishedAt}
+        message={publishMessage}
         companyName={school?.name}
         onPostAnother={postAnotherJob}
       />
