@@ -10,6 +10,7 @@ import {
   JOB_SCREENING_RESPONSE_TYPE_LABELS,
 } from "@/lib/constants";
 import {
+  JobAddress,
   JobCompensation,
   JobDescription,
   JobDetails,
@@ -25,6 +26,7 @@ import {
 import {
   getEnumLabel,
   getJobAddressLabel,
+  getJobLocationAddress,
   getJobPayLabel,
   getJobScreeningIdealAnswerLabel,
   renderHtml,
@@ -40,6 +42,7 @@ interface JobReviewStepProps {
   screeningControl: Control<JobScreeningQuestions>;
   categoryLabel?: string;
   profileLabel?: string;
+  schoolAddress: JobAddress | null;
   onEditStep: (step: number) => void;
 }
 
@@ -106,6 +109,7 @@ export function JobReviewStep({
   screeningControl,
   categoryLabel,
   profileLabel,
+  schoolAddress,
   onEditStep,
 }: JobReviewStepProps) {
   const details = useWatch({ control: detailControl }) as JobDetails;
@@ -119,7 +123,9 @@ export function JobReviewStep({
     control: screeningControl,
   }) as JobScreeningQuestions;
 
-  const jobLocation = getJobAddressLabel(details.address);
+  const jobLocation = getJobAddressLabel(
+    getJobLocationAddress(details, schoolAddress),
+  );
   const deadline = safeDateFormat(
     safeDateParse(details.expiresAt, DateFormat.DATE_IN_Y_M_D),
     DateFormat.DATE,

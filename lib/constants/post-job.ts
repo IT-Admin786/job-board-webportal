@@ -137,22 +137,6 @@ export const JOB_SCREENING_NUMERIC_MATCH_OPTIONS: ChoiceCardOption<JobScreeningN
     },
   ];
 
-export const JOB_SCREENING_DEAL_BREAKER_OPTIONS: ChoiceCardOption<JobScreeningYesNoAnswerEnum>[] =
-  [
-    {
-      value: JobScreeningYesNoAnswerEnum.YES,
-      label: "Yes, it is a deal breaker",
-      description:
-        "Applicants must give the ideal answer to stay on the shortlist, no matter how they answer the other questions.",
-    },
-    {
-      value: JobScreeningYesNoAnswerEnum.NO,
-      label: "No, it is a preference",
-      description:
-        "A different answer lowers the applicant's score, but they can still be shortlisted.",
-    },
-  ];
-
 export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: ChoiceCardOption<JobScreeningYesNoAnswerEnum>[] =
   [
     { value: JobScreeningYesNoAnswerEnum.YES, label: "Yes" },
@@ -175,13 +159,6 @@ export const JOB_SCREENING_QUESTION_MODAL_STEPS: JobScreeningQuestionModalStep[]
       isCustomDescriptionInTooltip: true,
       customDescription:
         "First choose how applicants will answer, then tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
-    },
-    {
-      label: "Deal Breaker",
-      title: "Decide if it is a deal breaker",
-      isDescriptionInTooltip: true,
-      description:
-        "Decide how much this question counts. Review the summary below before you save. You can come back and edit the question at any time.",
     },
   ];
 
@@ -215,6 +192,9 @@ export const JOB_SCREENING_OPTION_RESPONSE_TYPES = [
 
 /** Enough to list every active template for a job profile in one request. */
 export const JOB_TEMPLATE_LIMIT = 100;
+
+/** Most suggestions offered for one description editor. */
+export const JOB_TEMPLATE_SUGGESTION_LIMIT = 5;
 
 /** Which description editor each job profile template type fills. */
 export const JOB_PROFILE_TEMPLATE_FIELDS = {
