@@ -244,3 +244,8 @@ export type ApplicantNotesQueryParams = BaseApiQueryParams & {
 export interface ApplicantNotePayload extends Record<string, unknown> {
   note: string;
 }
+
+export interface ApplicantStatusPayload extends Record<string, unknown> {
+  status: JobApplicationStatusEnum;
+  remark?: string;
+}
