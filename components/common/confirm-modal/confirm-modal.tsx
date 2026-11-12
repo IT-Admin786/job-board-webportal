@@ -2,17 +2,8 @@
 
 import { AlertTriangle } from "lucide-react";
 
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  type ButtonVariant,
-} from "@/components/ui";
+import { Modal, ModalHeader } from "@/components/common/modal";
+import { Button, DialogFooter, type ButtonVariant } from "@/components/ui";
 
 import { ModalPropsWithoutChildren } from "@/lib/types";
 import {
@@ -39,6 +30,7 @@ interface ConfirmModalProps
 export function ConfirmModal({
   isOpen,
   onClose,
+  onOpen,
   trigger,
   title,
   description,
@@ -49,40 +41,43 @@ export function ConfirmModal({
   onConfirm,
 }: ConfirmModalProps) {
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => !open && !isLoading && onClose()}
-      disablePointerDismissal={isLoading}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      onOpen={onOpen}
+      trigger={trigger}
+      isDismissable={!isLoading}
+      role="alertdialog"
     >
-      {trigger && <DialogTrigger render={trigger} />}
-      <DialogContent role="alertdialog" showCloseButton={!isLoading}>
-        <DialogHeader>
-          <DialogTitle className={confirmModalTitleVariants({ variant })}>
+      <ModalHeader
+        title={
+          <>
             <AlertTriangle className="size-5 shrink-0" aria-hidden="true" />
             {title}
-          </DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
+          </>
+        }
+        titleClassName={confirmModalTitleVariants({ variant })}
+        subtitle={description}
+      />
 
-        <DialogFooter>
-          <Button
-            variant="secondary"
-            disabled={isLoading}
-            size="sm"
-            onClick={onClose}
-          >
-            {cancelLabel}
-          </Button>
-          <Button
-            variant={CONFIRM_BUTTON_VARIANT[variant ?? "default"]}
-            size="sm"
-            loading={isLoading}
-            onClick={onConfirm}
-          >
-            {confirmLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <DialogFooter>
+        <Button
+          variant="secondary"
+          disabled={isLoading}
+          size="sm"
+          onClick={onClose}
+        >
+          {cancelLabel}
+        </Button>
+        <Button
+          variant={CONFIRM_BUTTON_VARIANT[variant ?? "default"]}
+          size="sm"
+          loading={isLoading}
+          onClick={onConfirm}
+        >
+          {confirmLabel}
+        </Button>
+      </DialogFooter>
+    </Modal>
   );
 }

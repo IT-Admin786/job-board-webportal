@@ -33,7 +33,7 @@ const requiredAddressFields = [
   ["country", "country"],
 ] as const;
 
-/** Job location. Filled from the school and locked when the school has one. */
+/** A custom job location, used when the school's address isn't chosen. */
 export const jobAddressSchema = z.object({
   addressLine1: stringSchema({ name: "Address line 1" }),
   addressLine2: stringSchema({ name: "Address line 2" }),
@@ -70,10 +70,9 @@ export const jobDetailsSchema = z
         JOB_TITLE_MAX_LENGTH,
         `Job title cannot exceed ${JOB_TITLE_MAX_LENGTH} characters.`,
       ),
-    jobProfileId: stringSchema({ name: "Job profile" }).nullish(),
-    jobCategoryId: stringSchema({ name: "Category" }).min(
+    jobProfileId: stringSchema({ name: "Job profile" }).min(
       1,
-      "Category is required.",
+      "Job profile is required.",
     ),
     noOfPositions: z
       .number("Number of openings is invalid.")
@@ -86,10 +85,22 @@ export const jobDetailsSchema = z
     ),
     urgentlyNeeded: z.boolean(),
     isSchoolAddress: z.boolean(),
+    /** The employer's school, or the one an employer without a school picked. */
+    schoolId: stringSchema({ name: "School" }).nullish(),
     address: jobAddressSchema,
   })
   .superRefine((val, ctx) => {
-    if (val.isSchoolAddress) return;
+    if (val.isSchoolAddress) {
+      if (!val.schoolId) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Choose the school the job is at.",
+          path: ["schoolId"],
+        });
+      }
+
+      return;
+    }
 
     const missingFields = requiredAddressFields.filter(
       ([field]) => !val.address[field].trim(),
@@ -116,13 +127,13 @@ export type JobDetails = z.infer<typeof jobDetailsSchema>;
 
 export const jobDetailsDefaultValues: JobDetails = {
   title: "",
-  jobProfileId: null,
-  jobCategoryId: "",
+  jobProfileId: "",
   noOfPositions: 1,
   locationType: JobLocationTypeEnum.ON_SITE,
   expiresAt: "",
   urgentlyNeeded: false,
   isSchoolAddress: false,
+  schoolId: null,
   address: jobAddressDefaultValues,
 };
 
@@ -155,7 +166,7 @@ export type JobCompensation = z.infer<typeof jobCompensationSchema>;
 
 export const jobCompensationDefaultValues: JobCompensation = {
   contractType: JobContractTypeEnum.FULL_TIME,
-  paymentCycle: JobPayCycleEnum.YEARLY,
+  paymentCycle: JobPayCycleEnum.MONTHLY,
   showPayBy: JobShowPayByEnum.ANNUALLY,
   minPay: null,
   maxPay: null,
@@ -220,8 +231,16 @@ export const jobScreeningQuestionSchema = z
       .nullish(),
     idealAnswer: stringSchema({ name: "Ideal answer" }).nullish(),
     isRange: z.boolean().nullish(),
-    minValue: z.number().min(0, "Minimum value cannot be negative.").nullish(),
-    maxValue: z.number().min(0, "Maximum value cannot be negative.").nullish(),
+    minValue: z
+      .number()
+      .int("Minimum value must be a whole number.")
+      .min(0, "Minimum value cannot be negative.")
+      .nullish(),
+    maxValue: z
+      .number()
+      .int("Maximum value must be a whole number.")
+      .min(0, "Maximum value cannot be negative.")
+      .nullish(),
     idealAnswers: z.array(stringSchema({ name: "Ideal answer" })).nullish(),
     isEssential: z.boolean(),
   })
@@ -419,6 +438,12 @@ export interface JobScreeningSimulationResult {
 export const jobProfileApiSchema = z.object({
   jobProfileId: uuidSchema({ name: "Job Profile ID" }),
   name: stringSchema({ name: "Name" }),
+  category: z
+    .object({
+      jobCategoryId: uuidSchema({ name: "Job Category ID" }),
+      name: stringSchema({ name: "Name" }),
+    })
+    .nullish(),
 });
 
 export type ApiJobProfile = z.infer<typeof jobProfileApiSchema>;
@@ -445,6 +470,61 @@ export const employerSchoolApiSchema = z.object({
 
 export type ApiEmployerSchool = z.infer<typeof employerSchoolApiSchema>;
 
+export const employerSchoolListApiSchema = z.array(employerSchoolApiSchema);
+
+/** A row of GET /employer/districts, only the fields the wizard reads. */
+export const employerDistrictApiSchema = z.object({
+  districtId: uuidSchema({ name: "District ID" }),
+  name: stringSchema({ name: "Name" }),
+});
+
+export type ApiEmployerDistrict = z.infer<typeof employerDistrictApiSchema>;
+
+export const employerDistrictListApiSchema = z.array(employerDistrictApiSchema);
+
+/** A school an employer adds when the one the job is at isn't listed. */
+export const newSchoolSchema = z
+  .object({
+    name: stringSchema({ name: "School name" }).min(
+      1,
+      "School name is required.",
+    ),
+    districtId: stringSchema({ name: "District" }).min(
+      1,
+      "District is required.",
+    ),
+    address: jobAddressSchema,
+  })
+  .superRefine((val, ctx) => {
+    const missingFields = requiredAddressFields.filter(
+      ([field]) => !val.address[field].trim(),
+    );
+
+    if (missingFields.length === requiredAddressFields.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "School address is required.",
+        path: ["address"],
+      });
+    } else if (missingFields.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: `This address has no ${missingFields
+          .map(([, label]) => label)
+          .join(", ")}. Pick a more specific one.`,
+        path: ["address"],
+      });
+    }
+  });
+
+export type NewSchool = z.infer<typeof newSchoolSchema>;
+
+export const newSchoolDefaultValues: NewSchool = {
+  name: "",
+  districtId: "",
+  address: jobAddressDefaultValues,
+};
+
 /** Response of POST/PUT /employer/jobs, only the fields the wizard reads. */
 export const employerJobApiSchema = z.object({
   jobId: uuidSchema({ name: "Job ID" }),
@@ -469,6 +549,7 @@ export const jobProfileTemplateApiSchema = z.object({
   jobProfileTemplateId: uuidSchema({ name: "Job Profile Template ID" }),
   jobProfileId: uuidSchema({ name: "Job Profile ID" }),
   name: stringSchema({ name: "Name" }),
+  description: stringSchema({ name: "Description" }),
   type: z.enum(JobProfileTemplateTypeEnum),
   content: stringSchema({ name: "Content" }),
 });
@@ -483,6 +564,7 @@ export const jobProfileTemplateListApiSchema = z.array(
 export const jobBenefitTemplateApiSchema = z.object({
   jobBenefitTemplateId: uuidSchema({ name: "Job Benefit Template ID" }),
   name: stringSchema({ name: "Name" }),
+  description: stringSchema({ name: "Description" }),
   content: stringSchema({ name: "Content" }),
 });
 

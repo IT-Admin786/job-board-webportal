@@ -25,9 +25,17 @@ export function PostJobForm() {
     setIsSimulating,
     profileOption,
     setProfileOption,
-    categoryOption,
-    setCategoryOption,
+    isTitleSameAsProfile,
+    setIsTitleSameAsProfile,
+    categoryLabel,
+    setCategoryLabel,
     school,
+    pickedSchool,
+    setPickedSchool,
+    addedSchools,
+    addSchool,
+    locationSchool,
+    schoolAddress,
     isSchoolLoading,
     detailForm,
     compensationForm,
@@ -85,9 +93,14 @@ export function PostJobForm() {
               <JobDetailsStep
                 profileOption={profileOption}
                 onProfileChange={setProfileOption}
-                categoryOption={categoryOption}
-                onCategoryChange={setCategoryOption}
-                schoolName={school?.name}
+                isTitleSameAsProfile={isTitleSameAsProfile}
+                onTitleSameAsProfileChange={setIsTitleSameAsProfile}
+                onCategoryLabelChange={setCategoryLabel}
+                school={school ?? null}
+                pickedSchool={pickedSchool}
+                onPickSchool={setPickedSchool}
+                addedSchools={addedSchools}
+                onAddSchool={addSchool}
                 isSchoolLoading={isSchoolLoading}
               />
             </FormProvider>
@@ -103,9 +116,10 @@ export function PostJobForm() {
                 templateSource={{
                   details: detailForm.getValues(),
                   compensation: compensationForm.getValues(),
-                  categoryLabel: categoryOption?.label,
+                  categoryLabel: categoryLabel ?? undefined,
                   profileLabel: profileOption?.label,
-                  schoolName: school?.name,
+                  schoolName: locationSchool?.name,
+                  schoolAddress,
                 }}
               />
             </FormProvider>
@@ -124,8 +138,9 @@ export function PostJobForm() {
               compensationControl={compensationForm.control}
               descriptionControl={descriptionForm.control}
               screeningControl={screeningForm.control}
-              categoryLabel={categoryOption?.label}
+              categoryLabel={categoryLabel ?? undefined}
               profileLabel={profileOption?.label}
+              schoolAddress={schoolAddress}
               onEditStep={goToStep}
             />
           )}

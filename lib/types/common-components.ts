@@ -190,7 +190,26 @@ export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
+  /** Element that opens the modal; pressing it calls `onOpen`. */
   trigger?: React.ReactElement;
+  onOpen?: () => void;
+  /**
+   * false keeps the modal open on an outside press or Escape and hides the
+   * close button, e.g. while it saves.
+   */
+  isDismissable?: boolean;
+  className?: string;
+  role?: "dialog" | "alertdialog";
+}
+
+export interface ModalHeaderProps extends Omit<
+  React.ComponentProps<"div">,
+  "title"
+> {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  titleClassName?: string;
+  subtitleClassName?: string;
 }
 
 export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;

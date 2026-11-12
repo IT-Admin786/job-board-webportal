@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
+import { addDays, startOfToday } from "date-fns";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -12,7 +13,7 @@ import {
   getEmployerSchool,
   updateEmployerJob,
 } from "@/lib/api";
-import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import { DateFormat, DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
 import {
   ApiEmployerJob,
   ApiEmployerSchool,
@@ -36,19 +37,9 @@ import {
   getEmployerJobDetailsPayload,
   getEmployerJobPayload,
   getJobAddressFromSchool,
+  safeDateFormat,
 } from "@/lib/utils";
-
-function applySchoolAddress(
-  detailForm: UseFormReturn<JobDetails>,
-  address: ApiEmployerSchool["address"],
-) {
-  if (!address) return;
-
-  detailForm.setValue("isSchoolAddress", true);
-  detailForm.setValue("address", getJobAddressFromSchool(address), {
-    shouldValidate: true,
-  });
-}
+import { useSystemConfig } from "@/hooks";
 
 export function usePostJobForm() {
   const router = useRouter();
@@ -59,15 +50,38 @@ export function usePostJobForm() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [profileOption, setProfileOption] = useState<SelectOption | null>(null);
-  const [categoryOption, setCategoryOption] = useState<SelectOption | null>(
+  /** While true, the job title follows the job profile and can't be edited. */
+  const [isTitleSameAsProfile, setIsTitleSameAsProfile] =
+    useState<boolean>(true);
+  /** The chosen profile's category, which the job takes on the backend. */
+  const [categoryLabel, setCategoryLabel] = useState<string | null>(null);
+  const [pickedSchool, setPickedSchool] = useState<ApiEmployerSchool | null>(
     null,
   );
-  /** Address last sent, so an unchanged one isn't saved again as a new row. */
-  const savedAddressRef = useRef<string | null>(null);
+  /**
+   * Schools the employer added during this posting. They are unverified, so
+   * searches leave them out; kept here so they survive step changes.
+   */
+  const [addedSchools, setAddedSchools] = useState<ApiEmployerSchool[]>([]);
+  /**
+   * Location last sent, so an unchanged custom address isn't saved again as a
+   * new row.
+   */
+  const savedLocationRef = useRef<string | null>(null);
+  const jobExpiringSoonDays = useSystemConfig({
+    key: "JOB_EXPIRING_SOON_DAYS",
+  });
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(jobDetailsSchema),
-    defaultValues: jobDetailsDefaultValues,
+    defaultValues: {
+      ...jobDetailsDefaultValues,
+      expiresAt: safeDateFormat(
+        addDays(startOfToday(), Math.max(1, jobExpiringSoonDays)),
+        DateFormat.DATE_IN_Y_M_D,
+        "",
+      ),
+    },
   });
 
   const { data: school, isPending: isSchoolLoading } = useQuery({
@@ -129,25 +143,29 @@ export function usePostJobForm() {
     return true;
   };
 
-  /** Saves with the job details, leaving out an address that was already sent. */
+  /** Saves with the job details, leaving out a location that was already sent. */
   const saveWithDetails = async (
     getPayload: (
       detailsPayload: Record<string, unknown>,
     ) => Record<string, unknown>,
   ) => {
-    const { address, ...detailsPayload } = getEmployerJobDetailsPayload(
-      jobDetailsSchema.parse(detailForm.getValues()),
-    );
-    const serializedAddress = address ? JSON.stringify(address) : null;
-    const isAddressSaved = serializedAddress === savedAddressRef.current;
+    const { address, useSchoolAddress, schoolId, ...detailsPayload } =
+      getEmployerJobDetailsPayload(
+        jobDetailsSchema.parse(detailForm.getValues()),
+      );
+    const location = useSchoolAddress
+      ? { useSchoolAddress, schoolId }
+      : { address };
+    const serializedLocation = JSON.stringify(location);
+    const isLocationSaved = serializedLocation === savedLocationRef.current;
     const isSaved = await saveJob(
       getPayload(
-        isAddressSaved ? detailsPayload : { ...detailsPayload, address },
+        isLocationSaved ? detailsPayload : { ...detailsPayload, ...location },
       ),
     );
 
     if (isSaved) {
-      savedAddressRef.current = serializedAddress;
+      savedLocationRef.current = serializedLocation;
     }
 
     return isSaved;
@@ -251,12 +269,16 @@ export function usePostJobForm() {
     }
   };
 
+  const exitToListing = (message: string) => {
+    toast.success(message);
+    router.push(PATHS.EMPLOYER.JOBS);
+  };
+
   const saveDraft = async () => {
     const isSaved = await withSaving(() => saveStep(step));
 
     if (isSaved) {
-      toast.success("Job saved as a draft.");
-      router.push(PATHS.EMPLOYER.DASHBOARD);
+      exitToListing("Job saved as a draft.");
     }
   };
 
@@ -270,24 +292,59 @@ export function usePostJobForm() {
     }
   };
 
+  const addSchool = (newSchool: ApiEmployerSchool) =>
+    setAddedSchools((schools) => [newSchool, ...schools]);
+
+  /** The school where the job is posted: the employer's own, or a picked one. */
+  const locationSchool = school ?? pickedSchool;
+  const schoolAddress = useMemo(
+    () =>
+      locationSchool?.address
+        ? getJobAddressFromSchool(locationSchool.address)
+        : null,
+    [locationSchool],
+  );
+
+  /**
+   * Starts on a school unless the employer's own school has no address. null
+   * while loading. Only primitives are watched, so a refetch keeps the
+   * employer's choice.
+   */
+  const startsAtSchool = isSchoolLoading
+    ? null
+    : !school || Boolean(school.address);
+  const linkedSchoolId = school?.schoolId ?? null;
+
+  const applyStartingSchool = () => {
+    if (startsAtSchool === null) return;
+
+    detailForm.setValue("isSchoolAddress", startsAtSchool);
+    detailForm.setValue("schoolId", linkedSchoolId);
+  };
+
   const postAnotherJob = () => {
-    detailForm.reset(jobDetailsDefaultValues);
-    compensationForm.reset(jobCompensationDefaultValues);
-    descriptionForm.reset(jobDescriptionDefaultValues);
-    screeningForm.reset(jobScreeningQuestionsDefaultValues);
+    detailForm.reset();
+    compensationForm.reset();
+    descriptionForm.reset();
+    screeningForm.reset();
     setProfileOption(null);
-    setCategoryOption(null);
+    setIsTitleSameAsProfile(true);
+    setCategoryLabel(null);
+    setPickedSchool(null);
     setSavedJob(null);
     setPublishedAt(null);
     setPostMessage("");
-    savedAddressRef.current = null;
-    applySchoolAddress(detailForm, school?.address);
+    savedLocationRef.current = null;
+    applyStartingSchool();
     setStep(PostJobStepEnum.DETAILS);
   };
 
   useEffect(() => {
-    applySchoolAddress(detailForm, school?.address);
-  }, [school, detailForm]);
+    if (startsAtSchool === null) return;
+
+    detailForm.setValue("isSchoolAddress", startsAtSchool);
+    detailForm.setValue("schoolId", linkedSchoolId);
+  }, [startsAtSchool, linkedSchoolId, detailForm]);
 
   return {
     step,
@@ -300,9 +357,17 @@ export function usePostJobForm() {
     setIsSimulating,
     profileOption,
     setProfileOption,
-    categoryOption,
-    setCategoryOption,
+    isTitleSameAsProfile,
+    setIsTitleSameAsProfile,
+    categoryLabel,
+    setCategoryLabel,
     school,
+    pickedSchool,
+    setPickedSchool,
+    addedSchools,
+    addSchool,
+    locationSchool,
+    schoolAddress,
     isSchoolLoading,
     detailForm,
     compensationForm,

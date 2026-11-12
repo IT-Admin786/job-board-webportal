@@ -16,6 +16,8 @@ export * from "./select-with-label";
 export * from "./action-menu";
 export * from "./choice-card-group";
 export * from "./common-carousel";
+export * from "./detail-row";
+export * from "./modal";
 export * from "./common-table";
 export * from "./confirm-modal";
 export * from "./copy-button";

@@ -17,6 +17,7 @@ import {
 import {
   createJobScreeningQuestion,
   deleteJobScreeningQuestion,
+  updateJobScreeningQuestion,
 } from "@/lib/api";
 import {
   DEFAULT_API_ERROR_MESSAGE,
@@ -75,8 +76,9 @@ export function JobScreeningQuestionsStep({
   useEffect(() => () => onSimulationChange(false), [onSimulationChange]);
 
   /**
-   * Creates the question, then deletes the version it replaces, since an
-   * update can't clear values. A failed delete rolls the new question back.
+   * Updates a saved question in place, so its wording can stay the same; the
+   * payload sends every value, which replaces the old options and answers. A
+   * new question is created.
    */
   const saveQuestion = async (question: JobScreeningQuestion) => {
     if (!jobId) {
@@ -84,34 +86,25 @@ export function JobScreeningQuestionsStep({
       return false;
     }
 
-    const response = await createJobScreeningQuestion(
-      jobId,
-      getJobScreeningQuestionPayload(question),
-    );
+    const index = modalState?.index;
+    const savedId =
+      index === undefined
+        ? null
+        : getValues(`screeningQuestions.${index}.jobScreeningQuestionId`);
+    const payload = getJobScreeningQuestionPayload(question);
+    const response = savedId
+      ? await updateJobScreeningQuestion(savedId, payload)
+      : await createJobScreeningQuestion(jobId, payload);
 
     if (!response.success || !response.data) {
       toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
       return false;
     }
 
-    const { jobScreeningQuestionId } = response.data;
-    const index = modalState?.index;
-    const replacedId =
-      index === undefined
-        ? null
-        : getValues(`screeningQuestions.${index}.jobScreeningQuestionId`);
-
-    if (replacedId) {
-      const deleteResponse = await deleteJobScreeningQuestion(replacedId);
-
-      if (!deleteResponse.success) {
-        await deleteJobScreeningQuestion(jobScreeningQuestionId);
-        toast.error(getApiMessage(deleteResponse) || DEFAULT_API_ERROR_MESSAGE);
-        return false;
-      }
-    }
-
-    const savedQuestion = { ...question, jobScreeningQuestionId };
+    const savedQuestion = {
+      ...question,
+      jobScreeningQuestionId: response.data.jobScreeningQuestionId,
+    };
 
     if (index === undefined) {
       append(savedQuestion);

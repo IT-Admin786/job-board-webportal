@@ -34,6 +34,7 @@ export function useJobTemplates(jobProfileId?: string | null) {
             const option = {
               value: template.jobProfileTemplateId,
               label: template.name,
+              description: template.description,
               content: template.content,
             };
 
@@ -58,6 +59,7 @@ export function useJobTemplates(jobProfileId?: string | null) {
         return (response.data ?? []).map<JobTemplateOption>((template) => ({
           value: template.jobBenefitTemplateId,
           label: template.name,
+          description: template.description,
           content: template.content,
         }));
       },

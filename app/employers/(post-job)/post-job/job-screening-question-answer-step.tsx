@@ -3,6 +3,7 @@
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { ChoiceCardGroup, InputWithLabel } from "@/components/common";
+import { Checkbox } from "@/components/ui";
 
 import {
   JOB_SCREENING_MIN_OPTIONS,
@@ -17,7 +18,10 @@ import {
   JobScreeningYesNoAnswerEnum,
 } from "@/lib/types";
 import { cn, isJobScreeningOptionType } from "@/lib/utils";
-import { onlyPositiveInteger } from "@/lib/utils/validation";
+import {
+  onlyPositiveInteger,
+  onlyPositiveIntegerPaste,
+} from "@/lib/utils/validation";
 import { JobScreeningOptionsField } from "./job-screening-options-field";
 
 interface JobScreeningQuestionAnswerStepProps {
@@ -153,7 +157,10 @@ export function JobScreeningQuestionAnswerStep({
                     type: "number",
                     placeholder: "e.g. 2",
                     autoComplete: "off",
+                    min: 0,
+                    step: 1,
                     onKeyDown: onlyPositiveInteger,
+                    onPaste: onlyPositiveIntegerPaste,
                     invalid: fieldState.invalid,
                   }}
                 />
@@ -177,7 +184,10 @@ export function JobScreeningQuestionAnswerStep({
                       type: "number",
                       placeholder: "e.g. 10",
                       autoComplete: "off",
+                      min: 0,
+                      step: 1,
                       onKeyDown: onlyPositiveInteger,
+                      onPaste: onlyPositiveIntegerPaste,
                       invalid: fieldState.invalid,
                     }}
                   />
@@ -209,6 +219,28 @@ export function JobScreeningQuestionAnswerStep({
           )}
         />
       )}
+
+      <Controller
+        name="isEssential"
+        control={control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-1">
+            <Checkbox
+              label="This question is a deal breaker"
+              aria-describedby="deal-breaker-description"
+              checked={field.value}
+              onChange={(event) => field.onChange(event.target.checked)}
+            />
+            <p
+              id="deal-breaker-description"
+              className="text-body-sm text-muted-foreground"
+            >
+              Applicants must give the ideal answer to stay on the shortlist.
+              Otherwise a different answer only lowers their score.
+            </p>
+          </div>
+        )}
+      />
     </div>
   );
 }

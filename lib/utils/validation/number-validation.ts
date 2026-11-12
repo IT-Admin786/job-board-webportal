@@ -14,6 +14,15 @@ export const onlyPositiveInteger = (
   if (!DIGITS_ONLY_REGEX.test(e.key)) e.preventDefault();
 };
 
+/** Blocks pasted text that isn't made of digits only. */
+export const onlyPositiveIntegerPaste = (
+  e: React.ClipboardEvent<HTMLInputElement>,
+) => {
+  if (!DIGITS_ONLY_REGEX.test(e.clipboardData.getData("text").trim())) {
+    e.preventDefault();
+  }
+};
+
 export const onlyInteger = (e: React.KeyboardEvent<HTMLInputElement>) => {
   preventKeys(e, onlyIntegerKeys);
 };

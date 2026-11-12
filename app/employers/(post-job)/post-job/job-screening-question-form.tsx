@@ -6,19 +6,13 @@ import { Controller, FormProvider, useForm } from "react-hook-form";
 
 import {
   InfoTooltip,
+  ModalHeader,
   StepperProgressLine,
   StepperSteps,
   TextareaWithLabel,
 } from "@/components/common";
 import { useStepper } from "@/components/context";
-import {
-  Badge,
-  Button,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui";
+import { Badge, Button, DialogFooter } from "@/components/ui";
 
 import {
   JOB_SCREENING_QUESTION_MAX_LENGTH,
@@ -32,7 +26,6 @@ import {
 import { JobScreeningQuestionTemplateEnum } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { JobScreeningQuestionAnswerStep } from "./job-screening-question-answer-step";
-import { JobScreeningQuestionDealBreakerStep } from "./job-screening-question-deal-breaker-step";
 
 interface JobScreeningQuestionFormProps {
   defaultValues: JobScreeningQuestion;
@@ -50,8 +43,8 @@ const STEP_FIELDS: (keyof JobScreeningQuestion)[][] = [
     "maxValue",
     "options",
     "idealAnswers",
+    "isEssential",
   ],
-  ["isEssential"],
 ];
 const STEP_LABELS = JOB_SCREENING_QUESTION_MODAL_STEPS.map(
   ({ label }) => label,
@@ -148,13 +141,10 @@ export function JobScreeningQuestionForm({
   return (
     <>
       <div ref={stepTopRef} className="scroll-mt-6">
-        <DialogHeader>
-          <DialogTitle>{operation} Screening Question</DialogTitle>
-          <DialogDescription>
-            Three short steps: the question, the answer you are looking for, and
-            how much it counts.
-          </DialogDescription>
-        </DialogHeader>
+        <ModalHeader
+          title={`${operation} Screening Question`}
+          subtitle="Two short steps: the question, then the answer you are looking for and whether it is a deal breaker."
+        />
       </div>
 
       <StepperProgressLine
@@ -198,7 +188,6 @@ export function JobScreeningQuestionForm({
                   key="answer"
                   isCustom={isCustom}
                 />,
-                <JobScreeningQuestionDealBreakerStep key="deal-breaker" />,
               ]}
             />
           </div>

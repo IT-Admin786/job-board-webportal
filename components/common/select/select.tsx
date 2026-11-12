@@ -1,28 +1,28 @@
 "use client";
 
-import { ChevronDownIcon } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 import {
   Combobox,
   ComboboxAddNew,
-  ComboboxClear,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
   ComboboxSeparator,
-  ComboboxTrigger,
-  ComboboxValue,
-  useComboboxAnchor,
 } from "@/components/ui/combobox";
-import { InputGroup } from "@/components/ui/input-group";
 
 import { SIZE_HEIGHT_VARIANTS } from "@/lib/constants";
 import { SelectOption, SelectProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** Input changes that come from the user typing, rather than a selection. */
+const TYPED_INPUT_REASONS = new Set(["input-change", "input-paste"]);
+
+/**
+ * The input doubles as the search box. Only typed text is passed on as a
+ * search: when the input shows the selected label or is cleared, the search is
+ * reset so the whole list shows again.
+ */
 export function Select<SOpt extends SelectOption>({
   isLoading,
   loadingText,
@@ -36,86 +36,53 @@ export function Select<SOpt extends SelectOption>({
   comboboxListProps,
   size,
   ref,
+  onInputValueChange,
   ...props
 }: SelectProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
   const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
-  const anchorRef = useComboboxAnchor();
 
   return (
     <Combobox
       modal
       disabled={isLoading}
       isItemEqualToValue={(item, value) => item.value === value.value}
+      onInputValueChange={
+        onInputValueChange &&
+        ((value, eventDetails) =>
+          onInputValueChange(
+            TYPED_INPUT_REASONS.has(eventDetails.reason) ? value : "",
+            eventDetails,
+          ))
+      }
       {...props}
     >
-      {props?.onInputValueChange ? (
-        <InputGroup
-          ref={anchorRef}
-          className={cn(
-            sizeClassName,
-            typeof comboInputProps?.className === "string"
-              ? comboInputProps.className
-              : undefined,
-          )}
-        >
-          <ComboboxTrigger
-            ref={ref}
-            render={
-              <Button
-                variant="ghost"
-                loading={isLoading}
-                className="h-8 justify-between w-full font-normal pr-2"
-              >
-                <div className="text-start group-has-data-[slot=combobox-clear]/input-group:w-90/100 truncate">
-                  <ComboboxValue placeholder={inputPlaceholder} />
-                </div>
-                {!isLoading && (
-                  <ChevronDownIcon className="pointer-events-none group-has-data-[slot=combobox-clear]/input-group:hidden text-muted-foreground group-hover/input-group:text-foreground" />
-                )}
-              </Button>
-            }
-          />
-          {(comboInputProps?.showClear === undefined ||
-            comboInputProps?.showClear === true) &&
-            !isLoading && (
-              <ComboboxClear
-                disabled={isLoading}
-                className="absolute inset-y-0 right-1 my-auto text-muted-foreground hover:text-foreground"
-              />
-            )}
-        </InputGroup>
-      ) : (
-        <ComboboxInput
-          showClear
-          {...comboInputProps}
-          ref={ref}
-          className={cn(sizeClassName, comboInputProps?.className)}
-          placeholder={inputPlaceholder}
-          disabled={isLoading}
-          aria-invalid={isInvalid}
-        />
-      )}
+      <ComboboxInput
+        showClear
+        {...comboInputProps}
+        ref={ref}
+        className={cn(sizeClassName, comboInputProps?.className)}
+        placeholder={inputPlaceholder}
+        disabled={isLoading}
+        aria-invalid={isInvalid}
+      />
 
+      {/*
+       * The popup is capped to the space on screen, so the list shrinks to fit
+       * and the add new button below it always stays visible.
+       */}
       <ComboboxContent
         sideOffset={2}
         {...comboboxContentProps}
-        anchor={props?.onInputValueChange ? anchorRef : undefined}
+        className={cn("flex flex-col", comboboxContentProps?.className)}
       >
-        {props?.onInputValueChange && (
-          <ComboboxInput
-            {...comboInputProps}
-            showClear={false}
-            showTrigger={false}
-            className={cn(sizeClassName, comboInputProps?.className)}
-            placeholder={inputPlaceholder}
-            disabled={isLoading}
-          />
-        )}
         <ComboboxEmpty>{emptyText || "No Items Found"}</ComboboxEmpty>
         <ComboboxList
           {...comboboxListProps}
-          className="custom-scrollbar max-h-72 mt-1"
+          className={cn(
+            "custom-scrollbar mt-1 max-h-60 min-h-0 shrink",
+            comboboxListProps?.className,
+          )}
         >
           {(option: SOpt) => (
             <ComboboxItem key={option.value} value={option}>
@@ -124,12 +91,18 @@ export function Select<SOpt extends SelectOption>({
           )}
         </ComboboxList>
         {onAddNew && (
-          <>
-            <ComboboxSeparator />
-            <ComboboxAddNew onClick={onAddNew}>
-              {addNewLabel ?? "Add New"}
-            </ComboboxAddNew>
-          </>
+          <footer className="flex shrink-0 flex-col">
+            <ComboboxSeparator className="mx-0 my-0" />
+            <div className="flex justify-start p-1.5">
+              <ComboboxAddNew
+                size="sm"
+                className="w-auto justify-start"
+                onClick={onAddNew}
+              >
+                {addNewLabel ?? "Add New"}
+              </ComboboxAddNew>
+            </div>
+          </footer>
         )}
       </ComboboxContent>
     </Combobox>
