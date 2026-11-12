@@ -7,16 +7,13 @@ import { toast } from "sonner";
 import {
   InputWithLabel,
   LocationSearchSelect,
+  Modal,
+  ModalHeader,
   SelectWithLabel,
 } from "@/components/common";
 import {
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Field,
   FieldError,
   FieldLabel,
@@ -121,106 +118,101 @@ export function JobNewSchoolModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-11/12 max-w-lg gap-6 overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add a School</DialogTitle>
-          <DialogDescription>
-            Can&apos;t find the school? Add it here. Our team reviews new
-            schools before they show up in searches, so for now it is only used
-            for this job.
-          </DialogDescription>
-        </DialogHeader>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      isDismissable={!isSubmitting}
+      className="max-w-lg gap-6"
+    >
+      <ModalHeader
+        title="Add a School"
+        subtitle="Can't find the school? Add it here. Our team reviews new schools before they show up in searches, so for now it is only used for this job."
+      />
 
-        <form className="flex flex-col gap-6" onSubmit={onFormSubmit}>
-          <Controller
-            name="name"
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputWithLabel
-                label="School Name"
-                required
-                error={fieldState.error?.message}
-                inputProps={{
-                  ...field,
-                  placeholder: "e.g. Meridian Elementary School",
-                  autoComplete: "off",
-                  invalid: fieldState.invalid,
-                }}
-              />
-            )}
-          />
+      <form className="flex flex-col gap-6" onSubmit={onFormSubmit}>
+        <Controller
+          name="name"
+          control={control}
+          render={({ field, fieldState }) => (
+            <InputWithLabel
+              label="School Name"
+              required
+              error={fieldState.error?.message}
+              inputProps={{
+                ...field,
+                placeholder: "e.g. Meridian Elementary School",
+                autoComplete: "off",
+                invalid: fieldState.invalid,
+              }}
+            />
+          )}
+        />
 
-          <Controller
-            name="districtId"
-            control={control}
-            render={({ field, fieldState }) => (
-              <SelectWithLabel
-                ref={field.ref}
-                label="District"
-                required
-                placeholder="Search districts by name"
-                emptyText="No districts found"
-                loadingText="Loading districts..."
-                isLoading={areDistrictsLoading}
-                error={fieldState.error?.message}
-                comboboxProps={{
-                  items: districtOptions,
-                  filteredItems: districtOptions,
-                  value: selectedDistrictOption ?? null,
-                  onInputValueChange: setDistrictSearch,
-                  onValueChange: (option) => {
-                    field.onChange(option?.value ?? "");
-                    setSelectedDistrictOption(option);
-                  },
-                }}
-                comboboxListProps={{
-                  onScroll: onDistrictListScroll,
-                  className: "max-h-60",
-                }}
-                comboInputProps={{ showClear: false }}
-              />
-            )}
-          />
+        <Controller
+          name="districtId"
+          control={control}
+          render={({ field, fieldState }) => (
+            <SelectWithLabel
+              ref={field.ref}
+              label="District"
+              required
+              placeholder="Search districts by name"
+              emptyText="No districts found"
+              loadingText="Loading districts..."
+              isLoading={areDistrictsLoading}
+              error={fieldState.error?.message}
+              comboboxProps={{
+                items: districtOptions,
+                filteredItems: districtOptions,
+                value: selectedDistrictOption ?? null,
+                onInputValueChange: setDistrictSearch,
+                onValueChange: (option) => {
+                  field.onChange(option?.value ?? "");
+                  setSelectedDistrictOption(option);
+                },
+              }}
+              comboboxListProps={{
+                onScroll: onDistrictListScroll,
+                className: "max-h-60",
+              }}
+              comboInputProps={{ showClear: false }}
+            />
+          )}
+        />
 
-          <Controller
-            name="address"
-            control={control}
-            render={({ field, fieldState }) => {
-              const label = getJobAddressLabel(field.value);
+        <Controller
+          name="address"
+          control={control}
+          render={({ field, fieldState }) => {
+            const label = getJobAddressLabel(field.value);
 
-              return (
-                <Field>
-                  <FieldLabel required>School Address</FieldLabel>
-                  <LocationSearchSelect
-                    aria-label="School address"
-                    placeholder="Street, city or ZIP code"
-                    comboInputProps={{ ref: field.ref }}
-                    value={label ? { value: label, label } : null}
-                    onValueChange={changeLocation}
-                  />
-                  {fieldState.error && (
-                    <FieldError>{fieldState.error.message}</FieldError>
-                  )}
-                </Field>
-              );
-            }}
-          />
+            return (
+              <Field>
+                <FieldLabel required>School Address</FieldLabel>
+                <LocationSearchSelect
+                  aria-label="School address"
+                  placeholder="Street, city or ZIP code"
+                  comboInputProps={{ ref: field.ref }}
+                  value={label ? { value: label, label } : null}
+                  onValueChange={changeLocation}
+                />
+                {fieldState.error && (
+                  <FieldError>{fieldState.error.message}</FieldError>
+                )}
+              </Field>
+            );
+          }}
+        />
 
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              disabled={isSubmitting}
-              onClick={onClose}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              Add School
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <DialogFooter>
+          <Button variant="secondary" disabled={isSubmitting} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={isSubmitting}>
+            Add School
+          </Button>
+        </DialogFooter>
+      </form>
+    </Modal>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
+import { Modal } from "@/components/common";
 import { StepperProvider } from "@/components/context";
-import { Dialog, DialogContent } from "@/components/ui";
 
 import { JobScreeningQuestion } from "@/lib/schemas";
 import { ModalPropsWithoutChildren } from "@/lib/types";
@@ -22,20 +22,18 @@ export function JobScreeningQuestionModal({
   onSave,
 }: JobScreeningQuestionModalProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-11/12 max-w-2xl gap-6 overflow-y-auto">
-        <StepperProvider>
-          <JobScreeningQuestionForm
-            defaultValues={defaultValues}
-            isEdit={isEdit}
-            onSave={async (question) => {
-              if (await onSave(question)) {
-                onClose();
-              }
-            }}
-          />
-        </StepperProvider>
-      </DialogContent>
-    </Dialog>
+    <Modal isOpen={isOpen} onClose={onClose} className="max-w-2xl gap-6">
+      <StepperProvider>
+        <JobScreeningQuestionForm
+          defaultValues={defaultValues}
+          isEdit={isEdit}
+          onSave={async (question) => {
+            if (await onSave(question)) {
+              onClose();
+            }
+          }}
+        />
+      </StepperProvider>
+    </Modal>
   );
 }
