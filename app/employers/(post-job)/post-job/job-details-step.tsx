@@ -18,9 +18,9 @@ import {
   FieldLabel,
 } from "@/components/ui";
 
-import { getJobCategoriesClient, getJobProfilesClient } from "@/lib/api";
+import { getJobProfilesClient } from "@/lib/api";
 import { DateFormat, JOB_LOCATION_TYPE_OPTIONS } from "@/lib/constants";
-import { ApiJobCategory, ApiJobProfile, JobDetails } from "@/lib/schemas";
+import { ApiEmployerSchool, ApiJobProfile, JobDetails } from "@/lib/schemas";
 import { SelectOption } from "@/lib/types";
 import { safeDateFormat, safeDateParse } from "@/lib/utils";
 import { useApiSelect } from "@/hooks";
@@ -30,9 +30,15 @@ import { PostJobStepHeader } from "./post-job-step-header";
 interface JobDetailsStepProps {
   profileOption: SelectOption | null;
   onProfileChange: (option: SelectOption | null) => void;
-  categoryOption: SelectOption | null;
-  onCategoryChange: (option: SelectOption | null) => void;
-  schoolName?: string;
+  isTitleSameAsProfile: boolean;
+  onTitleSameAsProfileChange: (isSame: boolean) => void;
+  /** The job takes its category from the profile, so only its label is kept. */
+  onCategoryLabelChange: (label: string | null) => void;
+  school: ApiEmployerSchool | null;
+  pickedSchool: ApiEmployerSchool | null;
+  onPickSchool: (school: ApiEmployerSchool | null) => void;
+  addedSchools: ApiEmployerSchool[];
+  onAddSchool: (school: ApiEmployerSchool) => void;
   isSchoolLoading: boolean;
 }
 
@@ -41,22 +47,23 @@ const toProfileOption = (profile: ApiJobProfile): SelectOption => ({
   value: profile.jobProfileId,
 });
 
-const toCategoryOption = (category: ApiJobCategory): SelectOption => ({
-  label: category.name,
-  value: category.jobCategoryId,
-});
-
 export function JobDetailsStep({
   profileOption,
   onProfileChange,
-  categoryOption,
-  onCategoryChange,
-  schoolName,
+  isTitleSameAsProfile,
+  onTitleSameAsProfileChange,
+  onCategoryLabelChange,
+  school,
+  pickedSchool,
+  onPickSchool,
+  addedSchools,
+  onAddSchool,
   isSchoolLoading,
 }: JobDetailsStepProps) {
-  const { control } = useFormContext<JobDetails>();
+  const { control, setValue } = useFormContext<JobDetails>();
 
   const {
+    data: profiles,
     selectOptions: profileOptions,
     selectedOption: selectedProfileOption,
     setSelectedOption: setSelectedProfileOption,
@@ -70,19 +77,32 @@ export function JobDetailsStep({
     defaultOption: profileOption,
   });
 
-  const {
-    selectOptions: categoryOptions,
-    selectedOption: selectedCategoryOption,
-    setSelectedOption: setSelectedCategoryOption,
-    isLoading: areCategoriesLoading,
-    setSearch: setCategorySearch,
-    onScroll: onCategoryListScroll,
-  } = useApiSelect<ApiJobCategory>({
-    queryKey: ["post-job-categories"],
-    fetchFunction: getJobCategoriesClient,
-    objectToSelectOption: toCategoryOption,
-    defaultOption: categoryOption,
-  });
+  /**
+   * Keeps the chosen profile's category label, and its name as the title
+   * while the title is set to match the profile.
+   */
+  const fillFromProfile = (option: SelectOption | null) => {
+    const profile = profiles?.find(
+      (item) => item.jobProfileId === option?.value,
+    );
+
+    onCategoryLabelChange(profile?.category?.name ?? null);
+
+    if (profile && isTitleSameAsProfile) {
+      setValue("title", profile.name, { shouldValidate: true });
+    }
+  };
+
+  /** Turning it back on resets the title to the profile's name. */
+  const changeTitleSameAsProfile = (isSame: boolean) => {
+    onTitleSameAsProfileChange(isSame);
+
+    if (isSame) {
+      setValue("title", selectedProfileOption?.label ?? "", {
+        shouldValidate: Boolean(selectedProfileOption),
+      });
+    }
+  };
 
   return (
     <>
@@ -98,6 +118,7 @@ export function JobDetailsStep({
           <SelectWithLabel
             ref={field.ref}
             label="Job Profile"
+            required
             placeholder="e.g. Special Education Teacher"
             emptyText="No job profiles found"
             loadingText="Loading job profiles..."
@@ -109,7 +130,8 @@ export function JobDetailsStep({
               value: selectedProfileOption ?? null,
               onInputValueChange: setProfileSearch,
               onValueChange: (option) => {
-                field.onChange(option?.value ?? null);
+                field.onChange(option?.value ?? "");
+                fillFromProfile(option);
                 setSelectedProfileOption(option);
                 onProfileChange(option);
               },
@@ -118,7 +140,7 @@ export function JobDetailsStep({
               onScroll: onProfileListScroll,
               className: "max-h-60",
             }}
-            comboInputProps={{ showClear: true }}
+            comboInputProps={{ showClear: false }}
           />
         )}
       />
@@ -127,51 +149,32 @@ export function JobDetailsStep({
         name="title"
         control={control}
         render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Job Title"
-            description="Use a clear, specific title that candidates search for."
-            required
-            error={fieldState.error?.message}
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Special Education Teacher",
-              autoComplete: "off",
-              invalid: fieldState.invalid,
-            }}
-          />
-        )}
-      />
-
-      <Controller
-        name="jobCategoryId"
-        control={control}
-        render={({ field, fieldState }) => (
-          <SelectWithLabel
-            ref={field.ref}
-            label="Category"
-            required
-            placeholder="e.g. Special Education"
-            emptyText="No categories found"
-            loadingText="Loading categories..."
-            isLoading={areCategoriesLoading}
-            error={fieldState.error?.message}
-            comboboxProps={{
-              items: categoryOptions,
-              filteredItems: categoryOptions,
-              value: selectedCategoryOption ?? null,
-              onInputValueChange: setCategorySearch,
-              onValueChange: (option) => {
-                field.onChange(option?.value ?? "");
-                setSelectedCategoryOption(option);
-                onCategoryChange(option);
-              },
-            }}
-            comboboxListProps={{
-              onScroll: onCategoryListScroll,
-              className: "max-h-60",
-            }}
-            comboInputProps={{ showClear: false }}
-          />
+          <div className="flex flex-col gap-1">
+            <InputWithLabel
+              label="Job Title"
+              description={
+                isTitleSameAsProfile
+                  ? "Matches the job profile. Untick below to write your own."
+                  : "Use a clear, specific title that candidates search for."
+              }
+              required
+              error={fieldState.error?.message}
+              inputProps={{
+                ...field,
+                placeholder: "e.g. Special Education Teacher",
+                autoComplete: "off",
+                readOnly: isTitleSameAsProfile,
+                invalid: fieldState.invalid,
+              }}
+            />
+            <Checkbox
+              label="Same as job profile"
+              checked={isTitleSameAsProfile}
+              onChange={(event) =>
+                changeTitleSameAsProfile(event.target.checked)
+              }
+            />
+          </div>
         )}
       />
 
@@ -230,7 +233,14 @@ export function JobDetailsStep({
         )}
       />
 
-      <JobAddressFields schoolName={schoolName} isLoading={isSchoolLoading} />
+      <JobAddressFields
+        school={school}
+        pickedSchool={pickedSchool}
+        onPickSchool={onPickSchool}
+        addedSchools={addedSchools}
+        onAddSchool={onAddSchool}
+        isLoading={isSchoolLoading}
+      />
 
       <Controller
         name="expiresAt"
@@ -250,18 +260,6 @@ export function JobDetailsStep({
               field.onChange(safeDateFormat(date, DateFormat.DATE_IN_Y_M_D, ""))
             }
             error={fieldState.error?.message}
-          />
-        )}
-      />
-
-      <Controller
-        name="urgentlyNeeded"
-        control={control}
-        render={({ field }) => (
-          <Checkbox
-            label="Mark this job as urgently hiring"
-            checked={field.value}
-            onChange={(event) => field.onChange(event.target.checked)}
           />
         )}
       />

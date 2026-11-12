@@ -13,7 +13,7 @@ import {
 } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation";
 import { useJobTemplates } from "@/hooks";
-import { JobTemplateSelect } from "./job-template-select";
+import { JobTemplateSuggestions } from "./job-template-suggestions";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobDescriptionStepProps {
@@ -67,21 +67,25 @@ const EDITOR_FIELDS: JobDescriptionEditorField[] = [
 export function JobDescriptionStep({
   templateSource,
 }: JobDescriptionStepProps) {
-  const { control, getValues, setValue, formState } =
-    useFormContext<JobDescription>();
+  const { control, getValues, setValue } = useFormContext<JobDescription>();
   const { templatesByField, isLoading: areTemplatesLoading } = useJobTemplates(
     templateSource.details.jobProfileId,
   );
 
-  const applyTemplate = (name: JobDescriptionHtmlField, content: string) => {
-    const values = getJobTemplatePlaceholderValues({
-      ...templateSource,
-      expectedHours: getValues("expectedHours"),
-    });
+  const fillTemplate = (content: string) =>
+    fillJobTemplate(
+      content,
+      getJobTemplatePlaceholderValues({
+        ...templateSource,
+        expectedHours: getValues("expectedHours"),
+      }),
+    );
 
-    setValue(name, fillJobTemplate(content, values), {
+  const applyTemplate = (name: JobDescriptionHtmlField, content: string) => {
+    setValue(name, fillTemplate(content), {
       shouldDirty: true,
-      shouldValidate: formState.isSubmitted,
+      shouldTouch: true,
+      shouldValidate: true,
     });
   };
 
@@ -104,11 +108,12 @@ export function JobDescriptionStep({
               error={fieldState.error?.message}
               actions={
                 name !== "workSchedule" && (
-                  <JobTemplateSelect
+                  <JobTemplateSuggestions
                     fieldLabel={label}
                     templates={templatesByField[name] ?? []}
                     isLoading={areTemplatesLoading}
                     hasContent={Boolean(stripHtml(field.value))}
+                    fillTemplate={fillTemplate}
                     onApply={(content) => applyTemplate(name, content)}
                   />
                 )

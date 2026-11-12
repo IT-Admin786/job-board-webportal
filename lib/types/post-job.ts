@@ -1,5 +1,10 @@
-import type { JobCompensation, JobDetails } from "@/lib/schemas";
+import type { JobAddress, JobCompensation, JobDetails } from "@/lib/schemas";
 import type { SelectOption } from "./common-components";
+
+export enum JobLocationSourceEnum {
+  SCHOOL = "school",
+  CUSTOM = "custom",
+}
 
 export enum PostJobStepEnum {
   DETAILS = 1,
@@ -70,6 +75,13 @@ export interface JobScreeningIdealAnswerPayload {
   idealAnswer: string;
 }
 
+/** Body of POST /employer/schools. */
+export interface NewSchoolPayload extends Record<string, unknown> {
+  name: string;
+  districtId: string;
+  address: Record<string, unknown>;
+}
+
 /** Body of POST/PUT /job-screening-questions. */
 export interface JobScreeningQuestionPayload extends Record<string, unknown> {
   question: string;
@@ -113,6 +125,7 @@ export type JobTemplatePlaceholderValues = Partial<
 /** A job profile or benefit template offered beside a description editor. */
 export interface JobTemplateOption extends SelectOption {
   value: string;
+  description: string;
   content: string;
 }
 
@@ -124,6 +137,7 @@ export interface JobTemplateSource {
   categoryLabel?: string;
   profileLabel?: string;
   schoolName?: string;
+  schoolAddress?: JobAddress | null;
 }
 
 export type JobProfileTemplateQueryParams = BaseApiQueryParams & {

@@ -60,14 +60,26 @@ export function getJobAddressPayload(address: JobAddress) {
   );
 }
 
-/** The school's address is used when it's locked, so none is sent. */
+/** Either a school's address or a custom one is sent, never both. */
 export function getEmployerJobDetailsPayload(details: JobDetails) {
-  const { isSchoolAddress, address, ...rest } = details;
+  const { isSchoolAddress, schoolId, address, ...rest } = details;
 
   return {
     ...rest,
+    useSchoolAddress: isSchoolAddress || undefined,
+    schoolId: isSchoolAddress ? (schoolId ?? undefined) : undefined,
     address: isSchoolAddress ? undefined : getJobAddressPayload(address),
   };
+}
+
+/** The address the job is posted at, whichever location was chosen. */
+export function getJobLocationAddress(
+  details: Pick<JobDetails, "isSchoolAddress" | "address">,
+  schoolAddress?: JobAddress | null,
+): JobAddress {
+  return details.isSchoolAddress && schoolAddress
+    ? schoolAddress
+    : details.address;
 }
 
 export function getJobAddressFromSchool(
@@ -186,8 +198,11 @@ export function getJobScreeningQuestionPayload(
   } else if (responseType === JobScreeningResponseTypeEnum.NUMERIC) {
     payload.minValue = question.minValue ?? null;
     payload.maxValue = question.isRange ? (question.maxValue ?? null) : null;
-  } else if (question.idealAnswer) {
-    payload.idealAnswers = [{ idealAnswer: question.idealAnswer }];
+    payload.idealAnswers = [];
+  } else {
+    payload.idealAnswers = question.idealAnswer
+      ? [{ idealAnswer: question.idealAnswer }]
+      : [];
   }
 
   return payload;
@@ -329,6 +344,7 @@ export function getJobTemplatePlaceholderValues({
   expectedHours,
   categoryLabel,
   schoolName,
+  schoolAddress,
 }: JobTemplateSource): JobTemplatePlaceholderValues {
   const { contractType, paymentCycle, showPayBy, minPay, maxPay } =
     compensation;
@@ -338,7 +354,7 @@ export function getJobTemplatePlaceholderValues({
     title: details.title,
     category: categoryLabel,
     school: schoolName,
-    address: getJobAddressLabel(details.address),
+    address: getJobAddressLabel(getJobLocationAddress(details, schoolAddress)),
     postedOn: safeDateFormat(new Date(), DateFormat.DATE, "") ?? "",
     expiresAt: safeDateFormat(expiresAt, DateFormat.DATE, "") ?? "",
     noOfPositions: String(details.noOfPositions),

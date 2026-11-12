@@ -1,4 +1,5 @@
 import {
+  ApiEmployerDistrict,
   ApiEmployerJob,
   ApiEmployerJobDetail,
   ApiEmployerSchool,
@@ -7,9 +8,11 @@ import {
   ApiJobProfile,
   ApiJobProfileTemplate,
   ApiJobScreeningQuestion,
+  employerDistrictListApiSchema,
   employerJobApiSchema,
   employerJobDetailApiSchema,
   employerSchoolApiSchema,
+  employerSchoolListApiSchema,
   jobBenefitTemplateListApiSchema,
   jobDetailApiSchema,
   jobProfileListApiSchema,
@@ -19,6 +22,7 @@ import {
 import {
   JobProfileTemplateQueryParams,
   JobScreeningQuestionPayload,
+  NewSchoolPayload,
   RequestMethod,
 } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
@@ -38,6 +42,64 @@ export async function getEmployerSchool(): Promise<
       data: response?.data
         ? employerSchoolApiSchema.parse(response.data)
         : null,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Schools an employer without a school can pick for a job's location. */
+export async function getEmployerSchoolsClient(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiEmployerSchool[]>> {
+  try {
+    const response = await api({ path: "/employer/schools", query });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerSchoolListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Adds an unverified school, for a job at a school that isn't listed. */
+export async function createEmployerSchool(
+  payload: NewSchoolPayload,
+): Promise<ApiResponse<ApiEmployerSchool>> {
+  try {
+    const response = await api({
+      path: "/employer/schools",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerSchoolApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Districts an employer can pick for a school they add. */
+export async function getEmployerDistrictsClient(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiEmployerDistrict[]>> {
+  try {
+    const response = await api({ path: "/employer/districts", query });
+
+    return {
+      ...response,
+      data: response?.data
+        ? employerDistrictListApiSchema.parse(response.data)
+        : [],
     };
   } catch (e) {
     return handleApiError(e);
@@ -149,6 +211,29 @@ export async function createJobScreeningQuestion(
       path: "/job-screening-questions",
       method: RequestMethod.POST,
       body: { ...payload, jobId },
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobScreeningQuestionApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Replaces a question's values, options and ideal answers. */
+export async function updateJobScreeningQuestion(
+  jobScreeningQuestionId: string,
+  payload: JobScreeningQuestionPayload,
+): Promise<ApiResponse<ApiJobScreeningQuestion>> {
+  try {
+    const response = await api({
+      path: `/job-screening-questions/${jobScreeningQuestionId}`,
+      method: RequestMethod.PUT,
+      body: payload,
     });
 
     return {

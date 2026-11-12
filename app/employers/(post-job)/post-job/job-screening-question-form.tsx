@@ -32,7 +32,6 @@ import {
 import { JobScreeningQuestionTemplateEnum } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { JobScreeningQuestionAnswerStep } from "./job-screening-question-answer-step";
-import { JobScreeningQuestionDealBreakerStep } from "./job-screening-question-deal-breaker-step";
 
 interface JobScreeningQuestionFormProps {
   defaultValues: JobScreeningQuestion;
@@ -50,8 +49,8 @@ const STEP_FIELDS: (keyof JobScreeningQuestion)[][] = [
     "maxValue",
     "options",
     "idealAnswers",
+    "isEssential",
   ],
-  ["isEssential"],
 ];
 const STEP_LABELS = JOB_SCREENING_QUESTION_MODAL_STEPS.map(
   ({ label }) => label,
@@ -151,8 +150,8 @@ export function JobScreeningQuestionForm({
         <DialogHeader>
           <DialogTitle>{operation} Screening Question</DialogTitle>
           <DialogDescription>
-            Three short steps: the question, the answer you are looking for, and
-            how much it counts.
+            Two short steps: the question, then the answer you are looking for
+            and whether it is a deal breaker.
           </DialogDescription>
         </DialogHeader>
       </div>
@@ -198,7 +197,6 @@ export function JobScreeningQuestionForm({
                   key="answer"
                   isCustom={isCustom}
                 />,
-                <JobScreeningQuestionDealBreakerStep key="deal-breaker" />,
               ]}
             />
           </div>
