@@ -1,25 +1,18 @@
 "use client";
 
 import { Mail, Share2 } from "lucide-react";
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 import { CommonCarousel } from "@/components/common/common-carousel";
 import { CopyButton } from "@/components/common/copy-button";
+import { Modal, ModalHeader } from "@/components/common/modal";
 import {
   FacebookIcon,
   LinkedinIcon,
   WhatsappIcon,
   XLogoIcon,
 } from "@/components/icons";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui";
+import { Button } from "@/components/ui";
 
 import { SHARE_CHANNEL_LABELS } from "@/lib/constants";
 import { ShareChannel } from "@/lib/types";
@@ -49,7 +42,7 @@ const SHARE_CHANNEL_APPEARANCE: Record<
 interface ShareDialogProps {
   title: string;
   path: string;
-  /** Element that opens the dialog; passed to `DialogTrigger` as its `render` element. */
+  /** Element that opens the dialog; passed to the modal as its trigger. */
   children: ReactElement;
   dialogTitle?: string;
 }
@@ -60,17 +53,23 @@ export function ShareDialog({
   children,
   dialogTitle = "Share",
 }: ShareDialogProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <Dialog>
-      <DialogTrigger render={children} />
-      <DialogContent className="max-w-lg gap-6">
-        <DialogHeader>
-          <DialogTitle>{dialogTitle}</DialogTitle>
-          <DialogDescription className="sr-only">{title}</DialogDescription>
-        </DialogHeader>
-        <ShareDialogBody title={title} path={path} />
-      </DialogContent>
-    </Dialog>
+    <Modal
+      isOpen={isOpen}
+      onOpen={() => setIsOpen(true)}
+      onClose={() => setIsOpen(false)}
+      trigger={children}
+      className="max-w-lg gap-6"
+    >
+      <ModalHeader
+        title={dialogTitle}
+        subtitle={title}
+        subtitleClassName="sr-only"
+      />
+      <ShareDialogBody title={title} path={path} />
+    </Modal>
   );
 }
 

@@ -6,19 +6,13 @@ import { Controller, FormProvider, useForm } from "react-hook-form";
 
 import {
   InfoTooltip,
+  ModalHeader,
   StepperProgressLine,
   StepperSteps,
   TextareaWithLabel,
 } from "@/components/common";
 import { useStepper } from "@/components/context";
-import {
-  Badge,
-  Button,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui";
+import { Badge, Button, DialogFooter } from "@/components/ui";
 
 import {
   JOB_SCREENING_QUESTION_MAX_LENGTH,
@@ -147,13 +141,10 @@ export function JobScreeningQuestionForm({
   return (
     <>
       <div ref={stepTopRef} className="scroll-mt-6">
-        <DialogHeader>
-          <DialogTitle>{operation} Screening Question</DialogTitle>
-          <DialogDescription>
-            Two short steps: the question, then the answer you are looking for
-            and whether it is a deal breaker.
-          </DialogDescription>
-        </DialogHeader>
+        <ModalHeader
+          title={`${operation} Screening Question`}
+          subtitle="Two short steps: the question, then the answer you are looking for and whether it is a deal breaker."
+        />
       </div>
 
       <StepperProgressLine

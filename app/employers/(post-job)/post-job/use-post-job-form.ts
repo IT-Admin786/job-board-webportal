@@ -48,7 +48,8 @@ export function usePostJobForm() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [profileOption, setProfileOption] = useState<SelectOption | null>(null);
   /** While true, the job title follows the job profile and can't be edited. */
-  const [isTitleSameAsProfile, setIsTitleSameAsProfile] = useState(true);
+  const [isTitleSameAsProfile, setIsTitleSameAsProfile] =
+    useState<boolean>(true);
   /** The chosen profile's category, which the job takes on the backend. */
   const [categoryLabel, setCategoryLabel] = useState<string | null>(null);
   const [pickedSchool, setPickedSchool] = useState<ApiEmployerSchool | null>(
