@@ -44,7 +44,12 @@ export function ApplicationInfo({ application }: ApplicationInfoProps) {
   ];
 
   return (
-    <Card as="section" raised aria-labelledby="application-info-heading">
+    <Card
+      as="section"
+      padded="md"
+      raised
+      aria-labelledby="application-info-heading"
+    >
       <CardHeader className="mb-4">
         <CardTitle id="application-info-heading" className="text-heading-sm">
           Application Details

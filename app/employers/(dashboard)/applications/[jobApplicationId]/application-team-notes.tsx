@@ -80,8 +80,8 @@ export function ApplicationTeamNotes({
       : undefined;
 
   return (
-    <Card as="section" raised aria-labelledby="team-notes-heading">
-      <CardHeader className="flex justify-between mb-4">
+    <Card as="section" padded="md" raised aria-labelledby="team-notes-heading">
+      <CardHeader className="mb-4 flex items-center justify-between gap-3">
         <CardTitle id="team-notes-heading" className="text-heading-sm">
           Team Notes
         </CardTitle>

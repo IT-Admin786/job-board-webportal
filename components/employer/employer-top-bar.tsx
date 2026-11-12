@@ -3,11 +3,12 @@
 import { Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { EmployerMobileNav } from "@/components/employer/employer-mobile-nav";
 import { Logo, ProfileMenu } from "@/components/layout";
 import { Button } from "@/components/ui";
 
-import { EMPLOYER_NAV_ITEMS, PATHS } from "@/lib/constants";
 import { useAuth, useEmployerSignOut } from "@/hooks";
+import { EMPLOYER_NAV_ITEMS, PATHS } from "@/lib/constants";
 
 export function EmployerTopBar() {
   const pathname = usePathname();
@@ -20,8 +21,9 @@ export function EmployerTopBar() {
 
   return (
     <header className="sticky top-0 z-20 flex h-header items-center justify-between gap-4 border-b border-border bg-card px-4 md:px-8">
-      <div className="flex items-center gap-4">
-        <Logo href={PATHS.EMPLOYER.DASHBOARD} className="lg:hidden" />
+      <div className="flex items-center gap-2 sm:gap-4">
+        <EmployerMobileNav />
+        <Logo href={PATHS.HOME} className="lg:hidden" />
         {pageTitle && (
           <h1 className="hidden text-heading-lg font-semibold text-foreground lg:block">
             {pageTitle}

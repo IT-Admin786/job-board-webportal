@@ -30,11 +30,6 @@ interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** No posts are pre-built; each is rendered on first visit, then cached until revalidated. */
-export function generateStaticParams() {
-  return [];
-}
-
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {

@@ -126,7 +126,7 @@ async function PopularCategoriesSection() {
   const categories = response.data ?? [];
 
   return (
-    <div className="max-w-5xl grid grid-cols-1 mx-auto gap-12 md:grid-cols-5">
+    <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 md:grid-cols-5 md:gap-12">
       {categories.map((category) => (
         <JobCategoryCard key={category.jobCategoryId} category={category} />
       ))}

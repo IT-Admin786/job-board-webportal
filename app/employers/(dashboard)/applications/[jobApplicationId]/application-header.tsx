@@ -51,7 +51,7 @@ export function ApplicationHeader({ application }: ApplicationHeaderProps) {
   ].filter(({ label, href }) => label && href);
 
   return (
-    <Card as="section" raised aria-label={`${fullName} profile`}>
+    <Card as="section" padded="md" raised aria-label={`${fullName} profile`}>
       <CardHeader className="flex flex-wrap items-start gap-4 text-body-md font-normal">
         <Avatar
           name={fullName}
@@ -92,20 +92,20 @@ export function ApplicationHeader({ application }: ApplicationHeaderProps) {
       </CardHeader>
 
       {contacts.length > 0 && (
-        <CardContent className="mt-5 border-t border-border-subtle pt-4">
+        <CardContent className="mt-4 border-t border-border-subtle pt-4">
           <ul
             className="flex flex-wrap gap-x-6 gap-y-2 text-body-sm"
             role="list"
           >
             {contacts.map(({ icon: Icon, label, href }) => (
-              <li key={label} className="flex items-center gap-1.5">
+              <li key={label} className="flex min-w-0 items-center gap-1.5">
                 <Icon
-                  className="size-4 text-muted-foreground"
+                  className="size-4 shrink-0 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <a
                   href={href ?? undefined}
-                  className="text-primary hover:underline"
+                  className="break-all text-primary hover:underline"
                   target={href && HTTPS_REGEX.test(href) ? "_blank" : undefined}
                   rel="noreferrer"
                 >

@@ -6,7 +6,6 @@ export * from "./employer";
 export * from "./employer-applications";
 export * from "./employer-dashboard";
 export * from "./employer-jobs";
-export * from "./employer-session";
 export * from "./home";
 export * from "./job-categories";
 export * from "./jobs";

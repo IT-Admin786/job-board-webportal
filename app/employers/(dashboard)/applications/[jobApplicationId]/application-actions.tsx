@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, RefreshCcw } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -11,34 +12,73 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
 } from "@/components/ui";
 
+import { updateEmployerApplicantStatus } from "@/lib/api";
 import {
-  ACTION_NOT_AVAILABLE_MESSAGE,
   APPLICATION_STAGE_OPTIONS,
   APPLICATION_STATUS_LABELS,
   DateFormat,
+  DEFAULT_API_ERROR_MESSAGE,
   NEXT_APPLICATION_STATUS,
-  UNASSIGNED_LABEL,
 } from "@/lib/constants";
 import { ApiApplicantDetails, jobApplicationStatusSchema } from "@/lib/schemas";
-import { getFullName, safeDateFormat } from "@/lib/utils";
+import { JobApplicationStatusEnum } from "@/lib/types";
+import { safeDateFormat } from "@/lib/utils";
 
 interface ApplicationActionsProps {
   application: ApiApplicantDetails;
 }
-
-const notAvailableYet = () => toast.info(ACTION_NOT_AVAILABLE_MESSAGE);
 
 export function ApplicationActions({ application }: ApplicationActionsProps) {
   const currentStatus = application.status ?? undefined;
   const [targetStatus, setTargetStatus] = useState(
     currentStatus && (NEXT_APPLICATION_STATUS[currentStatus] ?? currentStatus),
   );
-  const reviewer = application.reviewer;
+  const [updatingStatus, setUpdatingStatus] =
+    useState<JobApplicationStatusEnum>();
+  const queryClient = useQueryClient();
+  const { jobApplicationId } = application;
+
+  const updateStatus = async (status: JobApplicationStatusEnum) => {
+    setUpdatingStatus(status);
+    const response = await updateEmployerApplicantStatus(jobApplicationId, {
+      status,
+    });
+    setUpdatingStatus(undefined);
+
+    if (!response.success) {
+      toast.error(response.message || DEFAULT_API_ERROR_MESSAGE);
+      return;
+    }
+
+    const statusLabel = APPLICATION_STATUS_LABELS[status];
+
+    switch (status) {
+      case JobApplicationStatusEnum.HIRED:
+        toast.success(`Applicant has been hired!`);
+        break;
+      case JobApplicationStatusEnum.REJECTED:
+        toast.info(`Application marked as Rejected`);
+        break;
+      case JobApplicationStatusEnum.APPLIED:
+        toast.info(`Application moved to Applied`);
+        break;
+      default:
+        toast.success(`Application marked as ${statusLabel}`);
+        break;
+    }
+
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ["employer-applicant-details", jobApplicationId],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["employer-applicant-activities", jobApplicationId],
+      }),
+      queryClient.invalidateQueries({ queryKey: ["employer-applications"] }),
+    ]);
+  };
 
   const facts = [
     {
@@ -52,7 +92,12 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
   ];
 
   return (
-    <Card as="section" raised aria-labelledby="move-to-stage-heading">
+    <Card
+      as="section"
+      padded="md"
+      raised
+      aria-labelledby="move-to-stage-heading"
+    >
       <CardHeader className="mb-4">
         <CardTitle
           id="move-to-stage-heading"
@@ -77,26 +122,13 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
           <Button
             fullWidth
             trailingIcon={<ArrowRight className="size-4" />}
-            disabled={targetStatus === currentStatus}
-            onClick={notAvailableYet}
+            disabled={targetStatus === currentStatus || Boolean(updatingStatus)}
+            loading={updatingStatus === targetStatus}
+            onClick={() => updateStatus(targetStatus)}
           >
             Move to {APPLICATION_STATUS_LABELS[targetStatus]}
           </Button>
         )}
-
-        <div className="flex flex-col gap-2 border-t border-border-subtle pt-4">
-          <Button variant="secondary" fullWidth onClick={notAvailableYet}>
-            Message Candidate
-          </Button>
-          <Button
-            variant="transparent"
-            fullWidth
-            className="text-destructive"
-            onClick={notAvailableYet}
-          >
-            Reject Applicant
-          </Button>
-        </div>
 
         <dl className="flex flex-col gap-2 border-t border-border-subtle pt-4 text-body-sm">
           {facts.map(({ label, value }) => (
@@ -105,27 +137,6 @@ export function ApplicationActions({ application }: ApplicationActionsProps) {
               <dd className="text-foreground">{value}</dd>
             </div>
           ))}
-          <div className="flex justify-between gap-3">
-            <dt className="text-muted-foreground">Assigned:</dt>
-            <dd className="flex items-center gap-1 text-foreground">
-              {reviewer
-                ? getFullName(reviewer.firstName, reviewer.lastName)
-                : UNASSIGNED_LABEL}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="link"
-                    size="sm"
-                    aria-label="Reassign reviewer"
-                    onClick={notAvailableYet}
-                  >
-                    <RefreshCcw size={14} />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{reviewer ? "Reassign" : "Assign"} reviewer</TooltipContent>
-              </Tooltip>
-            </dd>
-          </div>
         </dl>
       </CardContent>
     </Card>

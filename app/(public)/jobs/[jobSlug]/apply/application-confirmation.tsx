@@ -81,9 +81,15 @@ export function ApplicationConfirmation({
           <CardHeader id="similar-jobs-heading">
             Similar Jobs for You
           </CardHeader>
-          <ul className="grid grid-cols-2 lg:grid-cols-1 gap-2" role="list">
+          <ul
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0"
+            role="list"
+          >
             {similarJobs.map((similarJob) => (
-              <li key={similarJob.jobId}>
+              <li
+                key={similarJob.jobId}
+                className="w-64 shrink-0 snap-start lg:w-auto"
+              >
                 <JobCard job={similarJob} variant="compact" />
               </li>
             ))}

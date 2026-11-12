@@ -9,11 +9,11 @@ import { useState } from "react";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
+import { useAuth, useEmployerSignOut } from "@/hooks";
 import { PATHS } from "@/lib/constants";
 import { Contact } from "@/lib/schemas";
 import { NavNotification } from "@/lib/types/site-header";
 import { cn } from "@/lib/utils";
-import { useAuth, useEmployerSignOut } from "@/hooks";
 import { NotificationsMenu } from "./notifications-menu";
 import { ProfileMenu } from "./profile-menu";
 
@@ -117,27 +117,42 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
       </div>
 
       {drawerOpen && (
-        <div className="flex flex-col gap-2 border-t border-border px-6 py-4 desktop-sm:hidden">
-          {hasNavLinks && (
-            <nav aria-label="Mobile">
-              {visibleNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={"/"}
-                  className={siteHeaderNavLinkClassName({})}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          )}
-          <div className="mt-3 flex flex-col gap-3">
-            <AuthActions
-              contact={contact}
-              isEmployer={isEmployer()}
-              onSignOut={signOut}
-            />
+        <div className="flex flex-col gap-4 border-t border-border px-6 py-4 desktop-sm:hidden">
+
+          <div className="flex items-center gap-3 border-t border-border-subtle pt-4">
+            {contact && (
+              <div className="-ml-2">
+                <ProfileMenu contact={contact} onSignOut={signOut} />
+              </div>
+            )}
+            <div className="ml-auto">
+              <NotificationsMenu />
+            </div>
           </div>
+          <nav aria-label="Mobile" className="flex flex-col">
+            {visibleNavLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={"/"}
+                className={siteHeaderNavLinkClassName({
+                  active: link.isActive,
+                })}
+                aria-current={link.isActive ? "page" : undefined}
+                onClick={() => setDrawerOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              href={
+                isEmployer() ? PATHS.EMPLOYER.DASHBOARD : PATHS.EMPLOYER.SIGN_UP
+              }
+              className={siteHeaderNavLinkClassName({})}
+              onClick={() => setDrawerOpen(false)}
+            >
+              {isEmployer() ? "Dashboard" : "For Employers"}
+            </Link>
+          </nav>
         </div>
       )}
     </header>

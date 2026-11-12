@@ -44,7 +44,12 @@ export function ApplicationActivityHistory({
       : undefined;
 
   return (
-    <Card as="section" raised aria-labelledby="activity-history-heading">
+    <Card
+      as="section"
+      padded="md"
+      raised
+      aria-labelledby="activity-history-heading"
+    >
       <CardHeader className="mb-4">
         <CardTitle id="activity-history-heading" className="text-heading-sm">
           Activity History

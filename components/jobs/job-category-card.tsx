@@ -27,7 +27,7 @@ export async function JobCategoryCard({ category }: JobCategoryCardProps) {
             alt={category.name}
             width={192}
             height={192}
-            className="size-48 rounded-full object-cover"
+            className="aspect-square h-auto w-full max-w-48 rounded-full object-cover"
           />
         ) : (
           <ImagePlaceholder
