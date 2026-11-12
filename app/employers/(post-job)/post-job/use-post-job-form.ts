@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { DateFormat, DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
 import {
+  ApiEmployerJob,
   ApiEmployerSchool,
   JobCompensation,
   jobCompensationDefaultValues,
@@ -43,7 +44,9 @@ import { useSystemConfig } from "@/hooks";
 export function usePostJobForm() {
   const router = useRouter();
   const { step, setStep } = useStepper();
-  const [jobId, setJobId] = useState<string | null>(null);
+  const [savedJob, setSavedJob] = useState<ApiEmployerJob | null>(null);
+  const [publishedAt, setPublishedAt] = useState<Date | null>(null);
+  const [postMessage, setPostMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [profileOption, setProfileOption] = useState<SelectOption | null>(null);
@@ -121,6 +124,7 @@ export function usePostJobForm() {
   const saveJob = async (
     payload: Record<string, unknown>,
   ): Promise<boolean> => {
+    const jobId = savedJob?.jobId;
     const response = jobId
       ? await updateEmployerJob(jobId, payload)
       : await createEmployerJob(payload);
@@ -130,7 +134,12 @@ export function usePostJobForm() {
       return false;
     }
 
-    setJobId(response.data.jobId);
+    setSavedJob(response.data);
+
+    if (!jobId) {
+      setPostMessage(getApiMessage(response));
+    }
+
     return true;
   };
 
@@ -279,7 +288,7 @@ export function usePostJobForm() {
     );
 
     if (isPublished) {
-      exitToListing("Job posted successfully.");
+      setPublishedAt(new Date());
     }
   };
 
@@ -306,6 +315,30 @@ export function usePostJobForm() {
     : !school || Boolean(school.address);
   const linkedSchoolId = school?.schoolId ?? null;
 
+  const applyStartingSchool = () => {
+    if (startsAtSchool === null) return;
+
+    detailForm.setValue("isSchoolAddress", startsAtSchool);
+    detailForm.setValue("schoolId", linkedSchoolId);
+  };
+
+  const postAnotherJob = () => {
+    detailForm.reset();
+    compensationForm.reset();
+    descriptionForm.reset();
+    screeningForm.reset();
+    setProfileOption(null);
+    setIsTitleSameAsProfile(true);
+    setCategoryLabel(null);
+    setPickedSchool(null);
+    setSavedJob(null);
+    setPublishedAt(null);
+    setPostMessage("");
+    savedLocationRef.current = null;
+    applyStartingSchool();
+    setStep(PostJobStepEnum.DETAILS);
+  };
+
   useEffect(() => {
     if (startsAtSchool === null) return;
 
@@ -315,7 +348,10 @@ export function usePostJobForm() {
 
   return {
     step,
-    jobId,
+    jobId: savedJob?.jobId ?? null,
+    publishedJob: publishedAt ? savedJob : null,
+    publishedAt,
+    publishMessage: postMessage,
     isSaving,
     isSimulating,
     setIsSimulating,
@@ -340,5 +376,6 @@ export function usePostJobForm() {
     goToStep,
     saveDraft,
     publishJob,
+    postAnotherJob,
   };
 }
