@@ -1,5 +1,6 @@
 "use client";
 
+import { DollarSign } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import {
@@ -16,7 +17,8 @@ import {
 } from "@/lib/constants";
 import { JobCompensation } from "@/lib/schemas";
 import { getJobPayLabel } from "@/lib/utils";
-import { onlyPositiveFloat } from "@/lib/utils/validation";
+import { onlyPositiveFloat, onlyPositiveInteger } from "@/lib/utils/validation";
+import { JobBenefitsField } from "./job-benefits-field";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 const toPayAmount = (value: string) => (value === "" ? null : Number(value));
@@ -29,7 +31,7 @@ export function JobCompensationStep() {
     <>
       <PostJobStepHeader
         title="Compensation"
-        description="Clear pay information attracts more qualified applicants."
+        description="Clear pay and benefits attract more qualified applicants."
       />
 
       <Controller
@@ -85,6 +87,7 @@ export function JobCompensationStep() {
                 type: "number",
                 inputMode: "decimal",
                 placeholder: "e.g. 40000",
+                leadingIcon: <DollarSign size={18} />,
                 autoComplete: "off",
                 onKeyDown: onlyPositiveFloat,
                 invalid: fieldState.invalid,
@@ -106,6 +109,7 @@ export function JobCompensationStep() {
                   field.onChange(toPayAmount(event.target.value)),
                 type: "number",
                 inputMode: "decimal",
+                leadingIcon: <DollarSign size={18} />,
                 placeholder: "e.g. 60000",
                 autoComplete: "off",
                 onKeyDown: onlyPositiveFloat,
@@ -139,6 +143,32 @@ export function JobCompensationStep() {
       />
 
       <Controller
+        name="expectedHours"
+        control={control}
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Expected Hours per Week"
+            containerClassName="sm:max-w-xs"
+            error={fieldState.error?.message}
+            inputProps={{
+              ...field,
+              value: field.value ?? "",
+              onChange: (event) =>
+                field.onChange(
+                  event.target.value === "" ? null : Number(event.target.value),
+                ),
+              type: "number",
+              inputMode: "numeric",
+              placeholder: "e.g. 40",
+              autoComplete: "off",
+              onKeyDown: onlyPositiveInteger,
+              invalid: fieldState.invalid,
+            }}
+          />
+        )}
+      />
+
+      <Controller
         name="doNotDisclosePay"
         control={control}
         render={({ field }) => (
@@ -161,6 +191,14 @@ export function JobCompensationStep() {
           {getJobPayLabel(compensation)}
         </p>
       </aside>
+
+      <Controller
+        name="benefits"
+        control={control}
+        render={({ field }) => (
+          <JobBenefitsField value={field.value} onChange={field.onChange} />
+        )}
+      />
     </>
   );
 }

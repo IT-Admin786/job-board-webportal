@@ -9,11 +9,11 @@ import { useState } from "react";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui";
 
-import { useAuth, useEmployerSignOut } from "@/hooks";
 import { PATHS } from "@/lib/constants";
 import { Contact } from "@/lib/schemas";
 import { NavNotification } from "@/lib/types/site-header";
 import { cn } from "@/lib/utils";
+import { useAuth, useEmployerSignOut } from "@/hooks";
 import { NotificationsMenu } from "./notifications-menu";
 import { ProfileMenu } from "./profile-menu";
 
@@ -118,7 +118,6 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
 
       {drawerOpen && (
         <div className="flex flex-col gap-4 border-t border-border px-6 py-4 desktop-sm:hidden">
-
           <div className="flex items-center gap-3 border-t border-border-subtle pt-4">
             {contact && (
               <div className="-ml-2">
@@ -150,7 +149,7 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
               className={siteHeaderNavLinkClassName({})}
               onClick={() => setDrawerOpen(false)}
             >
-              {isEmployer() ? "Dashboard" : "For Employers"}
+              For Employers
             </Link>
           </nav>
         </div>
@@ -175,7 +174,6 @@ interface AuthActionsProps {
 
 function AuthActions({
   contact,
-  isEmployer,
   onSignOut,
   notifications,
   unreadCount,
@@ -204,15 +202,9 @@ function AuthActions({
           onSignOut={onSignOut}
         />
       )}
-      {isEmployer ? (
-        <Button href={PATHS.EMPLOYER.DASHBOARD} size="sm" variant="link">
-          Dashboard
-        </Button>
-      ) : (
-        <Button href={PATHS.EMPLOYER.SIGN_UP} size="sm" variant="link">
-          For Employers
-        </Button>
-      )}
+      <Button href={PATHS.EMPLOYER.DASHBOARD} size="sm" variant="link">
+        For Employers
+      </Button>
     </>
   );
 }

@@ -27,7 +27,6 @@ import {
   FilterOptionEnum,
   JobApplicationActivityTypeEnum,
   JobApplicationStatusEnum,
-  JobContentSection,
   JobPerformanceSortByEnum,
   JobStatusEnum,
   JobStatusTransition,
@@ -282,15 +281,6 @@ export const JOB_STATUS_TRANSITIONS: Record<
   ],
 };
 
-/** Same headings as the public job page, so employers see what candidates see. */
-export const JOB_CONTENT_SECTIONS: JobContentSection[] = [
-  { key: "description", title: "About the Role" },
-  { key: "responsibilities", title: "Responsibilities" },
-  { key: "requirements", title: "Requirements" },
-  { key: "preferredQualifications", title: "Preferred Qualifications" },
-  { key: "benefits", title: "Benefits" },
-  { key: "workSchedule", title: "Work Schedule" },
-];
 export const APPLICANT_ACTIVITIES_PAGE_LIMIT = 20;
 
 export const APPLICANT_NOTES_PAGE_LIMIT = 20;

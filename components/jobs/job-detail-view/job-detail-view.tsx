@@ -110,61 +110,6 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
             </Card>
           ) : null}
 
-          {job.responsibilities ? (
-            <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                Responsibilities
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
-                {renderHtml(job.responsibilities)}
-              </div>
-            </Card>
-          ) : null}
-
-          {job.requirements ? (
-            <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                Requirements
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
-                {renderHtml(job.requirements)}
-              </div>
-            </Card>
-          ) : null}
-
-          {job.preferredQualifications ? (
-            <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                Preferred Qualifications
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
-                {renderHtml(job.preferredQualifications)}
-              </div>
-            </Card>
-          ) : null}
-
-          {job.benefits ? (
-            <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                Benefits
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
-                {renderHtml(job.benefits)}
-              </div>
-            </Card>
-          ) : null}
-
-          {job.workSchedule ? (
-            <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                Work Schedule
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
-                {renderHtml(job.workSchedule)}
-              </div>
-            </Card>
-          ) : null}
-
           {job.school && job.school?.description ? (
             <Card>
               <h2 className="text-heading-sm font-semibold text-foreground">

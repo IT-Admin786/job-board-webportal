@@ -58,15 +58,6 @@ interface ReviewItemProps {
   value?: ReactNode;
 }
 
-const DESCRIPTION_SECTIONS: { key: keyof JobDescription; title: string }[] = [
-  { key: "description", title: "About This Role" },
-  { key: "responsibilities", title: "Responsibilities" },
-  { key: "requirements", title: "Requirements" },
-  { key: "preferredQualifications", title: "Preferred Qualifications" },
-  { key: "benefits", title: "Benefits" },
-  { key: "workSchedule", title: "Work Schedule" },
-];
-
 function ReviewSection({
   title,
   editLabel,
@@ -133,6 +124,7 @@ export function JobReviewStep({
   const editDetails = () => onEditStep(PostJobStepEnum.DETAILS);
   const editCompensation = () => onEditStep(PostJobStepEnum.COMPENSATION);
   const editDescription = () => onEditStep(PostJobStepEnum.DESCRIPTION);
+  const descriptionContent = renderHtml(description.description);
 
   return (
     <>
@@ -191,10 +183,6 @@ export function JobReviewStep({
           />
           <ReviewItem label="Location" value={jobLocation} />
           <ReviewItem label="Application Deadline" value={deadline} />
-          <ReviewItem
-            label="Expected Hours per Week"
-            value={description.expectedHours}
-          />
         </dl>
       </ReviewSection>
 
@@ -226,25 +214,24 @@ export function JobReviewStep({
               getEnumLabel(JobPayCycleEnum, compensation.paymentCycle)
             }
           />
+          <ReviewItem
+            label="Expected Hours per Week"
+            value={compensation.expectedHours}
+          />
         </dl>
       </ReviewSection>
 
-      {DESCRIPTION_SECTIONS.map(({ key, title }) => {
-        const content = renderHtml(description[key]?.toString());
-
-        return content ? (
-          <ReviewSection
-            key={key}
-            title={title}
-            editLabel={`Edit ${title.toLowerCase()}`}
-            onEdit={editDescription}
-          >
-            <div className="rich-text text-body-md text-foreground">
-              {content}
-            </div>
-          </ReviewSection>
-        ) : null;
-      })}
+      {descriptionContent && (
+        <ReviewSection
+          title="Job Description"
+          editLabel="Edit job description"
+          onEdit={editDescription}
+        >
+          <div className="rich-text text-body-md text-foreground">
+            {descriptionContent}
+          </div>
+        </ReviewSection>
+      )}
 
       <ReviewSection
         title={`Screening Questions (${screeningQuestions.length})`}

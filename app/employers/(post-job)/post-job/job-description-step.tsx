@@ -1,156 +1,148 @@
 "use client";
 
+import { ChevronDown, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
-import { HtmlEditorWithLabel, InputWithLabel } from "@/components/common";
+import { HtmlEditorWithLabel } from "@/components/common";
+import { Button } from "@/components/ui";
 
+import { JOB_BENEFITS_FRAMES } from "@/lib/constants";
 import { JobDescription } from "@/lib/schemas";
-import { JobTemplateSource } from "@/lib/types";
+import { JobTemplateOption, JobTemplateSource } from "@/lib/types";
 import {
-  fillJobTemplate,
+  cn,
+  composeJobDescription,
   getJobTemplatePlaceholderValues,
+  pickRandom,
   stripHtml,
 } from "@/lib/utils";
-import { onlyPositiveInteger } from "@/lib/utils/validation";
-import { useJobTemplates } from "@/hooks";
-import { JobTemplateSuggestions } from "./job-template-suggestions";
+import { useJobProfileTemplates } from "@/hooks";
+import { JobDescriptionTemplatePicker } from "./job-description-template-picker";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobDescriptionStepProps {
-  /** The job's other steps, used to fill template placeholders. */
-  templateSource: Omit<JobTemplateSource, "expectedHours">;
+  /** The job's other steps, used to fill the drafted description. */
+  templateSource: JobTemplateSource;
 }
 
-type JobDescriptionHtmlField = Exclude<keyof JobDescription, "expectedHours">;
-
-interface JobDescriptionEditorField {
-  name: JobDescriptionHtmlField;
-  label: string;
-  placeholder: string;
-  required?: boolean;
-}
-
-const EDITOR_FIELDS: JobDescriptionEditorField[] = [
-  {
-    name: "description",
-    label: "Job Description",
-    placeholder: "Describe the role, day-to-day duties, and team...",
-    required: true,
-  },
-  {
-    name: "responsibilities",
-    label: "Responsibilities",
-    placeholder: "List the key responsibilities...",
-  },
-  {
-    name: "requirements",
-    label: "Requirements",
-    placeholder: "List the requirements for this role...",
-  },
-  {
-    name: "benefits",
-    label: "Benefits",
-    placeholder: "List the benefits offered...",
-  },
-  {
-    name: "preferredQualifications",
-    label: "Preferred Qualifications",
-    placeholder: "List any preferred qualifications...",
-  },
-  {
-    name: "workSchedule",
-    label: "Work Schedule",
-    placeholder: "e.g. Monday to Friday, 8 AM to 3 PM",
-  },
-];
-
+/**
+ * Drafts the description from the profile's first template, followed by the
+ * benefits picked on the compensation step between a random intro and closing
+ * line. A description that already has text is left alone.
+ */
 export function JobDescriptionStep({
   templateSource,
 }: JobDescriptionStepProps) {
   const { control, getValues, setValue } = useFormContext<JobDescription>();
-  const { templatesByField, isLoading: areTemplatesLoading } = useJobTemplates(
+  const { profileTemplates, isLoading: isDrafting } = useJobProfileTemplates(
     templateSource.details.jobProfileId,
   );
+  const [frame] = useState(() => pickRandom(JOB_BENEFITS_FRAMES));
+  const hasDraftedRef = useRef(false);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>();
+  const [hasSelectedInitialTemplate, setHasSelectedInitialTemplate] =
+    useState(false);
+  const hasTemplates = isDrafting || profileTemplates.length > 0;
 
-  const fillTemplate = (content: string) =>
-    fillJobTemplate(
-      content,
-      getJobTemplatePlaceholderValues({
-        ...templateSource,
-        expectedHours: getValues("expectedHours"),
-      }),
-    );
+  if (!isDrafting && !hasSelectedInitialTemplate) {
+    setHasSelectedInitialTemplate(true);
 
-  const applyTemplate = (name: JobDescriptionHtmlField, content: string) => {
-    setValue(name, fillTemplate(content), {
+    if (!stripHtml(getValues("description"))) {
+      setSelectedTemplateId(profileTemplates[0]?.value);
+    }
+  }
+
+  const composeDraft = (template?: JobTemplateOption) =>
+    composeJobDescription({
+      template,
+      benefits: templateSource.compensation.benefits,
+      frame,
+      values: getJobTemplatePlaceholderValues(templateSource),
+    });
+
+  const applyDraft = (template: JobTemplateOption) => {
+    setSelectedTemplateId(template.value);
+    setValue("description", composeDraft(template), {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
     });
   };
 
+  useEffect(() => {
+    if (isDrafting || hasDraftedRef.current) return;
+
+    hasDraftedRef.current = true;
+
+    if (stripHtml(getValues("description"))) return;
+
+    setValue("description", composeDraft(profileTemplates[0]), {
+      shouldDirty: true,
+    });
+  });
+
   return (
     <>
       <PostJobStepHeader
         title="Job Description"
-        description="Describe the responsibilities, requirements, benefits and schedule."
+        description="Our AI filled in a template tailored to this role, your school and the benefits you offer. Review it, make it your own, or switch to another template."
       />
 
-      {EDITOR_FIELDS.map(({ name, label, placeholder, required }) => (
-        <Controller
-          key={name}
-          name={name}
-          control={control}
-          render={({ field, fieldState }) => (
-            <HtmlEditorWithLabel
-              label={label}
-              required={required}
-              error={fieldState.error?.message}
-              actions={
-                name !== "workSchedule" && (
-                  <JobTemplateSuggestions
-                    fieldLabel={label}
-                    templates={templatesByField[name] ?? []}
-                    isLoading={areTemplatesLoading}
-                    hasContent={Boolean(stripHtml(field.value))}
-                    fillTemplate={fillTemplate}
-                    onApply={(content) => applyTemplate(name, content)}
-                  />
-                )
-              }
-              editorProps={{
-                ref: field.ref,
-                value: field.value,
-                onChange: field.onChange,
-                onBlur: field.onBlur,
-                placeholder,
-              }}
-            />
-          )}
-        />
-      ))}
-
       <Controller
-        name="expectedHours"
+        name="description"
         control={control}
         render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Expected Hours per Week"
-            containerClassName="sm:max-w-xs"
+          <HtmlEditorWithLabel
+            label="Job Description"
+            required
             error={fieldState.error?.message}
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) =>
-                field.onChange(
-                  event.target.value === "" ? null : Number(event.target.value),
-                ),
-              type: "number",
-              inputMode: "numeric",
-              placeholder: "e.g. 40",
-              autoComplete: "off",
-              onKeyDown: onlyPositiveInteger,
-              invalid: fieldState.invalid,
+            actions={
+              hasTemplates && (
+                <Button
+                  variant="tertiary"
+                  size="sm"
+                  disabled={isDrafting}
+                  aria-expanded={isPickerOpen}
+                  leadingIcon={
+                    <Sparkles className="size-4" aria-hidden="true" />
+                  }
+                  trailingIcon={
+                    <ChevronDown
+                      className={cn(
+                        "size-4 transition-transform motion-reduce:transition-none",
+                        isPickerOpen && "rotate-180",
+                      )}
+                      aria-hidden="true"
+                    />
+                  }
+                  onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
+                >
+                  {isDrafting
+                    ? "Loading AI templates..."
+                    : "Switch AI template"}
+                </Button>
+              )
+            }
+            addon={
+              isPickerOpen &&
+              !isDrafting && (
+                <JobDescriptionTemplatePicker
+                  templates={profileTemplates}
+                  selectedId={selectedTemplateId}
+                  onSelect={applyDraft}
+                />
+              )
+            }
+            editorProps={{
+              ref: field.ref,
+              value: field.value,
+              onChange: field.onChange,
+              onBlur: field.onBlur,
+              placeholder: isDrafting
+                ? "AI is preparing your job description template..."
+                : "Tell educators about the role, your school and what makes it a great place to teach...",
             }}
           />
         )}

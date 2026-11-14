@@ -138,6 +138,7 @@ export interface SelectWithLabelProps extends VariantProps<
   /** Visible label text. Omit for a hideLabel-style, unlabeled combobox. */
   label?: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
+  description?: string;
   comboboxProps: Combobox.Root.Props<SelectOption, false>;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   comboboxListProps?: Combobox.List.Props;

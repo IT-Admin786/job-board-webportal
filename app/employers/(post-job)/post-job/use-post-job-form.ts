@@ -33,6 +33,7 @@ import {
 import { JobStatusEnum, PostJobStepEnum, SelectOption } from "@/lib/types";
 import {
   getApiMessage,
+  getEmployerJobCompensationPayload,
   getEmployerJobDescriptionPayload,
   getEmployerJobDetailsPayload,
   getEmployerJobPayload,
@@ -180,7 +181,11 @@ export function usePostJobForm() {
   const saveCompensation = async () => {
     if (!(await isFormValid(compensationForm))) return false;
 
-    return saveJob(jobCompensationSchema.parse(compensationForm.getValues()));
+    return saveJob(
+      getEmployerJobCompensationPayload(
+        jobCompensationSchema.parse(compensationForm.getValues()),
+      ),
+    );
   };
 
   const saveDescription = async () => {

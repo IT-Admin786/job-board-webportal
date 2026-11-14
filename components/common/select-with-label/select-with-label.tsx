@@ -1,7 +1,12 @@
 "use client";
 
 import { Select } from "@/components/common/select";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 
 import { SelectWithLabelProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -9,6 +14,7 @@ import { cn } from "@/lib/utils";
 export const SelectWithLabel = ({
   label,
   labelProps,
+  description,
   comboboxProps,
   comboInputProps,
   comboboxListProps,
@@ -35,6 +41,7 @@ export const SelectWithLabel = ({
           {label}
         </FieldLabel>
       ) : null}
+      {description && <FieldDescription>{description}</FieldDescription>}
       <div>
         <Select
           {...comboboxProps}

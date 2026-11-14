@@ -1,11 +1,11 @@
 import {
   ChoiceCardOption,
+  JobBenefitEnum,
+  JobBenefitsFrame,
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
-  JobProfileTemplateTypeEnum,
   JobScreeningNumericMatchEnum,
-  JobScreeningQuestionModalStep,
   JobScreeningQuestionTemplateEnum,
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
@@ -104,14 +104,10 @@ const JOB_SCREENING_RESPONSE_TYPE_DESCRIPTIONS: Record<
   JobScreeningResponseTypeEnum,
   string
 > = {
-  [JobScreeningResponseTypeEnum.YES_NO]:
-    "Applicants answer Yes or No. Best for requirements such as a valid license or a background check.",
-  [JobScreeningResponseTypeEnum.NUMERIC]:
-    "Applicants type in a number. Best for things you can count, such as years of classroom experience.",
-  [JobScreeningResponseTypeEnum.RADIO]:
-    "Applicants pick one answer from a list you write. Best for things like the highest degree earned.",
-  [JobScreeningResponseTypeEnum.CHECKBOX]:
-    "Applicants pick every answer that applies from a list you write. Best for things like subjects they can teach.",
+  [JobScreeningResponseTypeEnum.YES_NO]: "e.g. valid license",
+  [JobScreeningResponseTypeEnum.NUMERIC]: "e.g. years of experience",
+  [JobScreeningResponseTypeEnum.RADIO]: "e.g. highest degree",
+  [JobScreeningResponseTypeEnum.CHECKBOX]: "e.g. subjects taught",
 };
 
 export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: ChoiceCardOption<JobScreeningResponseTypeEnum>[] =
@@ -126,14 +122,12 @@ export const JOB_SCREENING_NUMERIC_MATCH_OPTIONS: ChoiceCardOption<JobScreeningN
     {
       value: JobScreeningNumericMatchEnum.MINIMUM,
       label: "At least a minimum",
-      description:
-        "Applicants match when their number is the same as or higher than the minimum you set.",
+      description: "Equal to or above the minimum.",
     },
     {
       value: JobScreeningNumericMatchEnum.RANGE,
       label: "Within a range",
-      description:
-        "Applicants match when their number falls between the lowest and highest values you set.",
+      description: "Between two values.",
     },
   ];
 
@@ -141,25 +135,6 @@ export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: ChoiceCardOption<JobScreeningY
   [
     { value: JobScreeningYesNoAnswerEnum.YES, label: "Yes" },
     { value: JobScreeningYesNoAnswerEnum.NO, label: "No" },
-  ];
-
-export const JOB_SCREENING_QUESTION_MODAL_STEPS: JobScreeningQuestionModalStep[] =
-  [
-    {
-      label: "Question",
-      title: "Confirm the question",
-      description:
-        "This is the question applicants will read when they apply. Write it the way you would ask it in an interview: one clear question in plain words. If you started from a ready-made question, read it over and change the wording if you need to.",
-    },
-    {
-      label: "Ideal Answer",
-      title: "Set the ideal answer",
-      description:
-        "Tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
-      isCustomDescriptionInTooltip: true,
-      customDescription:
-        "First choose how applicants will answer, then tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
-    },
   ];
 
 export const JOB_SCREENING_EDUCATION_LEVEL_OPTIONS = [
@@ -193,14 +168,71 @@ export const JOB_SCREENING_OPTION_RESPONSE_TYPES = [
 /** Enough to list every active template for a job profile in one request. */
 export const JOB_TEMPLATE_LIMIT = 100;
 
-/** Most suggestions offered for one description editor. */
-export const JOB_TEMPLATE_SUGGESTION_LIMIT = 5;
+export const JOB_BENEFITS_HEADING = "Benefits";
 
-/** Which description editor each job profile template type fills. */
-export const JOB_PROFILE_TEMPLATE_FIELDS = {
-  [JobProfileTemplateTypeEnum.DESCRIPTION]: "description",
-  [JobProfileTemplateTypeEnum.RESPONSIBILITIES]: "responsibilities",
-  [JobProfileTemplateTypeEnum.REQUIREMENTS]: "requirements",
-  [JobProfileTemplateTypeEnum.PREFERRED_QUALIFICATIONS]:
-    "preferredQualifications",
-} as const satisfies Record<JobProfileTemplateTypeEnum, string>;
+export const JOB_BENEFIT_LABELS: Record<JobBenefitEnum, string> = {
+  [JobBenefitEnum.HEALTH_INSURANCE]: "Health Insurance",
+  [JobBenefitEnum.DENTAL_INSURANCE]: "Dental Insurance",
+  [JobBenefitEnum.VISION_INSURANCE]: "Vision Insurance",
+  [JobBenefitEnum.LIFE_INSURANCE]: "Life Insurance",
+  [JobBenefitEnum.DISABILITY_INSURANCE]: "Disability Insurance",
+  [JobBenefitEnum.PENSION_PLAN]: "Pension Plan (STRS / PERS)",
+  [JobBenefitEnum.RETIREMENT_SAVINGS_PLAN]: "403(b) / 457(b) Retirement Plan",
+  [JobBenefitEnum.PAID_TIME_OFF]: "Paid Time Off",
+  [JobBenefitEnum.PAID_SICK_LEAVE]: "Paid Sick Leave",
+  [JobBenefitEnum.PAID_SCHOOL_HOLIDAYS]: "Paid School Holidays",
+  [JobBenefitEnum.SUMMERS_OFF]: "Summers Off",
+  [JobBenefitEnum.PARENTAL_LEAVE]: "Parental Leave",
+  [JobBenefitEnum.PROFESSIONAL_DEVELOPMENT]: "Professional Development",
+  [JobBenefitEnum.TUITION_REIMBURSEMENT]: "Tuition Reimbursement",
+  [JobBenefitEnum.CERTIFICATION_REIMBURSEMENT]:
+    "Credential & License Reimbursement",
+  [JobBenefitEnum.LOAN_FORGIVENESS]: "Student Loan Forgiveness Eligibility",
+  [JobBenefitEnum.MENTORSHIP_PROGRAM]: "New Teacher Mentorship",
+  [JobBenefitEnum.CLASSROOM_SUPPLY_STIPEND]: "Classroom Supply Stipend",
+  [JobBenefitEnum.TECHNOLOGY_PROVIDED]: "Laptop & Classroom Technology",
+  [JobBenefitEnum.TRAVEL_ALLOWANCE]: "Travel Allowance",
+  [JobBenefitEnum.MILEAGE_REIMBURSEMENT]: "Mileage Reimbursement",
+  [JobBenefitEnum.RELOCATION_ASSISTANCE]: "Relocation Assistance",
+  [JobBenefitEnum.SIGNING_BONUS]: "Signing Bonus",
+  [JobBenefitEnum.RETENTION_BONUS]: "Retention Bonus",
+  [JobBenefitEnum.EMPLOYEE_ASSISTANCE_PROGRAM]: "Employee Assistance Program",
+  [JobBenefitEnum.CHILDCARE_ASSISTANCE]: "Childcare Assistance",
+  [JobBenefitEnum.FREE_MEALS]: "Free School Meals",
+  [JobBenefitEnum.WELLNESS_PROGRAM]: "Wellness Program",
+};
+
+const JOB_TITLE_CHIP =
+  '<span data-field-path="title" data-field-label="Job Title">Job Title</span>';
+
+/** One is picked at random to introduce and close the benefits list. */
+export const JOB_BENEFITS_FRAMES: JobBenefitsFrame[] = [
+  {
+    header: `<p>We take care of the educators who take care of our students. As our ${JOB_TITLE_CHIP}, you'll enjoy:</p>`,
+    footer:
+      "<p>If you're passionate about helping every learner grow, we'd love to hear from you. Apply today and help build a classroom where every student thrives.</p>",
+  },
+  {
+    header:
+      "<p>Great teaching starts with a team that feels supported. Here's what we offer to help you do your best work:</p>",
+    footer:
+      "<p>Bring your curiosity, compassion and love of learning. Submit your application and take the next step in your teaching career with us.</p>",
+  },
+  {
+    header: `<p>You give your best to students every day, and we give back. Joining us as a ${JOB_TITLE_CHIP} comes with:</p>`,
+    footer:
+      "<p>We value educators who collaborate, reflect and keep growing. If that sounds like you, apply now; we can't wait to meet you.</p>",
+  },
+  {
+    header:
+      "<p>Happy, healthy educators make for thriving classrooms. That's why our staff receive:</p>",
+    footer:
+      "<p>Join a school community that supports its staff as much as its students. Apply today and help us make learning meaningful for every child.</p>",
+  },
+  {
+    header:
+      "<p>We believe in investing in the people who shape young minds. Your benefits include:</p>",
+    footer:
+      "<p>If you're ready to make an impact in and beyond the classroom, we'd love to have you on our team. Apply now to get started.</p>",
+  },
+];

@@ -1,4 +1,7 @@
-import { ChevronDown, CircleHelp, LogOut } from "lucide-react";
+"use client";
+
+import { ChevronDown, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 import { IconMenuItem } from "@/components/common";
 import {
@@ -28,11 +31,12 @@ export function ProfileMenu({
   contact,
   items = PROFILE_MENU_ITEMS,
   onNavigate,
-  onOpenHelp,
   onSignOut,
 }: ProfileMenuProps) {
+  const pathname = usePathname();
   const fullName = `${contact.firstName} ${contact.lastName}`;
   const email = contact.emails[0]?.email;
+  const isEmployerPath = pathname.startsWith("/employers");
 
   return (
     <DropdownMenu>
@@ -70,23 +74,24 @@ export function ProfileMenu({
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="mx-0 my-0" />
 
-        <DropdownMenuGroup className="p-2">
-          {items.map(({ id, label, icon }) => (
-            <IconMenuItem
-              key={id}
-              icon={icon}
-              onSelect={() => onNavigate?.(id)}
-            >
-              {label}
-            </IconMenuItem>
-          ))}
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator className="mx-0 my-0" />
+        {!isEmployerPath && (
+          <>
+            <DropdownMenuGroup className="p-2">
+              {items.map(({ id, label, icon }) => (
+                <IconMenuItem
+                  key={id}
+                  icon={icon}
+                  onSelect={() => onNavigate?.(id)}
+                >
+                  {label}
+                </IconMenuItem>
+              ))}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator className="mx-0 my-0" />
+          </>
+        )}
 
         <DropdownMenuGroup className="p-2">
-          <IconMenuItem icon={CircleHelp} onSelect={onOpenHelp}>
-            Help & Support
-          </IconMenuItem>
           <IconMenuItem icon={LogOut} onSelect={onSignOut}>
             Sign Out
           </IconMenuItem>

@@ -132,15 +132,3 @@ export interface UseEmployerJobActionsOptions {
   /** View, Preview and View Applicants; off where they're already buttons. */
   showNavigationActions?: boolean;
 }
-
-/** A rich-text section of a job, shown on the employer job details page. */
-export interface JobContentSection {
-  key:
-    | "description"
-    | "responsibilities"
-    | "requirements"
-    | "preferredQualifications"
-    | "benefits"
-    | "workSchedule";
-  title: string;
-}

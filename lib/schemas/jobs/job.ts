@@ -43,11 +43,6 @@ export const jobApiSchema = z.object({
   expiresAt: z.string().nullish(),
   featured: z.boolean(),
   description: z.string().nullish(),
-  responsibilities: z.string().nullish(),
-  requirements: z.string().nullish(),
-  preferredQualifications: z.string().nullish(),
-  workSchedule: z.string().nullish(),
-  benefits: z.string().nullish(),
   applyFromUrl: z.string().nullish(),
 });
 

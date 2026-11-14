@@ -1,5 +1,7 @@
 import {
   DateFormat,
+  JOB_BENEFIT_LABELS,
+  JOB_BENEFITS_HEADING,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
   JOB_SHOW_PAY_BY_SUFFIX,
@@ -16,6 +18,8 @@ import type {
   JobScreeningSimulationResult,
 } from "@/lib/schemas";
 import {
+  JobBenefitEnum,
+  JobBenefitsFrame,
   JobContractTypeEnum,
   JobPayCycleEnum,
   JobScreeningQuestionInputTypeEnum,
@@ -23,6 +27,7 @@ import {
   JobScreeningResponseTypeEnum,
   JobShowPayByEnum,
   JobStatusEnum,
+  JobTemplateOption,
   JobTemplatePlaceholderValues,
   JobTemplateSource,
   LocationSelectOption,
@@ -136,6 +141,14 @@ export function getEmployerJobDescriptionPayload(description: JobDescription) {
   );
 }
 
+/** Benefits only shape the drafted description, so they aren't sent. */
+export function getEmployerJobCompensationPayload({
+  benefits: _benefits,
+  ...compensation
+}: JobCompensation) {
+  return compensation;
+}
+
 /** The whole job as the employer's update endpoint expects it. */
 export function getEmployerJobPayload(
   detailsPayload: Record<string, unknown>,
@@ -145,7 +158,7 @@ export function getEmployerJobPayload(
 ) {
   return {
     ...detailsPayload,
-    ...compensation,
+    ...getEmployerJobCompensationPayload(compensation),
     ...getEmployerJobDescriptionPayload(description),
     status,
   };
@@ -341,13 +354,18 @@ export function getJobScreeningSimulationResult(
 export function getJobTemplatePlaceholderValues({
   details,
   compensation,
-  expectedHours,
   categoryLabel,
   schoolName,
   schoolAddress,
 }: JobTemplateSource): JobTemplatePlaceholderValues {
-  const { contractType, paymentCycle, showPayBy, minPay, maxPay } =
-    compensation;
+  const {
+    contractType,
+    paymentCycle,
+    showPayBy,
+    minPay,
+    maxPay,
+    expectedHours,
+  } = compensation;
   const expiresAt = safeDateParse(details.expiresAt, DateFormat.DATE_IN_Y_M_D);
 
   return {
@@ -390,4 +408,41 @@ export function fillJobTemplate(
   });
 
   return document.body.innerHTML;
+}
+
+/**
+ * The picked benefits as a titled list between the frame's intro and closing
+ * lines; empty when none are picked.
+ */
+export function getJobBenefitsHtml(
+  benefits: JobBenefitEnum[],
+  frame: JobBenefitsFrame,
+): string {
+  if (benefits.length === 0) return "";
+
+  const items = benefits
+    .map((benefit) => `<li><p>${JOB_BENEFIT_LABELS[benefit]}</p></li>`)
+    .join("");
+
+  return `<h3>${JOB_BENEFITS_HEADING}</h3>${frame.header}<ul>${items}</ul>${frame.footer}`;
+}
+
+/**
+ * A full description draft: the profile template followed by the picked
+ * benefits, with placeholders filled.
+ */
+export function composeJobDescription({
+  template,
+  benefits,
+  frame,
+  values,
+}: {
+  template?: JobTemplateOption;
+  benefits: JobBenefitEnum[];
+  frame: JobBenefitsFrame;
+  values: JobTemplatePlaceholderValues;
+}): string {
+  const html = `${template?.content ?? ""}${getJobBenefitsHtml(benefits, frame)}`;
+
+  return fillJobTemplate(html, values);
 }

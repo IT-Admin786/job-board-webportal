@@ -15,6 +15,8 @@ interface HtmlEditorWithLabelProps {
   editorProps: HtmlEditorProps;
   /** Shown beside the label, e.g. a template picker. */
   actions?: ReactNode;
+  /** Shown between the label row and the editor. */
+  addon?: ReactNode;
   description?: string;
   required?: boolean;
   error?: string;
@@ -25,6 +27,7 @@ export function HtmlEditorWithLabel({
   label,
   editorProps,
   actions,
+  addon,
   description,
   required = false,
   error,
@@ -41,6 +44,7 @@ export function HtmlEditorWithLabel({
         <FieldLabel required={required}>{label}</FieldLabel>
       )}
       {description && <FieldDescription>{description}</FieldDescription>}
+      {addon}
       <HtmlEditor invalid={Boolean(error)} {...editorProps} />
       {error && <FieldError>{error}</FieldError>}
     </Field>
