@@ -11,3 +11,5 @@ export const NUMERIC_REGEX = /^\d+$/;
 export const TRUSTED_EMBED_URL_REGEX =
   /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/|^https:\/\/player\.vimeo\.com\/video\//;
 export const DIGITS_ONLY_REGEX = /^\d+$/;
+
+export const NON_PAY_AMOUNT_CHARS_REGEX = /[^\d.]/g;

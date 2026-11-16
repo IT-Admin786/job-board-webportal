@@ -118,6 +118,7 @@ export function JobDetailsStep({
           <SelectWithLabel
             ref={field.ref}
             label="Job Profile"
+            description="The type of role you're hiring for. It sets the job category and the description templates we suggest."
             required
             placeholder="e.g. Special Education Teacher"
             emptyText="No job profiles found"
@@ -154,8 +155,8 @@ export function JobDetailsStep({
               label="Job Title"
               description={
                 isTitleSameAsProfile
-                  ? "Matches the job profile. Untick below to write your own."
-                  : "Use a clear, specific title that candidates search for."
+                  ? "The name candidates see on your posting and in search results. It matches the job profile; untick below to write your own."
+                  : "The name candidates see on your posting and in search results. Keep it clear and specific, e.g. add the grade level or subject."
               }
               required
               error={fieldState.error?.message}

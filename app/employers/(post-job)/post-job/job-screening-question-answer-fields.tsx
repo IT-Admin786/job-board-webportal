@@ -24,15 +24,15 @@ import {
 } from "@/lib/utils/validation";
 import { JobScreeningOptionsField } from "./job-screening-options-field";
 
-interface JobScreeningQuestionAnswerStepProps {
+interface JobScreeningQuestionAnswerFieldsProps {
   isCustom: boolean;
 }
 
 const toNumberOrNull = (value: string) => (value === "" ? null : Number(value));
 
-export function JobScreeningQuestionAnswerStep({
+export function JobScreeningQuestionAnswerFields({
   isCustom,
-}: JobScreeningQuestionAnswerStepProps) {
+}: JobScreeningQuestionAnswerFieldsProps) {
   const {
     control,
     register,
@@ -100,6 +100,7 @@ export function JobScreeningQuestionAnswerStep({
             <ChoiceCardGroup
               ref={field.ref}
               label="Which answer are you hoping for?"
+              description="Matching applicants score higher."
               required
               options={JOB_SCREENING_YES_NO_ANSWER_OPTIONS}
               value={field.value as JobScreeningYesNoAnswerEnum | null}
@@ -119,6 +120,7 @@ export function JobScreeningQuestionAnswerStep({
               <ChoiceCardGroup
                 ref={field.ref}
                 label="Which numbers count as a match?"
+                description="Matching applicants score higher."
                 options={JOB_SCREENING_NUMERIC_MATCH_OPTIONS}
                 value={
                   field.value
@@ -235,8 +237,7 @@ export function JobScreeningQuestionAnswerStep({
               id="deal-breaker-description"
               className="text-body-sm text-muted-foreground"
             >
-              Applicants must give the ideal answer to stay on the shortlist.
-              Otherwise a different answer only lowers their score.
+              Applicants without the ideal answer are filtered out.
             </p>
           </div>
         )}

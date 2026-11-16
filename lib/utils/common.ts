@@ -345,3 +345,8 @@ export function getGmailComposeUrl(email: string) {
 export function getPhoneCallUrl(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
+
+/** A random item of a non-empty list. */
+export function pickRandom<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}

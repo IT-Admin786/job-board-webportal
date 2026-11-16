@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { POST_JOB_STEP_COUNT } from "@/lib/constants";
 import { PostJobStepEnum } from "@/lib/types";
+import { getJobCompensationValues } from "@/lib/utils";
 import { JobCompensationStep } from "./job-compensation-step";
 import { JobDescriptionStep } from "./job-description-step";
 import { JobDetailsStep } from "./job-details-step";
@@ -115,7 +116,9 @@ export function PostJobForm() {
               <JobDescriptionStep
                 templateSource={{
                   details: detailForm.getValues(),
-                  compensation: compensationForm.getValues(),
+                  compensation: getJobCompensationValues(
+                    compensationForm.getValues(),
+                  ),
                   categoryLabel: categoryLabel ?? undefined,
                   profileLabel: profileOption?.label,
                   schoolName: locationSchool?.name,

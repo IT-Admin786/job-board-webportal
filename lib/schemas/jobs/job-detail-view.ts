@@ -1,26 +1,27 @@
 import { z } from "zod";
 
+import { stringSchema, uuidSchema } from "@/lib/schemas";
 import { jobCardJobSchema } from "./job-card";
 
 export const jobDetailCategorySchema = z.object({
-  jobCategoryId: z.string(),
-  name: z.string(),
+  jobCategoryId: uuidSchema(),
+  name: stringSchema(),
 });
 
 export type JobDetailCategory = z.infer<typeof jobDetailCategorySchema>;
 
 export const jobDetailAddressSchema = z.object({
-  city: z.string(),
-  stateCode: z.string().nullish(),
+  city: stringSchema(),
+  stateCode: stringSchema().nullish(),
 });
 
 export type JobDetailAddress = z.infer<typeof jobDetailAddressSchema>;
 
 export const jobDetailSchoolSchema = z.object({
-  name: z.string(),
-  description: z.string().nullish(),
-  logoUrl: z.string().nullish(),
-  website: z.string().nullish(),
+  name: stringSchema(),
+  description: stringSchema().nullish(),
+  logoUrl: stringSchema().nullish(),
+  website: stringSchema().nullish(),
 });
 
 export type JobDetailSchool = z.infer<typeof jobDetailSchoolSchema>;
@@ -30,14 +31,9 @@ export const jobDetailViewJobSchema = jobCardJobSchema
   .omit({ jobId: true })
   .extend({
     urgentlyNeeded: z.boolean().nullish(),
-    expiresAt: z.string().nullish(),
-    description: z.string().nullish(),
-    responsibilities: z.string().nullish(),
-    requirements: z.string().nullish(),
-    preferredQualifications: z.string().nullish(),
-    workSchedule: z.string().nullish(),
-    benefits: z.string().nullish(),
-    applyFromUrl: z.string().nullish(),
+    expiresAt: stringSchema().nullish(),
+    description: stringSchema().nullish(),
+    applyFromUrl: stringSchema().nullish(),
     category: jobDetailCategorySchema.nullish(),
     address: jobDetailAddressSchema.nullish(),
     school: jobDetailSchoolSchema.nullish(),

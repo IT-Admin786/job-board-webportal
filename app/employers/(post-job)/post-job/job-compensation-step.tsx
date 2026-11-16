@@ -14,22 +14,25 @@ import {
   JOB_PAYMENT_CYCLE_OPTIONS,
   JOB_SHOW_PAY_BY_OPTIONS,
 } from "@/lib/constants";
-import { JobCompensation } from "@/lib/schemas";
-import { getJobPayLabel } from "@/lib/utils";
-import { onlyPositiveFloat } from "@/lib/utils/validation";
+import { JobCompensationInput } from "@/lib/schemas";
+import {
+  formatPayAmountInput,
+  getJobCompensationValues,
+  getJobPayLabel,
+} from "@/lib/utils";
+import { onlyPositiveInteger } from "@/lib/utils/validation";
+import { JobBenefitsField } from "./job-benefits-field";
 import { PostJobStepHeader } from "./post-job-step-header";
 
-const toPayAmount = (value: string) => (value === "" ? null : Number(value));
-
 export function JobCompensationStep() {
-  const { control } = useFormContext<JobCompensation>();
-  const compensation = useWatch({ control }) as JobCompensation;
+  const { control } = useFormContext<JobCompensationInput>();
+  const compensation = useWatch({ control }) as JobCompensationInput;
 
   return (
     <>
       <PostJobStepHeader
         title="Compensation"
-        description="Clear pay information attracts more qualified applicants."
+        description="Clear pay and benefits attract more qualified applicants."
       />
 
       <Controller
@@ -81,12 +84,13 @@ export function JobCompensationStep() {
                 ...field,
                 value: field.value ?? "",
                 onChange: (event) =>
-                  field.onChange(toPayAmount(event.target.value)),
-                type: "number",
+                  field.onChange(
+                    formatPayAmountInput(event.target.value) || null,
+                  ),
+                type: "text",
                 inputMode: "decimal",
-                placeholder: "e.g. 40000",
+                placeholder: "e.g. $40000",
                 autoComplete: "off",
-                onKeyDown: onlyPositiveFloat,
                 invalid: fieldState.invalid,
               }}
             />
@@ -103,12 +107,13 @@ export function JobCompensationStep() {
                 ...field,
                 value: field.value ?? "",
                 onChange: (event) =>
-                  field.onChange(toPayAmount(event.target.value)),
-                type: "number",
+                  field.onChange(
+                    formatPayAmountInput(event.target.value) || null,
+                  ),
+                type: "text",
                 inputMode: "decimal",
-                placeholder: "e.g. 60000",
+                placeholder: "e.g. $60000",
                 autoComplete: "off",
-                onKeyDown: onlyPositiveFloat,
                 invalid: fieldState.invalid,
               }}
             />
@@ -139,6 +144,32 @@ export function JobCompensationStep() {
       />
 
       <Controller
+        name="expectedHours"
+        control={control}
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Expected Hours per Week"
+            containerClassName="sm:max-w-xs"
+            error={fieldState.error?.message}
+            inputProps={{
+              ...field,
+              value: field.value ?? "",
+              onChange: (event) =>
+                field.onChange(
+                  event.target.value === "" ? null : Number(event.target.value),
+                ),
+              type: "number",
+              inputMode: "numeric",
+              placeholder: "e.g. 40",
+              autoComplete: "off",
+              onKeyDown: onlyPositiveInteger,
+              invalid: fieldState.invalid,
+            }}
+          />
+        )}
+      />
+
+      <Controller
         name="doNotDisclosePay"
         control={control}
         render={({ field }) => (
@@ -158,9 +189,17 @@ export function JobCompensationStep() {
           Candidates will see:
         </p>
         <p className="text-heading-sm font-semibold text-foreground">
-          {getJobPayLabel(compensation)}
+          {getJobPayLabel(getJobCompensationValues(compensation))}
         </p>
       </aside>
+
+      <Controller
+        name="benefits"
+        control={control}
+        render={({ field }) => (
+          <JobBenefitsField value={field.value} onChange={field.onChange} />
+        )}
+      />
     </>
   );
 }

@@ -50,8 +50,9 @@ export function JobPublished({
         />
         <div className="flex flex-col gap-2 text-center">
           <h1 className="text-heading-lg font-bold text-foreground">
-            {message}
+            Job Posted
           </h1>
+          <p className="text-caption text-muted-foreground">{message}</p>
         </div>
 
         <Card raised className="flex w-full flex-col gap-4">

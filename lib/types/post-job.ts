@@ -57,15 +57,6 @@ export interface ChoiceCardOption<T extends string> {
   description?: string;
 }
 
-export interface JobScreeningQuestionModalStep {
-  label: string;
-  title: string;
-  description: string;
-  customDescription?: string;
-  isDescriptionInTooltip?: boolean;
-  isCustomDescriptionInTooltip?: boolean;
-}
-
 export interface JobScreeningOptionPayload {
   value: string;
   label: string;
@@ -94,13 +85,6 @@ export interface JobScreeningQuestionPayload extends Record<string, unknown> {
   maxValue?: number | null;
 }
 
-export enum JobProfileTemplateTypeEnum {
-  DESCRIPTION = "description",
-  RESPONSIBILITIES = "responsibilities",
-  REQUIREMENTS = "requirements",
-  PREFERRED_QUALIFICATIONS = "preferred_qualifications",
-}
-
 /** Job fields a template can hold as placeholder chips, by `data-field-path`. */
 export type JobTemplatePlaceholderField =
   | "title"
@@ -122,18 +106,54 @@ export type JobTemplatePlaceholderValues = Partial<
   Record<JobTemplatePlaceholderField, string>
 >;
 
-/** A job profile or benefit template offered beside a description editor. */
+/** A job profile or benefit template the wizard drafts the description from. */
 export interface JobTemplateOption extends SelectOption {
   value: string;
   description: string;
   content: string;
 }
 
+export enum JobBenefitEnum {
+  HEALTH_INSURANCE = "health_insurance",
+  DENTAL_INSURANCE = "dental_insurance",
+  VISION_INSURANCE = "vision_insurance",
+  LIFE_INSURANCE = "life_insurance",
+  DISABILITY_INSURANCE = "disability_insurance",
+  PENSION_PLAN = "pension_plan",
+  RETIREMENT_SAVINGS_PLAN = "retirement_savings_plan",
+  PAID_TIME_OFF = "paid_time_off",
+  PAID_SICK_LEAVE = "paid_sick_leave",
+  PAID_SCHOOL_HOLIDAYS = "paid_school_holidays",
+  SUMMERS_OFF = "summers_off",
+  PARENTAL_LEAVE = "parental_leave",
+  PROFESSIONAL_DEVELOPMENT = "professional_development",
+  TUITION_REIMBURSEMENT = "tuition_reimbursement",
+  CERTIFICATION_REIMBURSEMENT = "certification_reimbursement",
+  LOAN_FORGIVENESS = "loan_forgiveness",
+  MENTORSHIP_PROGRAM = "mentorship_program",
+  CLASSROOM_SUPPLY_STIPEND = "classroom_supply_stipend",
+  TECHNOLOGY_PROVIDED = "technology_provided",
+  TRAVEL_ALLOWANCE = "travel_allowance",
+  MILEAGE_REIMBURSEMENT = "mileage_reimbursement",
+  RELOCATION_ASSISTANCE = "relocation_assistance",
+  SIGNING_BONUS = "signing_bonus",
+  RETENTION_BONUS = "retention_bonus",
+  EMPLOYEE_ASSISTANCE_PROGRAM = "employee_assistance_program",
+  CHILDCARE_ASSISTANCE = "childcare_assistance",
+  FREE_MEALS = "free_meals",
+  WELLNESS_PROGRAM = "wellness_program",
+}
+
+/** Lines introducing and closing the benefits list in a drafted description. */
+export interface JobBenefitsFrame {
+  header: string;
+  footer: string;
+}
+
 /** What the wizard knows about the job when a template is applied. */
 export interface JobTemplateSource {
   details: JobDetails;
   compensation: JobCompensation;
-  expectedHours?: number | null;
   categoryLabel?: string;
   profileLabel?: string;
   schoolName?: string;
@@ -142,5 +162,4 @@ export interface JobTemplateSource {
 
 export type JobProfileTemplateQueryParams = BaseApiQueryParams & {
   jobProfileId?: string;
-  type?: JobProfileTemplateTypeEnum;
 };

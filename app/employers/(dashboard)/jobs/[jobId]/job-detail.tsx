@@ -8,7 +8,7 @@ import { ConfirmModal } from "@/components/common";
 import { Card, Skeleton } from "@/components/ui";
 
 import { getEmployerJob } from "@/lib/api";
-import { JOB_CONTENT_SECTIONS, PATHS } from "@/lib/constants";
+import { PATHS } from "@/lib/constants";
 import { renderHtml } from "@/lib/utils";
 import { useEmployerJobActions } from "@/hooks";
 import { JobDetailHeader } from "./job-detail-header";
@@ -39,10 +39,6 @@ export function JobDetail({ jobId }: JobDetailProps) {
       return response.data;
     },
   });
-
-  const sections = job
-    ? JOB_CONTENT_SECTIONS.filter(({ key }) => job[key])
-    : [];
 
   return (
     <div className="flex flex-col gap-5 p-4 md:p-8">
@@ -96,17 +92,15 @@ export function JobDetail({ jobId }: JobDetailProps) {
 
           <div className="grid gap-5 lg:grid-cols-3 lg:items-start">
             <div className="flex flex-col gap-5 lg:col-span-2">
-              {sections.length > 0 ? (
-                sections.map(({ key, title }) => (
-                  <Card key={key} as="section" raised>
-                    <h2 className="text-heading-sm font-semibold text-foreground">
-                      {title}
-                    </h2>
-                    <div className="rich-text mt-3 text-body-md text-muted-foreground">
-                      {renderHtml(job[key])}
-                    </div>
-                  </Card>
-                ))
+              {job.description ? (
+                <Card as="section" raised>
+                  <h2 className="text-heading-sm font-semibold text-foreground">
+                    About the Role
+                  </h2>
+                  <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                    {renderHtml(job.description)}
+                  </div>
+                </Card>
               ) : (
                 <Card raised className="text-body-md text-muted-foreground">
                   This job doesn&apos;t have a description yet.

@@ -84,10 +84,7 @@ export function JobScreeningOptionsField({
       <legend className="text-label-md font-semibold text-foreground">
         Options<span className="ml-0.5 text-destructive">*</span>
       </legend>
-      <FieldDescription>
-        Write each choice applicants can pick. Then tick the box beside every
-        choice that counts as an ideal answer.
-      </FieldDescription>
+      <FieldDescription>Tick every ideal answer.</FieldDescription>
 
       <ol
         ref={optionListRef}

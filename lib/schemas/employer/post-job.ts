@@ -14,17 +14,17 @@ import {
 } from "@/lib/constants";
 import { stringSchema, uuidSchema } from "@/lib/schemas/common";
 import {
+  JobBenefitEnum,
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
-  JobProfileTemplateTypeEnum,
   JobScreeningQuestionTemplateEnum,
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
   JobStatusEnum,
 } from "@/lib/types";
-import { stripHtml } from "@/lib/utils";
+import { parsePayAmount, stripHtml } from "@/lib/utils";
 
 const requiredAddressFields = [
   ["city", "city"],
@@ -137,7 +137,13 @@ export const jobDetailsDefaultValues: JobDetails = {
   address: jobAddressDefaultValues,
 };
 
-const payAmountSchema = z.number().min(0, "Pay cannot be negative.").nullish();
+const payAmountSchema = z
+  .string()
+  .nullish()
+  .transform(parsePayAmount)
+  .pipe(
+    z.number("Pay is invalid.").min(0, "Pay cannot be negative.").nullable(),
+  );
 
 export const jobCompensationSchema = z
   .object({
@@ -147,6 +153,13 @@ export const jobCompensationSchema = z
     minPay: payAmountSchema,
     maxPay: payAmountSchema,
     doNotDisclosePay: z.boolean(),
+    expectedHours: z
+      .number("Expected hours is invalid.")
+      .int()
+      .min(0, "Expected hours cannot be negative.")
+      .nullish(),
+    /** Benefits drafted into the description; never sent to the API. */
+    benefits: z.array(z.enum(JobBenefitEnum)),
   })
   .superRefine((val, ctx) => {
     if (
@@ -162,15 +175,19 @@ export const jobCompensationSchema = z
     }
   });
 
-export type JobCompensation = z.infer<typeof jobCompensationSchema>;
+export type JobCompensation = z.output<typeof jobCompensationSchema>;
 
-export const jobCompensationDefaultValues: JobCompensation = {
+export type JobCompensationInput = z.input<typeof jobCompensationSchema>;
+
+export const jobCompensationDefaultValues: JobCompensationInput = {
   contractType: JobContractTypeEnum.FULL_TIME,
   paymentCycle: JobPayCycleEnum.MONTHLY,
   showPayBy: JobShowPayByEnum.ANNUALLY,
   minPay: null,
   maxPay: null,
   doNotDisclosePay: false,
+  expectedHours: null,
+  benefits: [],
 };
 
 export const jobDescriptionSchema = z.object({
@@ -178,30 +195,12 @@ export const jobDescriptionSchema = z.object({
     (html) => stripHtml(html).length > 0,
     "Description is required.",
   ),
-  responsibilities: stringSchema({ name: "Responsibilities" }).nullish(),
-  requirements: stringSchema({ name: "Requirements" }).nullish(),
-  benefits: stringSchema({ name: "Benefits" }).nullish(),
-  preferredQualifications: stringSchema({
-    name: "Preferred qualifications",
-  }).nullish(),
-  workSchedule: stringSchema({ name: "Work schedule" }).nullish(),
-  expectedHours: z
-    .number("Expected hours is invalid.")
-    .int()
-    .min(0, "Expected hours cannot be negative.")
-    .nullish(),
 });
 
 export type JobDescription = z.infer<typeof jobDescriptionSchema>;
 
 export const jobDescriptionDefaultValues: JobDescription = {
   description: "",
-  responsibilities: "",
-  requirements: "",
-  benefits: "",
-  preferredQualifications: "",
-  workSchedule: "",
-  expectedHours: null,
 };
 
 export const jobScreeningQuestionSchema = z
@@ -339,7 +338,7 @@ export const jobScreeningQuestionTemplates: Record<
     question: "Are you legally authorized to work in the United States?",
     responseType: JobScreeningResponseTypeEnum.YES_NO,
     idealAnswer: JobScreeningYesNoAnswerEnum.YES,
-    isEssential: true,
+    isEssential: false,
   },
   [JobScreeningQuestionTemplateEnum.YEARS_OF_EXPERIENCE]: {
     question: "How many years of relevant experience do you have?",
@@ -359,7 +358,7 @@ export const jobScreeningQuestionTemplates: Record<
     question: "Are you willing to undergo a background check?",
     responseType: JobScreeningResponseTypeEnum.YES_NO,
     idealAnswer: JobScreeningYesNoAnswerEnum.YES,
-    isEssential: true,
+    isEssential: false,
   },
   [JobScreeningQuestionTemplateEnum.DRIVERS_LICENSE]: {
     question: "Do you have a valid driver's license?",
@@ -379,7 +378,7 @@ export const jobScreeningQuestionTemplates: Record<
     responseType: JobScreeningResponseTypeEnum.RADIO,
     options: JOB_SCREENING_CERTIFICATION_OPTIONS,
     idealAnswers: ["Standard / Professional", "Advanced / Master"],
-    isEssential: true,
+    isEssential: false,
   },
   [JobScreeningQuestionTemplateEnum.CUSTOM]: {
     question: "",
@@ -550,7 +549,6 @@ export const jobProfileTemplateApiSchema = z.object({
   jobProfileId: uuidSchema({ name: "Job Profile ID" }),
   name: stringSchema({ name: "Name" }),
   description: stringSchema({ name: "Description" }),
-  type: z.enum(JobProfileTemplateTypeEnum),
   content: stringSchema({ name: "Content" }),
 });
 

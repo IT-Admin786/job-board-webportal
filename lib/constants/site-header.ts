@@ -4,7 +4,6 @@ import {
   Briefcase,
   Eye,
   FileText,
-  Settings,
   User,
   type LucideIcon,
 } from "lucide-react";
@@ -20,7 +19,7 @@ export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   { id: "saved-jobs", label: "Saved Jobs", icon: Bookmark },
   { id: "job-alerts", label: "Job Alerts", icon: Bell },
   { id: "documents", label: "Resume & Documents", icon: FileText },
-  { id: "settings", label: "Account Settings", icon: Settings },
+  // { id: "settings", label: "Account Settings", icon: Settings },
 ];
 
 export const NAV_NOTIFICATION_ICONS: Record<

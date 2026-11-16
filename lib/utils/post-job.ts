@@ -1,13 +1,18 @@
 import {
   DateFormat,
+  JOB_BENEFIT_LABELS,
+  JOB_BENEFITS_HEADING,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
   JOB_SHOW_PAY_BY_SUFFIX,
+  NON_PAY_AMOUNT_CHARS_REGEX,
+  PAY_AMOUNT_PREFIX,
 } from "@/lib/constants";
 import type {
   ApiEmployerSchool,
   JobAddress,
   JobCompensation,
+  JobCompensationInput,
   JobDescription,
   JobDetails,
   JobScreeningAnswer,
@@ -16,6 +21,8 @@ import type {
   JobScreeningSimulationResult,
 } from "@/lib/schemas";
 import {
+  JobBenefitEnum,
+  JobBenefitsFrame,
   JobContractTypeEnum,
   JobPayCycleEnum,
   JobScreeningQuestionInputTypeEnum,
@@ -23,6 +30,7 @@ import {
   JobScreeningResponseTypeEnum,
   JobShowPayByEnum,
   JobStatusEnum,
+  JobTemplateOption,
   JobTemplatePlaceholderValues,
   JobTemplateSource,
   LocationSelectOption,
@@ -136,6 +144,14 @@ export function getEmployerJobDescriptionPayload(description: JobDescription) {
   );
 }
 
+/** Benefits only shape the drafted description, so they aren't sent. */
+export function getEmployerJobCompensationPayload({
+  benefits: _benefits,
+  ...compensation
+}: JobCompensation) {
+  return compensation;
+}
+
 /** The whole job as the employer's update endpoint expects it. */
 export function getEmployerJobPayload(
   detailsPayload: Record<string, unknown>,
@@ -145,9 +161,37 @@ export function getEmployerJobPayload(
 ) {
   return {
     ...detailsPayload,
-    ...compensation,
+    ...getEmployerJobCompensationPayload(compensation),
     ...getEmployerJobDescriptionPayload(description),
     status,
+  };
+}
+
+/** Keeps digits and one decimal point, shown after the dollar prefix. */
+export function formatPayAmountInput(value: string) {
+  const [whole, ...decimals] = value
+    .replace(NON_PAY_AMOUNT_CHARS_REGEX, "")
+    .split(".");
+  const amount = decimals.length ? `${whole}.${decimals.join("")}` : whole;
+
+  return amount ? `${PAY_AMOUNT_PREFIX}${amount}` : "";
+}
+
+/** The number in a pay input such as "$40000"; null when it's empty. */
+export function parsePayAmount(value?: string | null) {
+  const amount = value?.replace(NON_PAY_AMOUNT_CHARS_REGEX, "");
+
+  return amount ? Number(amount) : null;
+}
+
+/** Compensation form values with the pay inputs read as numbers. */
+export function getJobCompensationValues(
+  values: JobCompensationInput,
+): JobCompensation {
+  return {
+    ...values,
+    minPay: parsePayAmount(values.minPay),
+    maxPay: parsePayAmount(values.maxPay),
   };
 }
 
@@ -341,13 +385,18 @@ export function getJobScreeningSimulationResult(
 export function getJobTemplatePlaceholderValues({
   details,
   compensation,
-  expectedHours,
   categoryLabel,
   schoolName,
   schoolAddress,
 }: JobTemplateSource): JobTemplatePlaceholderValues {
-  const { contractType, paymentCycle, showPayBy, minPay, maxPay } =
-    compensation;
+  const {
+    contractType,
+    paymentCycle,
+    showPayBy,
+    minPay,
+    maxPay,
+    expectedHours,
+  } = compensation;
   const expiresAt = safeDateParse(details.expiresAt, DateFormat.DATE_IN_Y_M_D);
 
   return {
@@ -390,4 +439,41 @@ export function fillJobTemplate(
   });
 
   return document.body.innerHTML;
+}
+
+/**
+ * The picked benefits as a titled list between the frame's intro and closing
+ * lines; empty when none are picked.
+ */
+export function getJobBenefitsHtml(
+  benefits: JobBenefitEnum[],
+  frame: JobBenefitsFrame,
+): string {
+  if (benefits.length === 0) return "";
+
+  const items = benefits
+    .map((benefit) => `<li><p>${JOB_BENEFIT_LABELS[benefit]}</p></li>`)
+    .join("");
+
+  return `<h3>${JOB_BENEFITS_HEADING}</h3>${frame.header}<ul>${items}</ul>${frame.footer}`;
+}
+
+/**
+ * A full description draft: the profile template followed by the picked
+ * benefits, with placeholders filled.
+ */
+export function composeJobDescription({
+  template,
+  benefits,
+  frame,
+  values,
+}: {
+  template?: JobTemplateOption;
+  benefits: JobBenefitEnum[];
+  frame: JobBenefitsFrame;
+  values: JobTemplatePlaceholderValues;
+}): string {
+  const html = `${template?.content ?? ""}${getJobBenefitsHtml(benefits, frame)}`;
+
+  return fillJobTemplate(html, values);
 }

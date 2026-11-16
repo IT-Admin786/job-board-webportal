@@ -12,6 +12,7 @@ import {
 import {
   JobAddress,
   JobCompensation,
+  JobCompensationInput,
   JobDescription,
   JobDetails,
   JobScreeningQuestions,
@@ -26,6 +27,7 @@ import {
 import {
   getEnumLabel,
   getJobAddressLabel,
+  getJobCompensationValues,
   getJobLocationAddress,
   getJobPayLabel,
   getJobScreeningIdealAnswerLabel,
@@ -37,7 +39,7 @@ import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobReviewStepProps {
   detailControl: Control<JobDetails>;
-  compensationControl: Control<JobCompensation>;
+  compensationControl: Control<JobCompensationInput, unknown, JobCompensation>;
   descriptionControl: Control<JobDescription>;
   screeningControl: Control<JobScreeningQuestions>;
   categoryLabel?: string;
@@ -57,15 +59,6 @@ interface ReviewItemProps {
   label: string;
   value?: ReactNode;
 }
-
-const DESCRIPTION_SECTIONS: { key: keyof JobDescription; title: string }[] = [
-  { key: "description", title: "About This Role" },
-  { key: "responsibilities", title: "Responsibilities" },
-  { key: "requirements", title: "Requirements" },
-  { key: "preferredQualifications", title: "Preferred Qualifications" },
-  { key: "benefits", title: "Benefits" },
-  { key: "workSchedule", title: "Work Schedule" },
-];
 
 function ReviewSection({
   title,
@@ -113,9 +106,9 @@ export function JobReviewStep({
   onEditStep,
 }: JobReviewStepProps) {
   const details = useWatch({ control: detailControl }) as JobDetails;
-  const compensation = useWatch({
-    control: compensationControl,
-  }) as JobCompensation;
+  const compensation = getJobCompensationValues(
+    useWatch({ control: compensationControl }) as JobCompensationInput,
+  );
   const description = useWatch({
     control: descriptionControl,
   }) as JobDescription;
@@ -133,6 +126,7 @@ export function JobReviewStep({
   const editDetails = () => onEditStep(PostJobStepEnum.DETAILS);
   const editCompensation = () => onEditStep(PostJobStepEnum.COMPENSATION);
   const editDescription = () => onEditStep(PostJobStepEnum.DESCRIPTION);
+  const descriptionContent = renderHtml(description.description);
 
   return (
     <>
@@ -191,10 +185,6 @@ export function JobReviewStep({
           />
           <ReviewItem label="Location" value={jobLocation} />
           <ReviewItem label="Application Deadline" value={deadline} />
-          <ReviewItem
-            label="Expected Hours per Week"
-            value={description.expectedHours}
-          />
         </dl>
       </ReviewSection>
 
@@ -226,25 +216,24 @@ export function JobReviewStep({
               getEnumLabel(JobPayCycleEnum, compensation.paymentCycle)
             }
           />
+          <ReviewItem
+            label="Expected Hours per Week"
+            value={compensation.expectedHours}
+          />
         </dl>
       </ReviewSection>
 
-      {DESCRIPTION_SECTIONS.map(({ key, title }) => {
-        const content = renderHtml(description[key]?.toString());
-
-        return content ? (
-          <ReviewSection
-            key={key}
-            title={title}
-            editLabel={`Edit ${title.toLowerCase()}`}
-            onEdit={editDescription}
-          >
-            <div className="rich-text text-body-md text-foreground">
-              {content}
-            </div>
-          </ReviewSection>
-        ) : null;
-      })}
+      {descriptionContent && (
+        <ReviewSection
+          title="Job Description"
+          editLabel="Edit job description"
+          onEdit={editDescription}
+        >
+          <div className="rich-text text-body-md text-foreground">
+            {descriptionContent}
+          </div>
+        </ReviewSection>
+      )}
 
       <ReviewSection
         title={`Screening Questions (${screeningQuestions.length})`}
