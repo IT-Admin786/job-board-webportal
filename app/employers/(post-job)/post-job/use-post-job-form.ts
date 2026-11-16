@@ -19,6 +19,7 @@ import {
   ApiEmployerSchool,
   JobCompensation,
   jobCompensationDefaultValues,
+  JobCompensationInput,
   jobCompensationSchema,
   JobDescription,
   jobDescriptionDefaultValues,
@@ -94,7 +95,11 @@ export function usePostJobForm() {
     },
   });
 
-  const compensationForm = useForm<JobCompensation>({
+  const compensationForm = useForm<
+    JobCompensationInput,
+    unknown,
+    JobCompensation
+  >({
     resolver: zodResolver(jobCompensationSchema),
     defaultValues: jobCompensationDefaultValues,
   });

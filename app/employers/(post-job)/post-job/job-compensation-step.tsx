@@ -1,6 +1,5 @@
 "use client";
 
-import { DollarSign } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import {
@@ -15,17 +14,19 @@ import {
   JOB_PAYMENT_CYCLE_OPTIONS,
   JOB_SHOW_PAY_BY_OPTIONS,
 } from "@/lib/constants";
-import { JobCompensation } from "@/lib/schemas";
-import { getJobPayLabel } from "@/lib/utils";
-import { onlyPositiveFloat, onlyPositiveInteger } from "@/lib/utils/validation";
+import { JobCompensationInput } from "@/lib/schemas";
+import {
+  formatPayAmountInput,
+  getJobCompensationValues,
+  getJobPayLabel,
+} from "@/lib/utils";
+import { onlyPositiveInteger } from "@/lib/utils/validation";
 import { JobBenefitsField } from "./job-benefits-field";
 import { PostJobStepHeader } from "./post-job-step-header";
 
-const toPayAmount = (value: string) => (value === "" ? null : Number(value));
-
 export function JobCompensationStep() {
-  const { control } = useFormContext<JobCompensation>();
-  const compensation = useWatch({ control }) as JobCompensation;
+  const { control } = useFormContext<JobCompensationInput>();
+  const compensation = useWatch({ control }) as JobCompensationInput;
 
   return (
     <>
@@ -83,13 +84,13 @@ export function JobCompensationStep() {
                 ...field,
                 value: field.value ?? "",
                 onChange: (event) =>
-                  field.onChange(toPayAmount(event.target.value)),
-                type: "number",
+                  field.onChange(
+                    formatPayAmountInput(event.target.value) || null,
+                  ),
+                type: "text",
                 inputMode: "decimal",
-                placeholder: "e.g. 40000",
-                leadingIcon: <DollarSign size={18} />,
+                placeholder: "e.g. $40000",
                 autoComplete: "off",
-                onKeyDown: onlyPositiveFloat,
                 invalid: fieldState.invalid,
               }}
             />
@@ -106,13 +107,13 @@ export function JobCompensationStep() {
                 ...field,
                 value: field.value ?? "",
                 onChange: (event) =>
-                  field.onChange(toPayAmount(event.target.value)),
-                type: "number",
+                  field.onChange(
+                    formatPayAmountInput(event.target.value) || null,
+                  ),
+                type: "text",
                 inputMode: "decimal",
-                leadingIcon: <DollarSign size={18} />,
-                placeholder: "e.g. 60000",
+                placeholder: "e.g. $60000",
                 autoComplete: "off",
-                onKeyDown: onlyPositiveFloat,
                 invalid: fieldState.invalid,
               }}
             />
@@ -188,7 +189,7 @@ export function JobCompensationStep() {
           Candidates will see:
         </p>
         <p className="text-heading-sm font-semibold text-foreground">
-          {getJobPayLabel(compensation)}
+          {getJobPayLabel(getJobCompensationValues(compensation))}
         </p>
       </aside>
 

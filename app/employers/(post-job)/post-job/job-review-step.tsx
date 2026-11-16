@@ -12,6 +12,7 @@ import {
 import {
   JobAddress,
   JobCompensation,
+  JobCompensationInput,
   JobDescription,
   JobDetails,
   JobScreeningQuestions,
@@ -26,6 +27,7 @@ import {
 import {
   getEnumLabel,
   getJobAddressLabel,
+  getJobCompensationValues,
   getJobLocationAddress,
   getJobPayLabel,
   getJobScreeningIdealAnswerLabel,
@@ -37,7 +39,7 @@ import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobReviewStepProps {
   detailControl: Control<JobDetails>;
-  compensationControl: Control<JobCompensation>;
+  compensationControl: Control<JobCompensationInput, unknown, JobCompensation>;
   descriptionControl: Control<JobDescription>;
   screeningControl: Control<JobScreeningQuestions>;
   categoryLabel?: string;
@@ -104,9 +106,9 @@ export function JobReviewStep({
   onEditStep,
 }: JobReviewStepProps) {
   const details = useWatch({ control: detailControl }) as JobDetails;
-  const compensation = useWatch({
-    control: compensationControl,
-  }) as JobCompensation;
+  const compensation = getJobCompensationValues(
+    useWatch({ control: compensationControl }) as JobCompensationInput,
+  );
   const description = useWatch({
     control: descriptionControl,
   }) as JobDescription;

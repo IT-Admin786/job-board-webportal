@@ -24,7 +24,7 @@ import {
   JobShowPayByEnum,
   JobStatusEnum,
 } from "@/lib/types";
-import { stripHtml } from "@/lib/utils";
+import { parsePayAmount, stripHtml } from "@/lib/utils";
 
 const requiredAddressFields = [
   ["city", "city"],
@@ -137,7 +137,13 @@ export const jobDetailsDefaultValues: JobDetails = {
   address: jobAddressDefaultValues,
 };
 
-const payAmountSchema = z.number().min(0, "Pay cannot be negative.").nullish();
+const payAmountSchema = z
+  .string()
+  .nullish()
+  .transform(parsePayAmount)
+  .pipe(
+    z.number("Pay is invalid.").min(0, "Pay cannot be negative.").nullable(),
+  );
 
 export const jobCompensationSchema = z
   .object({
@@ -169,9 +175,11 @@ export const jobCompensationSchema = z
     }
   });
 
-export type JobCompensation = z.infer<typeof jobCompensationSchema>;
+export type JobCompensation = z.output<typeof jobCompensationSchema>;
 
-export const jobCompensationDefaultValues: JobCompensation = {
+export type JobCompensationInput = z.input<typeof jobCompensationSchema>;
+
+export const jobCompensationDefaultValues: JobCompensationInput = {
   contractType: JobContractTypeEnum.FULL_TIME,
   paymentCycle: JobPayCycleEnum.MONTHLY,
   showPayBy: JobShowPayByEnum.ANNUALLY,

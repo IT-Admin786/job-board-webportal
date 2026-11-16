@@ -236,3 +236,5 @@ export const JOB_BENEFITS_FRAMES: JobBenefitsFrame[] = [
       "<p>If you're ready to make an impact in and beyond the classroom, we'd love to have you on our team. Apply now to get started.</p>",
   },
 ];
+
+export const PAY_AMOUNT_PREFIX = "$";

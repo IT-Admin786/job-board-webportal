@@ -5,11 +5,14 @@ import {
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
   JOB_SHOW_PAY_BY_SUFFIX,
+  NON_PAY_AMOUNT_CHARS_REGEX,
+  PAY_AMOUNT_PREFIX,
 } from "@/lib/constants";
 import type {
   ApiEmployerSchool,
   JobAddress,
   JobCompensation,
+  JobCompensationInput,
   JobDescription,
   JobDetails,
   JobScreeningAnswer,
@@ -161,6 +164,34 @@ export function getEmployerJobPayload(
     ...getEmployerJobCompensationPayload(compensation),
     ...getEmployerJobDescriptionPayload(description),
     status,
+  };
+}
+
+/** Keeps digits and one decimal point, shown after the dollar prefix. */
+export function formatPayAmountInput(value: string) {
+  const [whole, ...decimals] = value
+    .replace(NON_PAY_AMOUNT_CHARS_REGEX, "")
+    .split(".");
+  const amount = decimals.length ? `${whole}.${decimals.join("")}` : whole;
+
+  return amount ? `${PAY_AMOUNT_PREFIX}${amount}` : "";
+}
+
+/** The number in a pay input such as "$40000"; null when it's empty. */
+export function parsePayAmount(value?: string | null) {
+  const amount = value?.replace(NON_PAY_AMOUNT_CHARS_REGEX, "");
+
+  return amount ? Number(amount) : null;
+}
+
+/** Compensation form values with the pay inputs read as numbers. */
+export function getJobCompensationValues(
+  values: JobCompensationInput,
+): JobCompensation {
+  return {
+    ...values,
+    minPay: parsePayAmount(values.minPay),
+    maxPay: parsePayAmount(values.maxPay),
   };
 }
 
