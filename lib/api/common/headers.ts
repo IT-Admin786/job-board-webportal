@@ -2,13 +2,14 @@
 
 import { cookies } from "next/headers";
 
+import { AUTH_COOKIE_NAMES } from "@/lib/constants";
 import { Header } from "@/lib/types";
 
 const getHeaders = async (
   customHeaders: Record<string, string> | undefined = undefined,
 ): Promise<Header> => {
   const cookieStore = await cookies();
-  const jwtCookies = [cookieStore.get("employer_access_token")];
+  const jwtCookies = AUTH_COOKIE_NAMES.map((name) => cookieStore.get(name));
 
   let cookie = "";
 

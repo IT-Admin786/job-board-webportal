@@ -1,6 +1,7 @@
 export * from "./blog-comments";
 export * from "./blog-likes";
 export * from "./blogs";
+export * from "./candidate";
 export * from "./common";
 export * from "./employer";
 export * from "./employer-applications";
