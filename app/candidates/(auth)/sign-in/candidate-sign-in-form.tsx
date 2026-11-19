@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import { InputWithLabel } from "@/components/common";
 import { GoogleIcon, LinkedinIcon } from "@/components/icons";
-import { Button, Checkbox } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 import {
   CandidateGoogleLogIn,
@@ -117,21 +117,6 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
             />
           )}
         />
-
-        <Controller
-          control={control}
-          name="rememberMe"
-          render={({ field: { value, onChange, ...field } }) => (
-            <Checkbox
-              {...field}
-              label="Remember me"
-              checked={value}
-              onChange={(event) => onChange(event.target.checked)}
-              disabled={isSubmitting}
-            />
-          )}
-        />
-
         <Button
           type="submit"
           fullWidth

@@ -1,4 +1,4 @@
-import { candidateSignInPayload, CandidateSignUp } from "@/lib/schemas";
+import { CandidateSignIn, CandidateSignUp } from "@/lib/schemas";
 import { OAuthProviderEnum, RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { env } from "@/env";
@@ -25,15 +25,14 @@ export async function signUpCandidate(
   }
 }
 
-export async function signInCandidate({
-  email,
-  password,
-}: candidateSignInPayload): Promise<ApiResponse> {
+export async function signInCandidate(
+  payload: CandidateSignIn,
+): Promise<ApiResponse> {
   try {
-    const response = await api<candidateSignInPayload>({
+    const response = await api<CandidateSignIn>({
       path: "/auth/contact/login",
       method: RequestMethod.POST,
-      body: { email, password },
+      body: payload,
     });
 
     return response;
