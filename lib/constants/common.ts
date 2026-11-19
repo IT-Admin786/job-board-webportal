@@ -52,6 +52,7 @@ export const PATH_LABELS = {
   APPLY: "Apply",
   BLOG: "Blog",
   EMPLOYER: "Employer",
+  CANDIDATE: "Candidate",
   SIGN_UP: "Sign Up",
   SIGN_IN: "Sign In",
   VERIFY_OTP: "Verify OTP",
@@ -77,6 +78,10 @@ export const PATHS = {
     LIST: "/blog",
     DETAIL: "/blog/:slug",
   },
+  CANDIDATE: {
+    SIGN_UP: "/candidates/sign-up",
+    SIGN_IN: "/candidates/sign-in",
+  },
   EMPLOYER: {
     SIGN_UP: "/employers/sign-up",
     SIGN_IN: "/employers/sign-in",
@@ -92,6 +97,11 @@ export const PATHS = {
 } satisfies PathTree;
 
 export const COPIED_FEEDBACK_DURATION_MS = 2000;
+
+export const AUTH_COOKIE_NAMES = [
+  "employer_access_token",
+  "contact_access_token",
+];
 
 export const REVALIDATE_SECRET_HEADER = "x-revalidate-secret";
 

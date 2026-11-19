@@ -13,7 +13,7 @@ import { PATHS } from "@/lib/constants";
 import { Contact } from "@/lib/schemas";
 import { NavNotification } from "@/lib/types/site-header";
 import { cn } from "@/lib/utils";
-import { useAuth, useEmployerSignOut } from "@/hooks";
+import { useAuth, useSignOut } from "@/hooks";
 import { NotificationsMenu } from "./notifications-menu";
 import { ProfileMenu } from "./profile-menu";
 
@@ -64,7 +64,7 @@ function siteHeaderNavLinkClassName({
 export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { contact, isEmployer } = useAuth();
-  const { signOut } = useEmployerSignOut();
+  const { signOut } = useSignOut();
 
   const visibleNavLinks = navLinks;
   const hasNavLinks = visibleNavLinks.length > 0;
@@ -119,10 +119,12 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
       {drawerOpen && (
         <div className="flex flex-col gap-4 border-t border-border px-6 py-4 desktop-sm:hidden">
           <div className="flex items-center gap-3 border-t border-border-subtle pt-4">
-            {contact && (
+            {contact ? (
               <div className="-ml-2">
                 <ProfileMenu contact={contact} onSignOut={signOut} />
               </div>
+            ) : (
+              <SignInButton />
             )}
             <div className="ml-auto">
               <NotificationsMenu />
@@ -194,17 +196,32 @@ function AuthActions({
         onViewAll={onViewAllNotifications}
         onOpenSettings={onOpenNotificationSettings}
       />
-      {contact && (
+      {contact ? (
         <ProfileMenu
           contact={contact}
           onNavigate={onNavigate}
           onOpenHelp={onOpenHelp}
           onSignOut={onSignOut}
         />
+      ) : (
+        <SignInButton />
       )}
       <Button href={PATHS.EMPLOYER.DASHBOARD} size="sm" variant="link">
         For Employers
       </Button>
     </>
+  );
+}
+
+function SignInButton() {
+  return (
+    <Button
+      href={PATHS.CANDIDATE.SIGN_IN}
+      size="sm"
+      variant="link"
+      className="font-semibold"
+    >
+      Sign In
+    </Button>
   );
 }

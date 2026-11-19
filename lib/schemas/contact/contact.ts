@@ -4,7 +4,7 @@ import {
   dateStringSchema,
   emailSchema,
   nameSchema,
-  numberSchema,
+  stringSchema,
   urlSchema,
   uuidSchema,
 } from "@/lib/schemas/common";
@@ -22,7 +22,7 @@ export const contactEmailSchema = z.object({
 export const contactMobileSchema = z.object({
   mobileId: uuidSchema(),
   contactId: uuidSchema(),
-  mobile: numberSchema().nullish(),
+  mobile: stringSchema().nullish(),
   verifiedAt: dateStringSchema().nullish(),
   mobileType: z.enum(EmailMobileTypeEnum),
 });
@@ -30,7 +30,7 @@ export const contactMobileSchema = z.object({
 export const contactSchema = z.object({
   contactId: uuidSchema().nullish(),
   firstName: nameSchema(),
-  lastName: nameSchema(),
+  lastName: nameSchema().nullish(),
   profileUrl: urlSchema().nullish(),
   unverifiedSchoolName: nameSchema().nullish(),
   role: roleSchema,
