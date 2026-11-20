@@ -7,8 +7,8 @@ import { EmployerMobileNav } from "@/components/employer/employer-mobile-nav";
 import { Logo, ProfileMenu } from "@/components/layout";
 import { Button } from "@/components/ui";
 
-import { useAuth, useEmployerSignOut } from "@/hooks";
 import { EMPLOYER_NAV_ITEMS, PATHS } from "@/lib/constants";
+import { useAuth, useEmployerSignOut } from "@/hooks";
 
 export function EmployerTopBar() {
   const pathname = usePathname();

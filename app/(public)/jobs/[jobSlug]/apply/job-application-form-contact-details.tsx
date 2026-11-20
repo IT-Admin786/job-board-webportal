@@ -27,6 +27,7 @@ import {
   getGenderOptions,
   PREFERRED_CONTACT_METHODS,
 } from "@/lib/constants";
+import { RESUME_SCAN_KEPT_FIELDS } from "@/lib/constants/job-applications";
 import { JobApplication, JobApplicationInput } from "@/lib/schemas";
 import { LocationSelectOption } from "@/lib/types";
 import {
@@ -53,10 +54,13 @@ export function JobApplicationFormContactDetails({
   const {
     control,
     trigger,
-    formState: { isSubmitting, isDirty },
+    formState: { isSubmitting, dirtyFields },
   } = useFormContext<JobApplicationInput, unknown, JobApplication>();
   const [pendingResume, setPendingResume] = useState<File | null>(null);
   const resume = useWatch({ control, name: "resume" });
+  const hasScannableDetails = Object.keys(dirtyFields).some(
+    (field) => !RESUME_SCAN_KEPT_FIELDS.includes(field),
+  );
 
   const onScanConfirm = () => {
     setPendingResume(null);
@@ -69,7 +73,7 @@ export function JobApplicationFormContactDetails({
   ) => {
     onChange(file);
 
-    if ((file && isDirty) || Boolean(resume)) {
+    if ((file && hasScannableDetails) || Boolean(resume)) {
       setPendingResume(file);
     } else {
       handleResumeUpload(file);

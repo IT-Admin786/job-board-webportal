@@ -9,6 +9,7 @@ export function Input({
   invalid = false,
   disabled = false,
   containerClassName,
+  inputClassName,
   size,
   className,
   error,
@@ -34,7 +35,10 @@ export function Input({
           </span>
         ) : null}
         <input
-          className="min-w-0 flex-1 border-none bg-transparent text-body-md text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className={cn(
+            "min-w-0 flex-1 border-none bg-transparent text-body-md text-foreground placeholder:text-muted-foreground focus:outline-none",
+            inputClassName,
+          )}
           disabled={disabled}
           aria-invalid={invalid || undefined}
           value={value === null ? "" : value}

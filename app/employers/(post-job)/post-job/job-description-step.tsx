@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown, RefreshCw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
@@ -9,11 +9,16 @@ import { Button, Skeleton } from "@/components/ui";
 
 import { JOB_BENEFITS_FRAMES } from "@/lib/constants";
 import { JobDescription } from "@/lib/schemas";
-import { JobTemplateOption, JobTemplateSource } from "@/lib/types";
+import {
+  JobBenefitEnum,
+  JobTemplateOption,
+  JobTemplateSource,
+} from "@/lib/types";
 import {
   cn,
   composeJobDescription,
   getJobTemplatePlaceholderValues,
+  haveSameBenefits,
   pickRandom,
   stripHtml,
 } from "@/lib/utils";
@@ -24,10 +29,15 @@ import { PostJobStepHeader } from "./post-job-step-header";
 interface JobDescriptionStepProps {
   /** The job's other steps, used to fill the drafted description. */
   templateSource: JobTemplateSource;
+  /** Benefits the current draft was written with; null when not drafted. */
+  draftedBenefits: JobBenefitEnum[] | null;
+  onDraft: (benefits: JobBenefitEnum[]) => void;
 }
 
 export function JobDescriptionStep({
   templateSource,
+  draftedBenefits,
+  onDraft,
 }: JobDescriptionStepProps) {
   const { profileTemplates, isLoading } = useJobProfileTemplates(
     templateSource.details.jobProfileId,
@@ -45,6 +55,8 @@ export function JobDescriptionStep({
       ) : (
         <JobDescriptionEditor
           templateSource={templateSource}
+          draftedBenefits={draftedBenefits}
+          onDraft={onDraft}
           profileTemplates={profileTemplates}
         />
       )}
@@ -72,10 +84,13 @@ interface JobDescriptionEditorProps extends JobDescriptionStepProps {
 /**
  * Drafts the description from the profile's first template, followed by the
  * benefits picked on the compensation step between a random intro and closing
- * line. A description that already has text is left alone.
+ * line. A description that already has text is left alone. When the benefits
+ * change after drafting, offers to redraft with the new ones.
  */
 function JobDescriptionEditor({
   templateSource,
+  draftedBenefits,
+  onDraft,
   profileTemplates,
 }: JobDescriptionEditorProps) {
   const { control, getValues, setValue } = useFormContext<JobDescription>();
@@ -87,26 +102,37 @@ function JobDescriptionEditor({
       : profileTemplates[0]?.value,
   );
   const hasTemplates = profileTemplates.length > 0;
+  const { benefits } = templateSource.compensation;
+  const haveBenefitsChanged =
+    draftedBenefits !== null && !haveSameBenefits(draftedBenefits, benefits);
 
   const composeDraft = useCallback(
     (template?: JobTemplateOption) =>
       composeJobDescription({
         template,
-        benefits: templateSource.compensation.benefits,
+        benefits,
         frame,
         values: getJobTemplatePlaceholderValues(templateSource),
       }),
-    [templateSource, frame],
+    [templateSource, benefits, frame],
   );
 
-  const applyDraft = (template: JobTemplateOption) => {
-    setSelectedTemplateId(template.value);
+  const applyDraft = (template?: JobTemplateOption) => {
+    setSelectedTemplateId(template?.value);
     setValue("description", composeDraft(template), {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
     });
+    onDraft(benefits);
   };
+
+  const redraftWithBenefits = () =>
+    applyDraft(
+      profileTemplates.find(
+        (template) => template.value === selectedTemplateId,
+      ) ?? profileTemplates[0],
+    );
 
   useEffect(() => {
     if (stripHtml(getValues("description"))) return;
@@ -114,7 +140,8 @@ function JobDescriptionEditor({
     setValue("description", composeDraft(profileTemplates[0]), {
       shouldDirty: true,
     });
-  }, [profileTemplates, composeDraft, getValues, setValue]);
+    onDraft(benefits);
+  }, [profileTemplates, composeDraft, benefits, onDraft, getValues, setValue]);
 
   return (
     <Controller
@@ -126,25 +153,43 @@ function JobDescriptionEditor({
           required
           error={fieldState.error?.message}
           actions={
-            hasTemplates && (
-              <Button
-                variant="tertiary"
-                size="sm"
-                aria-expanded={isPickerOpen}
-                leadingIcon={<Sparkles className="size-4" aria-hidden="true" />}
-                trailingIcon={
-                  <ChevronDown
-                    className={cn(
-                      "size-4 transition-transform motion-reduce:transition-none",
-                      isPickerOpen && "rotate-180",
-                    )}
-                    aria-hidden="true"
-                  />
-                }
-                onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
-              >
-                Switch AI template
-              </Button>
+            (haveBenefitsChanged || hasTemplates) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {haveBenefitsChanged && (
+                  <Button
+                    variant="tertiary"
+                    size="sm"
+                    leadingIcon={
+                      <RefreshCw className="size-4" aria-hidden="true" />
+                    }
+                    onClick={redraftWithBenefits}
+                  >
+                    Regenerate with new benefits
+                  </Button>
+                )}
+                {hasTemplates && (
+                  <Button
+                    variant="tertiary"
+                    size="sm"
+                    aria-expanded={isPickerOpen}
+                    leadingIcon={
+                      <Sparkles className="size-4" aria-hidden="true" />
+                    }
+                    trailingIcon={
+                      <ChevronDown
+                        className={cn(
+                          "size-4 transition-transform motion-reduce:transition-none",
+                          isPickerOpen && "rotate-180",
+                        )}
+                        aria-hidden="true"
+                      />
+                    }
+                    onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
+                  >
+                    Switch AI template
+                  </Button>
+                )}
+              </div>
             )
           }
           addon={

@@ -2,11 +2,15 @@ import { Check } from "lucide-react";
 import type { InputHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
+import {
+  checkboxIndicatorVariants,
+  type CheckboxIndicatorVariantsProps,
+} from "./checkbox-variants";
 
-interface CheckboxProps extends Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  "type"
-> {
+interface CheckboxProps
+  extends
+    Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size">,
+    CheckboxIndicatorVariantsProps {
   /** Visible label text rendered next to the box. */
   label: string;
   /** Keep the label for assistive tech but hide it visually. */
@@ -16,6 +20,7 @@ interface CheckboxProps extends Omit<
 export function Checkbox({
   label,
   hideLabel = false,
+  size,
   disabled = false,
   className,
   ...rest
@@ -38,10 +43,10 @@ export function Checkbox({
       />
       <span
         data-slot="checkbox-indicator"
-        className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-card text-primary-foreground transition-colors [&>svg]:opacity-0 peer-checked:border-primary peer-checked:bg-primary peer-checked:[&>svg]:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+        className={checkboxIndicatorVariants({ size })}
         aria-hidden="true"
       >
-        <Check size={14} />
+        <Check />
       </span>
       {hideLabel ? null : (
         <span className="text-body-md text-foreground">{label}</span>

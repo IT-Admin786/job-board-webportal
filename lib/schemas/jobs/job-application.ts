@@ -20,6 +20,7 @@ import {
   ResumeParseStatusEnum,
 } from "@/lib/types/job-application";
 import { resumeContactSchema } from "./contact";
+import { jobApplicationScreeningAnswerSchema } from "./job-screening-question";
 
 export const jobApplicationEducationSchema = z
   .object({
@@ -141,6 +142,7 @@ export const jobApplicationSchema = z.object({
     .max(10)
     .nullish(),
   certifications: z.array(jobApplicationCertificationSchema).max(10).nullish(),
+  screeningAnswers: z.array(jobApplicationScreeningAnswerSchema).nullish(),
 });
 
 export type JobApplicationEducation = z.infer<

@@ -9,7 +9,9 @@ import {
   PAY_AMOUNT_PREFIX,
 } from "@/lib/constants";
 import type {
+  ApiEmployerJobDetail,
   ApiEmployerSchool,
+  ApiScreeningQuestion,
   JobAddress,
   JobCompensation,
   JobCompensationInput,
@@ -24,6 +26,7 @@ import {
   JobBenefitEnum,
   JobBenefitsFrame,
   JobContractTypeEnum,
+  JobLocationTypeEnum,
   JobPayCycleEnum,
   JobScreeningQuestionInputTypeEnum,
   JobScreeningQuestionPayload,
@@ -34,6 +37,7 @@ import {
   JobTemplatePlaceholderValues,
   JobTemplateSource,
   LocationSelectOption,
+  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types";
 import { safeDateFormat, safeDateParse } from "./common";
 import { getEnumLabel } from "./enum";
@@ -51,6 +55,17 @@ const RESPONSE_TYPE_TO_INPUT_TYPE: Record<
   [JobScreeningResponseTypeEnum.RADIO]: JobScreeningQuestionInputTypeEnum.RADIO,
   [JobScreeningResponseTypeEnum.CHECKBOX]:
     JobScreeningQuestionInputTypeEnum.CHECKBOX,
+};
+
+const INPUT_TYPE_TO_RESPONSE_TYPE: Partial<
+  Record<ScreeningQuestionInputTypeEnum, JobScreeningResponseTypeEnum>
+> = {
+  [ScreeningQuestionInputTypeEnum.BOOLEAN]: JobScreeningResponseTypeEnum.YES_NO,
+  [ScreeningQuestionInputTypeEnum.NUMERIC]:
+    JobScreeningResponseTypeEnum.NUMERIC,
+  [ScreeningQuestionInputTypeEnum.RADIO]: JobScreeningResponseTypeEnum.RADIO,
+  [ScreeningQuestionInputTypeEnum.CHECKBOX]:
+    JobScreeningResponseTypeEnum.CHECKBOX,
 };
 
 export function isJobScreeningOptionType(
@@ -476,4 +491,143 @@ export function composeJobDescription({
   const html = `${template?.content ?? ""}${getJobBenefitsHtml(benefits, frame)}`;
 
   return fillJobTemplate(html, values);
+}
+
+/** True when both lists hold the same benefits, in any order. */
+export function haveSameBenefits(
+  first: JobBenefitEnum[],
+  second: JobBenefitEnum[],
+): boolean {
+  const secondSet = new Set(second);
+
+  return (
+    first.length === second.length &&
+    first.every((benefit) => secondSet.has(benefit))
+  );
+}
+
+/** A saved job's address in the wizard's shape, keys in schema order. */
+export function getJobAddressFromApi(
+  address: NonNullable<ApiEmployerJobDetail["address"]>,
+): JobAddress {
+  const [longitude, latitude] = address.location?.coordinates ?? [];
+
+  return {
+    addressLine1: address.addressLine1 ?? "",
+    addressLine2: address.addressLine2 ?? "",
+    city: address.city,
+    state: address.state,
+    stateCode: address.stateCode,
+    zipCode: String(address.zipCode),
+    country: address.country,
+    countryCode: address.countryCode,
+    latitude,
+    longitude,
+  };
+}
+
+/**
+ * A saved job's step one values. The job counts as posted at the employer's
+ * school only when its address is the school's; otherwise the saved address
+ * is kept as a custom one.
+ */
+export function getJobDetailsFromApi(
+  job: ApiEmployerJobDetail,
+  school: ApiEmployerSchool | null,
+): JobDetails {
+  const address: JobAddress = job.address
+    ? getJobAddressFromApi(job.address)
+    : {
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        state: "",
+        zipCode: "",
+        country: "",
+      };
+  const isSchoolAddress = Boolean(
+    school?.address &&
+    job.schoolId === school.schoolId &&
+    getJobAddressLabel(address) ===
+      getJobAddressLabel(getJobAddressFromSchool(school.address)),
+  );
+  const expiresAt = safeDateParse(
+    job.expiresAt?.slice(0, 10),
+    DateFormat.DATE_IN_Y_M_D,
+  );
+
+  return {
+    title: job.title,
+    jobProfileId: job.jobProfileId ?? job.profile?.jobProfileId ?? "",
+    noOfPositions: job.noOfPositions ?? 1,
+    locationType: job.locationType ?? JobLocationTypeEnum.ON_SITE,
+    expiresAt: expiresAt
+      ? safeDateFormat(expiresAt, DateFormat.DATE_IN_Y_M_D, "")
+      : "",
+    urgentlyNeeded: job.urgentlyNeeded ?? false,
+    isSchoolAddress,
+    schoolId: school?.schoolId ?? null,
+    address,
+  };
+}
+
+/** A saved job's pay values, with amounts formatted as the pay inputs show them. */
+export function getJobCompensationFromApi(
+  job: ApiEmployerJobDetail,
+  defaults: JobCompensationInput,
+): JobCompensationInput {
+  const toPayInput = (amount?: number | null) =>
+    typeof amount === "number" ? formatPayAmountInput(String(amount)) : null;
+  const showPayBy = Object.values(JobShowPayByEnum).find(
+    (value) => value === String(job.showPayBy),
+  );
+
+  return {
+    contractType: job.contractType ?? defaults.contractType,
+    paymentCycle: job.paymentCycle ?? defaults.paymentCycle,
+    showPayBy: showPayBy ?? defaults.showPayBy,
+    minPay: toPayInput(job.minPay),
+    maxPay: toPayInput(job.maxPay),
+    doNotDisclosePay: job.doNotDisclosePay ?? false,
+    expectedHours: job.expectedHours ?? null,
+    benefits: [],
+  };
+}
+
+/** A saved screening question in the wizard's shape; null for unsupported types. */
+export function getJobScreeningQuestionFromApi(
+  question: ApiScreeningQuestion,
+): JobScreeningQuestion | null {
+  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[question.questionInputType];
+
+  if (!responseType) return null;
+
+  const idealAnswers = question.idealAnswers.map(
+    ({ idealAnswer }) => idealAnswer,
+  );
+  const base = {
+    jobScreeningQuestionId: question.jobScreeningQuestionId,
+    question: question.question,
+    responseType,
+    isEssential: question.dealBreaker,
+  };
+
+  if (isJobScreeningOptionType(responseType)) {
+    return {
+      ...base,
+      options: question.options.map(({ value }) => value),
+      idealAnswers,
+    };
+  }
+
+  if (responseType === JobScreeningResponseTypeEnum.NUMERIC) {
+    return {
+      ...base,
+      isRange: typeof question.maxValue === "number",
+      minValue: question.minValue ?? null,
+      maxValue: question.maxValue ?? null,
+    };
+  }
+
+  return { ...base, idealAnswer: idealAnswers[0] ?? null };
 }

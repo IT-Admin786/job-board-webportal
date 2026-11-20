@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { ConfirmModal } from "@/components/common";
+import { ScreeningQuestionsCard } from "@/components/employer";
 import { Card, Skeleton } from "@/components/ui";
 
 import { getEmployerJob } from "@/lib/api";
@@ -106,6 +107,10 @@ export function JobDetail({ jobId }: JobDetailProps) {
                   This job doesn&apos;t have a description yet.
                 </Card>
               )}
+
+              <ScreeningQuestionsCard
+                questions={job.screeningQuestions ?? []}
+              />
             </div>
 
             <aside aria-label="Job summary">

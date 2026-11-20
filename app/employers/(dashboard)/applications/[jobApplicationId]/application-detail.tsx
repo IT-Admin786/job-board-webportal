@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import { ScreeningQuestionsCard } from "@/components/employer";
 import { Skeleton } from "@/components/ui";
 import { ApplicationActivityHistory } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-activity-history";
 import { ApplicationTeamNotes } from "@/app/employers/(dashboard)/applications/[jobApplicationId]/application-team-notes";
@@ -20,7 +21,6 @@ import { ApplicationActions } from "./application-actions";
 import { ApplicationDocuments } from "./application-documents";
 import { ApplicationHeader } from "./application-header";
 import { ApplicationInfo } from "./application-info";
-import { ApplicationScreeningQuestions } from "./application-screening-questions";
 
 interface ApplicationDetailProps {
   jobApplicationId: string;
@@ -116,9 +116,7 @@ export function ApplicationDetail({
               <Skeleton className="h-48 w-full rounded-xl" />
             )}
             {screeningAnswers && (
-              <ApplicationScreeningQuestions
-                questions={screeningAnswers.questions}
-              />
+              <ScreeningQuestionsCard questions={screeningAnswers.questions} />
             )}
             <ApplicationTeamNotes jobApplicationId={jobApplicationId} />
             <ApplicationActivityHistory jobApplicationId={jobApplicationId} />

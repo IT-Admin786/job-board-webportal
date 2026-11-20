@@ -40,6 +40,7 @@ export function JobScreeningOptionRow({
         checked={isChecked}
         disabled={!option.trim()}
         onChange={(event) => onCheckedChange(event.target.checked)}
+        size="sm"
         className="min-h-control-md"
       />
       <div className="flex-1">

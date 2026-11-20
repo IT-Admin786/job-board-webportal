@@ -37,11 +37,6 @@ export enum JobScreeningYesNoAnswerEnum {
   NO = "no",
 }
 
-export enum JobScreeningNumericMatchEnum {
-  MINIMUM = "minimum",
-  RANGE = "range",
-}
-
 /** Answer input types the backend stores a screening question with. */
 export enum JobScreeningQuestionInputTypeEnum {
   BOOLEAN = "boolean",

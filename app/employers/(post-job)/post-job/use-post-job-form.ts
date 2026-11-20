@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays, startOfToday } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { useStepper } from "@/components/context";
 
 import {
   createEmployerJob,
+  getEmployerJob,
   getEmployerSchool,
   updateEmployerJob,
 } from "@/lib/api";
@@ -30,21 +31,60 @@ import {
   JobScreeningQuestions,
   jobScreeningQuestionsDefaultValues,
   jobScreeningQuestionsSchema,
+  jobScreeningQuestionTemplates,
 } from "@/lib/schemas";
-import { JobStatusEnum, PostJobStepEnum, SelectOption } from "@/lib/types";
+import {
+  JobBenefitEnum,
+  JobScreeningQuestionTemplateEnum,
+  JobStatusEnum,
+  PostJobStepEnum,
+  SelectOption,
+} from "@/lib/types";
 import {
   getApiMessage,
   getEmployerJobCompensationPayload,
   getEmployerJobDescriptionPayload,
+  getEmployerJobDetailLink,
   getEmployerJobDetailsPayload,
   getEmployerJobPayload,
   getJobAddressFromSchool,
+  getJobCompensationFromApi,
+  getJobDetailsFromApi,
+  getJobScreeningQuestionFromApi,
   safeDateFormat,
 } from "@/lib/utils";
 import { useSystemConfig } from "@/hooks";
 
-export function usePostJobForm() {
+/** Matches a saved question to the template it was added from, by its wording. */
+const getQuestionTemplate = (question: string) =>
+  Object.values(JobScreeningQuestionTemplateEnum).find(
+    (template) =>
+      template !== JobScreeningQuestionTemplateEnum.CUSTOM &&
+      jobScreeningQuestionTemplates[template].question === question,
+  );
+
+const EMPLOYER_SCHOOL_QUERY_KEY = ["employer-school"];
+
+const fetchEmployerSchool = async () => {
+  const response = await getEmployerSchool();
+
+  return response.success ? (response.data ?? null) : null;
+};
+
+/** Locations compare by what is sent, so an unchanged one isn't saved again. */
+const getLocationKey = (details: JobDetails) => {
+  const { address, useSchoolAddress, schoolId } =
+    getEmployerJobDetailsPayload(details);
+
+  return JSON.stringify(
+    useSchoolAddress ? { useSchoolAddress, schoolId } : { address },
+  );
+};
+
+/** Posts a new job, or finishes a draft when `editJobId` is given. */
+export function usePostJobForm(editJobId?: string) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { step, setStep } = useStepper();
   const [savedJob, setSavedJob] = useState<ApiEmployerJob | null>(null);
   const [publishedAt, setPublishedAt] = useState<Date | null>(null);
@@ -66,33 +106,46 @@ export function usePostJobForm() {
    */
   const [addedSchools, setAddedSchools] = useState<ApiEmployerSchool[]>([]);
   /**
+   * Benefits the current description draft was written with, kept here so
+   * they survive step changes.
+   */
+  const [draftedBenefits, setDraftedBenefits] = useState<
+    JobBenefitEnum[] | null
+  >(null);
+  /**
    * Location last sent, so an unchanged custom address isn't saved again as a
    * new row.
    */
   const savedLocationRef = useRef<string | null>(null);
+  const [prefilledJobId, setPrefilledJobId] = useState<string | null>(null);
+  /**
+   * Set once a draft is filled in, so the effect's unstable dependencies
+   * (such as setStep) re-running it don't reload the draft over the
+   * employer's changes.
+   */
+  const prefilledJobIdRef = useRef<string | null>(null);
   const jobExpiringSoonDays = useSystemConfig({
     key: "JOB_EXPIRING_SOON_DAYS",
   });
 
+  const getNewDetailValues = (): JobDetails => ({
+    ...jobDetailsDefaultValues,
+    expiresAt: safeDateFormat(
+      addDays(startOfToday(), Math.max(1, jobExpiringSoonDays)),
+      DateFormat.DATE_IN_Y_M_D,
+      "",
+    ),
+  });
+
   const detailForm = useForm<JobDetails>({
+    mode: "onChange",
     resolver: zodResolver(jobDetailsSchema),
-    defaultValues: {
-      ...jobDetailsDefaultValues,
-      expiresAt: safeDateFormat(
-        addDays(startOfToday(), Math.max(1, jobExpiringSoonDays)),
-        DateFormat.DATE_IN_Y_M_D,
-        "",
-      ),
-    },
+    defaultValues: getNewDetailValues(),
   });
 
   const { data: school, isPending: isSchoolLoading } = useQuery({
-    queryKey: ["employer-school"],
-    queryFn: async () => {
-      const response = await getEmployerSchool();
-
-      return response.success ? (response.data ?? null) : null;
-    },
+    queryKey: EMPLOYER_SCHOOL_QUERY_KEY,
+    queryFn: fetchEmployerSchool,
   });
 
   const compensationForm = useForm<
@@ -100,24 +153,26 @@ export function usePostJobForm() {
     unknown,
     JobCompensation
   >({
+    mode: "onChange",
     resolver: zodResolver(jobCompensationSchema),
     defaultValues: jobCompensationDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
+    mode: "onChange",
     resolver: zodResolver(jobDescriptionSchema),
     defaultValues: jobDescriptionDefaultValues,
   });
 
   const screeningForm = useForm<JobScreeningQuestions>({
+    mode: "onChange",
     resolver: zodResolver(jobScreeningQuestionsSchema),
     defaultValues: jobScreeningQuestionsDefaultValues,
   });
 
   /**
-   * Validates through handleSubmit rather than trigger(), so the form counts as
-   * submitted and re-validates on change, clearing each error once it's fixed.
-   * handleSubmit also focuses the first invalid field that has a ref.
+   * Validates through handleSubmit rather than trigger(), so the first invalid
+   * field that has a ref gets focus.
    */
   const isFormValid = (form: Pick<UseFormReturn, "handleSubmit">) =>
     new Promise<boolean>((resolve) =>
@@ -141,6 +196,7 @@ export function usePostJobForm() {
     }
 
     setSavedJob(response.data);
+    queryClient.invalidateQueries({ queryKey: ["employer-job", jobId] });
 
     if (!jobId) {
       setPostMessage(getApiMessage(response));
@@ -155,14 +211,13 @@ export function usePostJobForm() {
       detailsPayload: Record<string, unknown>,
     ) => Record<string, unknown>,
   ) => {
+    const details = jobDetailsSchema.parse(detailForm.getValues());
     const { address, useSchoolAddress, schoolId, ...detailsPayload } =
-      getEmployerJobDetailsPayload(
-        jobDetailsSchema.parse(detailForm.getValues()),
-      );
+      getEmployerJobDetailsPayload(details);
     const location = useSchoolAddress
       ? { useSchoolAddress, schoolId }
       : { address };
-    const serializedLocation = JSON.stringify(location);
+    const serializedLocation = getLocationKey(details);
     const isLocationSaved = serializedLocation === savedLocationRef.current;
     const isSaved = await saveJob(
       getPayload(
@@ -333,31 +388,134 @@ export function usePostJobForm() {
   };
 
   const postAnotherJob = () => {
-    detailForm.reset();
-    compensationForm.reset();
-    descriptionForm.reset();
-    screeningForm.reset();
+    detailForm.reset(getNewDetailValues());
+    compensationForm.reset(jobCompensationDefaultValues);
+    descriptionForm.reset(jobDescriptionDefaultValues);
+    screeningForm.reset(jobScreeningQuestionsDefaultValues);
     setProfileOption(null);
     setIsTitleSameAsProfile(true);
     setCategoryLabel(null);
     setPickedSchool(null);
+    setDraftedBenefits(null);
     setSavedJob(null);
     setPublishedAt(null);
     setPostMessage("");
     savedLocationRef.current = null;
     applyStartingSchool();
     setStep(PostJobStepEnum.DETAILS);
+
+    if (editJobId) {
+      prefilledJobIdRef.current = null;
+      router.replace(PATHS.EMPLOYER.POST_JOB);
+    }
   };
 
   useEffect(() => {
-    if (startsAtSchool === null) return;
+    if (startsAtSchool === null || editJobId) return;
 
     detailForm.setValue("isSchoolAddress", startsAtSchool);
     detailForm.setValue("schoolId", linkedSchoolId);
-  }, [startsAtSchool, linkedSchoolId, detailForm]);
+  }, [startsAtSchool, linkedSchoolId, detailForm, editJobId]);
+
+  /** Fills every step from the draft, once the employer's school is known. */
+  useEffect(() => {
+    if (!editJobId || prefilledJobIdRef.current === editJobId) return;
+
+    let isCancelled = false;
+
+    const loadDraft = async () => {
+      const [jobResponse, employerSchool] = await Promise.all([
+        getEmployerJob(editJobId),
+        queryClient.fetchQuery({
+          queryKey: EMPLOYER_SCHOOL_QUERY_KEY,
+          queryFn: fetchEmployerSchool,
+        }),
+      ]);
+      const job = jobResponse.data;
+
+      if (isCancelled) return;
+
+      if (!jobResponse.success || !job) {
+        toast.error(
+          getApiMessage(jobResponse) || "This job couldn't be loaded.",
+        );
+        router.replace(PATHS.EMPLOYER.JOBS);
+        return;
+      }
+
+      if (job.status !== JobStatusEnum.PENDING) {
+        toast.error("Only draft jobs can be edited.");
+        router.replace(getEmployerJobDetailLink(job.jobId));
+        return;
+      }
+
+      const details = getJobDetailsFromApi(job, employerSchool);
+      const screeningQuestions = (job.screeningQuestions ?? []).flatMap(
+        (apiQuestion) => {
+          const question = getJobScreeningQuestionFromApi(apiQuestion);
+
+          return question
+            ? [
+                {
+                  ...question,
+                  template: getQuestionTemplate(question.question),
+                },
+              ]
+            : [];
+        },
+      );
+      const { profile } = job;
+
+      detailForm.reset(details);
+      compensationForm.reset(
+        getJobCompensationFromApi(job, jobCompensationDefaultValues),
+      );
+      descriptionForm.reset({ description: job.description ?? "" });
+      screeningForm.reset({ screeningQuestions });
+      setProfileOption(
+        profile ? { label: profile.name, value: profile.jobProfileId } : null,
+      );
+      setIsTitleSameAsProfile(profile?.name === job.title);
+      setCategoryLabel(job.category?.name ?? profile?.category?.name ?? null);
+      setSavedJob({
+        jobId: job.jobId,
+        title: job.title,
+        slug: job.slug,
+        status: job.status,
+      });
+      savedLocationRef.current = getLocationKey(
+        jobDetailsSchema.safeParse(details).data ?? details,
+      );
+      setStep(PostJobStepEnum.DETAILS);
+      prefilledJobIdRef.current = job.jobId;
+      setPrefilledJobId(job.jobId);
+    };
+
+    loadDraft().catch(() => {
+      if (isCancelled) return;
+
+      toast.error(DEFAULT_API_ERROR_MESSAGE);
+      router.replace(PATHS.EMPLOYER.JOBS);
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [
+    editJobId,
+    queryClient,
+    router,
+    setStep,
+    detailForm,
+    compensationForm,
+    descriptionForm,
+    screeningForm,
+  ]);
 
   return {
     step,
+    isEditing: Boolean(editJobId),
+    isJobLoading: Boolean(editJobId) && prefilledJobId !== editJobId,
     jobId: savedJob?.jobId ?? null,
     publishedJob: publishedAt ? savedJob : null,
     publishedAt,
@@ -383,6 +541,8 @@ export function usePostJobForm() {
     compensationForm,
     descriptionForm,
     screeningForm,
+    draftedBenefits,
+    setDraftedBenefits,
     goToStep,
     saveDraft,
     publishJob,

@@ -5,5 +5,6 @@ export * from "./html";
 export * from "./form-data";
 export * from "./blog";
 export * from "./employer";
+export * from "./job-application";
 export * from "./post-job";
 export * from "./enum";

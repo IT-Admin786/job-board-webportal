@@ -21,7 +21,7 @@ export function JobScreeningQuestionModal({
   onSave,
 }: JobScreeningQuestionModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="max-w-2xl gap-6">
+    <Modal isOpen={isOpen} onClose={onClose} className="max-w-3xl gap-6">
       <JobScreeningQuestionForm
         defaultValues={defaultValues}
         isEdit={isEdit}

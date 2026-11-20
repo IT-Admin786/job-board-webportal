@@ -30,3 +30,14 @@ export interface SavedJobApplication {
   jobApplicationId: string;
   appliedAt?: string | null;
 }
+
+/** Body of POST /job-application-question-answers. A checkbox question takes one per checked option. */
+export interface JobApplicationQuestionAnswerPayload extends Record<
+  string,
+  unknown
+> {
+  jobApplicationId: string;
+  jobScreeningQuestionId: string;
+  answerLabel: string;
+  answerValue: string;
+}

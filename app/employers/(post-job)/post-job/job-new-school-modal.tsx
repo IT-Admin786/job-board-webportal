@@ -69,6 +69,7 @@ export function JobNewSchoolModal({
     setValue,
     formState: { isSubmitting },
   } = useForm<NewSchool>({
+    mode: "onChange",
     resolver: zodResolver(newSchoolSchema),
     defaultValues: { ...newSchoolDefaultValues, name: defaultName },
   });

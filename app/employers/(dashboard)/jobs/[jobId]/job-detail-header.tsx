@@ -1,17 +1,18 @@
 "use client";
 
-import { MapPin, ScanEye, Users } from "lucide-react";
+import { ExternalLink, MapPin, ScanEye, Users } from "lucide-react";
 
 import { ActionMenu } from "@/components/common";
 import { JobStatusBadge } from "@/components/employer";
 import { Badge, Button, Card } from "@/components/ui";
 
 import { ApiEmployerJobDetail } from "@/lib/schemas";
-import { ActionOption } from "@/lib/types";
+import { ActionOption, JobStatusEnum } from "@/lib/types";
 import {
   formatPostedLabel,
   getEmployerJobApplicationsLink,
   getEmployerJobPreviewLink,
+  getJobDetailLink,
 } from "@/lib/utils";
 
 interface JobDetailHeaderProps {
@@ -23,6 +24,9 @@ export function JobDetailHeader({ job, actions }: JobDetailHeaderProps) {
   const location = [job.address?.city, job.address?.stateCode]
     .filter(Boolean)
     .join(", ");
+
+  // A published job is shown as candidates see it live; otherwise the preview.
+  const isLive = job.status === JobStatusEnum.OPEN;
 
   return (
     <Card
@@ -56,10 +60,20 @@ export function JobDetailHeader({ job, actions }: JobDetailHeaderProps) {
         <Button
           variant="secondary"
           size="sm"
-          href={getEmployerJobPreviewLink(job.jobId)}
-          leadingIcon={<ScanEye className="size-4" />}
+          href={
+            isLive
+              ? getJobDetailLink(job.slug)
+              : getEmployerJobPreviewLink(job.jobId)
+          }
+          leadingIcon={
+            isLive ? (
+              <ExternalLink className="size-4" />
+            ) : (
+              <ScanEye className="size-4" />
+            )
+          }
         >
-          Preview
+          {isLive ? "View Live Job" : "Preview"}
         </Button>
         <Button
           size="sm"
