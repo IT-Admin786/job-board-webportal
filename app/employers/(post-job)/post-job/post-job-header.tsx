@@ -6,11 +6,16 @@ import { Button } from "@/components/ui";
 import { PATHS } from "@/lib/constants";
 
 interface PostJobHeaderProps {
+  isEditing?: boolean;
   isSaving: boolean;
   onSaveDraft: () => void;
 }
 
-export function PostJobHeader({ isSaving, onSaveDraft }: PostJobHeaderProps) {
+export function PostJobHeader({
+  isEditing = false,
+  isSaving,
+  onSaveDraft,
+}: PostJobHeaderProps) {
   return (
     <header className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-4 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
@@ -20,7 +25,7 @@ export function PostJobHeader({ isSaving, onSaveDraft }: PostJobHeaderProps) {
         />
         <span aria-hidden="true" className="h-6 w-px bg-border" />
         <h1 className="truncate text-heading-sm font-bold text-foreground">
-          Post a Job
+          {isEditing ? "Edit Draft Job" : "Post a Job"}
         </h1>
       </div>
 

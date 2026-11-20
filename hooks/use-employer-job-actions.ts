@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, ScanEye, Users } from "lucide-react";
+import { Eye, Pencil, ScanEye, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/types";
 import {
   getApiMessage,
+  getEmployerEditJobLink,
   getEmployerJobApplicationsLink,
   getEmployerJobDetailLink,
   getEmployerJobPreviewLink,
@@ -101,9 +102,20 @@ export function useEmployerJobActions({
             },
           ]
         : [];
+      const editActions: ActionOption[] =
+        job.status === JobStatusEnum.PENDING
+          ? [
+              {
+                label: "Edit Job",
+                icon: Pencil,
+                onClick: () => router.push(getEmployerEditJobLink(job.jobId)),
+              },
+            ]
+          : [];
 
       return [
         ...navigationActions,
+        ...editActions,
         ...transitions.map<ActionOption>((transition) => ({
           label: transition.label,
           icon: transition.icon,

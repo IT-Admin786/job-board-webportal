@@ -2,18 +2,17 @@
 
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
-import { ChoiceCardGroup, InputWithLabel } from "@/components/common";
-import { Checkbox } from "@/components/ui";
+import { ChoiceCardGroup } from "@/components/common";
+import { SwitchInput } from "@/components/common/switch-input/switch-input";
+import { Field, FieldError, FieldLabel, Input } from "@/components/ui";
 
 import {
   JOB_SCREENING_MIN_OPTIONS,
-  JOB_SCREENING_NUMERIC_MATCH_OPTIONS,
   JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
   JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
 } from "@/lib/constants";
 import { JobScreeningQuestion } from "@/lib/schemas";
 import {
-  JobScreeningNumericMatchEnum,
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
 } from "@/lib/types";
@@ -22,7 +21,6 @@ import {
   onlyPositiveInteger,
   onlyPositiveIntegerPaste,
 } from "@/lib/utils/validation";
-import { JobScreeningOptionsField } from "./job-screening-options-field";
 
 interface JobScreeningQuestionAnswerFieldsProps {
   isCustom: boolean;
@@ -35,13 +33,16 @@ export function JobScreeningQuestionAnswerFields({
 }: JobScreeningQuestionAnswerFieldsProps) {
   const {
     control,
-    register,
     setValue,
-    formState: { errors },
+    formState: {
+      errors: { minValue: minValueError, maxValue: maxValueError },
+    },
   } = useFormContext<JobScreeningQuestion>();
-  const [responseType, idealAnswers, isRange] = useWatch({
+
+  const minMaxErrorMessage = minValueError?.message || maxValueError?.message;
+  const [responseType, isRange] = useWatch({
     control,
-    name: ["responseType", "idealAnswers", "isRange"],
+    name: ["responseType", "isRange"],
   });
   const hasOptions = isJobScreeningOptionType(responseType);
 
@@ -73,7 +74,7 @@ export function JobScreeningQuestionAnswerFields({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {isCustom && (
         <Controller
           name="responseType"
@@ -84,6 +85,7 @@ export function JobScreeningQuestionAnswerFields({
               label="How should applicants answer?"
               required
               options={JOB_SCREENING_RESPONSE_TYPE_OPTIONS}
+              className={cn(hasOptions && "md:grid-cols-1")}
               value={field.value}
               onValueChange={changeResponseType}
               error={fieldState.error?.message}
@@ -112,136 +114,103 @@ export function JobScreeningQuestionAnswerFields({
       )}
 
       {responseType === JobScreeningResponseTypeEnum.NUMERIC && (
-        <>
-          <Controller
-            name="isRange"
-            control={control}
-            render={({ field, fieldState }) => (
-              <ChoiceCardGroup
-                ref={field.ref}
-                label="Which numbers count as a match?"
-                description="Matching applicants score higher."
-                options={JOB_SCREENING_NUMERIC_MATCH_OPTIONS}
-                value={
-                  field.value
-                    ? JobScreeningNumericMatchEnum.RANGE
-                    : JobScreeningNumericMatchEnum.MINIMUM
-                }
-                onValueChange={(match) => {
-                  const isRangeMatch =
-                    match === JobScreeningNumericMatchEnum.RANGE;
-
-                  field.onChange(isRangeMatch);
-
-                  if (!isRangeMatch) {
-                    setValue("maxValue", null);
-                  }
-                }}
-                error={fieldState.error?.message}
-              />
-            )}
-          />
-
-          <div className={cn("grid gap-4", isRange && "sm:grid-cols-2")}>
-            <Controller
-              name="minValue"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label={isRange ? "Lowest Value" : "Minimum Value"}
-                  required={Boolean(isRange)}
-                  error={fieldState.error?.message}
-                  inputProps={{
-                    ...field,
-                    value: field.value ?? "",
-                    onChange: (event) =>
-                      field.onChange(toNumberOrNull(event.target.value)),
-                    type: "number",
-                    placeholder: "e.g. 2",
-                    autoComplete: "off",
-                    min: 0,
-                    step: 1,
-                    onKeyDown: onlyPositiveInteger,
-                    onPaste: onlyPositiveIntegerPaste,
-                    invalid: fieldState.invalid,
-                  }}
+        <div className="flex flex-col gap-3">
+          <div>
+            <Field>
+              <FieldLabel>Ideal Answer</FieldLabel>
+              <div className="flex justify-start gap-2 items-center">
+                {isRange && (
+                  <span className="text-muted-foreground text-caption">
+                    Between
+                  </span>
+                )}
+                <Controller
+                  name="minValue"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <Input
+                      required={Boolean(isRange)}
+                      containerClassName="w-auto"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(event) =>
+                        field.onChange(toNumberOrNull(event.target.value))
+                      }
+                      type="number"
+                      placeholder="e.g. 2"
+                      autoComplete="off"
+                      className="max-w-22"
+                      min={0}
+                      step={1}
+                      onKeyDown={onlyPositiveInteger}
+                      onPaste={onlyPositiveIntegerPaste}
+                      invalid={fieldState.invalid}
+                    />
+                  )}
                 />
-              )}
-            />
 
-            {isRange && (
-              <Controller
-                name="maxValue"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <InputWithLabel
-                    label="Highest Value"
-                    required
-                    error={fieldState.error?.message}
-                    inputProps={{
-                      ...field,
-                      value: field.value ?? "",
-                      onChange: (event) =>
-                        field.onChange(toNumberOrNull(event.target.value)),
-                      type: "number",
-                      placeholder: "e.g. 10",
-                      autoComplete: "off",
-                      min: 0,
-                      step: 1,
-                      onKeyDown: onlyPositiveInteger,
-                      onPaste: onlyPositiveIntegerPaste,
-                      invalid: fieldState.invalid,
-                    }}
+                {isRange && (
+                  <span className="text-muted-foreground text-caption">
+                    and
+                  </span>
+                )}
+
+                {isRange && (
+                  <Controller
+                    name="maxValue"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <Input
+                        required
+                        containerClassName="w-auto"
+                        {...field}
+                        value={field.value ?? ""}
+                        onChange={(event) =>
+                          field.onChange(toNumberOrNull(event.target.value))
+                        }
+                        type="number"
+                        placeholder="e.g. 10"
+                        autoComplete="off"
+                        className="max-w-22"
+                        min={0}
+                        step={1}
+                        onKeyDown={onlyPositiveInteger}
+                        onPaste={onlyPositiveIntegerPaste}
+                        invalid={fieldState.invalid}
+                      />
+                    )}
                   />
                 )}
-              />
-            )}
-          </div>
-        </>
-      )}
 
-      {hasOptions && (
-        <Controller
-          name="options"
-          control={control}
-          render={({ field }) => (
-            <JobScreeningOptionsField
-              options={field.value ?? []}
-              idealAnswers={idealAnswers ?? []}
-              onOptionsChange={field.onChange}
-              onIdealAnswersChange={(answers) =>
-                setValue("idealAnswers", answers, { shouldDirty: true })
-              }
-              error={errors.options?.message ?? errors.idealAnswers?.message}
-              optionErrors={(field.value ?? []).map(
-                (_, index) => errors.options?.[index]?.message,
+                <Controller
+                  name="isRange"
+                  control={control}
+                  render={({ field }) => (
+                    <div className="w-full flex flex-col gap-1 items-end">
+                      <SwitchInput
+                        endLabel="Switch to range"
+                        aria-describedby="numeric-range-description"
+                        className="w-fit"
+                        checked={Boolean(field.value)}
+                        onCheckedChange={(checked) => {
+                          field.onChange(checked);
+
+                          if (!checked) {
+                            setValue("maxValue", null);
+                          }
+                        }}
+                      />
+                    </div>
+                  )}
+                />
+              </div>
+              {minMaxErrorMessage && (
+                <FieldError>{minMaxErrorMessage}</FieldError>
               )}
-              getOptionRef={(index) => register(`options.${index}`).ref}
-            />
-          )}
-        />
-      )}
-
-      <Controller
-        name="isEssential"
-        control={control}
-        render={({ field }) => (
-          <div className="flex flex-col gap-1">
-            <Checkbox
-              label="This question is a deal breaker"
-              aria-describedby="deal-breaker-description"
-              checked={field.value}
-              onChange={(event) => field.onChange(event.target.checked)}
-            />
-            <p
-              id="deal-breaker-description"
-              className="text-body-sm text-muted-foreground"
-            >
-              Applicants without the ideal answer are filtered out.
-            </p>
+            </Field>
           </div>
-        )}
-      />
-    </div>
+        </div>
+      )}
+    </>
   );
 }

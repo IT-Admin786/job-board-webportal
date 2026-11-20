@@ -1,21 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { InputWithLabel, ModalHeader } from "@/components/common";
-import { Badge, Button, DialogFooter } from "@/components/ui";
+import { Button, DialogFooter } from "@/components/ui";
 
-import {
-  JOB_SCREENING_QUESTION_MAX_LENGTH,
-  JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
-} from "@/lib/constants";
+import { JOB_SCREENING_QUESTION_MAX_LENGTH } from "@/lib/constants";
 import {
   JobScreeningQuestion,
   jobScreeningQuestionSchema,
 } from "@/lib/schemas";
 import { JobScreeningQuestionTemplateEnum } from "@/lib/types";
+import { cn, isJobScreeningOptionType } from "@/lib/utils";
+import { JobScreeningEssentialField } from "./job-screening-essential-field";
 import { JobScreeningQuestionAnswerFields } from "./job-screening-question-answer-fields";
+import { JobScreeningQuestionOptions } from "./job-screening-question-options";
 
 interface JobScreeningQuestionFormProps {
   defaultValues: JobScreeningQuestion;
@@ -29,6 +29,7 @@ export function JobScreeningQuestionForm({
   onSave,
 }: JobScreeningQuestionFormProps) {
   const form = useForm<JobScreeningQuestion>({
+    mode: "onChange",
     resolver: zodResolver(jobScreeningQuestionSchema),
     defaultValues,
   });
@@ -37,6 +38,8 @@ export function JobScreeningQuestionForm({
     handleSubmit,
     formState: { isSubmitting },
   } = form;
+  const responseType = useWatch({ control, name: "responseType" });
+  const hasOptions = isJobScreeningOptionType(responseType);
 
   const operation = isEdit ? "Update" : "Add";
   const { template } = defaultValues;
@@ -58,36 +61,42 @@ export function JobScreeningQuestionForm({
 
       <FormProvider {...form}>
         <form className="flex flex-col gap-6" onSubmit={onFormSubmit}>
-          <div className="flex flex-col gap-3">
-            {template && !isCustom && (
-              <Badge tone="primary" className="w-fit">
-                Starting from:{" "}
-                {JOB_SCREENING_QUESTION_TEMPLATE_LABELS[template]}
-              </Badge>
-            )}
-            <Controller
-              name="question"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label={`Question (${field.value.length}/${JOB_SCREENING_QUESTION_MAX_LENGTH})`}
-                  description="Applicants see this when they apply. Keep it to one clear question."
-                  required
-                  error={fieldState.error?.message}
-                  inputProps={{
-                    ...field,
-                    invalid: fieldState.invalid,
-                    placeholder:
-                      "e.g. Do you hold a valid state teaching certificate?",
-                    maxLength: JOB_SCREENING_QUESTION_MAX_LENGTH,
-                    autoComplete: "off",
-                  }}
-                />
-              )}
-            />
-          </div>
+          <div className={cn("grid gap-6", hasOptions && "md:grid-cols-2")}>
+            <div className="flex flex-col gap-3">
+              <Controller
+                name="question"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <InputWithLabel
+                    label={`Question (${field.value.length}/${JOB_SCREENING_QUESTION_MAX_LENGTH})`}
+                    required
+                    error={fieldState.error?.message}
+                    inputProps={{
+                      ...field,
+                      invalid: fieldState.invalid,
+                      placeholder:
+                        "e.g. Do you hold a valid state teaching certificate?",
+                      maxLength: JOB_SCREENING_QUESTION_MAX_LENGTH,
+                      autoComplete: "off",
+                    }}
+                  />
+                )}
+              />
 
-          <JobScreeningQuestionAnswerFields isCustom={isCustom} />
+              <JobScreeningQuestionAnswerFields isCustom={isCustom} />
+
+              <JobScreeningEssentialField
+                className={cn(hasOptions && "max-md:hidden")}
+              />
+            </div>
+
+            {hasOptions && (
+              <>
+                <JobScreeningQuestionOptions />
+                <JobScreeningEssentialField className="md:hidden" />
+              </>
+            )}
+          </div>
 
           <DialogFooter>
             <Button type="submit" loading={isSubmitting}>

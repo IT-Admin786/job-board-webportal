@@ -5,7 +5,6 @@ import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
-  JobScreeningNumericMatchEnum,
   JobScreeningQuestionTemplateEnum,
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
@@ -116,20 +115,6 @@ export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: ChoiceCardOption<JobScreeningR
     label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
     description: JOB_SCREENING_RESPONSE_TYPE_DESCRIPTIONS[value],
   }));
-
-export const JOB_SCREENING_NUMERIC_MATCH_OPTIONS: ChoiceCardOption<JobScreeningNumericMatchEnum>[] =
-  [
-    {
-      value: JobScreeningNumericMatchEnum.MINIMUM,
-      label: "At least a minimum",
-      description: "Equal to or above the minimum.",
-    },
-    {
-      value: JobScreeningNumericMatchEnum.RANGE,
-      label: "Within a range",
-      description: "Between two values.",
-    },
-  ];
 
 export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: ChoiceCardOption<JobScreeningYesNoAnswerEnum>[] =
   [

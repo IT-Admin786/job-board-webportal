@@ -12,6 +12,7 @@ import {
 } from "@/lib/schemas";
 import { JobApplicationStatusEnum, JobStatusEnum } from "@/lib/types";
 import { jobProfileApiSchema } from "./post-job";
+import { screeningQuestionApiSchema } from "./screening-question";
 
 export const jobApplicationStatusSchema = z.enum(JobApplicationStatusEnum);
 
@@ -49,6 +50,7 @@ export const employerJobDetailApiSchema = jobApiSchema.extend({
   category: jobCategoryApiSchema.nullish(),
   profile: jobProfileApiSchema.nullish(),
   address: addressApiSchema.nullish(),
+  screeningQuestions: z.array(screeningQuestionApiSchema).nullish(),
 });
 
 export type ApiEmployerJobDetail = z.infer<typeof employerJobDetailApiSchema>;

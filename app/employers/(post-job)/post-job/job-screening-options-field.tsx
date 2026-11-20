@@ -3,12 +3,7 @@
 import { Plus } from "lucide-react";
 import { useRef, type Ref } from "react";
 
-import {
-  Button,
-  FieldDescription,
-  FieldError,
-  FieldSet,
-} from "@/components/ui";
+import { Button, FieldError, FieldSet } from "@/components/ui";
 
 import {
   JOB_SCREENING_MAX_OPTIONS,
@@ -82,13 +77,13 @@ export function JobScreeningOptionsField({
   return (
     <FieldSet className="gap-2">
       <legend className="text-label-md font-semibold text-foreground">
-        Options<span className="ml-0.5 text-destructive">*</span>
+        Options (Tick every ideal answer)
+        <span className="ml-0.5 text-destructive">*</span>
       </legend>
-      <FieldDescription>Tick every ideal answer.</FieldDescription>
 
       <ol
         ref={optionListRef}
-        className="scrollbar-thin grid max-h-72 gap-2 overflow-auto p-1 pr-2"
+        className="scrollbar-thin grid max-h-52 gap-2 overflow-auto p-1 pr-2"
       >
         {options.map((option, index) => (
           <JobScreeningOptionRow

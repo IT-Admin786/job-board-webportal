@@ -11,13 +11,13 @@ import {
 import { ApiScreeningQuestion } from "@/lib/schemas";
 import { getScreeningIdealAnswerLabel } from "@/lib/utils";
 
-interface ApplicationScreeningQuestionsProps {
+interface ScreeningQuestionsCardProps {
   questions: ApiScreeningQuestion[];
 }
 
-export function ApplicationScreeningQuestions({
+export function ScreeningQuestionsCard({
   questions,
-}: ApplicationScreeningQuestionsProps) {
+}: ScreeningQuestionsCardProps) {
   return (
     questions.length > 0 && (
       <Card

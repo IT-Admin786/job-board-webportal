@@ -2,9 +2,11 @@
 
 import serverApi from "@/lib/api/common/server-request";
 import {
+  ApiApplicantScreeningQuestion,
   ApiJob,
   ApiJobCategoryList,
   ApiJobDetail,
+  applicantScreeningQuestionListApiSchema,
   jobApiDataSchema,
   jobCategoryApiDataSchema,
   jobDetailApiSchema,
@@ -39,6 +41,25 @@ export async function getJobDetail(
       ...response,
       data: response?.data
         ? jobDetailApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function getJobScreeningQuestions(
+  jobId: string,
+): Promise<ApiResponse<ApiApplicantScreeningQuestion[]>> {
+  try {
+    const response = await serverApi({
+      path: `/jobs/${jobId}/screening-questions`,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? applicantScreeningQuestionListApiSchema.parse(response.data)
         : undefined,
     };
   } catch (e) {

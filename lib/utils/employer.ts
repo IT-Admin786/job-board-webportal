@@ -24,6 +24,13 @@ export function getEmployerJobDetailLink(jobId: string): Route {
   return PATHS.EMPLOYER.JOB_DETAIL.replace(":id", jobId) as Route;
 }
 
+/** The post job wizard, filled with a draft job to finish or update. */
+export function getEmployerEditJobLink(jobId: string): Route {
+  const query = new URLSearchParams({ jobId });
+
+  return `${PATHS.EMPLOYER.POST_JOB}?${query}` as Route;
+}
+
 export function getEmployerJobPreviewLink(jobId: string): Route {
   return PATHS.EMPLOYER.JOB_PREVIEW.replace(":id", jobId) as Route;
 }

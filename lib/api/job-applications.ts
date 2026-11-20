@@ -4,11 +4,17 @@ import {
   uploadResumeDataSchema,
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
-import { SavedJobApplication } from "@/lib/types/job-application";
+import {
+  JobApplicationQuestionAnswerPayload,
+  SavedJobApplication,
+} from "@/lib/types/job-application";
 import { handleApiError, toFormData } from "@/lib/utils";
 import { api } from "./common/request";
 
-export type SaveJobApplicationPayload = JobApplication & {
+export type SaveJobApplicationPayload = Omit<
+  JobApplication,
+  "screeningAnswers"
+> & {
   jobId: string;
 };
 
@@ -61,6 +67,22 @@ export async function uploadResume(
         ? uploadResumeDataSchema.parse(response.data)
         : undefined,
     };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function saveJobApplicationQuestionAnswer(
+  payload: JobApplicationQuestionAnswerPayload,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<JobApplicationQuestionAnswerPayload>({
+      path: "/job-application-question-answers",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return response;
   } catch (e) {
     return handleApiError(e);
   }

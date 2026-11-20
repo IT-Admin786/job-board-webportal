@@ -1,6 +1,11 @@
 import { Address } from "@/lib/schemas";
 import { LocationSelectOption } from "./common-components";
 
+export enum JobApplicationStepEnum {
+  DETAILS = 1,
+  SCREENING = 2,
+}
+
 export enum PreferredContactMethodEnum {
   EMAIL = "email",
   PHONE = "phone",
@@ -29,4 +34,15 @@ export type OnLocationChangeFunction = (
 export interface SavedJobApplication {
   jobApplicationId: string;
   appliedAt?: string | null;
+}
+
+/** Body of POST /job-application-question-answers. A checkbox question takes one per checked option. */
+export interface JobApplicationQuestionAnswerPayload extends Record<
+  string,
+  unknown
+> {
+  jobApplicationId: string;
+  jobScreeningQuestionId: string;
+  answerLabel: string;
+  answerValue: string;
 }

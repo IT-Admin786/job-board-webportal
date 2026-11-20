@@ -35,6 +35,7 @@ export function JobScreeningSimulation({
   );
   const { control, handleSubmit, reset } =
     useForm<JobScreeningSimulationValues>({
+      mode: "onChange",
       resolver: zodResolver(jobScreeningSimulationSchema),
       defaultValues: getJobScreeningSimulationDefaultValues(questions),
     });

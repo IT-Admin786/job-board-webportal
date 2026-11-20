@@ -11,12 +11,12 @@ import {
 import {
   JobApplicationActivityTypeEnum,
   PreferredContactMethodEnum,
-  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types/job";
 import {
   jobApplicationStatusSchema,
   recentApplicantApiSchema,
 } from "./employer-dashboard";
+import { screeningQuestionApiSchema } from "./screening-question";
 
 /** A row of GET /employer/jobs/applicants. */
 export const applicantApiSchema = recentApplicantApiSchema.extend({
@@ -82,32 +82,6 @@ export const applicantDetailsApiSchema = z.object({
 });
 
 export type ApiApplicantDetails = z.infer<typeof applicantDetailsApiSchema>;
-
-const screeningQuestionOptionApiSchema = z.object({
-  jobScreeningQuestionOptionId: uuidSchema({ name: "Option ID" }),
-  value: stringSchema({ name: "Option Value" }),
-  label: stringSchema({ name: "Option Label" }),
-});
-
-const screeningIdealAnswerApiSchema = z.object({
-  jobScreeningIdealAnswerId: uuidSchema({ name: "Ideal Answer ID" }),
-  idealAnswer: stringSchema({ name: "Ideal Answer" }),
-});
-
-export const screeningQuestionApiSchema = z.object({
-  jobScreeningQuestionId: uuidSchema({ name: "Question ID" }),
-  question: stringSchema({ name: "Question" }),
-  questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
-  dealBreaker: z.boolean(),
-  isRequired: z.boolean(),
-  minValue: numberSchema({ name: "Minimum Value" }).nullish(),
-  maxValue: numberSchema({ name: "Maximum Value" }).nullish(),
-  options: z.array(screeningQuestionOptionApiSchema),
-  idealAnswers: z.array(screeningIdealAnswerApiSchema),
-  isMatched: z.boolean().nullish(),
-});
-
-export type ApiScreeningQuestion = z.infer<typeof screeningQuestionApiSchema>;
 
 const screeningMatchScoreApiSchema = z.object({
   percentage: numberSchema({ name: "Match Percentage" }).nullish(),

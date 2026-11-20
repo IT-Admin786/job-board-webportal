@@ -1,18 +1,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notFound } from "next/navigation";
-import { use, useMemo, useState } from "react";
+import { use, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { getSimilarJobs, searchLocationsApi } from "@/lib/api";
 import {
   saveJobApplication,
+  saveJobApplicationQuestionAnswer,
   updateJobApplication,
   uploadResume,
 } from "@/lib/api/job-applications";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   AddressInput,
+  ApiApplicantScreeningQuestion,
   ApiJob,
   ApiJobDetail,
   defaultJobApplicationCertification,
@@ -25,6 +27,7 @@ import {
   JobApplicationEmploymentInput,
   JobApplicationInput,
   jobApplicationSchema,
+  JobApplicationScreeningAnswer,
 } from "@/lib/schemas";
 import {
   ResumeCertification,
@@ -33,34 +36,89 @@ import {
 } from "@/lib/schemas/jobs/contact";
 import { LocationSelectOption } from "@/lib/types";
 import {
+  JobApplicationQuestionAnswerPayload,
   OnLocationChangeFunction,
   SavedJobApplication,
 } from "@/lib/types/job-application";
-import { getAddressLabel } from "@/lib/utils";
+import {
+  getAddressLabel,
+  getScreeningAnswerDefaultValues,
+  getScreeningAnswerPayloads,
+} from "@/lib/utils";
 
 export function useJobApplicationForm(
   jobResponsePromise: Promise<ApiResponse<ApiJobDetail>>,
+  screeningQuestionsPromise: Promise<
+    ApiResponse<ApiApplicantScreeningQuestion[]>
+  >,
 ) {
   const response = use(jobResponsePromise);
+  const screeningQuestionsResponse = use(screeningQuestionsPromise);
   const [location, setLocation] = useState<LocationSelectOption | null>(null);
   const [submittedApplication, setSubmittedApplication] =
     useState<SavedJobApplication | null>(null);
   const [similarJobs, setSimilarJobs] = useState<ApiJob[]>([]);
   const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
+  const savedScreeningAnswerKeys = useRef(new Set<string>());
 
-  const { data: job, message, success } = useMemo(() => response, [response]);
+  const { data: job } = useMemo(() => response, [response]);
+  const screeningQuestions = useMemo(
+    () => screeningQuestionsResponse.data ?? [],
+    [screeningQuestionsResponse],
+  );
+  const { success, message } = response.success
+    ? screeningQuestionsResponse
+    : response;
   const form = useForm<JobApplicationInput, unknown, JobApplication>({
     resolver: zodResolver(jobApplicationSchema),
-    defaultValues: jobApplicationDefaultValues,
+    defaultValues: {
+      ...jobApplicationDefaultValues,
+      screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
+    },
   });
-  const { reset, trigger } = form;
+  const { reset, trigger, getValues } = form;
 
   if (!job) {
     return notFound();
   }
 
-  const onSubmit = async (data: JobApplication) => {
+  // The answers API has no update, so answers already saved on an earlier
+  // attempt are skipped instead of being sent again and rejected.
+  const saveScreeningAnswers = async (
+    applicationId: string,
+    answers: JobApplicationScreeningAnswer[] | null | undefined,
+  ) => {
+    const payloads = getScreeningAnswerPayloads(
+      applicationId,
+      screeningQuestions,
+      answers ?? [],
+    ).filter(
+      (payload) =>
+        !savedScreeningAnswerKeys.current.has(getScreeningAnswerKey(payload)),
+    );
+
+    const responses = await Promise.all(
+      payloads.map(async (payload) => {
+        const response = await saveJobApplicationQuestionAnswer(payload);
+
+        if (response.success) {
+          savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload));
+        }
+
+        return response;
+      }),
+    );
+    const failedResponse = responses.find((response) => !response.success);
+
+    if (failedResponse) {
+      toast.error(failedResponse.message);
+    }
+
+    return !failedResponse;
+  };
+
+  const onSubmit = async ({ screeningAnswers, ...data }: JobApplication) => {
     let success = false;
     let message: string | string[] = DEFAULT_API_ERROR_MESSAGE;
     let savedApplication: SavedJobApplication | undefined;
@@ -74,7 +132,23 @@ export function useJobApplicationForm(
       success = response.success;
       message = response.message;
       savedApplication = response.data;
+
+      if (success && savedApplication?.jobApplicationId) {
+        await saveScreeningAnswers(
+          savedApplication.jobApplicationId,
+          screeningAnswers,
+        );
+      }
     } else {
+      const areScreeningAnswersSaved = await saveScreeningAnswers(
+        jobApplicationId,
+        screeningAnswers,
+      );
+
+      if (!areScreeningAnswersSaved) {
+        return;
+      }
+
       const response = await updateJobApplication(jobApplicationId, data);
 
       success = response.success;
@@ -242,6 +316,7 @@ export function useJobApplicationForm(
           reset({
             ...resetFields,
             resume: file,
+            screeningAnswers: getValues("screeningAnswers"),
           });
           setLocation(null);
         }
@@ -267,7 +342,15 @@ export function useJobApplicationForm(
     setLocation,
     submittedApplication,
     similarJobs,
+    screeningQuestions,
   };
+}
+
+function getScreeningAnswerKey({
+  jobScreeningQuestionId,
+  answerValue,
+}: JobApplicationQuestionAnswerPayload) {
+  return `${jobScreeningQuestionId}:${answerValue}`;
 }
 
 function toJobApplicationEducation(

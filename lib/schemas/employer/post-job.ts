@@ -157,6 +157,7 @@ export const jobCompensationSchema = z
       .number("Expected hours is invalid.")
       .int()
       .min(0, "Expected hours cannot be negative.")
+      .max(48, "Expected hours cannot exceed 48 hours per week.")
       .nullish(),
     /** Benefits drafted into the description; never sent to the API. */
     benefits: z.array(z.enum(JobBenefitEnum)),

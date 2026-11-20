@@ -7,7 +7,13 @@ import {
   InputWithLabel,
   SelectWithLabel,
 } from "@/components/common";
-import { Checkbox } from "@/components/ui";
+import {
+  Checkbox,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+} from "@/components/ui";
 
 import {
   JOB_CONTRACT_TYPE_OPTIONS,
@@ -147,25 +153,41 @@ export function JobCompensationStep() {
         name="expectedHours"
         control={control}
         render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Expected Hours per Week"
-            containerClassName="sm:max-w-xs"
-            error={fieldState.error?.message}
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) =>
-                field.onChange(
-                  event.target.value === "" ? null : Number(event.target.value),
-                ),
-              type: "number",
-              inputMode: "numeric",
-              placeholder: "e.g. 40",
-              autoComplete: "off",
-              onKeyDown: onlyPositiveInteger,
-              invalid: fieldState.invalid,
-            }}
-          />
+          <Field>
+            <FieldLabel htmlFor="expected-hours" className="whitespace-nowrap">
+              Expected Hours per Week
+            </FieldLabel>
+            <div className="flex items-center gap-1">
+              <Input
+                {...field}
+                id="expected-hours"
+                containerClassName="max-w-25"
+                inputClassName="text-right"
+                min="0"
+                max="48"
+                value={field.value ?? ""}
+                onChange={(event) =>
+                  field.onChange(
+                    event.target.value === ""
+                      ? null
+                      : Number(event.target.value),
+                  )
+                }
+                type="number"
+                inputMode="numeric"
+                placeholder="e.g. 40"
+                autoComplete="off"
+                onKeyDown={onlyPositiveInteger}
+                invalid={fieldState.invalid}
+              />
+              <span className="text-primary font-semibold">
+                {field.value === 1 ? "hr/week" : "hrs/week"}
+              </span>
+            </div>
+            {fieldState.error?.message && (
+              <FieldError>{fieldState.error.message}</FieldError>
+            )}
+          </Field>
         )}
       />
 

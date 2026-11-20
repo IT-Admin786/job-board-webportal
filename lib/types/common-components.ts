@@ -47,6 +47,7 @@ export interface InputProps
   leadingIcon?: ReactNode;
   ref?: React.Ref<HTMLInputElement>;
   containerClassName?: string;
+  inputClassName?: string;
   /** Marks the control invalid; pair with a visible message, not color only. */
   invalid?: boolean;
   error?: string;

@@ -2,6 +2,7 @@
 
 import { FormProvider } from "react-hook-form";
 
+import { Skeleton } from "@/components/ui";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { POST_JOB_STEP_COUNT } from "@/lib/constants";
@@ -18,9 +19,16 @@ import { PostJobHeader } from "./post-job-header";
 import { PostJobProgress } from "./post-job-progress";
 import { usePostJobForm } from "./use-post-job-form";
 
-export function PostJobForm() {
+interface PostJobFormProps {
+  /** A draft job to fill the wizard with. */
+  jobId?: string;
+}
+
+export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
   const {
     step,
+    isEditing,
+    isJobLoading,
     isSaving,
     isSimulating,
     setIsSimulating,
@@ -42,6 +50,8 @@ export function PostJobForm() {
     compensationForm,
     descriptionForm,
     screeningForm,
+    draftedBenefits,
+    setDraftedBenefits,
     jobId,
     goToStep,
     saveDraft,
@@ -50,7 +60,7 @@ export function PostJobForm() {
     publishedAt,
     publishMessage,
     postAnotherJob,
-  } = usePostJobForm();
+  } = usePostJobForm(editJobId);
 
   const isLastStep = step === POST_JOB_STEP_COUNT;
   const isProgressDisabled = isSaving || isSimulating;
@@ -67,9 +77,27 @@ export function PostJobForm() {
     );
   }
 
+  if (isJobLoading) {
+    return (
+      <>
+        <PostJobHeader isEditing isSaving onSaveDraft={saveDraft} />
+        <main
+          aria-busy="true"
+          className="flex flex-1 justify-center px-4 py-6 sm:py-8 md:px-6"
+        >
+          <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
+        </main>
+      </>
+    );
+  }
+
   return (
     <TooltipProvider>
-      <PostJobHeader isSaving={isSaving} onSaveDraft={saveDraft} />
+      <PostJobHeader
+        isEditing={isEditing}
+        isSaving={isSaving}
+        onSaveDraft={saveDraft}
+      />
       <main className="flex flex-1 flex-col gap-6 px-4 py-6 sm:py-8 md:px-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
         <PostJobProgress
           step={step}
@@ -124,6 +152,8 @@ export function PostJobForm() {
                   schoolName: locationSchool?.name,
                   schoolAddress,
                 }}
+                draftedBenefits={draftedBenefits}
+                onDraft={setDraftedBenefits}
               />
             </FormProvider>
           )}
