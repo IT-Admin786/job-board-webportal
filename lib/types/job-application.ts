@@ -1,6 +1,11 @@
 import { Address } from "@/lib/schemas";
 import { LocationSelectOption } from "./common-components";
 
+export enum JobApplicationStepEnum {
+  DETAILS = 1,
+  SCREENING = 2,
+}
+
 export enum PreferredContactMethodEnum {
   EMAIL = "email",
   PHONE = "phone",

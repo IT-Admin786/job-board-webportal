@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
-import { useState } from "react";
 import { FieldErrors, FormProvider } from "react-hook-form";
 
+import { useStepper } from "@/components/context";
 import { Avatar, Button, Card, CardHeader } from "@/components/ui";
 
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
@@ -12,14 +12,13 @@ import {
   ApiJobDetail,
   JobApplicationInput,
 } from "@/lib/schemas";
+import { JobApplicationStepEnum } from "@/lib/types/job-application";
 import { getFormArrayError, getJobSubtitle } from "@/lib/utils";
 import { ApplicationConfirmation } from "./application-confirmation";
 import { JobApplicationFormContactDetails } from "./job-application-form-contact-details";
 import { JobApplicationOtherDetails } from "./job-application-form-other-details";
 import { JobApplicationScreeningQuestions } from "./job-application-form-screening-questions";
 import { useJobApplicationForm } from "./use-job-appliation.form";
-
-type JobApplicationStep = "details" | "screening";
 
 type JobApplicationFormProps = {
   jobResponsePromise: Promise<ApiResponse<ApiJobDetail>>;
@@ -62,7 +61,7 @@ export function JobApplicationForm({
     similarJobs,
     screeningQuestions,
   } = useJobApplicationForm(jobResponsePromise, screeningQuestionsPromise);
-  const [step, setStep] = useState<JobApplicationStep>("details");
+  const { step, setStep } = useStepper();
 
   if (!success) {
     return <JobApplicationErrorState message={message} />;
@@ -81,9 +80,10 @@ export function JobApplicationForm({
   }
 
   const hasScreeningStep = screeningQuestions.length > 0;
-  const isScreeningStep = hasScreeningStep && step === "screening";
+  const isScreeningStep =
+    hasScreeningStep && step === JobApplicationStepEnum.SCREENING;
 
-  const goToStep = (nextStep: JobApplicationStep) => {
+  const goToStep = (nextStep: JobApplicationStepEnum) => {
     setStep(nextStep);
     window.scrollTo({ top: 0 });
   };
@@ -98,7 +98,7 @@ export function JobApplicationForm({
     });
 
     if (areDetailsValid) {
-      goToStep("screening");
+      goToStep(JobApplicationStepEnum.SCREENING);
     }
   };
 
@@ -109,7 +109,7 @@ export function JobApplicationForm({
     );
 
     if (isScreeningStep && hasDetailErrors) {
-      goToStep("details");
+      goToStep(JobApplicationStepEnum.DETAILS);
     }
   };
 
@@ -200,7 +200,7 @@ export function JobApplicationForm({
                 className="mr-auto"
                 disabled={isSubmitting}
                 leadingIcon={<ArrowLeft className="size-4" />}
-                onClick={() => goToStep("details")}
+                onClick={() => goToStep(JobApplicationStepEnum.DETAILS)}
               >
                 Back
               </Button>
