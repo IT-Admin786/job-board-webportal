@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { InputWithLabel } from "@/components/common";
+import { InputWithLabel, PasswordInputWithLabel } from "@/components/common";
 import { GoogleIcon, LinkedinIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
 
@@ -45,7 +45,8 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
 
     if (response.success) {
       toast.success(getApiMessage(response));
-      router.push(PATHS.HOME);
+      router.replace(PATHS.HOME);
+      router.refresh();
     } else {
       toast.error(getApiMessage(response));
     }
@@ -101,13 +102,12 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
           control={control}
           name="password"
           render={({ field, fieldState }) => (
-            <InputWithLabel
+            <PasswordInputWithLabel
               label="Password"
               required
               error={fieldState.error?.message}
               inputProps={{
                 ...field,
-                type: "password",
                 autoComplete: "current-password",
                 placeholder: "Enter your password",
                 leadingIcon: <Lock size={18} />,
@@ -124,6 +124,14 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
           className="cursor-pointer"
         >
           Sign In
+        </Button>
+        <Button
+          href={PATHS.CANDIDATE.EMAIL_SIGN_IN}
+          variant="secondary"
+          fullWidth
+          leadingIcon={<Mail size={18} />}
+        >
+          Email me a sign-in code
         </Button>
       </form>
       <div className="flex flex-col gap-2">

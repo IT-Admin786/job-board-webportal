@@ -1,4 +1,10 @@
-import { CandidateSignIn, CandidateSignUp } from "@/lib/schemas";
+import {
+  CandidateSignIn,
+  CandidateSignUp,
+  EmailOtpRequest,
+  VerifyEmailOtpPayload,
+  VerifyOtp,
+} from "@/lib/schemas";
 import { OAuthProviderEnum, RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { env } from "@/env";
@@ -14,7 +20,7 @@ export async function signUpCandidate(
 ): Promise<ApiResponse> {
   try {
     const response = await api<SignUpCandidatePayload>({
-      path: "/candidate",
+      path: "/auth/contact/signup",
       method: RequestMethod.POST,
       body: payload,
     });
@@ -33,6 +39,71 @@ export async function signInCandidate(
       path: "/auth/contact/login",
       method: RequestMethod.POST,
       body: payload,
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function sendCandidateOtp(
+  payload: EmailOtpRequest,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<EmailOtpRequest>({
+      path: "/auth/contact/email-login",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function resendCandidateOtp(
+  payload: EmailOtpRequest,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<EmailOtpRequest>({
+      path: "/auth/contact/resend-email-login-otp",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function verifyCandidateOtp({
+  email,
+  otp,
+}: EmailOtpRequest & VerifyOtp): Promise<ApiResponse> {
+  try {
+    const response = await api<VerifyEmailOtpPayload>({
+      path: "/auth/contact/verify-email-login",
+      method: RequestMethod.POST,
+      body: { email, otp: Number(otp.join("")) },
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function verifyCandidateEmail(
+  token: string,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<{ token: string }>({
+      path: "/auth/contact/verify-email",
+      method: RequestMethod.POST,
+      body: { token },
     });
 
     return response;

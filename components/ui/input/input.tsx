@@ -6,6 +6,7 @@ import { controlVariants } from "./control-variants";
 
 export function Input({
   leadingIcon,
+  trailingIcon,
   invalid = false,
   disabled = false,
   containerClassName,
@@ -40,6 +41,11 @@ export function Input({
           value={value === null ? "" : value}
           {...rest}
         />
+        {trailingIcon ? (
+          <span className="inline-flex shrink-0 text-muted-foreground">
+            {trailingIcon}
+          </span>
+        ) : null}
       </label>
       {error && <FieldError>{error}</FieldError>}
       {children}

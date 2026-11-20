@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 
 import { Contact } from "@/lib/schemas";
 import { ApiConfig } from "@/lib/schemas/system-config";
@@ -28,6 +28,10 @@ export function AppStoreProvider({
       auth: { contact: userResponse.data },
     });
   });
+
+  useEffect(() => {
+    appStore.getState().auth.setAuth({ contact: userResponse.data });
+  }, [appStore, userResponse.data]);
 
   return (
     <AppStoreContext.Provider value={appStore}>

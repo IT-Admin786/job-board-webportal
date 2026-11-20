@@ -55,7 +55,9 @@ export const PATH_LABELS = {
   CANDIDATE: "Candidate",
   SIGN_UP: "Sign Up",
   SIGN_IN: "Sign In",
+  EMAIL_SIGN_IN: "Email Sign In",
   VERIFY_OTP: "Verify OTP",
+  VERIFY_EMAIL: "Verify Email",
   DASHBOARD: "Dashboard",
   JOB_DETAIL: "Job",
   JOB_PREVIEW: "Job Preview",
@@ -81,6 +83,9 @@ export const PATHS = {
   CANDIDATE: {
     SIGN_UP: "/candidates/sign-up",
     SIGN_IN: "/candidates/sign-in",
+    EMAIL_SIGN_IN: "/candidates/email-sign-in",
+    VERIFY_OTP: "/candidates/verify-otp",
+    VERIFY_EMAIL: "/candidates/verify-email",
   },
   EMPLOYER: {
     SIGN_UP: "/employers/sign-up",

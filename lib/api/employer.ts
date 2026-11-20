@@ -1,7 +1,8 @@
 import {
   EmployerSignIn,
   EmployerSignUp,
-  EmployerVerifyOtp,
+  VerifyEmailOtpPayload,
+  VerifyOtp,
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
@@ -57,14 +58,12 @@ export async function resendEmployerOtp(
   }
 }
 
-export type VerifyEmployerOtpPayload = EmployerSignIn & { otp: number };
-
 export async function verifyEmployerOtp({
   email,
   otp,
-}: EmployerSignIn & EmployerVerifyOtp): Promise<ApiResponse> {
+}: EmployerSignIn & VerifyOtp): Promise<ApiResponse> {
   try {
-    const response = await api<VerifyEmployerOtpPayload>({
+    const response = await api<VerifyEmailOtpPayload>({
       path: "/auth/employer/verify-email-login",
       method: RequestMethod.POST,
       body: { email, otp: Number(otp.join("")) },
