@@ -5,7 +5,7 @@ import {
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import {
-  JobApplicationQuestionAnswerPayload,
+  JobApplicationQuestionAnswersPayload,
   SavedJobApplication,
 } from "@/lib/types/job-application";
 import { handleApiError, toFormData } from "@/lib/utils";
@@ -72,17 +72,16 @@ export async function uploadResume(
   }
 }
 
-export async function saveJobApplicationQuestionAnswer(
-  payload: JobApplicationQuestionAnswerPayload,
+/** Saves every answer or none of them. */
+export async function saveJobApplicationQuestionAnswers(
+  payload: JobApplicationQuestionAnswersPayload,
 ): Promise<ApiResponse> {
   try {
-    const response = await api<JobApplicationQuestionAnswerPayload>({
-      path: "/job-application-question-answers",
+    return await api<JobApplicationQuestionAnswersPayload>({
+      path: "/job-application-question-answers/bulk",
       method: RequestMethod.POST,
       body: payload,
     });
-
-    return response;
   } catch (e) {
     return handleApiError(e);
   }

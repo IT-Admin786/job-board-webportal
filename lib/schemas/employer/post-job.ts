@@ -549,6 +549,10 @@ export type ApiJobScreeningQuestion = z.infer<
   typeof jobScreeningQuestionApiSchema
 >;
 
+export const jobScreeningQuestionListApiSchema = z.array(
+  jobScreeningQuestionApiSchema,
+);
+
 /** A row of GET /job-profile-templates, only the fields the wizard reads. */
 export const jobProfileTemplateApiSchema = z.object({
   jobProfileTemplateId: uuidSchema({ name: "Job Profile Template ID" }),

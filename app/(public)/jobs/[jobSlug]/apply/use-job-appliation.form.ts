@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { getSimilarJobs, searchLocationsApi } from "@/lib/api";
 import {
   saveJobApplication,
-  saveJobApplicationQuestionAnswer,
+  saveJobApplicationQuestionAnswers,
   updateJobApplication,
   uploadResume,
 } from "@/lib/api/job-applications";
@@ -98,24 +98,31 @@ export function useJobApplicationForm(
         !savedScreeningAnswerKeys.current.has(getScreeningAnswerKey(payload)),
     );
 
-    const responses = await Promise.all(
-      payloads.map(async (payload) => {
-        const response = await saveJobApplicationQuestionAnswer(payload);
-
-        if (response.success) {
-          savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload));
-        }
-
-        return response;
-      }),
-    );
-    const failedResponse = responses.find((response) => !response.success);
-
-    if (failedResponse) {
-      toast.error(failedResponse.message);
+    if (!payloads.length) {
+      return true;
     }
 
-    return !failedResponse;
+    const response = await saveJobApplicationQuestionAnswers({
+      jobApplicationId: applicationId,
+      answers: payloads.map(
+        ({ jobScreeningQuestionId, answerLabel, answerValue }) => ({
+          jobScreeningQuestionId,
+          answerLabel,
+          answerValue,
+        }),
+      ),
+    });
+
+    if (!response.success) {
+      toast.error(response.message);
+      return false;
+    }
+
+    payloads.forEach((payload) =>
+      savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload)),
+    );
+
+    return true;
   };
 
   const onSubmit = async ({ screeningAnswers, ...data }: JobApplication) => {

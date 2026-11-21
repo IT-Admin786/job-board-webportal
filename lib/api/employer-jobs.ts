@@ -19,9 +19,12 @@ import {
   jobProfileListApiSchema,
   jobProfileTemplateListApiSchema,
   jobScreeningQuestionApiSchema,
+  jobScreeningQuestionListApiSchema,
   jobScreeningQuestionTemplateGroupListApiSchema,
 } from "@/lib/schemas";
 import {
+  CreateJobScreeningQuestionsPayload,
+  DeleteJobScreeningQuestionsPayload,
   JobProfileTemplateQueryParams,
   JobScreeningQuestionPayload,
   NewSchoolPayload,
@@ -256,6 +259,43 @@ export async function deleteJobScreeningQuestion(
     return await api({
       path: `/job-screening-questions/${jobScreeningQuestionId}`,
       method: RequestMethod.DELETE,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Adds questions to a job in one transaction; the response keeps the payload order. */
+export async function createJobScreeningQuestions(
+  payload: CreateJobScreeningQuestionsPayload,
+): Promise<ApiPaginationResponse<ApiJobScreeningQuestion[]>> {
+  try {
+    const response = await api({
+      path: "/job-screening-questions/bulk",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobScreeningQuestionListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Deletes every question or none of them. */
+export async function deleteJobScreeningQuestions(
+  payload: DeleteJobScreeningQuestionsPayload,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: "/job-screening-questions/bulk",
+      method: RequestMethod.DELETE,
+      body: payload,
     });
   } catch (e) {
     return handleApiError(e);

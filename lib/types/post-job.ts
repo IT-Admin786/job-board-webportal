@@ -85,6 +85,23 @@ export interface JobScreeningQuestionPayload extends Record<string, unknown> {
   maxValue?: number | null;
 }
 
+/** Body of POST /job-screening-questions/bulk. */
+export interface CreateJobScreeningQuestionsPayload extends Record<
+  string,
+  unknown
+> {
+  jobId: string;
+  questions: JobScreeningQuestionPayload[];
+}
+
+/** Body of DELETE /job-screening-questions/bulk. */
+export interface DeleteJobScreeningQuestionsPayload extends Record<
+  string,
+  unknown
+> {
+  jobScreeningQuestionIds: string[];
+}
+
 /** Job fields a template can hold as placeholder chips, by `data-field-path`. */
 export type JobTemplatePlaceholderField =
   | "title"

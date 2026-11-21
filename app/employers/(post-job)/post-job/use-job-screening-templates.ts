@@ -10,11 +10,11 @@ import {
 import { toast } from "sonner";
 
 import {
-  createJobScreeningQuestion,
-  deleteJobScreeningQuestion,
+  createJobScreeningQuestions,
+  deleteJobScreeningQuestions,
 } from "@/lib/api";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
-import { JobScreeningQuestion, JobScreeningQuestions } from "@/lib/schemas";
+import { JobScreeningQuestions } from "@/lib/schemas";
 import { JobScreeningTemplateGroupOption } from "@/lib/types";
 import { getApiMessage, getJobScreeningQuestionPayload } from "@/lib/utils";
 import { useJobScreeningTemplateGroups } from "@/hooks";
@@ -73,52 +73,54 @@ export function useJobScreeningTemplates({
     const templateIndexes = questions.flatMap((question, index) =>
       question.jobScreeningQuestionTemplateId ? [index] : [],
     );
-    const removedIndexes: number[] = [];
-    let errorMessage: string | null = null;
+    const savedTemplateQuestionIds = templateIndexes.flatMap(
+      (index) => questions[index].jobScreeningQuestionId ?? [],
+    );
 
-    for (const index of templateIndexes) {
-      const questionId = questions[index].jobScreeningQuestionId;
-      const response = questionId
-        ? await deleteJobScreeningQuestion(questionId)
-        : null;
+    if (savedTemplateQuestionIds.length) {
+      const response = await deleteJobScreeningQuestions({
+        jobScreeningQuestionIds: savedTemplateQuestionIds,
+      });
 
-      if (response && !response.success) {
-        errorMessage ??= getApiMessage(response);
-      } else {
-        removedIndexes.push(index);
+      if (!response.success) {
+        toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
+        return;
       }
     }
 
-    remove(removedIndexes);
+    remove(templateIndexes);
 
-    if (removedIndexes.length < templateIndexes.length) {
-      toast.error(errorMessage || DEFAULT_API_ERROR_MESSAGE);
+    const keptQuestions = new Set(
+      questions
+        .filter((_, index) => !templateIndexes.includes(index))
+        .map(({ question }) => question),
+    );
+    const newQuestions = group.questions.filter(
+      ({ question }) => !keptQuestions.has(question),
+    );
+
+    if (!newQuestions.length) return;
+
+    const response = await createJobScreeningQuestions({
+      jobId,
+      questions: newQuestions.map((question) =>
+        getJobScreeningQuestionPayload(question),
+      ),
+    });
+
+    if (!response.success || !response.data) {
+      toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
       return;
     }
 
-    const savedQuestions: JobScreeningQuestion[] = [];
+    const savedQuestions = response.data;
 
-    for (const question of group.questions) {
-      const response = await createJobScreeningQuestion(
-        jobId,
-        getJobScreeningQuestionPayload(question),
-      );
-
-      if (response.success && response.data) {
-        savedQuestions.push({
-          ...question,
-          jobScreeningQuestionId: response.data.jobScreeningQuestionId,
-        });
-      } else {
-        errorMessage ??= getApiMessage(response);
-      }
-    }
-
-    append(savedQuestions);
-
-    if (savedQuestions.length < group.questions.length) {
-      toast.error(errorMessage || DEFAULT_API_ERROR_MESSAGE);
-    }
+    append(
+      newQuestions.map((question, index) => ({
+        ...question,
+        jobScreeningQuestionId: savedQuestions[index]?.jobScreeningQuestionId,
+      })),
+    );
   };
 
   const { mutate, isPending: isApplying } = useMutation({
