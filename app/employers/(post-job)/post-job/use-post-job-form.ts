@@ -113,6 +113,13 @@ export function usePostJobForm(editJobId?: string) {
     JobBenefitEnum[] | null
   >(null);
   /**
+   * Screening template group the questions were drafted from, kept here so
+   * questions removed on purpose aren't drafted again; null until drafted.
+   */
+  const [draftedScreeningGroupId, setDraftedScreeningGroupId] = useState<
+    string | null
+  >(null);
+  /**
    * Location last sent, so an unchanged custom address isn't saved again as a
    * new row.
    */
@@ -397,6 +404,7 @@ export function usePostJobForm(editJobId?: string) {
     setCategoryLabel(null);
     setPickedSchool(null);
     setDraftedBenefits(null);
+    setDraftedScreeningGroupId(null);
     setSavedJob(null);
     setPublishedAt(null);
     setPostMessage("");
@@ -543,6 +551,8 @@ export function usePostJobForm(editJobId?: string) {
     screeningForm,
     draftedBenefits,
     setDraftedBenefits,
+    draftedScreeningGroupId,
+    setDraftedScreeningGroupId,
     goToStep,
     saveDraft,
     publishJob,

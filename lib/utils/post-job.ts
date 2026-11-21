@@ -11,6 +11,7 @@ import {
 import type {
   ApiEmployerJobDetail,
   ApiEmployerSchool,
+  ApiJobScreeningQuestionTemplate,
   ApiScreeningQuestion,
   JobAddress,
   JobCompensation,
@@ -31,6 +32,7 @@ import {
   JobScreeningQuestionInputTypeEnum,
   JobScreeningQuestionPayload,
   JobScreeningResponseTypeEnum,
+  JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
   JobStatusEnum,
   JobTemplateOption,
@@ -630,4 +632,55 @@ export function getJobScreeningQuestionFromApi(
   }
 
   return { ...base, idealAnswer: idealAnswers[0] ?? null };
+}
+
+/**
+ * A screening question template in the wizard's shape; null for unsupported
+ * types. Options show their labels, so ideal answers stored as option values
+ * are swapped for the matching labels.
+ */
+export function getJobScreeningQuestionFromTemplate(
+  template: ApiJobScreeningQuestionTemplate,
+): JobScreeningQuestion | null {
+  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[template.questionInputType];
+
+  if (!responseType) return null;
+
+  const idealAnswers = template.idealAnswers.map(
+    ({ idealAnswer }) => idealAnswer,
+  );
+  const base = {
+    jobScreeningQuestionTemplateId: template.jobScreeningQuestionTemplateId,
+    question: template.question,
+    responseType,
+    isEssential: template.dealBreaker,
+  };
+
+  if (isJobScreeningOptionType(responseType)) {
+    return {
+      ...base,
+      options: template.options.map(({ label }) => label),
+      idealAnswers: idealAnswers.map(
+        (answer) =>
+          template.options.find(({ value }) => value === answer)?.label ??
+          answer,
+      ),
+    };
+  }
+
+  if (responseType === JobScreeningResponseTypeEnum.NUMERIC) {
+    const minValue = Number.parseInt(idealAnswers[0] ?? "", 10);
+
+    return {
+      ...base,
+      isRange: false,
+      minValue: Number.isNaN(minValue) ? null : minValue,
+      maxValue: null,
+    };
+  }
+
+  return {
+    ...base,
+    idealAnswer: idealAnswers[0] ?? JobScreeningYesNoAnswerEnum.YES,
+  };
 }

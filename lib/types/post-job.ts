@@ -1,4 +1,9 @@
-import type { JobAddress, JobCompensation, JobDetails } from "@/lib/schemas";
+import type {
+  JobAddress,
+  JobCompensation,
+  JobDetails,
+  JobScreeningQuestion,
+} from "@/lib/schemas";
 import type { SelectOption } from "./common-components";
 
 export enum JobLocationSourceEnum {
@@ -158,3 +163,8 @@ export interface JobTemplateSource {
 export type JobProfileTemplateQueryParams = BaseApiQueryParams & {
   jobProfileId?: string;
 };
+
+/** A job profile's group of screening question templates, ready to add. */
+export interface JobScreeningTemplateGroupOption extends ChoiceCardOption<string> {
+  questions: JobScreeningQuestion[];
+}

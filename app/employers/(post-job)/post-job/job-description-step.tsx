@@ -23,7 +23,7 @@ import {
   stripHtml,
 } from "@/lib/utils";
 import { useJobProfileTemplates } from "@/hooks";
-import { JobDescriptionTemplatePicker } from "./job-description-template-picker";
+import { JobTemplatePicker } from "./job-template-picker";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobDescriptionStepProps {
@@ -194,9 +194,10 @@ function JobDescriptionEditor({
           }
           addon={
             isPickerOpen && (
-              <JobDescriptionTemplatePicker
+              <JobTemplatePicker
                 templates={profileTemplates}
                 selectedId={selectedTemplateId}
+                description="Picking a template replaces your current text."
                 onSelect={applyDraft}
               />
             )

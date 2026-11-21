@@ -23,6 +23,7 @@ import {
   JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
   JobStatusEnum,
+  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types";
 import { parsePayAmount, stripHtml } from "@/lib/utils";
 
@@ -210,6 +211,10 @@ export const jobScreeningQuestionSchema = z
       name: "Screening question ID",
     }).nullish(),
     template: z.enum(JobScreeningQuestionTemplateEnum).nullish(),
+    /** The backend template the question was added from. */
+    jobScreeningQuestionTemplateId: stringSchema({
+      name: "Screening question template ID",
+    }).nullish(),
     question: stringSchema({ name: "Question" })
       .min(1, "Question is required.")
       .max(
@@ -557,6 +562,51 @@ export type ApiJobProfileTemplate = z.infer<typeof jobProfileTemplateApiSchema>;
 
 export const jobProfileTemplateListApiSchema = z.array(
   jobProfileTemplateApiSchema,
+);
+
+/** A screening question template, only the fields the wizard reads. */
+export const jobScreeningQuestionTemplateApiSchema = z.object({
+  jobScreeningQuestionTemplateId: uuidSchema({
+    name: "Screening Question Template ID",
+  }),
+  question: stringSchema({ name: "Question" }),
+  questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
+  dealBreaker: z.boolean(),
+  options: z.array(
+    z.object({
+      value: stringSchema({ name: "Option Value" }),
+      label: stringSchema({ name: "Option Label" }),
+    }),
+  ),
+  idealAnswers: z.array(
+    z.object({ idealAnswer: stringSchema({ name: "Ideal Answer" }) }),
+  ),
+});
+
+export type ApiJobScreeningQuestionTemplate = z.infer<
+  typeof jobScreeningQuestionTemplateApiSchema
+>;
+
+/** A row of GET /job-screening-question-template-groups. */
+export const jobScreeningQuestionTemplateGroupApiSchema = z.object({
+  jobScreeningQuestionTemplateGroupId: uuidSchema({
+    name: "Screening Question Template Group ID",
+  }),
+  name: stringSchema({ name: "Name" }),
+  description: stringSchema({ name: "Description" }).nullish(),
+  items: z.array(
+    z.object({
+      jobScreeningQuestionTemplate: jobScreeningQuestionTemplateApiSchema,
+    }),
+  ),
+});
+
+export type ApiJobScreeningQuestionTemplateGroup = z.infer<
+  typeof jobScreeningQuestionTemplateGroupApiSchema
+>;
+
+export const jobScreeningQuestionTemplateGroupListApiSchema = z.array(
+  jobScreeningQuestionTemplateGroupApiSchema,
 );
 
 /** A row of GET /job-benefit-templates, only the fields the wizard reads. */

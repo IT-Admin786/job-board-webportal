@@ -8,6 +8,7 @@ import {
   ApiJobProfile,
   ApiJobProfileTemplate,
   ApiJobScreeningQuestion,
+  ApiJobScreeningQuestionTemplateGroup,
   employerDistrictListApiSchema,
   employerJobApiSchema,
   employerJobDetailApiSchema,
@@ -18,6 +19,7 @@ import {
   jobProfileListApiSchema,
   jobProfileTemplateListApiSchema,
   jobScreeningQuestionApiSchema,
+  jobScreeningQuestionTemplateGroupListApiSchema,
 } from "@/lib/schemas";
 import {
   JobProfileTemplateQueryParams,
@@ -271,6 +273,27 @@ export async function getJobProfileTemplates(
       ...response,
       data: response?.data
         ? jobProfileTemplateListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** A job profile's screening question template groups, with their templates. */
+export async function getJobScreeningQuestionTemplateGroups(
+  query?: JobProfileTemplateQueryParams,
+): Promise<ApiPaginationResponse<ApiJobScreeningQuestionTemplateGroup[]>> {
+  try {
+    const response = await api({
+      path: "/job-screening-question-template-groups",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobScreeningQuestionTemplateGroupListApiSchema.parse(response.data)
         : [],
     };
   } catch (e) {

@@ -1,6 +1,13 @@
 "use client";
 
-import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  CirclePlay,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
@@ -12,6 +19,7 @@ import {
   AccordionTrigger,
   Badge,
   Button,
+  Skeleton,
 } from "@/components/ui";
 
 import {
@@ -31,13 +39,16 @@ import {
 } from "@/lib/schemas";
 import { JobScreeningQuestionTemplateEnum } from "@/lib/types";
 import {
+  cn,
   getApiMessage,
   getJobScreeningIdealAnswerLabel,
   getJobScreeningQuestionPayload,
 } from "@/lib/utils";
 import { JobScreeningQuestionModal } from "./job-screening-question-modal";
 import { JobScreeningSimulation } from "./job-screening-simulation";
+import { JobTemplatePicker } from "./job-template-picker";
 import { PostJobStepHeader } from "./post-job-step-header";
+import { useJobScreeningTemplates } from "./use-job-screening-templates";
 
 interface ScreeningQuestionModalState {
   defaultValues: JobScreeningQuestion;
@@ -46,11 +57,18 @@ interface ScreeningQuestionModalState {
 
 interface JobScreeningQuestionsStepProps {
   jobId: string | null;
+  jobProfileId?: string | null;
+  /** Template group the questions were drafted from; null until drafted. */
+  draftedGroupId: string | null;
+  onDraftGroup: (groupId: string) => void;
   onSimulationChange: (isSimulating: boolean) => void;
 }
 
 export function JobScreeningQuestionsStep({
   jobId,
+  jobProfileId,
+  draftedGroupId,
+  onDraftGroup,
   onSimulationChange,
 }: JobScreeningQuestionsStepProps) {
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
@@ -65,6 +83,22 @@ export function JobScreeningQuestionsStep({
   const [simulationQuestions, setSimulationQuestions] = useState<
     JobScreeningQuestion[] | null
   >(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const {
+    templateGroups,
+    templateQuestions,
+    isLoading,
+    isApplying,
+    applyGroup,
+  } = useJobScreeningTemplates({
+    jobId,
+    jobProfileId,
+    draftedGroupId,
+    onDraftGroup,
+    append,
+    remove,
+  });
+  const isDrafting = isApplying || (isLoading && !draftedGroupId);
 
   const changeSimulationQuestions = (
     questions: JobScreeningQuestion[] | null,
@@ -135,6 +169,11 @@ export function JobScreeningQuestionsStep({
   };
 
   const addedTemplates = new Set(fields.map(({ template }) => template));
+  const addedTemplateIds = new Set(
+    fields.map(
+      ({ jobScreeningQuestionTemplateId }) => jobScreeningQuestionTemplateId,
+    ),
+  );
 
   if (simulationQuestions) {
     return (
@@ -149,17 +188,66 @@ export function JobScreeningQuestionsStep({
     <>
       <PostJobStepHeader
         title="Screening Questions"
-        description="Help identify the most qualified applicants by asking targeted questions. Applicants must answer every question."
+        description="Our AI added questions suited to this role. Help identify the most qualified applicants by asking targeted questions. Applicants must answer every question."
       />
 
       <section
         aria-label="Add a screening question"
         className="flex flex-col gap-3"
       >
-        <h3 className="text-label-md font-semibold text-foreground">
-          Start from a ready-made question
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-label-md font-semibold text-foreground">
+            Start from a ready-made question
+          </h3>
+          {templateGroups.length > 0 && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              aria-expanded={isPickerOpen}
+              disabled={isDrafting}
+              leadingIcon={<Sparkles className="size-4" aria-hidden="true" />}
+              trailingIcon={
+                <ChevronDown
+                  className={cn(
+                    "size-4 transition-transform motion-reduce:transition-none",
+                    isPickerOpen && "rotate-180",
+                  )}
+                  aria-hidden="true"
+                />
+              }
+              onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
+            >
+              Switch AI template
+            </Button>
+          )}
+        </div>
+        {isPickerOpen && (
+          <JobTemplatePicker
+            templates={templateGroups}
+            selectedId={draftedGroupId}
+            description="Picking a template replaces the questions added from a template. Questions you wrote yourself stay."
+            disabled={isDrafting}
+            onSelect={applyGroup}
+          />
+        )}
         <ul className="flex flex-wrap gap-2">
+          {templateQuestions.map((question) => (
+            <li key={question.jobScreeningQuestionTemplateId}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full"
+                leadingIcon={<Plus className="size-3.5" />}
+                disabled={
+                  isDrafting ||
+                  addedTemplateIds.has(question.jobScreeningQuestionTemplateId)
+                }
+                onClick={() => setModalState({ defaultValues: question })}
+              >
+                {question.question}
+              </Button>
+            </li>
+          ))}
           {Object.values(JobScreeningQuestionTemplateEnum).map((template) => (
             <li key={template}>
               <Button
@@ -168,8 +256,9 @@ export function JobScreeningQuestionsStep({
                 className="rounded-full"
                 leadingIcon={<Plus className="size-3.5" />}
                 disabled={
-                  template !== JobScreeningQuestionTemplateEnum.CUSTOM &&
-                  addedTemplates.has(template)
+                  isDrafting ||
+                  (template !== JobScreeningQuestionTemplateEnum.CUSTOM &&
+                    addedTemplates.has(template))
                 }
                 onClick={() =>
                   setModalState({
@@ -187,7 +276,9 @@ export function JobScreeningQuestionsStep({
         </ul>
       </section>
 
-      {fields.length > 0 ? (
+      {isDrafting ? (
+        <JobScreeningQuestionsSkeleton />
+      ) : fields.length > 0 ? (
         <section aria-label="Added questions" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-label-md font-semibold text-foreground">
@@ -297,5 +388,15 @@ export function JobScreeningQuestionsStep({
         />
       )}
     </>
+  );
+}
+
+function JobScreeningQuestionsSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-busy="true">
+      <span className="sr-only">AI is adding screening questions...</span>
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-48 w-full rounded-lg" />
+    </div>
   );
 }

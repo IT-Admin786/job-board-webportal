@@ -52,6 +52,8 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
     screeningForm,
     draftedBenefits,
     setDraftedBenefits,
+    draftedScreeningGroupId,
+    setDraftedScreeningGroupId,
     jobId,
     goToStep,
     saveDraft,
@@ -161,6 +163,9 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
             <FormProvider {...screeningForm}>
               <JobScreeningQuestionsStep
                 jobId={jobId}
+                jobProfileId={detailForm.getValues("jobProfileId")}
+                draftedGroupId={draftedScreeningGroupId}
+                onDraftGroup={setDraftedScreeningGroupId}
                 onSimulationChange={setIsSimulating}
               />
             </FormProvider>
