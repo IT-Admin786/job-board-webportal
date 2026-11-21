@@ -18,6 +18,7 @@ import {
 import { PROFILE_MENU_ITEMS } from "@/lib/constants/site-header";
 import { Contact } from "@/lib/schemas";
 import type { ProfileMenuItem } from "@/lib/types/site-header";
+import { getFullName } from "@/lib/utils";
 
 interface ProfileMenuProps {
   contact: Contact;
@@ -34,7 +35,7 @@ export function ProfileMenu({
   onSignOut,
 }: ProfileMenuProps) {
   const pathname = usePathname();
-  const fullName = `${contact.firstName} ${contact.lastName}`;
+  const fullName = getFullName(contact.firstName, contact.lastName);
   const email = contact.emails[0]?.email;
   const isEmployerPath = pathname.startsWith("/employers");
 

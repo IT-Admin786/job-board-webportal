@@ -1,5 +1,16 @@
 import type { JobContractTypeEnum, JobLocationTypeEnum } from "./job";
 
+export enum OAuthProviderEnum {
+  GOOGLE = "google",
+  LINKEDIN = "linkedin",
+}
+
+export interface PasswordRule {
+  id: string;
+  label: string;
+  isMet: (password: string) => boolean;
+}
+
 /** A job seeker. Never referred to as an "employee". */
 export interface Candidate {
   id: string;

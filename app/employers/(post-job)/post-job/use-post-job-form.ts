@@ -113,6 +113,7 @@ export function usePostJobForm(editJobId?: string) {
     JobBenefitEnum[] | null
   >(null);
   /**
+<<<<<<< HEAD
    * Screening template group the questions were drafted from, kept here so
    * questions removed on purpose aren't drafted again; null until drafted.
    */
@@ -120,6 +121,8 @@ export function usePostJobForm(editJobId?: string) {
     string | null
   >(null);
   /**
+=======
+>>>>>>> 2cff5c3abf6d91f988809edaba78d4275aed8c63
    * Location last sent, so an unchanged custom address isn't saved again as a
    * new row.
    */

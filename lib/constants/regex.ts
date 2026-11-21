@@ -5,6 +5,12 @@ export const HTTPS_REGEX = /^https?:\/\//;
 export const LINKEDIN_URL_REGEX =
   /^https?:\/\/([a-z0-9-]+\.)*linkedin\.com(\/|$)/i;
 
+export const UPPERCASE_REGEX = /[A-Z]/;
+
+export const DIGIT_REGEX = /\d/;
+
+export const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
+
 export const NUMERIC_REGEX = /^\d+$/;
 
 /** Iframe embeds allowed in blog content: YouTube and Vimeo players only. */

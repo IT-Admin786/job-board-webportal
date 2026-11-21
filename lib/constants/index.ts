@@ -1,6 +1,7 @@
 export * from "./about";
 export * from "./application";
 export * from "./blog";
+export * from "./candidate";
 export * from "./common";
 export * from "./common-components";
 export * from "./contact";
