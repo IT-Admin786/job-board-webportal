@@ -45,6 +45,7 @@ export interface InputProps
     Pick<ControlVariantsProps, "size"> {
   /** Decorative leading icon (label comes from the associated <label>). */
   leadingIcon?: ReactNode;
+  trailingIcon?: ReactNode;
   ref?: React.Ref<HTMLInputElement>;
   containerClassName?: string;
   inputClassName?: string;

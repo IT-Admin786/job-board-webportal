@@ -2,7 +2,12 @@ import { type DefaultValues } from "react-hook-form";
 import { z } from "zod";
 
 import { PASSWORD_RULES } from "@/lib/constants";
-import { emailSchema, nameSchema, stringSchema } from "@/lib/schemas/common";
+import {
+  emailSchema,
+  mobileSchema,
+  nameSchema,
+  stringSchema,
+} from "@/lib/schemas/common";
 
 const passwordSchema = PASSWORD_RULES.reduce(
   (schema, rule) =>
@@ -15,12 +20,12 @@ export const candidateSignUpSchema = z
     firstName: nameSchema({ name: "First name" }),
     lastName: nameSchema({ name: "Last name" }),
     email: emailSchema,
+    mobile: mobileSchema({ name: "Phone Number" }),
     password: passwordSchema,
     confirmPassword: stringSchema({ name: "Confirm password" }).min(
       1,
       "Please confirm your password",
     ),
-    agreedToTerms: z.literal(true, "You must agree to the terms to continue"),
   })
   .refine((values) => values.password === values.confirmPassword, {
     message: "Passwords do not match",
@@ -35,7 +40,7 @@ export const candidateSignUpDefaultValues: DefaultValues<CandidateSignUpInput> =
     firstName: "",
     lastName: "",
     email: "",
+    mobile: "",
     password: "",
     confirmPassword: "",
-    agreedToTerms: undefined,
   };

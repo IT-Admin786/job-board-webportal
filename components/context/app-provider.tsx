@@ -14,6 +14,7 @@ export async function AppProvider({ children }: AppProviderProps) {
   return (
     <AppQueryProvider>
       <AppStoreProvider
+        key={userResponse.data?.contactId ?? "guest"}
         userResponse={userResponse}
         configResponse={configResponse}
       >
