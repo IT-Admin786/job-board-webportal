@@ -4,14 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MailCheck } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { OtpInput } from "@/components/common/otp-input";
-import { Button, FieldError } from "@/components/ui";
+import { Button, CardHeader, CardTitle, FieldError } from "@/components/ui";
 
-import { OTP_LENGTH, OTP_RESEND_COOLDOWN_IN_SECONDS } from "@/lib/constants";
+import { OTP_LENGTH } from "@/lib/constants";
 import {
   verifyOtpDefaultValues,
   verifyOtpSchema,
@@ -20,6 +20,7 @@ import {
   type VerifyOtpInput,
 } from "@/lib/schemas";
 import { getApiMessage } from "@/lib/utils";
+import { useResendCooldown } from "@/hooks";
 
 interface VerifyOtpFormProps {
   email: string;
@@ -36,9 +37,7 @@ export function VerifyOtpForm({
   resendOtp,
   onVerified,
 }: VerifyOtpFormProps) {
-  const [secondsUntilResend, setSecondsUntilResend] = useState(
-    OTP_RESEND_COOLDOWN_IN_SECONDS,
-  );
+  const { canResend, countdown, restartCooldown } = useResendCooldown();
   const [isResending, setIsResending] = useState(false);
   const {
     control,
@@ -50,17 +49,6 @@ export function VerifyOtpForm({
     mode: "onSubmit",
     defaultValues: verifyOtpDefaultValues,
   });
-
-  useEffect(() => {
-    if (secondsUntilResend <= 0) return;
-
-    const timeout = setTimeout(
-      () => setSecondsUntilResend((seconds) => seconds - 1),
-      1000,
-    );
-
-    return () => clearTimeout(timeout);
-  }, [secondsUntilResend]);
 
   const onSubmit = async ({ otp }: VerifyOtp) => {
     const response = await verifyOtp({ email, otp });
@@ -82,7 +70,7 @@ export function VerifyOtpForm({
     if (response.success) {
       toast.success(getApiMessage(response));
       reset(verifyOtpDefaultValues);
-      setSecondsUntilResend(OTP_RESEND_COOLDOWN_IN_SECONDS);
+      restartCooldown();
     } else {
       toast.error(getApiMessage(response));
     }
@@ -91,27 +79,23 @@ export function VerifyOtpForm({
   const otpErrorMessage =
     errors.otp?.message ?? errors.otp?.find?.((error) => error)?.message;
 
-  const resendCountdown = `${Math.floor(secondsUntilResend / 60)}:${String(
-    secondsUntilResend % 60,
-  ).padStart(2, "0")}`;
-
   return (
     <>
-      <hgroup className="flex flex-col items-center gap-2 text-center">
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
         <span
           className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-600"
           aria-hidden="true"
         >
           <MailCheck size={24} />
         </span>
-        <h1 className="text-heading-lg font-bold text-foreground">
+        <CardTitle className="text-heading-lg font-bold">
           Verify your email address
-        </h1>
-        <p className="text-body-md text-muted-foreground">
+        </CardTitle>
+        <p className="text-body-md font-normal text-muted-foreground">
           We sent a {OTP_LENGTH}-digit code to{" "}
           <span className="font-semibold text-foreground">{email}</span>
         </p>
-      </hgroup>
+      </CardHeader>
 
       <form
         className="flex flex-col items-center gap-5"
@@ -143,9 +127,9 @@ export function VerifyOtpForm({
           <span className="text-muted-foreground">
             Didn&apos;t receive a code?
           </span>
-          {secondsUntilResend > 0 ? (
+          {!canResend ? (
             <span className="text-muted-foreground" aria-live="polite">
-              Resend in {resendCountdown}
+              Resend in {countdown}
             </span>
           ) : (
             <Button
