@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/layout";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { resendCandidateVerificationEmail } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
@@ -37,22 +37,22 @@ export function CandidateCheckEmail({ email }: CandidateCheckEmailProps) {
     <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
       <Logo href={PATHS.HOME} className="self-center" />
 
-      <hgroup className="flex flex-col items-center gap-2 text-center">
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
         <span
           className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-600"
           aria-hidden="true"
         >
           <MailCheck size={24} />
         </span>
-        <h1 className="text-heading-lg font-bold text-foreground">
+        <CardTitle className="text-heading-lg font-bold">
           Check your email
-        </h1>
-        <p className="text-body-md text-muted-foreground">
+        </CardTitle>
+        <p className="text-body-md font-normal text-muted-foreground">
           We sent a verification link to{" "}
           <span className="font-semibold text-foreground">{email}</span>. Open
           it to verify your account.
         </p>
-      </hgroup>
+      </CardHeader>
 
       <Button href={PATHS.HOME} fullWidth>
         Continue

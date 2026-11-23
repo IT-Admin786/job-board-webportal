@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/layout";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { verifyCandidateEmail } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
@@ -37,22 +37,25 @@ export function CandidateVerifyEmail({ token }: CandidateVerifyEmailProps) {
   return (
     <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
       <Logo href={PATHS.HOME} className="self-center" />
-      <hgroup className="flex flex-col items-center gap-2 text-center">
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
         <span
           className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-600"
           aria-hidden="true"
         >
           <StatusIcon size={24} />
         </span>
-        <h1 className="text-heading-lg font-bold text-foreground">
+        <CardTitle className="text-heading-lg font-bold">
           {isVerified ? "Email verified" : "Verify your email address"}
-        </h1>
-        <p className="text-body-md text-muted-foreground" aria-live="polite">
+        </CardTitle>
+        <p
+          className="text-body-md font-normal text-muted-foreground"
+          aria-live="polite"
+        >
           {isVerified
             ? "Your email address is confirmed. You're all set."
             : "Confirm this email address belongs to your candidate account."}
         </p>
-      </hgroup>
+      </CardHeader>
 
       {isVerified ? (
         <Button href={PATHS.HOME} fullWidth>

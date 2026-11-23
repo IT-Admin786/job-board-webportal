@@ -9,7 +9,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { OtpInput } from "@/components/common/otp-input";
-import { Button, FieldError } from "@/components/ui";
+import { Button, CardHeader, CardTitle, FieldError } from "@/components/ui";
 
 import { OTP_LENGTH } from "@/lib/constants";
 import {
@@ -81,21 +81,21 @@ export function VerifyOtpForm({
 
   return (
     <>
-      <hgroup className="flex flex-col items-center gap-2 text-center">
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
         <span
           className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-600"
           aria-hidden="true"
         >
           <MailCheck size={24} />
         </span>
-        <h1 className="text-heading-lg font-bold text-foreground">
+        <CardTitle className="text-heading-lg font-bold">
           Verify your email address
-        </h1>
-        <p className="text-body-md text-muted-foreground">
+        </CardTitle>
+        <p className="text-body-md font-normal text-muted-foreground">
           We sent a {OTP_LENGTH}-digit code to{" "}
           <span className="font-semibold text-foreground">{email}</span>
         </p>
-      </hgroup>
+      </CardHeader>
 
       <form
         className="flex flex-col items-center gap-5"

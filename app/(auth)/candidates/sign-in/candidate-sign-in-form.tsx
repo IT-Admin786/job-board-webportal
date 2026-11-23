@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { InputWithLabel, PasswordInputWithLabel } from "@/components/common";
 import { GoogleIcon, LinkedinIcon } from "@/components/icons";
 import { Logo } from "@/components/layout";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import {
   CandidateGoogleLogIn,
@@ -53,17 +53,17 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
     }
   };
   return (
-    <div className="flex gap-4 flex-col w-full items-center justify-start h-screen overflow-hidden">
+    <div className="flex w-full max-w-md flex-col items-center gap-4">
       <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
         <Logo href={PATHS.HOME} className="self-center" />
-        <hgroup className="flex flex-col gap-1 text-center">
-          <h1 className="text-heading-lg font-bold text-foreground">
+        <CardHeader className="flex flex-col gap-1 text-center">
+          <CardTitle className="text-heading-lg font-bold">
             Welcome back
-          </h1>
-          <p className="text-body-md text-muted-foreground">
+          </CardTitle>
+          <p className="text-body-md font-normal text-muted-foreground">
             Sign in to your candidate account
           </p>
-        </hgroup>
+        </CardHeader>
 
         {oauthError && (
           <p
