@@ -8,7 +8,8 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { InputWithLabel } from "@/components/common";
-import { Button } from "@/components/ui";
+import { Logo } from "@/components/layout";
+import { Button, Card } from "@/components/ui";
 
 import { sendCandidateOtp } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
@@ -45,7 +46,8 @@ export function CandidateEmailSignInForm() {
   };
 
   return (
-    <>
+    <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
+      <Logo href={PATHS.HOME} className="self-center" />
       <hgroup className="flex flex-col gap-1 text-center">
         <h1 className="text-heading-lg font-bold text-foreground">
           Sign in without a password
@@ -103,6 +105,6 @@ export function CandidateEmailSignInForm() {
           </Link>
         </p>
       </div>
-    </>
+    </Card>
   );
 }

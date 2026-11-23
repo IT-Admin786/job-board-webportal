@@ -4,7 +4,8 @@ import { CircleCheck, MailCheck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
+import { Logo } from "@/components/layout";
+import { Button, Card } from "@/components/ui";
 
 import { verifyCandidateEmail } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
@@ -34,7 +35,8 @@ export function CandidateVerifyEmail({ token }: CandidateVerifyEmailProps) {
   const StatusIcon = isVerified ? CircleCheck : MailCheck;
 
   return (
-    <>
+    <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
+      <Logo href={PATHS.HOME} className="self-center" />
       <hgroup className="flex flex-col items-center gap-2 text-center">
         <span
           className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-600"
@@ -61,6 +63,6 @@ export function CandidateVerifyEmail({ token }: CandidateVerifyEmailProps) {
           Verify Email
         </Button>
       )}
-    </>
+    </Card>
   );
 }

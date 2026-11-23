@@ -112,6 +112,22 @@ export async function verifyCandidateEmail(
   }
 }
 
+export async function resendCandidateVerificationEmail(
+  payload: EmailOtpRequest,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<EmailOtpRequest>({
+      path: "/auth/contact/resend-verification-email",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
 function redirectToOAuth(provider: OAuthProviderEnum) {
   const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
 

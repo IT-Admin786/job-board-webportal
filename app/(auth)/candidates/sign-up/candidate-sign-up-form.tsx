@@ -9,7 +9,8 @@ import { toast } from "sonner";
 
 import { InputWithLabel, PasswordInputWithLabel } from "@/components/common";
 import { GoogleIcon, LinkedinIcon } from "@/components/icons";
-import { Button } from "@/components/ui";
+import { Logo } from "@/components/layout";
+import { Button, Card } from "@/components/ui";
 
 import {
   CandidateGoogleLogIn,
@@ -45,7 +46,9 @@ export function CandidateSignUpForm() {
 
     if (response.success) {
       toast.success(getApiMessage(response));
-      router.replace(PATHS.HOME);
+      router.replace(
+        `${PATHS.CANDIDATE.CHECK_EMAIL}?${new URLSearchParams({ email: payload.email })}`,
+      );
       router.refresh();
     } else {
       toast.error(getApiMessage(response));
@@ -53,7 +56,8 @@ export function CandidateSignUpForm() {
   };
 
   return (
-    <>
+    <Card padded="md" className="flex w-full max-w-2xl flex-col gap-4">
+      <Logo href={PATHS.HOME} className="self-center" />
       <hgroup className="flex flex-col gap-1 text-center">
         <h1 className="text-heading-lg font-bold text-foreground">
           Create your candidate account
@@ -230,7 +234,7 @@ export function CandidateSignUpForm() {
           Sign in
         </Link>
       </p>
-    </>
+    </Card>
   );
 }
 
