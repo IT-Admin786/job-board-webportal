@@ -59,7 +59,7 @@ export function CandidateSignUpForm() {
     <Card padded="md" className="flex w-full max-w-2xl flex-col gap-4">
       <Logo href={PATHS.HOME} className="self-center" />
       <CardHeader className="flex flex-col gap-1 text-center">
-        <CardTitle className="text-heading-lg font-bold">
+        <CardTitle size="lg" className="font-bold">
           Create your candidate account
         </CardTitle>
         <p className="text-body-md font-normal text-muted-foreground">

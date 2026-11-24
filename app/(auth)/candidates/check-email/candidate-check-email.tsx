@@ -44,7 +44,7 @@ export function CandidateCheckEmail({ email }: CandidateCheckEmailProps) {
         >
           <MailCheck size={24} />
         </span>
-        <CardTitle className="text-heading-lg font-bold">
+        <CardTitle size="lg" className="font-bold">
           Check your email
         </CardTitle>
         <p className="text-body-md font-normal text-muted-foreground">

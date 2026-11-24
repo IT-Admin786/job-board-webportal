@@ -66,3 +66,15 @@ export const cardVariants = cva("", {
 });
 
 export type CardVariantsProps = VariantProps<typeof cardVariants>;
+
+export const cardTitleVariants = cva("font-semibold text-foreground", {
+  variants: {
+    size: {
+      sm: "text-body-md",
+      md: "text-heading-sm",
+      lg: "text-heading-lg",
+    },
+  },
+});
+
+export type CardTitleVariantsProps = VariantProps<typeof cardTitleVariants>;

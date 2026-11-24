@@ -1,19 +1,13 @@
 import { type DefaultValues } from "react-hook-form";
 import { z } from "zod";
 
-import { PASSWORD_RULES } from "@/lib/constants";
 import {
   emailSchema,
   mobileSchema,
   nameSchema,
+  passwordSchema,
   stringSchema,
 } from "@/lib/schemas/common";
-
-const passwordSchema = PASSWORD_RULES.reduce(
-  (schema, rule) =>
-    schema.refine(rule.isMet, `Password must have ${rule.label.toLowerCase()}`),
-  stringSchema({ name: "Password" }).min(1, "Password is required"),
-);
 
 export const candidateSignUpSchema = z
   .object({

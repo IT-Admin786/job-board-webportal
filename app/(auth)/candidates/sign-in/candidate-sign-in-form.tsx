@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CircleAlert, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { InputWithLabel, PasswordInputWithLabel } from "@/components/common";
@@ -22,6 +22,7 @@ import {
   CandidateSignIn,
   candidateSignInDefaultValues,
   candidateSignInSchema,
+  emailSchema,
 } from "@/lib/schemas";
 import { getApiMessage } from "@/lib/utils";
 
@@ -41,6 +42,12 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
     defaultValues: candidateSignInDefaultValues,
   });
 
+  const email = useWatch({ control, name: "email" });
+  const forgotPasswordHref = {
+    pathname: PATHS.CANDIDATE.FORGOT_PASSWORD,
+    query: emailSchema.safeParse(email).success ? { email } : undefined,
+  };
+
   const onSubmit = async (payload: CandidateSignIn) => {
     const response = await signInCandidate(payload);
 
@@ -57,7 +64,7 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
       <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
         <Logo href={PATHS.HOME} className="self-center" />
         <CardHeader className="flex flex-col gap-1 text-center">
-          <CardTitle className="text-heading-lg font-bold">
+          <CardTitle size="lg" className="font-bold">
             Welcome back
           </CardTitle>
           <p className="text-body-md font-normal text-muted-foreground">
@@ -120,9 +127,12 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
               />
             )}
           />
-          <div className="flex justify-end text-primary cursor-pointer hover:underline">
+          <Link
+            href={forgotPasswordHref}
+            className="self-end text-body-sm font-semibold text-primary hover:underline"
+          >
             Forgot Password?
-          </div>
+          </Link>
           <Button
             type="submit"
             fullWidth
