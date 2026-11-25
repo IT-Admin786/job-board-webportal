@@ -1,4 +1,6 @@
 import {
+  CandidateForgotPassword,
+  CandidateResetPasswordPayload,
   CandidateSignIn,
   CandidateSignUp,
   EmailOtpRequest,
@@ -118,6 +120,38 @@ export async function resendCandidateVerificationEmail(
   try {
     const response = await api<EmailOtpRequest>({
       path: "/auth/contact/resend-verification-email",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function forgotPasswordCandidate(
+  payload: CandidateForgotPassword,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<CandidateForgotPassword>({
+      path: "/auth/contact/forgot-password",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function resetPasswordCandidate(
+  payload: CandidateResetPasswordPayload,
+): Promise<ApiResponse> {
+  try {
+    const response = await api<CandidateResetPasswordPayload>({
+      path: "/auth/contact/reset-password",
       method: RequestMethod.POST,
       body: payload,
     });

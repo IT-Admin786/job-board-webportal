@@ -88,7 +88,7 @@ export function VerifyOtpForm({
         >
           <MailCheck size={24} />
         </span>
-        <CardTitle className="text-heading-lg font-bold">
+        <CardTitle size="lg" className="font-bold">
           Verify your email address
         </CardTitle>
         <p className="text-body-md font-normal text-muted-foreground">

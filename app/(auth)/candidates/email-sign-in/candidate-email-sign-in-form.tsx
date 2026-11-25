@@ -49,7 +49,7 @@ export function CandidateEmailSignInForm() {
     <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
       <Logo href={PATHS.HOME} className="self-center" />
       <CardHeader className="flex flex-col gap-1 text-center">
-        <CardTitle className="text-heading-lg font-bold">
+        <CardTitle size="lg" className="font-bold">
           Sign in without a password
         </CardTitle>
         <p className="text-body-md font-normal text-muted-foreground">

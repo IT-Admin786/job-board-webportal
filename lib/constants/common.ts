@@ -55,6 +55,8 @@ export const PATH_LABELS = {
   CANDIDATE: "Candidate",
   SIGN_UP: "Sign Up",
   SIGN_IN: "Sign In",
+  FORGOT_PASSWORD: "Forgot Password",
+  RESET_PASSWORD: "Reset Password",
   EMAIL_SIGN_IN: "Email Sign In",
   VERIFY_OTP: "Verify OTP",
   VERIFY_EMAIL: "Verify Email",
@@ -84,6 +86,8 @@ export const PATHS = {
   CANDIDATE: {
     SIGN_UP: "/candidates/sign-up",
     SIGN_IN: "/candidates/sign-in",
+    FORGOT_PASSWORD: "/candidates/forgot-password",
+    RESET_PASSWORD: "/candidates/reset-password",
     EMAIL_SIGN_IN: "/candidates/email-sign-in",
     VERIFY_OTP: "/candidates/verify-otp",
     VERIFY_EMAIL: "/candidates/verify-email",

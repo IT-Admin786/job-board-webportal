@@ -44,7 +44,7 @@ export function CandidateVerifyEmail({ token }: CandidateVerifyEmailProps) {
         >
           <StatusIcon size={24} />
         </span>
-        <CardTitle className="text-heading-lg font-bold">
+        <CardTitle size="lg" className="font-bold">
           {isVerified ? "Email verified" : "Verify your email address"}
         </CardTitle>
         <p

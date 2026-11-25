@@ -30,7 +30,7 @@ export function PasswordInputWithLabel({
   const [isVisible, setIsVisible] = useState(false);
   const rulesId = useId();
   const showRules = variant === "with-rules";
-  const VisibilityIcon = isVisible ? EyeOff : Eye;
+  const VisibilityIcon = isVisible ? Eye : EyeOff;
 
   return (
     <div className={passwordInputWithLabelVariants({ variant, className })}>
