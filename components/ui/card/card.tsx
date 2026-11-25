@@ -28,9 +28,9 @@ interface CardTitleProps
 }
 
 const CARD_TITLE_TAG = {
-  sm: "h3",
-  md: "h2",
-  lg: "h1",
+  sm: "h4",
+  md: "h3",
+  lg: "h2",
 } as const;
 
 export function Card({
