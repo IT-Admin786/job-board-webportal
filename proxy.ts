@@ -21,6 +21,19 @@ export function proxy(req: NextRequest) {
     PATHS.EMPLOYER.POST_JOB,
   ] satisfies Route[];
 
+  const isCandidateAuthenticated = req.cookies.has("contact_access_token");
+
+  const CANDIDATE_PROTECTED_ROUTES: string[] = [
+    PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
+  ] satisfies Route[];
+
+  if (
+    !isCandidateAuthenticated &&
+    CANDIDATE_PROTECTED_ROUTES.includes(pathname)
+  ) {
+    return NextResponse.redirect(new URL(PATHS.CANDIDATE.SIGN_IN, url));
+  }
+
   if (isEmployerAuthenticated) {
     if (EMPLOYER_AUTH_ROUTES.includes(pathname)) {
       return NextResponse.redirect(new URL(PATHS.EMPLOYER.DASHBOARD, url));
@@ -39,7 +52,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/employers/:path*"],
+  matcher: ["/employers/:path*", "/resume-and-documents"],
 };
 
 // export const config = {

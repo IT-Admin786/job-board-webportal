@@ -12,3 +12,4 @@ export * from "./use-sign-out";
 export * from "./use-table";
 export * from "./use-employer-job-actions";
 export * from "./use-job-templates";
+export * from "./use-contact-documents";

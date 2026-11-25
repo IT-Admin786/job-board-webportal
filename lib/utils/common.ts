@@ -125,7 +125,7 @@ export function handleApiError(e: unknown) {
   };
 }
 
-export function getApiMessage(response: ApiResponse<unknown>): string {
+export function getApiMessage(response: Pick<ApiResponse, "message">): string {
   if (Array.isArray(response.message)) {
     return response.message?.[0] || DEFAULT_API_ERROR_MESSAGE;
   }

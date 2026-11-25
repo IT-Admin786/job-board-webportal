@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { PATHS } from "@/lib/constants/common";
 import {
   NavNotificationIconEnum,
   type ProfileMenuItem,
@@ -18,7 +19,12 @@ export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   { id: "applications", label: "My Applications", icon: Briefcase },
   { id: "saved-jobs", label: "Saved Jobs", icon: Bookmark },
   { id: "job-alerts", label: "Job Alerts", icon: Bell },
-  { id: "documents", label: "Resume & Documents", icon: FileText },
+  {
+    id: "documents",
+    label: "Resume & Documents",
+    icon: FileText,
+    href: PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
+  },
   // { id: "settings", label: "Account Settings", icon: Settings },
 ];
 

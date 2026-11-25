@@ -8,7 +8,8 @@ import type { ShareTarget } from "@/lib/types";
 export function useShareLink() {
   const [isCopied, setIsCopied] = useState(false);
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const canNativeShare = typeof navigator !== "undefined" && Boolean(navigator.share);
+  const canNativeShare =
+    typeof navigator !== "undefined" && Boolean(navigator.share);
 
   useEffect(() => () => clearTimeout(copiedTimeoutRef.current), []);
 

@@ -1,3 +1,5 @@
+import type { Route } from "next";
+
 import type { JobContractTypeEnum, JobLocationTypeEnum } from "./job";
 
 export enum OAuthProviderEnum {
@@ -30,6 +32,30 @@ export interface CandidateDocument {
   sizeLabel: string;
   uploadedLabel: string;
   isPrimary?: boolean;
+}
+
+export enum ContactDocumentTypeEnum {
+  RESUME = "RESUME",
+  COVER_LETTER = "COVER_LETTER",
+  CERTIFICATE = "CERTIFICATE",
+  OTHER = "OTHER",
+}
+
+export interface ContactDocumentSection {
+  type: ContactDocumentTypeEnum;
+  title: string;
+  emptyText: string;
+  uploadLabel: string;
+  uploadPath: string;
+  uploadFieldName: string;
+  accept: string;
+  allowsMultiple: boolean;
+}
+
+export interface CandidateProfileNavItem {
+  id: string;
+  label: string;
+  href?: Route;
 }
 
 export interface WorkExperience {
