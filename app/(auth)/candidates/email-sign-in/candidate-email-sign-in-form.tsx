@@ -8,7 +8,8 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { InputWithLabel } from "@/components/common";
-import { Button } from "@/components/ui";
+import { Logo } from "@/components/layout";
+import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { sendCandidateOtp } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
@@ -45,15 +46,16 @@ export function CandidateEmailSignInForm() {
   };
 
   return (
-    <>
-      <hgroup className="flex flex-col gap-1 text-center">
-        <h1 className="text-heading-lg font-bold text-foreground">
+    <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
+      <Logo href={PATHS.HOME} className="self-center" />
+      <CardHeader className="flex flex-col gap-1 text-center">
+        <CardTitle size="lg" className="font-bold">
           Sign in without a password
-        </h1>
-        <p className="text-body-md text-muted-foreground">
+        </CardTitle>
+        <p className="text-body-md font-normal text-muted-foreground">
           We&apos;ll email you a code to sign in to your candidate account
         </p>
-      </hgroup>
+      </CardHeader>
 
       <form
         className="flex flex-col gap-4"
@@ -103,6 +105,6 @@ export function CandidateEmailSignInForm() {
           </Link>
         </p>
       </div>
-    </>
+    </Card>
   );
 }

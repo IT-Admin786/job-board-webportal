@@ -1,7 +1,12 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { cardVariants, type CardVariantsProps } from "./card-variants";
+import {
+  cardTitleVariants,
+  cardVariants,
+  type CardTitleVariantsProps,
+  type CardVariantsProps,
+} from "./card-variants";
 
 interface CardProps extends HTMLAttributes<HTMLElement>, CardVariantsProps {
   /** Element to render. Defaults to a semantic <article>. */
@@ -16,6 +21,17 @@ interface CardHeaderProps extends HTMLAttributes<HTMLHeadingElement> {
 interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
+
+interface CardTitleProps
+  extends HTMLAttributes<HTMLHeadingElement>, CardTitleVariantsProps {
+  children: ReactNode;
+}
+
+const CARD_TITLE_TAG = {
+  sm: "h4",
+  md: "h3",
+  lg: "h2",
+} as const;
 
 export function Card({
   as: Tag = "article",
@@ -76,10 +92,17 @@ export function CardContent({
   );
 }
 
-export function CardTitle({ className, children, ...rest }: CardHeaderProps) {
+export function CardTitle({
+  size,
+  className,
+  children,
+  ...rest
+}: CardTitleProps) {
+  const Tag = size ? CARD_TITLE_TAG[size] : "h3";
+
   return (
-    <h3 className={cn("font-semibold text-foreground", className)} {...rest}>
+    <Tag className={cn(cardTitleVariants({ size }), className)} {...rest}>
       {children}
-    </h3>
+    </Tag>
   );
 }

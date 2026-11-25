@@ -7,6 +7,7 @@ import {
   DOCUMENT_MAX_SIZE_IN_BYTES,
   DOCUMENT_MAX_SIZE_IN_MB,
   NAME_REGEX,
+  PASSWORD_RULES,
 } from "@/lib/constants";
 import { GenderEnum, type CommonSchemaOptions } from "@/lib/types";
 import { getSchemaFieldName } from "@/lib/utils";
@@ -112,3 +113,15 @@ export function documentSchema(options?: CommonSchemaOptions) {
       `${fieldName} must be a PDF, DOCX or image.`,
     );
 }
+
+/**
+ * Dynamically composes a Zod password validation schema from `PASSWORD_RULES`.
+ * Ensures a non-empty string and chains each rule's `isMet` predicate as a `.refine()` check
+ * so UI checklist indicators and form validation share a single source of truth.
+ */
+
+export const passwordSchema = PASSWORD_RULES.reduce(
+  (schema, rule) =>
+    schema.refine(rule.isMet, `Password must have ${rule.label.toLowerCase()}`),
+  stringSchema({ name: "Password" }).min(1, "Password is required"),
+);
