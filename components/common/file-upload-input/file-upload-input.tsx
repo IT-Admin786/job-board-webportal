@@ -25,9 +25,17 @@ interface FileUploadInputProps {
 
 function getSelectionError(
   files: File[],
+  accept?: string,
   maxFiles?: number,
   maxSizeInBytes?: number,
 ) {
+  const isTypeRejected = (file: File) =>
+    !accept?.split(",").some((ext) => file.name.toLowerCase().endsWith(ext));
+
+  if (accept && files.some(isTypeRejected)) {
+    return `Only ${accept} files are allowed.`;
+  }
+
   if (maxFiles !== undefined && files.length > maxFiles) {
     return `You can upload up to ${maxFiles} files at a time.`;
   }
@@ -71,7 +79,7 @@ export function FileUploadInput({
       return;
     }
 
-    const error = getSelectionError(files, maxFiles, maxSizeInBytes);
+    const error = getSelectionError(files, accept, maxFiles, maxSizeInBytes);
 
     if (error) {
       onValidationError?.(error);
