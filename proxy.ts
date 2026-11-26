@@ -27,10 +27,11 @@ export function proxy(req: NextRequest) {
     PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
   ] satisfies Route[];
 
-  if (
-    !isCandidateAuthenticated &&
-    CANDIDATE_PROTECTED_ROUTES.includes(pathname)
-  ) {
+  const isCandidateProtectedRoute = CANDIDATE_PROTECTED_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+
+  if (!isCandidateAuthenticated && isCandidateProtectedRoute) {
     return NextResponse.redirect(new URL(PATHS.CANDIDATE.SIGN_IN, url));
   }
 
@@ -52,7 +53,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/employers/:path*", "/candidates-documents"],
+  matcher: ["/employers/:path*", "/candidate/:path*"],
 };
 
 // export const config = {

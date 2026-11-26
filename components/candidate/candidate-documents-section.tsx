@@ -1,16 +1,15 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useId, useRef, type ChangeEvent } from "react";
+import { useId } from "react";
 import { toast } from "sonner";
 
-import { Button, Card, Skeleton } from "@/components/ui";
+import { FileUploadInput } from "@/components/common";
+import { Card, Skeleton } from "@/components/ui";
 
 import { getContactDocumentDownloadUrl } from "@/lib/api";
 import {
   CONTACT_DOCUMENT_MAX_FILES,
   DOCUMENT_MAX_SIZE_IN_BYTES,
-  DOCUMENT_MAX_SIZE_IN_MB,
 } from "@/lib/constants";
 import type { ApiContactDocument } from "@/lib/schemas";
 import {
@@ -30,20 +29,6 @@ interface CandidateDocumentsSectionProps {
   onDelete: (document: ApiContactDocument) => void;
 }
 
-function getUploadError(files: File[], allowsMultiple: boolean) {
-  const maxFiles = allowsMultiple ? CONTACT_DOCUMENT_MAX_FILES : 1;
-
-  if (files.length > maxFiles) {
-    return `You can upload up to ${maxFiles} files at a time.`;
-  }
-
-  if (files.some((file) => file.size > DOCUMENT_MAX_SIZE_IN_BYTES)) {
-    return `Each file must be ${DOCUMENT_MAX_SIZE_IN_MB} MB or smaller.`;
-  }
-
-  return null;
-}
-
 export function CandidateDocumentsSection({
   section,
   documents,
@@ -55,26 +40,7 @@ export function CandidateDocumentsSection({
   onDelete,
 }: CandidateDocumentsSectionProps) {
   const headingId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const isResume = section.type === ContactDocumentTypeEnum.RESUME;
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
-
-    if (files.length === 0) {
-      return;
-    }
-
-    const error = getUploadError(files, section.allowsMultiple);
-
-    if (error) {
-      toast.error(error);
-      return;
-    }
-
-    onUpload(section, files);
-  };
 
   return (
     <Card
@@ -91,23 +57,15 @@ export function CandidateDocumentsSection({
         >
           {section.title}
         </h2>
-        <Button
-          variant="tertiary"
-          size="sm"
-          leadingIcon={<Plus className="size-4" />}
-          loading={isUploading}
-          onClick={() => inputRef.current?.click()}
-        >
-          {section.uploadLabel}
-        </Button>
-        <input
-          ref={inputRef}
-          type="file"
-          className="hidden"
+        <FileUploadInput
+          label={section.uploadLabel}
           accept={section.accept}
           multiple={section.allowsMultiple}
-          aria-label={section.uploadLabel}
-          onChange={handleFileChange}
+          maxFiles={section.allowsMultiple ? CONTACT_DOCUMENT_MAX_FILES : 1}
+          maxSizeInBytes={DOCUMENT_MAX_SIZE_IN_BYTES}
+          loading={isUploading}
+          onFilesSelect={(files) => onUpload(section, files)}
+          onValidationError={toast.error}
         />
       </div>
 

@@ -8,12 +8,13 @@ import {
   getContactDocuments,
   setPrimaryContactDocument,
   uploadContactDocuments,
+  uploadResume,
 } from "@/lib/api";
 import {
   CONTACT_DOCUMENTS_QUERY_KEY,
   DEFAULT_API_ERROR_MESSAGE,
 } from "@/lib/constants";
-import { ContactDocumentSection } from "@/lib/types";
+import { ContactDocumentSection, ContactDocumentTypeEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 
 interface UploadVariables {
@@ -49,7 +50,9 @@ export function useContactDocuments() {
 
   const upload = useMutation({
     mutationFn: async ({ section, files }: UploadVariables) =>
-      assertSuccess(await uploadContactDocuments(section, files)),
+      section.type === ContactDocumentTypeEnum.RESUME
+        ? assertSuccess(await uploadResume(section, files[0]))
+        : assertSuccess(await uploadContactDocuments(section, files)),
     onSuccess: handleSuccess,
     onError: handleError,
   });

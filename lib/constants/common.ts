@@ -93,7 +93,7 @@ export const PATHS = {
     VERIFY_OTP: "/candidates/verify-otp",
     VERIFY_EMAIL: "/candidates/verify-email",
     CHECK_EMAIL: "/candidates/check-email",
-    RESUME_AND_DOCUMENTS: "/candidates-documents",
+    RESUME_AND_DOCUMENTS: "/candidate/documents",
   },
   EMPLOYER: {
     SIGN_UP: "/employers/sign-up",

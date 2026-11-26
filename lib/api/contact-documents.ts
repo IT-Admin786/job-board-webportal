@@ -29,6 +29,31 @@ export async function getContactDocuments(): Promise<
   }
 }
 
+export async function uploadResume(
+  { uploadPath, uploadFieldName }: ContactDocumentSection,
+  file: File,
+): Promise<ApiResponse<ApiContactDocument>> {
+  try {
+    const formData = new FormData();
+    formData.append(uploadFieldName, file);
+
+    const response = await api({
+      path: uploadPath,
+      method: RequestMethod.POST,
+      body: formData,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? contactDocumentApiSchema.parse(response.data)
+        : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
 export async function uploadContactDocuments(
   { uploadPath, uploadFieldName }: ContactDocumentSection,
   files: File[],
@@ -42,14 +67,11 @@ export async function uploadContactDocuments(
       method: RequestMethod.POST,
       body: formData,
     });
-    const uploadedDocuments = Array.isArray(response?.data)
-      ? response.data
-      : [response?.data];
 
     return {
       ...response,
       data: response?.data
-        ? contactDocumentApiDataSchema.parse(uploadedDocuments)
+        ? contactDocumentApiDataSchema.parse(response.data)
         : [],
     };
   } catch (e) {
