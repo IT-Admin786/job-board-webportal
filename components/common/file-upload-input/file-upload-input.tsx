@@ -30,7 +30,11 @@ function getSelectionError(
   maxSizeInBytes?: number,
 ) {
   const isTypeRejected = (file: File) =>
-    !accept?.split(",").some((ext) => file.name.toLowerCase().endsWith(ext));
+    !accept
+      ?.split(",")
+      .some((ext) =>
+        file.name.toLowerCase().endsWith(ext.trim().toLowerCase()),
+      );
 
   if (accept && files.some(isTypeRejected)) {
     return `Only ${accept} files are allowed.`;
