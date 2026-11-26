@@ -301,3 +301,6 @@ export const APPLICANT_ACTIVITY_ICONS: Record<
 
 /** Employer-only API routes; a 401 from these means the employer's session has ended. */
 export const EMPLOYER_API_PATH_PREFIX = "/employer/";
+
+/** Stored values of a "Yes" ideal answer to a yes/no screening question. */
+export const SCREENING_YES_ANSWERS = ["true", "yes"];

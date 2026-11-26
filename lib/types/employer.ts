@@ -100,6 +100,8 @@ export interface ApplicationFilters {
 export interface MatchCriterion {
   id: string;
   label: string;
+  response: string;
+  requirement: string;
   isMet: boolean;
 }
 

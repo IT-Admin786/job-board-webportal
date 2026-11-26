@@ -5,9 +5,14 @@ import {
   FALLBACK_VALUE,
   MATCH_SCORE_THRESHOLDS,
   PATHS,
+  SCREENING_YES_ANSWERS,
 } from "@/lib/constants";
-import { ApiScreeningQuestion } from "@/lib/schemas";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
+import {
+  ApiApplicantScreeningAnswer,
+  ApiScreeningAnsweredQuestion,
+  ApiScreeningQuestion,
+} from "@/lib/schemas";
+import { MatchCriterion, ScreeningQuestionInputTypeEnum } from "@/lib/types";
 import { getYesNoLabel, safeDateFormat } from "./common";
 
 export function getEmployerApplicationDetailLink(
@@ -70,7 +75,9 @@ export function getScreeningIdealAnswerLabel({
 
   switch (questionInputType) {
     case ScreeningQuestionInputTypeEnum.BOOLEAN:
-      return getYesNoLabel(answers[0] === "true");
+      return getYesNoLabel(
+        SCREENING_YES_ANSWERS.includes(answers[0].toLowerCase()),
+      );
     case ScreeningQuestionInputTypeEnum.DATE:
       return safeDateFormat(answers[0], DateFormat.DATE);
     case ScreeningQuestionInputTypeEnum.RADIO:
@@ -84,4 +91,54 @@ export function getScreeningIdealAnswerLabel({
     default:
       return answers.join(", ");
   }
+}
+
+/**
+ * Whether the applicant's answers meet the question's ideal answer or range.
+ * null when the question has neither, or wasn't answered, so it isn't scored.
+ */
+export function isScreeningAnswerIdeal({
+  idealAnswers,
+  minValue,
+  maxValue,
+  applicationAnswers,
+}: Pick<
+  ApiScreeningAnsweredQuestion,
+  "idealAnswers" | "minValue" | "maxValue" | "applicationAnswers"
+>): boolean | null {
+  const hasIdealAnswer =
+    idealAnswers.length > 0 || minValue != null || maxValue != null;
+
+  if (!hasIdealAnswer || applicationAnswers.length === 0) return null;
+
+  return applicationAnswers.every(({ isIdeal }) => isIdeal);
+}
+
+export function getScreeningAnswerLabel(
+  answers: ApiApplicantScreeningAnswer[],
+) {
+  return (
+    answers.map(({ answerLabel }) => answerLabel).join(", ") || FALLBACK_VALUE
+  );
+}
+
+/** The scored screening questions, as criteria for the match score card. */
+export function getScreeningMatchCriteria(
+  questions: ApiScreeningAnsweredQuestion[],
+): MatchCriterion[] {
+  return questions.flatMap((question) => {
+    const isMet = isScreeningAnswerIdeal(question);
+
+    return isMet === null
+      ? []
+      : [
+          {
+            id: question.jobScreeningQuestionId,
+            label: question.question,
+            response: getScreeningAnswerLabel(question.applicationAnswers),
+            requirement: getScreeningIdealAnswerLabel(question),
+            isMet,
+          },
+        ];
+  });
 }

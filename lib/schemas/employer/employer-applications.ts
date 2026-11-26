@@ -16,7 +16,7 @@ import {
   jobApplicationStatusSchema,
   recentApplicantApiSchema,
 } from "./employer-dashboard";
-import { screeningQuestionApiSchema } from "./screening-question";
+import { screeningAnsweredQuestionApiSchema } from "./screening-question";
 
 /** A row of GET /employer/jobs/applicants. */
 export const applicantApiSchema = recentApplicantApiSchema.extend({
@@ -95,7 +95,7 @@ const screeningMatchScoreApiSchema = z.object({
 export const screeningAnswerApiSchema = z.object({
   jobApplicationId: uuidSchema({ name: "Job Application ID" }),
   matchScore: screeningMatchScoreApiSchema,
-  questions: z.array(screeningQuestionApiSchema),
+  questions: z.array(screeningAnsweredQuestionApiSchema),
 });
 
 export type ApiScreeningAnswer = z.infer<typeof screeningAnswerApiSchema>;

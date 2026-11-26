@@ -16,11 +16,12 @@ import {
   getEmployerApplicantScreeningAnswers,
 } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
-import { getFullName } from "@/lib/utils";
+import { getFullName, getScreeningMatchCriteria } from "@/lib/utils";
 import { ApplicationActions } from "./application-actions";
 import { ApplicationDocuments } from "./application-documents";
 import { ApplicationHeader } from "./application-header";
 import { ApplicationInfo } from "./application-info";
+import { MatchScore } from "./match-score";
 
 interface ApplicationDetailProps {
   jobApplicationId: string;
@@ -124,6 +125,12 @@ export function ApplicationDetail({
 
           <aside className="flex flex-col gap-5">
             <ApplicationActions application={application} />
+            {screeningAnswers?.matchScore.percentage != null && (
+              <MatchScore
+                percent={screeningAnswers.matchScore.percentage}
+                criteria={getScreeningMatchCriteria(screeningAnswers.questions)}
+              />
+            )}
           </aside>
         </div>
       )}

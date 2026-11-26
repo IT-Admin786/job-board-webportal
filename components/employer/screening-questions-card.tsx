@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, TriangleAlert } from "lucide-react";
 
 import {
   Badge,
@@ -8,11 +8,19 @@ import {
   CardTitle,
 } from "@/components/ui";
 
-import { ApiScreeningQuestion } from "@/lib/schemas";
-import { getScreeningIdealAnswerLabel } from "@/lib/utils";
+import {
+  ApiScreeningAnsweredQuestion,
+  ApiScreeningQuestion,
+} from "@/lib/schemas";
+import {
+  getScreeningAnswerLabel,
+  getScreeningIdealAnswerLabel,
+  isScreeningAnswerIdeal,
+} from "@/lib/utils";
 
 interface ScreeningQuestionsCardProps {
-  questions: ApiScreeningQuestion[];
+  /** Applicant questions also show the answers and whether they match. */
+  questions: (ApiScreeningQuestion | ApiScreeningAnsweredQuestion)[];
 }
 
 export function ScreeningQuestionsCard({
@@ -36,35 +44,58 @@ export function ScreeningQuestionsCard({
         </CardHeader>
         <CardContent>
           <ul className="divide-y divide-border-subtle" role="list">
-            {questions.map((question) => (
-              <li
-                key={question.jobScreeningQuestionId}
-                className="flex flex-wrap items-center justify-between gap-2 py-3"
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="text-body-sm text-muted-foreground">
-                    {question.question}
-                  </p>
-                  <p className="text-body-md text-foreground">
-                    <span className="text-muted-foreground">Expected: </span>
-                    <span className="font-semibold">
-                      {getScreeningIdealAnswerLabel(question)}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {question.dealBreaker && (
-                    <Badge tone="danger">Deal breaker</Badge>
-                  )}
-                  {question.isMatched && (
-                    <span className="flex items-center gap-1 text-body-sm text-success">
-                      <Check className="size-4" aria-hidden="true" />
-                      Meets requirement
-                    </span>
-                  )}
-                </div>
-              </li>
-            ))}
+            {questions.map((question) => {
+              const applicationAnswers =
+                "applicationAnswers" in question
+                  ? question.applicationAnswers
+                  : null;
+              const isIdeal = applicationAnswers
+                ? isScreeningAnswerIdeal({ ...question, applicationAnswers })
+                : null;
+
+              return (
+                <li
+                  key={question.jobScreeningQuestionId}
+                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                >
+                  <div className="flex flex-col gap-1">
+                    <p className="text-body-sm text-muted-foreground">
+                      {question.question}
+                    </p>
+                    <p className="text-body-md text-foreground">
+                      <span className="text-muted-foreground">Expected: </span>
+                      <span className="font-semibold">
+                        {getScreeningIdealAnswerLabel(question)}
+                      </span>
+                    </p>
+                    {applicationAnswers && (
+                      <p className="text-body-md text-foreground">
+                        <span className="text-muted-foreground">Answer: </span>
+                        <span className="font-semibold">
+                          {getScreeningAnswerLabel(applicationAnswers)}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col justify-between items-end gap-2">
+                    {question.dealBreaker && (
+                      <Badge tone="danger">Essential</Badge>
+                    )}
+                    {isIdeal ? (
+                      <span className="flex items-center gap-1 text-body-sm text-success">
+                        <Check className="size-4" aria-hidden="true" />
+                        Meets requirement
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1 text-body-sm text-warning-subtle-foreground">
+                        <TriangleAlert className="size-4" aria-hidden="true" />
+                        Doesn&apos;t meet requirement
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </CardContent>
       </Card>
