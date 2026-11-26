@@ -67,6 +67,7 @@ export const PATH_LABELS = {
   APPLICATIONS: "Applications",
   APPLICATION_DETAIL: "Application",
   POST_JOB: "Post a Job",
+  RESUME_AND_DOCUMENTS: "Resume & Documents",
 } as const;
 
 export const PATHS = {
@@ -92,6 +93,7 @@ export const PATHS = {
     VERIFY_OTP: "/candidates/verify-otp",
     VERIFY_EMAIL: "/candidates/verify-email",
     CHECK_EMAIL: "/candidates/check-email",
+    RESUME_AND_DOCUMENTS: "/candidate/documents",
   },
   EMPLOYER: {
     SIGN_UP: "/employers/sign-up",

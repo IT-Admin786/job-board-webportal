@@ -129,3 +129,27 @@ export function formatApiDate(dateString: string | null | undefined): string {
     DateFormat.DATE,
   );
 }
+
+const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB"];
+
+/** Formats a byte count for display, e.g. 204800 → "200 KB". */
+export function formatFileSize(bytes: number): string {
+  let size = bytes;
+  let unitIndex = 0;
+
+  while (size >= 1024 && unitIndex < FILE_SIZE_UNITS.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+
+  const rounded = unitIndex === 0 ? size : Math.round(size * 10) / 10;
+
+  return `${rounded} ${FILE_SIZE_UNITS[unitIndex]}`;
+}
+
+/** Upper-cased file extension used as a file-type glyph, e.g. "resume.pdf" → "PDF". */
+export function getFileExtensionLabel(fileName: string): string {
+  const extension = fileName.split(".").pop();
+
+  return extension && extension !== fileName ? extension.toUpperCase() : "FILE";
+}
