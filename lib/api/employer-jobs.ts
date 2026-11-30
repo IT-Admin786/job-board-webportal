@@ -6,9 +6,9 @@ import {
   ApiJobBenefitTemplate,
   ApiJobDetail,
   ApiJobProfile,
-  ApiJobProfileScreeningQuestion,
   ApiJobProfileTemplate,
   ApiJobScreeningQuestion,
+  ApiScreeningQuestion,
   ApiScreeningQuestionCategory,
   ApiSuggestedScreeningQuestion,
   employerDistrictListApiSchema,
@@ -19,20 +19,19 @@ import {
   jobBenefitTemplateListApiSchema,
   jobDetailApiSchema,
   jobProfileListApiSchema,
-  jobProfileScreeningQuestionListApiSchema,
   jobProfileTemplateListApiSchema,
   jobScreeningQuestionApiSchema,
-  jobScreeningQuestionListApiSchema,
   screeningQuestionCategoryListApiSchema,
+  screeningQuestionListApiSchema,
   suggestedScreeningQuestionListApiSchema,
 } from "@/lib/schemas";
 import {
-  CreateJobScreeningQuestionsPayload,
-  DeleteJobScreeningQuestionsPayload,
   JobProfileTemplateQueryParams,
   JobScreeningQuestionPayload,
   NewSchoolPayload,
+  ReplaceJobProfileScreeningQuestionsPayload,
   RequestMethod,
+  ScreeningQuestionQueryParams,
 } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { api } from "./common/request";
@@ -269,38 +268,26 @@ export async function deleteJobScreeningQuestion(
   }
 }
 
-/** Adds questions to a job in one transaction; the response keeps the payload order. */
-export async function createJobScreeningQuestions(
-  payload: CreateJobScreeningQuestionsPayload,
-): Promise<ApiPaginationResponse<ApiJobScreeningQuestion[]>> {
+/**
+ * Swaps the job's questions added from a suggestion for the job profile's
+ * questions in one transaction. Returns every question on the job.
+ */
+export async function replaceJobScreeningQuestionsWithJobProfile(
+  payload: ReplaceJobProfileScreeningQuestionsPayload,
+): Promise<ApiPaginationResponse<ApiScreeningQuestion[]>> {
   try {
     const response = await api({
-      path: "/job-screening-questions/bulk",
-      method: RequestMethod.POST,
+      path: "/job-screening-questions/job-profile",
+      method: RequestMethod.PUT,
       body: payload,
     });
 
     return {
       ...response,
       data: response?.data
-        ? jobScreeningQuestionListApiSchema.parse(response.data)
+        ? screeningQuestionListApiSchema.parse(response.data)
         : [],
     };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
-
-/** Deletes every question or none of them. */
-export async function deleteJobScreeningQuestions(
-  payload: DeleteJobScreeningQuestionsPayload,
-): Promise<ApiResponse> {
-  try {
-    return await api({
-      path: "/job-screening-questions/bulk",
-      method: RequestMethod.DELETE,
-      body: payload,
-    });
   } catch (e) {
     return handleApiError(e);
   }
@@ -347,7 +334,7 @@ export async function getScreeningQuestionCategories(
 
 /** Active screening questions an employer can add to a job. */
 export async function getSuggestedScreeningQuestions(
-  query?: BaseApiQueryParams,
+  query?: ScreeningQuestionQueryParams,
 ): Promise<ApiPaginationResponse<ApiSuggestedScreeningQuestion[]>> {
   try {
     const response = await api({ path: "/screening-questions", query });
@@ -356,27 +343,6 @@ export async function getSuggestedScreeningQuestions(
       ...response,
       data: response?.data
         ? suggestedScreeningQuestionListApiSchema.parse(response.data)
-        : [],
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
-
-/** A job profile's active screening questions, with their ideal answers. */
-export async function getJobProfileScreeningQuestions(
-  query?: JobProfileTemplateQueryParams,
-): Promise<ApiPaginationResponse<ApiJobProfileScreeningQuestion[]>> {
-  try {
-    const response = await api({
-      path: "/job-profile-screening-questions",
-      query,
-    });
-
-    return {
-      ...response,
-      data: response?.data
-        ? jobProfileScreeningQuestionListApiSchema.parse(response.data)
         : [],
     };
   } catch (e) {

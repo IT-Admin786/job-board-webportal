@@ -6,7 +6,6 @@ import { JobDetailView, JobDetailViewSkeleton } from "@/components/jobs";
 import { Card } from "@/components/ui";
 
 import { getEmployerJobPreview } from "@/lib/api";
-import { jobStatusSchema } from "@/lib/schemas";
 import { isJobVerificationPending } from "@/lib/utils";
 import { JobPreviewBar } from "./job-preview-bar";
 
@@ -32,15 +31,13 @@ export function JobPreview({ jobId }: JobPreviewProps) {
     },
   });
 
-  const status = jobStatusSchema.safeParse(job?.status).data;
-
   return (
     <>
       <JobPreviewBar
         jobId={jobId}
-        status={status}
+        status={job?.status}
         isVerificationPending={isJobVerificationPending({
-          status,
+          status: job?.status,
           school: job?.school,
         })}
       />

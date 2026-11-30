@@ -11,7 +11,6 @@ import {
 import type {
   ApiEmployerJobDetail,
   ApiEmployerSchool,
-  ApiJobProfileScreeningQuestion,
   ApiScreeningQuestion,
   ApiSuggestedScreeningQuestion,
   JobAddress,
@@ -639,57 +638,34 @@ export function getJobScreeningQuestionFromApi(
 
 /**
  * A suggested screening question in the wizard's shape; null for unsupported
- * types. A job profile's question brings its deal breaker flag and ideal
- * answers. Options show their labels, so ideal answers stored as option
- * values are swapped for the matching labels.
+ * types. Options show their labels.
  */
 export function getJobScreeningQuestionFromSuggestion(
   suggestion: ApiSuggestedScreeningQuestion,
-  profileQuestion?: Pick<
-    ApiJobProfileScreeningQuestion,
-    "dealBreaker" | "idealAnswers"
-  >,
 ): JobScreeningQuestion | null {
   const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[suggestion.inputType];
 
   if (!responseType) return null;
 
   const options = suggestion.options ?? [];
-
-  const idealAnswers = (profileQuestion?.idealAnswers ?? []).map(
-    ({ idealAnswer }) => idealAnswer,
-  );
   const base = {
     screeningQuestionId: suggestion.screeningQuestionId,
     question: suggestion.question,
     responseType,
-    isEssential: profileQuestion?.dealBreaker ?? false,
+    isEssential: false,
   };
 
   if (isJobScreeningOptionType(responseType)) {
     return {
       ...base,
       options: options.map(({ label }) => label),
-      idealAnswers: idealAnswers.map(
-        (answer) =>
-          options.find(({ value }) => value === answer)?.label ?? answer,
-      ),
+      idealAnswers: [],
     };
   }
 
   if (responseType === JobScreeningResponseTypeEnum.NUMERIC) {
-    const minValue = Number.parseInt(idealAnswers[0] ?? "", 10);
-
-    return {
-      ...base,
-      isRange: false,
-      minValue: Number.isNaN(minValue) ? null : minValue,
-      maxValue: null,
-    };
+    return { ...base, isRange: false, minValue: null, maxValue: null };
   }
 
-  return {
-    ...base,
-    idealAnswer: idealAnswers[0] ?? JobScreeningYesNoAnswerEnum.YES,
-  };
+  return { ...base, idealAnswer: JobScreeningYesNoAnswerEnum.YES };
 }

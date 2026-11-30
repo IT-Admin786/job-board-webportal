@@ -86,21 +86,13 @@ export interface JobScreeningQuestionPayload extends Record<string, unknown> {
   maxValue?: number | null;
 }
 
-/** Body of POST /job-screening-questions/bulk. */
-export interface CreateJobScreeningQuestionsPayload extends Record<
+/** Body of PUT /job-screening-questions/job-profile. */
+export interface ReplaceJobProfileScreeningQuestionsPayload extends Record<
   string,
   unknown
 > {
   jobId: string;
-  questions: JobScreeningQuestionPayload[];
-}
-
-/** Body of DELETE /job-screening-questions/bulk. */
-export interface DeleteJobScreeningQuestionsPayload extends Record<
-  string,
-  unknown
-> {
-  jobScreeningQuestionIds: string[];
+  jobProfileId: string;
 }
 
 /** Job fields a template can hold as placeholder chips, by `data-field-path`. */
@@ -182,9 +174,12 @@ export type JobProfileTemplateQueryParams = BaseApiQueryParams & {
   jobProfileId?: string;
 };
 
+export type ScreeningQuestionQueryParams = BaseApiQueryParams & {
+  screeningQuestionCategoryId?: string;
+};
+
 /** A suggested screening question, ready to add. */
 export interface SuggestedJobScreeningQuestion {
   screeningQuestionId: string;
-  categoryId?: string | null;
   question: JobScreeningQuestion;
 }

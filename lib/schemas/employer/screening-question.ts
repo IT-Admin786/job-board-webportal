@@ -29,3 +29,7 @@ export const screeningQuestionApiSchema = z.object({
 });
 
 export type ApiScreeningQuestion = z.infer<typeof screeningQuestionApiSchema>;
+
+export const screeningQuestionListApiSchema = z.array(
+  screeningQuestionApiSchema,
+);

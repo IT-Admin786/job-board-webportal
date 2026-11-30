@@ -19,6 +19,7 @@ import { Badge, Button, Skeleton } from "@/components/ui";
 import {
   createJobScreeningQuestion,
   deleteJobScreeningQuestion,
+  getScreeningQuestionCategories,
   updateJobScreeningQuestion,
 } from "@/lib/api";
 import {
@@ -26,26 +27,27 @@ import {
   JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
   JOB_SCREENING_RESPONSE_TYPE_ICONS,
   JOB_SCREENING_RESPONSE_TYPE_LABELS,
-  JOB_SCREENING_SUGGESTION_PAGE_SIZE,
 } from "@/lib/constants";
 import {
+  ApiScreeningQuestionCategory,
   JobScreeningQuestion,
   JobScreeningQuestions,
   jobScreeningQuestionTemplates,
 } from "@/lib/schemas";
-import {
-  ChoiceCardOption,
-  JobScreeningQuestionTemplateEnum,
-} from "@/lib/types";
+import { JobScreeningQuestionTemplateEnum, SelectOption } from "@/lib/types";
 import { getApiMessage, getJobScreeningQuestionPayload } from "@/lib/utils";
-import {
-  useScreeningQuestionCategories,
-  useSuggestedScreeningQuestions,
-} from "@/hooks";
+import { useApiSelect, useSuggestedScreeningQuestions } from "@/hooks";
 import { JobScreeningQuestionModal } from "./job-screening-question-modal";
 import { JobScreeningSimulation } from "./job-screening-simulation";
 import { PostJobStepHeader } from "./post-job-step-header";
 import { useJobProfileScreeningQuestionsDraft } from "./use-job-profile-screening-questions-draft";
+
+const toCategoryOption = (
+  category: ApiScreeningQuestionCategory,
+): SelectOption => ({
+  value: category.screeningQuestionCategoryId,
+  label: category.name,
+});
 
 interface ScreeningQuestionModalState {
   defaultValues: JobScreeningQuestion;
@@ -76,7 +78,7 @@ export function JobScreeningQuestionsStep({
   onSimulationChange,
 }: JobScreeningQuestionsStepProps) {
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
-  const { fields, append, update, remove } = useFieldArray({
+  const { fields, append, update, remove, replace } = useFieldArray({
     control,
     name: "screeningQuestions",
     keyName: "fieldKey",
@@ -88,20 +90,31 @@ export function JobScreeningQuestionsStep({
   const [simulationQuestions, setSimulationQuestions] = useState<
     JobScreeningQuestion[] | null
   >(null);
-  const [selectedCategory, setSelectedCategory] =
-    useState<ChoiceCardOption<string> | null>(null);
-  const [visibleSuggestionCount, setVisibleSuggestionCount] = useState(
-    JOB_SCREENING_SUGGESTION_PAGE_SIZE,
+  const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
+    null,
   );
-  const { categories } = useScreeningQuestionCategories();
-  const { suggestions } = useSuggestedScreeningQuestions();
+  const {
+    selectOptions: categoryOptions,
+    debouncedSearch: categorySearch,
+    setSearch: setCategorySearch,
+    onScroll: onCategoryListScroll,
+  } = useApiSelect<ApiScreeningQuestionCategory>({
+    queryKey: ["employer-screening-question-categories"],
+    fetchFunction: getScreeningQuestionCategories,
+    objectToSelectOption: toCategoryOption,
+  });
+  const {
+    suggestions,
+    hasMoreSuggestions,
+    isLoadingMoreSuggestions,
+    loadMoreSuggestions,
+  } = useSuggestedScreeningQuestions(selectedCategory?.value?.toString());
   const { isDrafting } = useJobProfileScreeningQuestionsDraft({
     jobId,
     jobProfileId,
     draftedProfileId,
     onDraftProfile,
-    append,
-    remove,
+    replace,
   });
 
   const changeSimulationQuestions = (
@@ -195,30 +208,21 @@ export function JobScreeningQuestionsStep({
     update(index, question);
   };
 
+  const isMutatingQuestion = removingIndex !== null || togglingIndex !== null;
   const addedScreeningQuestionIds = new Set(
     fields.map(({ screeningQuestionId }) => screeningQuestionId),
   );
   const addedQuestions = new Set(fields.map(({ question }) => question));
-  const visibleSuggestions: ScreeningQuestionSuggestion[] = suggestions
-    .filter(
-      ({ categoryId }) =>
-        !selectedCategory || categoryId === selectedCategory.value,
-    )
-    .map(({ screeningQuestionId, question }) => ({
+  const visibleSuggestions: ScreeningQuestionSuggestion[] = suggestions.map(
+    ({ screeningQuestionId, question }) => ({
       key: screeningQuestionId,
       question: question.question,
       isAdded:
         addedScreeningQuestionIds.has(screeningQuestionId) ||
         addedQuestions.has(question.question),
       defaultValues: question,
-    }));
-
-  const changeSelectedCategory = (
-    category: ChoiceCardOption<string> | null,
-  ) => {
-    setSelectedCategory(category);
-    setVisibleSuggestionCount(JOB_SCREENING_SUGGESTION_PAGE_SIZE);
-  };
+    }),
+  );
 
   if (simulationQuestions) {
     return (
@@ -281,7 +285,7 @@ export function JobScreeningQuestionsStep({
                         size="icon-sm"
                         className="border-transparent hover:bg-card"
                         aria-label={`Edit question ${index + 1}`}
-                        disabled={removingIndex !== null}
+                        disabled={isMutatingQuestion}
                         onClick={() =>
                           setModalState({ defaultValues: question, index })
                         }
@@ -294,7 +298,7 @@ export function JobScreeningQuestionsStep({
                         className="border-transparent hover:bg-card hover:text-destructive"
                         aria-label={`Remove question ${index + 1}`}
                         loading={removingIndex === index}
-                        disabled={removingIndex !== null}
+                        disabled={isMutatingQuestion}
                         onClick={() => removeQuestion(index)}
                       >
                         <Trash2 className="size-3.5" />
@@ -322,9 +326,7 @@ export function JobScreeningQuestionsStep({
                       aria-label={`Question ${index + 1} is essential`}
                       className="w-fit shrink-0"
                       checked={question.isEssential}
-                      disabled={
-                        togglingIndex !== null || removingIndex !== null
-                      }
+                      disabled={isMutatingQuestion}
                       onCheckedChange={(checked) =>
                         toggleEssential(index, checked)
                       }
@@ -344,7 +346,7 @@ export function JobScreeningQuestionsStep({
 
       <section
         aria-labelledby="suggested-questions-title"
-        className="flex flex-col gap-4 rounded-xl bg-muted p-4 sm:p-5"
+        className="mt-4 flex flex-col gap-4 rounded-xl bg-muted p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -363,9 +365,9 @@ export function JobScreeningQuestionsStep({
               </p>
             </div>
           </div>
-          {categories.length > 0 && (
+          {(categoryOptions.length > 0 || categorySearch) && (
             <Select
-              items={categories}
+              items={categoryOptions}
               value={selectedCategory}
               placeholder="All categories"
               emptyText="No categories found"
@@ -374,35 +376,35 @@ export function JobScreeningQuestionsStep({
                 "aria-label": "Question category",
                 className: "w-full sm:w-64",
               }}
-              onValueChange={changeSelectedCategory}
+              comboboxListProps={{ onScroll: onCategoryListScroll }}
+              onInputValueChange={setCategorySearch}
+              onValueChange={setSelectedCategory}
             />
           )}
         </div>
         <ul className="flex flex-wrap gap-2">
-          {visibleSuggestions
-            .slice(0, visibleSuggestionCount)
-            .map((suggestion) => (
-              <li key={suggestion.key}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto rounded-full border-dashed bg-card py-1.5 text-left whitespace-normal text-foreground hover:border-primary hover:bg-primary-subtle hover:text-primary"
-                  leadingIcon={
-                    suggestion.isAdded ? (
-                      <Check className="size-3.5 shrink-0" />
-                    ) : (
-                      <Plus className="size-3.5 shrink-0" />
-                    )
-                  }
-                  disabled={isDrafting || suggestion.isAdded}
-                  onClick={() =>
-                    setModalState({ defaultValues: suggestion.defaultValues })
-                  }
-                >
-                  {suggestion.question}
-                </Button>
-              </li>
-            ))}
+          {visibleSuggestions.map((suggestion) => (
+            <li key={suggestion.key}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-auto rounded-full border-dashed bg-card py-1.5 text-left whitespace-normal text-foreground hover:border-primary hover:bg-primary-subtle hover:text-primary"
+                leadingIcon={
+                  suggestion.isAdded ? (
+                    <Check className="size-3.5 shrink-0" />
+                  ) : (
+                    <Plus className="size-3.5 shrink-0" />
+                  )
+                }
+                disabled={isDrafting || suggestion.isAdded}
+                onClick={() =>
+                  setModalState({ defaultValues: suggestion.defaultValues })
+                }
+              >
+                {suggestion.question}
+              </Button>
+            </li>
+          ))}
           <li>
             <Button
               variant="tertiary"
@@ -429,17 +431,14 @@ export function JobScreeningQuestionsStep({
             </Button>
           </li>
         </ul>
-        {visibleSuggestionCount < visibleSuggestions.length && (
+        {hasMoreSuggestions && (
           <Button
             variant="tertiary"
             size="sm"
             className="self-start"
             trailingIcon={<ChevronDown className="size-4" aria-hidden="true" />}
-            onClick={() =>
-              setVisibleSuggestionCount(
-                (count) => count + JOB_SCREENING_SUGGESTION_PAGE_SIZE,
-              )
-            }
+            loading={isLoadingMoreSuggestions}
+            onClick={() => loadMoreSuggestions()}
           >
             Show more
           </Button>

@@ -233,11 +233,13 @@ export function useJobApplicationForm(
         );
         const responseData = response.data;
 
-        if (responseData && responseData.applicationId) {
-          if (responseData.applicationId) {
-            setJobApplicationId(responseData.applicationId);
-          }
+        // Guests can't update an application, so they finish by creating one
+        // and the upload's application id is only kept for candidates.
+        if (isCandidate && responseData?.applicationId) {
+          setJobApplicationId(responseData.applicationId);
+        }
 
+        if (responseData) {
           const candidate = responseData.candidate;
 
           const resetFields: Partial<JobApplicationInput> = {};

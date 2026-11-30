@@ -1,23 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 
 import {
-  getJobProfileScreeningQuestions,
   getJobProfileTemplates,
-  getScreeningQuestionCategories,
   getSuggestedScreeningQuestions,
 } from "@/lib/api";
-import { JOB_TEMPLATE_LIMIT } from "@/lib/constants";
 import {
-  JobScreeningQuestion,
-  jobScreeningQuestionSchema,
-} from "@/lib/schemas";
-import {
-  ChoiceCardOption,
-  JobTemplateOption,
-  SuggestedJobScreeningQuestion,
-} from "@/lib/types";
+  JOB_SCREENING_SUGGESTION_PAGE_SIZE,
+  JOB_TEMPLATE_LIMIT,
+} from "@/lib/constants";
+import { JobTemplateOption, SuggestedJobScreeningQuestion } from "@/lib/types";
 import { getJobScreeningQuestionFromSuggestion } from "@/lib/utils";
 
 /** Active full description drafts written for a job profile. */
@@ -42,98 +39,46 @@ export function useJobProfileTemplates(jobProfileId?: string | null) {
   return { profileTemplates, isLoading: isPending };
 }
 
-/** Fetches every page of a list endpoint. */
-async function getAllPages<T>(
-  getPage: (query: BaseApiQueryParams) => Promise<ApiPaginationResponse<T[]>>,
-) {
-  const rows: T[] = [];
-
-  for (let page = 1; ; page += 1) {
-    const response = await getPage({
-      limit: String(JOB_TEMPLATE_LIMIT),
-      page: String(page),
-    });
-    const pageRows = response.data ?? [];
-
-    rows.push(...pageRows);
-
-    if (
-      !response.success ||
-      pageRows.length < JOB_TEMPLATE_LIMIT ||
-      rows.length >= (response.total ?? 0)
-    ) {
-      return rows;
-    }
-  }
-}
-
-/** Active screening question categories, for filtering the suggestions. */
-export function useScreeningQuestionCategories() {
-  const { data: categories = [] } = useQuery({
-    queryKey: ["employer-screening-question-categories"],
-    queryFn: async () => {
-      const categories = await getAllPages(getScreeningQuestionCategories);
-
-      return categories.map<ChoiceCardOption<string>>((category) => ({
-        value: category.screeningQuestionCategoryId,
-        label: category.name,
-      }));
-    },
-  });
-
-  return { categories };
-}
-
-/** Every active screening question an employer can add, in the wizard's shape. */
-export function useSuggestedScreeningQuestions() {
-  const { data: suggestions = [], isPending } = useQuery({
-    queryKey: ["employer-suggested-screening-questions"],
-    queryFn: async () => {
-      const questions = await getAllPages(getSuggestedScreeningQuestions);
-
-      return questions.flatMap<SuggestedJobScreeningQuestion>((suggestion) => {
-        const question = getJobScreeningQuestionFromSuggestion(suggestion);
-
-        return question
-          ? {
-              screeningQuestionId: suggestion.screeningQuestionId,
-              categoryId: suggestion.screeningQuestionCategoryId,
-              question,
-            }
-          : [];
-      });
-    },
-  });
-
-  return { suggestions, isLoading: isPending };
-}
-
 /**
- * A job profile's screening questions in the wizard's shape. Questions the
- * wizard can't ask, or that fail its checks, are left out.
+ * Active screening questions an employer can add, in the wizard's shape, a
+ * page at a time and optionally from one category. Questions the wizard can't
+ * ask are left out of each page.
  */
-export function useJobProfileScreeningQuestions(jobProfileId?: string | null) {
-  const { data: profileQuestions = [], isLoading } = useQuery({
-    queryKey: ["employer-job-profile-screening-questions", jobProfileId],
-    enabled: Boolean(jobProfileId),
-    queryFn: async () => {
-      const rows = await getAllPages((query) =>
-        getJobProfileScreeningQuestions({
-          ...query,
-          jobProfileId: jobProfileId || undefined,
-        }),
-      );
+export function useSuggestedScreeningQuestions(categoryId?: string | null) {
+  const { data, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteQuery({
+      queryKey: ["employer-suggested-screening-questions", categoryId],
+      initialPageParam: 1,
+      placeholderData: keepPreviousData,
+      queryFn: async ({ pageParam }) => {
+        const response = await getSuggestedScreeningQuestions({
+          page: String(pageParam),
+          limit: String(JOB_SCREENING_SUGGESTION_PAGE_SIZE),
+          screeningQuestionCategoryId: categoryId || undefined,
+        });
+        const suggestions = (
+          response.data ?? []
+        ).flatMap<SuggestedJobScreeningQuestion>((suggestion) => {
+          const question = getJobScreeningQuestionFromSuggestion(suggestion);
 
-      return rows
-        .map((row) =>
-          getJobScreeningQuestionFromSuggestion(row.screeningQuestion, row),
-        )
-        .filter(
-          (question): question is JobScreeningQuestion =>
-            jobScreeningQuestionSchema.safeParse(question).success,
-        );
-    },
-  });
+          return question
+            ? { screeningQuestionId: suggestion.screeningQuestionId, question }
+            : [];
+        });
 
-  return { profileQuestions, isLoading };
+        return { suggestions, total: response.total ?? 0 };
+      },
+      getNextPageParam: ({ total }, _pages, pageParam) =>
+        pageParam * JOB_SCREENING_SUGGESTION_PAGE_SIZE < total
+          ? pageParam + 1
+          : undefined,
+    });
+
+  return {
+    suggestions: data?.pages.flatMap((page) => page.suggestions) ?? [],
+    isLoading: isPending,
+    hasMoreSuggestions: hasNextPage,
+    isLoadingMoreSuggestions: isFetchingNextPage,
+    loadMoreSuggestions: fetchNextPage,
+  };
 }

@@ -551,10 +551,6 @@ export type ApiJobScreeningQuestion = z.infer<
   typeof jobScreeningQuestionApiSchema
 >;
 
-export const jobScreeningQuestionListApiSchema = z.array(
-  jobScreeningQuestionApiSchema,
-);
-
 /** A row of GET /job-profile-templates, only the fields the wizard reads. */
 export const jobProfileTemplateApiSchema = z.object({
   jobProfileTemplateId: uuidSchema({ name: "Job Profile Template ID" }),
@@ -610,26 +606,6 @@ export type ApiSuggestedScreeningQuestion = z.infer<
 
 export const suggestedScreeningQuestionListApiSchema = z.array(
   suggestedScreeningQuestionApiSchema,
-);
-
-/** A row of GET /job-profile-screening-questions. */
-export const jobProfileScreeningQuestionApiSchema = z.object({
-  jobProfileScreeningQuestionId: uuidSchema({
-    name: "Job Profile Screening Question ID",
-  }),
-  dealBreaker: z.boolean(),
-  screeningQuestion: suggestedScreeningQuestionApiSchema,
-  idealAnswers: z
-    .array(z.object({ idealAnswer: stringSchema({ name: "Ideal Answer" }) }))
-    .nullish(),
-});
-
-export type ApiJobProfileScreeningQuestion = z.infer<
-  typeof jobProfileScreeningQuestionApiSchema
->;
-
-export const jobProfileScreeningQuestionListApiSchema = z.array(
-  jobProfileScreeningQuestionApiSchema,
 );
 
 /** A row of GET /job-benefit-templates, only the fields the wizard reads. */

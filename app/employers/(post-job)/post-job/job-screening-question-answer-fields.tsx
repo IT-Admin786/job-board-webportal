@@ -6,31 +6,20 @@ import { ChoiceCardGroup } from "@/components/common";
 import { SwitchInput } from "@/components/common/switch-input/switch-input";
 import { Field, FieldError, FieldLabel, Input } from "@/components/ui";
 
-import {
-  JOB_SCREENING_MIN_OPTIONS,
-  JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
-  JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
-} from "@/lib/constants";
+import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants";
 import { JobScreeningQuestion } from "@/lib/schemas";
 import {
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
 } from "@/lib/types";
-import { cn, isJobScreeningOptionType } from "@/lib/utils";
 import {
   onlyPositiveInteger,
   onlyPositiveIntegerPaste,
 } from "@/lib/utils/validation";
 
-interface JobScreeningQuestionAnswerFieldsProps {
-  isCustom: boolean;
-}
-
 const toNumberOrNull = (value: string) => (value === "" ? null : Number(value));
 
-export function JobScreeningQuestionAnswerFields({
-  isCustom,
-}: JobScreeningQuestionAnswerFieldsProps) {
+export function JobScreeningQuestionAnswerFields() {
   const {
     control,
     setValue,
@@ -44,56 +33,9 @@ export function JobScreeningQuestionAnswerFields({
     control,
     name: ["responseType", "isRange"],
   });
-  const hasOptions = isJobScreeningOptionType(responseType);
-
-  const changeResponseType = (
-    nextResponseType: JobScreeningResponseTypeEnum,
-  ) => {
-    const isOptionType = isJobScreeningOptionType(nextResponseType);
-
-    setValue("responseType", nextResponseType, { shouldDirty: true });
-    setValue(
-      "idealAnswer",
-      nextResponseType === JobScreeningResponseTypeEnum.YES_NO
-        ? JobScreeningYesNoAnswerEnum.YES
-        : null,
-    );
-    setValue(
-      "isRange",
-      nextResponseType === JobScreeningResponseTypeEnum.NUMERIC ? false : null,
-    );
-    setValue("minValue", null);
-    setValue("maxValue", null);
-
-    if (!isOptionType) {
-      setValue("options", null);
-      setValue("idealAnswers", null);
-    } else if (!hasOptions) {
-      setValue("options", Array(JOB_SCREENING_MIN_OPTIONS).fill(""));
-    }
-  };
 
   return (
     <>
-      {isCustom && (
-        <Controller
-          name="responseType"
-          control={control}
-          render={({ field, fieldState }) => (
-            <ChoiceCardGroup
-              ref={field.ref}
-              label="How should applicants answer?"
-              required
-              options={JOB_SCREENING_RESPONSE_TYPE_OPTIONS}
-              className={cn(hasOptions && "md:grid-cols-1")}
-              value={field.value}
-              onValueChange={changeResponseType}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-      )}
-
       {responseType === JobScreeningResponseTypeEnum.YES_NO && (
         <Controller
           name="idealAnswer"
