@@ -45,6 +45,7 @@ import {
   getScreeningAnswerDefaultValues,
   getScreeningAnswerPayloads,
 } from "@/lib/utils";
+import { useAuth } from "@/hooks";
 
 export function useJobApplicationForm(
   jobResponsePromise: Promise<ApiResponse<ApiJobDetail>>,
@@ -61,6 +62,8 @@ export function useJobApplicationForm(
   const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
   const savedScreeningAnswerKeys = useRef(new Set<string>());
+  const { isAuthenticated, isEmployer } = useAuth();
+  const isCandidate = isAuthenticated() && !isEmployer();
 
   const { data: job } = useMemo(() => response, [response]);
   const screeningQuestions = useMemo(
@@ -131,10 +134,13 @@ export function useJobApplicationForm(
     let savedApplication: SavedJobApplication | undefined;
 
     if (!jobApplicationId) {
-      const response = await saveJobApplication({
-        ...data,
-        jobId: job.jobId,
-      });
+      const response = await saveJobApplication(
+        {
+          ...data,
+          jobId: job.jobId,
+        },
+        isCandidate,
+      );
 
       success = response.success;
       message = response.message;
@@ -218,7 +224,7 @@ export function useJobApplicationForm(
       const formData = new FormData();
       formData.append("resume", file);
       formData.append("jobId", job.jobId);
-      const response = await uploadResume(formData);
+      const response = await uploadResume(formData, isCandidate);
 
       if (response.success) {
         toast.success(

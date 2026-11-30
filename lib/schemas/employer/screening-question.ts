@@ -16,6 +16,7 @@ const screeningIdealAnswerApiSchema = z.object({
 
 export const screeningQuestionApiSchema = z.object({
   jobScreeningQuestionId: uuidSchema({ name: "Question ID" }),
+  screeningQuestionId: uuidSchema({ name: "Screening Question ID" }).nullish(),
   question: stringSchema({ name: "Question" }),
   questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
   dealBreaker: z.boolean(),

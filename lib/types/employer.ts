@@ -125,7 +125,7 @@ export interface JobStatusTransition {
 /** The fields of a job the employer job row actions need. */
 export type EmployerJobActionTarget = Pick<
   ApiJobPerformance,
-  "jobId" | "title" | "slug" | "status"
+  "jobId" | "title" | "slug" | "status" | "school"
 >;
 
 export interface UseEmployerJobActionsOptions {

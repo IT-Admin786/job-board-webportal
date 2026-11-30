@@ -6,9 +6,11 @@ import {
   ApiJobBenefitTemplate,
   ApiJobDetail,
   ApiJobProfile,
+  ApiJobProfileScreeningQuestion,
   ApiJobProfileTemplate,
   ApiJobScreeningQuestion,
-  ApiJobScreeningQuestionTemplateGroup,
+  ApiScreeningQuestionCategory,
+  ApiSuggestedScreeningQuestion,
   employerDistrictListApiSchema,
   employerJobApiSchema,
   employerJobDetailApiSchema,
@@ -17,10 +19,12 @@ import {
   jobBenefitTemplateListApiSchema,
   jobDetailApiSchema,
   jobProfileListApiSchema,
+  jobProfileScreeningQuestionListApiSchema,
   jobProfileTemplateListApiSchema,
   jobScreeningQuestionApiSchema,
   jobScreeningQuestionListApiSchema,
-  jobScreeningQuestionTemplateGroupListApiSchema,
+  screeningQuestionCategoryListApiSchema,
+  suggestedScreeningQuestionListApiSchema,
 } from "@/lib/schemas";
 import {
   CreateJobScreeningQuestionsPayload,
@@ -320,20 +324,59 @@ export async function getJobProfileTemplates(
   }
 }
 
-/** A job profile's screening question template groups, with their templates. */
-export async function getJobScreeningQuestionTemplateGroups(
-  query?: JobProfileTemplateQueryParams,
-): Promise<ApiPaginationResponse<ApiJobScreeningQuestionTemplateGroup[]>> {
+/** Active screening question categories an employer can filter by. */
+export async function getScreeningQuestionCategories(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiScreeningQuestionCategory[]>> {
   try {
     const response = await api({
-      path: "/job-screening-question-template-groups",
+      path: "/screening-question-categories",
       query,
     });
 
     return {
       ...response,
       data: response?.data
-        ? jobScreeningQuestionTemplateGroupListApiSchema.parse(response.data)
+        ? screeningQuestionCategoryListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Active screening questions an employer can add to a job. */
+export async function getSuggestedScreeningQuestions(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiSuggestedScreeningQuestion[]>> {
+  try {
+    const response = await api({ path: "/screening-questions", query });
+
+    return {
+      ...response,
+      data: response?.data
+        ? suggestedScreeningQuestionListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** A job profile's active screening questions, with their ideal answers. */
+export async function getJobProfileScreeningQuestions(
+  query?: JobProfileTemplateQueryParams,
+): Promise<ApiPaginationResponse<ApiJobProfileScreeningQuestion[]>> {
+  try {
+    const response = await api({
+      path: "/job-profile-screening-questions",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? jobProfileScreeningQuestionListApiSchema.parse(response.data)
         : [],
     };
   } catch (e) {

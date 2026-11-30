@@ -11,8 +11,9 @@ import {
 import type {
   ApiEmployerJobDetail,
   ApiEmployerSchool,
-  ApiJobScreeningQuestionTemplate,
+  ApiJobProfileScreeningQuestion,
   ApiScreeningQuestion,
+  ApiSuggestedScreeningQuestion,
   JobAddress,
   JobCompensation,
   JobCompensationInput,
@@ -242,6 +243,7 @@ export function getJobScreeningQuestionPayload(
 ): JobScreeningQuestionPayload {
   const { responseType } = question;
   const payload: JobScreeningQuestionPayload = {
+    screeningQuestionId: question.screeningQuestionId ?? undefined,
     question: question.question,
     questionInputType: RESPONSE_TYPE_TO_INPUT_TYPE[responseType],
     dealBreaker: question.isEssential,
@@ -609,6 +611,7 @@ export function getJobScreeningQuestionFromApi(
   );
   const base = {
     jobScreeningQuestionId: question.jobScreeningQuestionId,
+    screeningQuestionId: question.screeningQuestionId,
     question: question.question,
     responseType,
     isEssential: question.dealBreaker,
@@ -635,35 +638,41 @@ export function getJobScreeningQuestionFromApi(
 }
 
 /**
- * A screening question template in the wizard's shape; null for unsupported
- * types. Options show their labels, so ideal answers stored as option values
- * are swapped for the matching labels.
+ * A suggested screening question in the wizard's shape; null for unsupported
+ * types. A job profile's question brings its deal breaker flag and ideal
+ * answers. Options show their labels, so ideal answers stored as option
+ * values are swapped for the matching labels.
  */
-export function getJobScreeningQuestionFromTemplate(
-  template: ApiJobScreeningQuestionTemplate,
+export function getJobScreeningQuestionFromSuggestion(
+  suggestion: ApiSuggestedScreeningQuestion,
+  profileQuestion?: Pick<
+    ApiJobProfileScreeningQuestion,
+    "dealBreaker" | "idealAnswers"
+  >,
 ): JobScreeningQuestion | null {
-  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[template.questionInputType];
+  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[suggestion.inputType];
 
   if (!responseType) return null;
 
-  const idealAnswers = template.idealAnswers.map(
+  const options = suggestion.options ?? [];
+
+  const idealAnswers = (profileQuestion?.idealAnswers ?? []).map(
     ({ idealAnswer }) => idealAnswer,
   );
   const base = {
-    jobScreeningQuestionTemplateId: template.jobScreeningQuestionTemplateId,
-    question: template.question,
+    screeningQuestionId: suggestion.screeningQuestionId,
+    question: suggestion.question,
     responseType,
-    isEssential: template.dealBreaker,
+    isEssential: profileQuestion?.dealBreaker ?? false,
   };
 
   if (isJobScreeningOptionType(responseType)) {
     return {
       ...base,
-      options: template.options.map(({ label }) => label),
+      options: options.map(({ label }) => label),
       idealAnswers: idealAnswers.map(
         (answer) =>
-          template.options.find(({ value }) => value === answer)?.label ??
-          answer,
+          options.find(({ value }) => value === answer)?.label ?? answer,
       ),
     };
   }

@@ -9,6 +9,7 @@ import {
   formatMoneyRange,
   formatPayCycleSuffix,
   getAddressLabel,
+  isJobVerificationPending,
   removeDelimiters,
   safeDateFormat,
 } from "@/lib/utils";
@@ -27,7 +28,15 @@ export function JobDetailSummary({ job }: JobDetailSummaryProps) {
     : FALLBACK_VALUE;
 
   const rows = [
-    { label: "Status", value: <JobStatusBadge status={job.status} /> },
+    {
+      label: "Status",
+      value: (
+        <JobStatusBadge
+          status={job.status}
+          isVerificationPending={isJobVerificationPending(job)}
+        />
+      ),
+    },
     { label: "Category", value: job.category?.name ?? FALLBACK_VALUE },
     { label: "Job Profile", value: job.profile?.name ?? FALLBACK_VALUE },
     { label: "Employment Type", value: toLabel(job.contractType) },

@@ -7,6 +7,7 @@ export * from "./otp-input";
 export * from "./password-input-with-label";
 export * from "./map-placeholder";
 export * from "./search-input";
+export * from "./switch-input";
 export * from "./select";
 export * from "./select-with-label";
 export * from "./textarea-with-label";

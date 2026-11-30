@@ -75,6 +75,7 @@ export interface NewSchoolPayload extends Record<string, unknown> {
 
 /** Body of POST/PUT /job-screening-questions. */
 export interface JobScreeningQuestionPayload extends Record<string, unknown> {
+  screeningQuestionId?: string;
   question: string;
   questionInputType: JobScreeningQuestionInputTypeEnum;
   dealBreaker: boolean;
@@ -181,7 +182,9 @@ export type JobProfileTemplateQueryParams = BaseApiQueryParams & {
   jobProfileId?: string;
 };
 
-/** A job profile's group of screening question templates, ready to add. */
-export interface JobScreeningTemplateGroupOption extends ChoiceCardOption<string> {
-  questions: JobScreeningQuestion[];
+/** A suggested screening question, ready to add. */
+export interface SuggestedJobScreeningQuestion {
+  screeningQuestionId: string;
+  categoryId?: string | null;
+  question: JobScreeningQuestion;
 }

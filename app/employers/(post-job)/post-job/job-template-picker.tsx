@@ -9,6 +9,7 @@ interface JobTemplatePickerProps<T extends ChoiceCardOption<string>> {
   selectedId?: string | null;
   /** Says what picking a template does to the current content. */
   description: string;
+  ariaLabel?: string;
   disabled?: boolean;
   onSelect: (template: T) => void;
 }
@@ -18,13 +19,14 @@ export function JobTemplatePicker<T extends ChoiceCardOption<string>>({
   templates,
   selectedId,
   description,
+  ariaLabel = "AI templates",
   disabled,
   onSelect,
 }: JobTemplatePickerProps<T>) {
   return (
     <div className="duration-200 animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none">
       <ChoiceCardGroup
-        ariaLabel="AI templates"
+        ariaLabel={ariaLabel}
         description={description}
         options={templates}
         value={selectedId}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Job's employing school, hydrated only on GET /jobs/:slug. */
+/** Job's employing school, hydrated on GET /jobs/:slug and the employer job endpoints. */
 export const schoolApiSchema = z.object({
   schoolId: z.string(),
   districtId: z.string().nullish(),
@@ -12,4 +12,11 @@ export const schoolApiSchema = z.object({
   logoUrl: z.string().nullish(),
   contactMobile: z.string().nullish(),
   marketingSubscribedAt: z.string().nullish(),
+  /** Null until staff verify a school an employer added. */
+  verifiedAt: z.string().nullish(),
+});
+
+/** Just enough of a job's school to tell if it is still awaiting verification. */
+export const jobSchoolVerificationApiSchema = schoolApiSchema.pick({
+  verifiedAt: true,
 });

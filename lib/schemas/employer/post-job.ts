@@ -13,6 +13,7 @@ import {
   JOB_TITLE_MIN_LENGTH,
 } from "@/lib/constants";
 import { stringSchema, uuidSchema } from "@/lib/schemas/common";
+import { jobSchoolVerificationApiSchema } from "@/lib/schemas/jobs/school";
 import {
   JobBenefitEnum,
   JobContractTypeEnum,
@@ -211,9 +212,9 @@ export const jobScreeningQuestionSchema = z
       name: "Screening question ID",
     }).nullish(),
     template: z.enum(JobScreeningQuestionTemplateEnum).nullish(),
-    /** The backend template the question was added from. */
-    jobScreeningQuestionTemplateId: stringSchema({
-      name: "Screening question template ID",
+    /** The suggested question this one was added from. */
+    screeningQuestionId: stringSchema({
+      name: "Screening question ID",
     }).nullish(),
     question: stringSchema({ name: "Question" })
       .min(1, "Question is required.")
@@ -536,6 +537,7 @@ export const employerJobApiSchema = z.object({
   title: stringSchema({ name: "Title" }),
   slug: stringSchema({ name: "Slug" }),
   status: z.enum(JobStatusEnum).nullish(),
+  school: jobSchoolVerificationApiSchema.nullish(),
 });
 
 export type ApiEmployerJob = z.infer<typeof employerJobApiSchema>;
@@ -568,49 +570,66 @@ export const jobProfileTemplateListApiSchema = z.array(
   jobProfileTemplateApiSchema,
 );
 
-/** A screening question template, only the fields the wizard reads. */
-export const jobScreeningQuestionTemplateApiSchema = z.object({
-  jobScreeningQuestionTemplateId: uuidSchema({
-    name: "Screening Question Template ID",
-  }),
-  question: stringSchema({ name: "Question" }),
-  questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
-  dealBreaker: z.boolean(),
-  options: z.array(
-    z.object({
-      value: stringSchema({ name: "Option Value" }),
-      label: stringSchema({ name: "Option Label" }),
-    }),
-  ),
-  idealAnswers: z.array(
-    z.object({ idealAnswer: stringSchema({ name: "Ideal Answer" }) }),
-  ),
-});
-
-export type ApiJobScreeningQuestionTemplate = z.infer<
-  typeof jobScreeningQuestionTemplateApiSchema
->;
-
-/** A row of GET /job-screening-question-template-groups. */
-export const jobScreeningQuestionTemplateGroupApiSchema = z.object({
-  jobScreeningQuestionTemplateGroupId: uuidSchema({
-    name: "Screening Question Template Group ID",
+/** A row of GET /screening-question-categories. */
+export const screeningQuestionCategoryApiSchema = z.object({
+  screeningQuestionCategoryId: uuidSchema({
+    name: "Screening Question Category ID",
   }),
   name: stringSchema({ name: "Name" }),
-  description: stringSchema({ name: "Description" }).nullish(),
-  items: z.array(
-    z.object({
-      jobScreeningQuestionTemplate: jobScreeningQuestionTemplateApiSchema,
-    }),
-  ),
 });
 
-export type ApiJobScreeningQuestionTemplateGroup = z.infer<
-  typeof jobScreeningQuestionTemplateGroupApiSchema
+export type ApiScreeningQuestionCategory = z.infer<
+  typeof screeningQuestionCategoryApiSchema
 >;
 
-export const jobScreeningQuestionTemplateGroupListApiSchema = z.array(
-  jobScreeningQuestionTemplateGroupApiSchema,
+export const screeningQuestionCategoryListApiSchema = z.array(
+  screeningQuestionCategoryApiSchema,
+);
+
+/** A row of GET /screening-questions, a question an employer can add. */
+export const suggestedScreeningQuestionApiSchema = z.object({
+  screeningQuestionId: uuidSchema({ name: "Screening Question ID" }),
+  screeningQuestionCategoryId: uuidSchema({
+    name: "Screening Question Category ID",
+  }).nullish(),
+  question: stringSchema({ name: "Question" }),
+  inputType: z.enum(ScreeningQuestionInputTypeEnum),
+  options: z
+    .array(
+      z.object({
+        value: stringSchema({ name: "Option Value" }),
+        label: stringSchema({ name: "Option Label" }),
+      }),
+    )
+    .nullish(),
+});
+
+export type ApiSuggestedScreeningQuestion = z.infer<
+  typeof suggestedScreeningQuestionApiSchema
+>;
+
+export const suggestedScreeningQuestionListApiSchema = z.array(
+  suggestedScreeningQuestionApiSchema,
+);
+
+/** A row of GET /job-profile-screening-questions. */
+export const jobProfileScreeningQuestionApiSchema = z.object({
+  jobProfileScreeningQuestionId: uuidSchema({
+    name: "Job Profile Screening Question ID",
+  }),
+  dealBreaker: z.boolean(),
+  screeningQuestion: suggestedScreeningQuestionApiSchema,
+  idealAnswers: z
+    .array(z.object({ idealAnswer: stringSchema({ name: "Ideal Answer" }) }))
+    .nullish(),
+});
+
+export type ApiJobProfileScreeningQuestion = z.infer<
+  typeof jobProfileScreeningQuestionApiSchema
+>;
+
+export const jobProfileScreeningQuestionListApiSchema = z.array(
+  jobProfileScreeningQuestionApiSchema,
 );
 
 /** A row of GET /job-benefit-templates, only the fields the wizard reads. */

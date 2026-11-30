@@ -5,6 +5,7 @@ import {
   dateStringSchema,
   jobApiSchema,
   jobCategoryApiSchema,
+  jobSchoolVerificationApiSchema,
   nameSchema,
   numberSchema,
   stringSchema,
@@ -38,6 +39,7 @@ export const jobPerformanceApiSchema = z.object({
   totalApplicants: numberSchema({ name: "Total Applicants" }),
   postedOn: stringSchema({ name: "Posted On" }).nullish(),
   expiresAt: stringSchema({ name: "Expires At" }).nullish(),
+  school: jobSchoolVerificationApiSchema.nullish(),
 });
 
 export type ApiJobPerformance = z.infer<typeof jobPerformanceApiSchema>;

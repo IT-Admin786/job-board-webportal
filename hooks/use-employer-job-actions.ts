@@ -25,6 +25,7 @@ import {
   getEmployerJobDetailLink,
   getEmployerJobPreviewLink,
   getJobDetailLink,
+  isJobLive,
 } from "@/lib/utils";
 
 interface StatusChange {
@@ -76,7 +77,7 @@ export function useEmployerJobActions({
   const getActions = useCallback(
     (job: EmployerJobActionTarget): ActionOption[] => {
       const transitions = job.status ? JOB_STATUS_TRANSITIONS[job.status] : [];
-      const isLive = job.status === JobStatusEnum.OPEN;
+      const isLive = isJobLive(job);
       const navigationActions: ActionOption[] = showNavigationActions
         ? [
             {

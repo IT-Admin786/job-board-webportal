@@ -6,8 +6,8 @@ import {
   MATCH_SCORE_THRESHOLDS,
   PATHS,
 } from "@/lib/constants";
-import { ApiScreeningQuestion } from "@/lib/schemas";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
+import { ApiJobPerformance, ApiScreeningQuestion } from "@/lib/schemas";
+import { JobStatusEnum, ScreeningQuestionInputTypeEnum } from "@/lib/types";
 import { getYesNoLabel, safeDateFormat } from "./common";
 
 export function getEmployerApplicationDetailLink(
@@ -29,6 +29,22 @@ export function getEmployerEditJobLink(jobId: string): Route {
   const query = new URLSearchParams({ jobId });
 
   return `${PATHS.EMPLOYER.POST_JOB}?${query}` as Route;
+}
+
+/**
+ * An open job at a school staff haven't verified yet. It stays hidden from
+ * candidates until the school is verified.
+ */
+export function isJobVerificationPending({
+  status,
+  school,
+}: Pick<ApiJobPerformance, "status" | "school">) {
+  return status === JobStatusEnum.OPEN && Boolean(school && !school.verifiedAt);
+}
+
+/** Whether candidates can see the job on the public site. */
+export function isJobLive(job: Pick<ApiJobPerformance, "status" | "school">) {
+  return job.status === JobStatusEnum.OPEN && !isJobVerificationPending(job);
 }
 
 export function getEmployerJobPreviewLink(jobId: string): Route {

@@ -42,9 +42,10 @@ export function JobScreeningQuestionForm({
   const hasOptions = isJobScreeningOptionType(responseType);
 
   const operation = isEdit ? "Update" : "Add";
-  const { template } = defaultValues;
+  const { template, screeningQuestionId } = defaultValues;
   const isCustom =
-    !template || template === JobScreeningQuestionTemplateEnum.CUSTOM;
+    !screeningQuestionId &&
+    (!template || template === JobScreeningQuestionTemplateEnum.CUSTOM);
 
   const onFormSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.stopPropagation();

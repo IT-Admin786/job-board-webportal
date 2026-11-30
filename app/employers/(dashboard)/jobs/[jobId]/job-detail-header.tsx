@@ -7,12 +7,14 @@ import { JobStatusBadge } from "@/components/employer";
 import { Badge, Button, Card } from "@/components/ui";
 
 import { ApiEmployerJobDetail } from "@/lib/schemas";
-import { ActionOption, JobStatusEnum } from "@/lib/types";
+import { ActionOption } from "@/lib/types";
 import {
   formatPostedLabel,
   getEmployerJobApplicationsLink,
   getEmployerJobPreviewLink,
   getJobDetailLink,
+  isJobLive,
+  isJobVerificationPending,
 } from "@/lib/utils";
 
 interface JobDetailHeaderProps {
@@ -25,8 +27,8 @@ export function JobDetailHeader({ job, actions }: JobDetailHeaderProps) {
     .filter(Boolean)
     .join(", ");
 
-  // A published job is shown as candidates see it live; otherwise the preview.
-  const isLive = job.status === JobStatusEnum.OPEN;
+  // A job candidates can see opens live; otherwise the preview.
+  const isLive = isJobLive(job);
 
   return (
     <Card
@@ -39,7 +41,10 @@ export function JobDetailHeader({ job, actions }: JobDetailHeaderProps) {
           <h1 className="text-heading-lg font-bold text-foreground">
             {job.title}
           </h1>
-          <JobStatusBadge status={job.status} />
+          <JobStatusBadge
+            status={job.status}
+            isVerificationPending={isJobVerificationPending(job)}
+          />
           {job.urgentlyNeeded && <Badge tone="warning">Urgently Hiring</Badge>}
         </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
