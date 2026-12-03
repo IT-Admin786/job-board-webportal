@@ -1,16 +1,16 @@
 import * as React from "react";
 
-const DEFAULT_MOBILE_BREAKPOINT = 768;
+const DEFAULT_MOBILE_BREAKPOINT = "48rem";
 
 interface UseIsMobileOptions {
-  /** Widths below this, in pixels, count as mobile. */
-  breakpoint?: number;
+  /** Widths below this CSS length count as mobile; use `rem` to match Tailwind breakpoints. */
+  breakpoint?: string;
 }
 
 export function useIsMobile({
   breakpoint = DEFAULT_MOBILE_BREAKPOINT,
 }: UseIsMobileOptions = {}) {
-  const mediaQuery = `(max-width: ${breakpoint - 1}px)`;
+  const mediaQuery = `(width < ${breakpoint})`;
 
   const subscribe = React.useCallback(
     (onStoreChange: () => void) => {

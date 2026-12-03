@@ -157,7 +157,7 @@ export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
-/** Below this width (Tailwind's `lg`) the sidebar opens as a drawer. */
-export const SIDEBAR_MOBILE_BREAKPOINT = 1024;
+/** Below this width the sidebar opens as a drawer. Must equal Tailwind's default `lg` breakpoint, which the sidebar's `lg:` classes use. */
+export const SIDEBAR_MOBILE_BREAKPOINT = "64rem";
 
 export const SIDEBAR_HOVER_OPEN_DELAY_MS = 500;
