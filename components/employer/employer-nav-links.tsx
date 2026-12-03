@@ -3,39 +3,43 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui";
+
 import { EMPLOYER_NAV_ITEMS } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 
-interface EmployerNavLinksProps {
-  onNavigate?: () => void;
-}
-
-export function EmployerNavLinks({ onNavigate }: EmployerNavLinksProps) {
+export function EmployerNavLinks() {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   return (
-    <ul className="flex flex-col gap-1" role="list">
+    <SidebarMenu>
       {EMPLOYER_NAV_ITEMS.map(({ label, href, icon: Icon }) => {
         const isActive = pathname.startsWith(href);
 
         return (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              onClick={onNavigate}
-              className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2.5 text-body-md font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-                isActive &&
-                  "bg-primary-subtle font-semibold text-primary hover:bg-primary-subtle hover:text-primary",
-              )}
+          <SidebarMenuItem key={href}>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive}
+              className="h-auto gap-3 px-3 py-2.5 text-body-md font-medium"
             >
-              <Icon className="size-4" aria-hidden="true" />
-              {label}
-            </Link>
-          </li>
+              <Link
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => isMobile && setOpenMobile(false)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         );
       })}
-    </ul>
+    </SidebarMenu>
   );
 }

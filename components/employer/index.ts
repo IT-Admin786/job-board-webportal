@@ -3,7 +3,6 @@ export * from "./applications-table";
 export * from "./dashboard-stat-card";
 export * from "./employer-jobs-table";
 export * from "./employer-layout";
-export * from "./employer-mobile-nav";
 export * from "./employer-nav-links";
 export * from "./employer-sidebar";
 export * from "./employer-top-bar";

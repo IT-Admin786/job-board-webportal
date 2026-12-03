@@ -1,19 +1,33 @@
+"use client";
+
 import { EmployerNavLinks } from "@/components/employer/employer-nav-links";
 import { Logo } from "@/components/layout";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarRail,
+  SidebarSeparator,
+} from "@/components/ui";
 
 import { PATHS } from "@/lib/constants";
 
 export function EmployerSidebar() {
   return (
-    <aside className="hidden w-sidebar shrink-0 flex-col gap-4 border-r border-border bg-card px-3 py-5 lg:flex">
-      <Logo href={PATHS.HOME} className="px-3" />
+    <Sidebar>
+      <SidebarHeader className="px-3 pt-5 pb-4">
+        <Logo href={PATHS.HOME} className="px-3" />
+      </SidebarHeader>
 
-      <nav
-        aria-label="Employer sections"
-        className="border-t border-border-subtle pt-4"
-      >
-        <EmployerNavLinks />
-      </nav>
-    </aside>
+      <SidebarSeparator className="mx-3 bg-border-subtle" />
+
+      <SidebarContent className="px-3 py-4">
+        <nav aria-label="Employer sections">
+          <EmployerNavLinks />
+        </nav>
+      </SidebarContent>
+
+      <SidebarRail />
+    </Sidebar>
   );
 }

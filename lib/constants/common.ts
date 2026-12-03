@@ -150,3 +150,14 @@ export const DESCRIPTION_MAX_LENGTH = 1000;
 
 /** Gmail's compose window; `to` pre-fills the recipient. */
 export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1";
+
+export const SIDEBAR_COOKIE_NAME = "sidebar_state";
+
+export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+export const SIDEBAR_KEYBOARD_SHORTCUT = "b";
+
+/** Below this width (Tailwind's `lg`) the sidebar opens as a drawer. */
+export const SIDEBAR_MOBILE_BREAKPOINT = 1024;
+
+export const SIDEBAR_HOVER_OPEN_DELAY_MS = 500;

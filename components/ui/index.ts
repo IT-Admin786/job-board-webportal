@@ -24,3 +24,4 @@ export * from "./calendar";
 export * from "./dropdown-menu";
 export * from "./table";
 export * from "./tooltip";
+export * from "./sidebar";
