@@ -1,22 +1,30 @@
 import * as React from "react";
 
-const MOBILE_BREAKPOINT = 768;
-const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
+const DEFAULT_MOBILE_BREAKPOINT = "48rem";
 
-function subscribe(onStoreChange: () => void) {
-  const mql = window.matchMedia(MOBILE_MEDIA_QUERY);
-  mql.addEventListener("change", onStoreChange);
-  return () => mql.removeEventListener("change", onStoreChange);
+interface UseIsMobileOptions {
+  /** Widths below this CSS length count as mobile; use `rem` to match Tailwind breakpoints. */
+  breakpoint?: string;
 }
 
-function getSnapshot() {
-  return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
-}
+export function useIsMobile({
+  breakpoint = DEFAULT_MOBILE_BREAKPOINT,
+}: UseIsMobileOptions = {}) {
+  const mediaQuery = `(width < ${breakpoint})`;
 
-function getServerSnapshot() {
-  return false;
-}
+  const subscribe = React.useCallback(
+    (onStoreChange: () => void) => {
+      const mql = window.matchMedia(mediaQuery);
+      mql.addEventListener("change", onStoreChange);
+      return () => mql.removeEventListener("change", onStoreChange);
+    },
+    [mediaQuery],
+  );
 
-export function useIsMobile() {
-  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const getSnapshot = React.useCallback(
+    () => window.matchMedia(mediaQuery).matches,
+    [mediaQuery],
+  );
+
+  return React.useSyncExternalStore(subscribe, getSnapshot, () => false);
 }

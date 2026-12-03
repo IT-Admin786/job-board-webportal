@@ -265,6 +265,7 @@
    */
   --spacing-header: var(--header-height);
   --spacing-sidebar: var(--sidebar-width);
+  --spacing-sidebar-icon: var(--sidebar-width-icon);
   --spacing-control-sm: var(--control-height-sm);
   --spacing-control-md: var(--control-height-md);
   --spacing-control-lg: var(--control-height-lg);
@@ -347,6 +348,7 @@
 
   /* Structural dimensions (new semantic names; some alias existing tokens) */
   --sidebar-width: 260px;
+  --sidebar-width-icon: 3rem;
   --control-height-sm: 36px;
   --control-height-md: var(--tap-target-min); /* 44px */
   --control-height-lg: 48px;
