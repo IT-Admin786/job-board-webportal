@@ -39,6 +39,7 @@ export enum DateFormat {
   ISO_DATE = "yyyy-MM-ddTHH:mm:ss.SSSZ",
   MONTH_YEAR = "MMM yyyy",
   LONG_DATE = "dd MMMM yyyy",
+  MEDIUM_DATE = "MMM d, yyyy",
 }
 
 export const PATH_LABELS = {
@@ -94,6 +95,7 @@ export const PATHS = {
     VERIFY_EMAIL: "/candidates/verify-email",
     CHECK_EMAIL: "/candidates/check-email",
     RESUME_AND_DOCUMENTS: "/candidate/documents",
+    APPLICATIONS: "/jobs/applications",
   },
   EMPLOYER: {
     SIGN_UP: "/employers/sign-up",

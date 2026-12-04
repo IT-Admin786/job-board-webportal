@@ -16,7 +16,12 @@ import {
 
 export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   { id: "profile", label: "My Profile", icon: User },
-  { id: "applications", label: "My Applications", icon: Briefcase },
+  {
+    id: "applications",
+    label: "My Applications",
+    icon: Briefcase,
+    href: PATHS.CANDIDATE.APPLICATIONS,
+  },
   { id: "saved-jobs", label: "Saved Jobs", icon: Bookmark },
   { id: "job-alerts", label: "Job Alerts", icon: Bell },
   {

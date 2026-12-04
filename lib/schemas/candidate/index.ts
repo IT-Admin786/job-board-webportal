@@ -1,3 +1,4 @@
+export * from "./candidate-application";
 export * from "./candidate-forgot-password";
 export * from "./candidate-reset-password";
 export * from "./candidate-sign-in";

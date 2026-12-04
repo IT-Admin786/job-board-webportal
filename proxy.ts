@@ -25,6 +25,7 @@ export function proxy(req: NextRequest) {
 
   const CANDIDATE_PROTECTED_ROUTES: string[] = [
     PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
+    PATHS.CANDIDATE.APPLICATIONS,
   ] satisfies Route[];
 
   const isCandidateProtectedRoute = CANDIDATE_PROTECTED_ROUTES.some(
@@ -53,7 +54,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/employers/:path*", "/candidate/:path*"],
+  matcher: ["/employers/:path*", "/candidate/:path*", "/jobs/applications"],
 };
 
 // export const config = {

@@ -1,6 +1,13 @@
+import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 
-import type { JobContractTypeEnum, JobLocationTypeEnum } from "./job";
+import type { FilterOptionEnum } from "./common";
+import type { BadgeTone } from "./common-components";
+import type {
+  JobApplicationStatusEnum,
+  JobContractTypeEnum,
+  JobLocationTypeEnum,
+} from "./job";
 
 export enum OAuthProviderEnum {
   GOOGLE = "google",
@@ -102,3 +109,30 @@ export enum EmailMobileTypeEnum {
   WORK = "work",
   UNKNOWN = "unknown",
 }
+
+/** Statuses a candidate sees; drafts aren't applications yet. */
+export type CandidateApplicationStatus = Exclude<
+  JobApplicationStatusEnum,
+  JobApplicationStatusEnum.DRAFT
+>;
+
+export type CandidateApplicationTabValue =
+  CandidateApplicationStatus | FilterOptionEnum.ALL;
+
+export interface CandidateApplicationTab {
+  value: CandidateApplicationTabValue;
+  label: string;
+}
+
+export interface CandidateApplicationStatusDisplay {
+  label: string;
+  tone: BadgeTone;
+  icon: LucideIcon;
+}
+
+export type CandidateApplicationsQueryParams = Pick<
+  BaseApiQueryParams,
+  "page" | "limit"
+> & {
+  status?: CandidateApplicationStatus;
+};
