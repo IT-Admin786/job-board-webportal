@@ -57,14 +57,32 @@ export const employerJobDetailApiSchema = jobApiSchema.extend({
 
 export type ApiEmployerJobDetail = z.infer<typeof employerJobDetailApiSchema>;
 
-/** A row of GET /employer/jobs/applicants/recent. */
-export const recentApplicantApiSchema = z.object({
+/** An application in GET /employer/jobs/:jobId/details, without its job. */
+export const jobRecentApplicationApiSchema = z.object({
   jobApplicationId: uuidSchema({ name: "Job Application ID" }),
   firstName: nameSchema({ name: "First Name" }).nullish(),
   middleName: stringSchema({ name: "Middle Name" }).nullish(),
   lastName: nameSchema({ name: "Last Name" }).nullish(),
   status: jobApplicationStatusSchema.nullish(),
   appliedAt: dateStringSchema({ name: "Applied At" }).nullish(),
+});
+
+export type ApiJobRecentApplication = z.infer<
+  typeof jobRecentApplicationApiSchema
+>;
+
+/** Response shape for GET /employer/jobs/:jobId/details. */
+export const employerJobDetailResponseApiSchema = z.object({
+  job: employerJobDetailApiSchema,
+  recentApplications: z.array(jobRecentApplicationApiSchema).nullish(),
+});
+
+export type ApiEmployerJobDetailResponse = z.infer<
+  typeof employerJobDetailResponseApiSchema
+>;
+
+/** A row of GET /employer/jobs/applicants/recent. */
+export const recentApplicantApiSchema = jobRecentApplicationApiSchema.extend({
   job: z.object({
     jobId: uuidSchema({ name: "Job ID" }),
     title: stringSchema({ name: "Job Title" }),

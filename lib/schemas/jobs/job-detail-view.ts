@@ -13,6 +13,11 @@ export type JobDetailCategory = z.infer<typeof jobDetailCategorySchema>;
 export const jobDetailAddressSchema = z.object({
   city: stringSchema(),
   stateCode: stringSchema().nullish(),
+  location: z
+    .object({
+      coordinates: z.array(z.number()).length(2).nullish(),
+    })
+    .nullish(),
 });
 
 export type JobDetailAddress = z.infer<typeof jobDetailAddressSchema>;
@@ -27,18 +32,16 @@ export const jobDetailSchoolSchema = z.object({
 export type JobDetailSchool = z.infer<typeof jobDetailSchoolSchema>;
 
 /** Minimal shape JobDetailView needs, kept independent of the API schema. */
-export const jobDetailViewJobSchema = jobCardJobSchema
-  .omit({ jobId: true })
-  .extend({
-    urgentlyNeeded: z.boolean().nullish(),
-    expiresAt: stringSchema().nullish(),
-    description: stringSchema().nullish(),
-    applyFromUrl: stringSchema().nullish(),
-    category: jobDetailCategorySchema.nullish(),
-    address: jobDetailAddressSchema.nullish(),
-    school: jobDetailSchoolSchema.nullish(),
-    similarJobs: z.array(jobCardJobSchema),
-    applicantsCount: z.number(),
-  });
+export const jobDetailViewJobSchema = jobCardJobSchema.extend({
+  urgentlyNeeded: z.boolean().nullish(),
+  expiresAt: stringSchema().nullish(),
+  description: stringSchema().nullish(),
+  applyFromUrl: stringSchema().nullish(),
+  category: jobDetailCategorySchema.nullish(),
+  address: jobDetailAddressSchema.nullish(),
+  school: jobDetailSchoolSchema.nullish(),
+  similarJobs: z.array(jobCardJobSchema),
+  applicantsCount: z.number(),
+});
 
 export type JobDetailViewJob = z.infer<typeof jobDetailViewJobSchema>;

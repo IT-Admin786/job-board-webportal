@@ -439,7 +439,7 @@ export function usePostJobForm(editJobId?: string) {
           queryFn: fetchEmployerSchool,
         }),
       ]);
-      const job = jobResponse.data;
+      const job = jobResponse.data?.job;
 
       if (isCancelled) return;
 

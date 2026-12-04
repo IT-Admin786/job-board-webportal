@@ -2,12 +2,23 @@ import type { Route } from "next";
 
 import {
   DateFormat,
+  DEFAULT_EMPLOYER_JOB_FILTERS,
+  EMPLOYER_JOB_SORT_OPTIONS,
   FALLBACK_VALUE,
   MATCH_SCORE_THRESHOLDS,
   PATHS,
 } from "@/lib/constants";
-import { ApiJobPerformance, ApiScreeningQuestion } from "@/lib/schemas";
-import { JobStatusEnum, ScreeningQuestionInputTypeEnum } from "@/lib/types";
+import {
+  ApiJobPerformance,
+  ApiScreeningQuestion,
+  jobStatusSchema,
+} from "@/lib/schemas";
+import {
+  EmployerJobsSearchState,
+  JobPerformanceSortByEnum,
+  JobStatusEnum,
+  ScreeningQuestionInputTypeEnum,
+} from "@/lib/types";
 import { getYesNoLabel, safeDateFormat } from "./common";
 
 export function getEmployerApplicationDetailLink(
@@ -100,4 +111,22 @@ export function getScreeningIdealAnswerLabel({
     default:
       return answers.join(", ");
   }
+}
+
+/** Reads the employer jobs list state from the URL, ignoring invalid values. */
+export function parseEmployerJobsSearchParams(
+  searchParams: URLSearchParams,
+): EmployerJobsSearchState {
+  const status = jobStatusSchema.safeParse(searchParams.get("status")).data;
+  const sortOption = EMPLOYER_JOB_SORT_OPTIONS.find(
+    ({ value }) => value === searchParams.get("sortBy"),
+  );
+  const page = Number(searchParams.get("page"));
+
+  return {
+    search: searchParams.get("search") ?? "",
+    filters: status ? { status } : DEFAULT_EMPLOYER_JOB_FILTERS,
+    sortBy: sortOption?.value ?? JobPerformanceSortByEnum.MOST_RECENT,
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+  };
 }

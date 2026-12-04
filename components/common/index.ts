@@ -28,6 +28,7 @@ export * from "./detail-row";
 export * from "./html-editor";
 export * from "./icon-menu-item";
 export * from "./info-tooltip";
+export * from "./location-map";
 export * from "./not-found-content";
 export * from "./score-ring";
 export * from "./share-dialog";

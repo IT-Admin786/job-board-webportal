@@ -1,7 +1,7 @@
 import {
   ApiEmployerDistrict,
   ApiEmployerJob,
-  ApiEmployerJobDetail,
+  ApiEmployerJobDetailResponse,
   ApiEmployerSchool,
   ApiJobBenefitTemplate,
   ApiJobDetail,
@@ -13,7 +13,7 @@ import {
   ApiSuggestedScreeningQuestion,
   employerDistrictListApiSchema,
   employerJobApiSchema,
-  employerJobDetailApiSchema,
+  employerJobDetailResponseApiSchema,
   employerSchoolApiSchema,
   employerSchoolListApiSchema,
   jobBenefitTemplateListApiSchema,
@@ -133,14 +133,14 @@ export async function getJobProfilesClient(
 /** One of the logged in employer's jobs, with its category, profile and address. */
 export async function getEmployerJob(
   jobId: string,
-): Promise<ApiResponse<ApiEmployerJobDetail>> {
+): Promise<ApiResponse<ApiEmployerJobDetailResponse>> {
   try {
     const response = await api({ path: `/employer/jobs/${jobId}/details` });
 
     return {
       ...response,
       data: response?.data
-        ? employerJobDetailApiSchema.parse(response.data)
+        ? employerJobDetailResponseApiSchema.parse(response.data)
         : undefined,
     };
   } catch (e) {

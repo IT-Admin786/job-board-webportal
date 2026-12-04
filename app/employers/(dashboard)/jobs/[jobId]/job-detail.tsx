@@ -5,14 +5,21 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { ConfirmModal } from "@/components/common";
-import { ScreeningQuestionsCard } from "@/components/employer";
-import { Card, Skeleton } from "@/components/ui";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Skeleton,
+} from "@/components/ui";
 
 import { getEmployerJob } from "@/lib/api";
 import { PATHS } from "@/lib/constants";
 import { renderHtml } from "@/lib/utils";
 import { useEmployerJobActions } from "@/hooks";
 import { JobDetailHeader } from "./job-detail-header";
+import { JobDetailRecentApplications } from "./job-detail-recent-applications";
+import { JobDetailScreeningQuestions } from "./job-detail-screening-questions";
 import { JobDetailSummary } from "./job-detail-summary";
 
 interface JobDetailProps {
@@ -25,7 +32,7 @@ export function JobDetail({ jobId }: JobDetailProps) {
   });
 
   const {
-    data: job,
+    data: jobDetail,
     isPending,
     isError,
   } = useQuery({
@@ -40,6 +47,8 @@ export function JobDetail({ jobId }: JobDetailProps) {
       return response.data;
     },
   });
+
+  const job = jobDetail?.job;
 
   return (
     <div className="flex flex-col gap-5 p-4 md:p-8">
@@ -94,13 +103,20 @@ export function JobDetail({ jobId }: JobDetailProps) {
           <div className="grid gap-5 lg:grid-cols-3 lg:items-start">
             <div className="flex flex-col gap-5 lg:col-span-2">
               {job.description ? (
-                <Card as="section" raised>
-                  <h2 className="text-heading-sm font-semibold text-foreground">
-                    About the Role
-                  </h2>
-                  <div className="rich-text mt-3 text-body-md text-muted-foreground">
+                <Card
+                  as="section"
+                  padded="md"
+                  raised
+                  aria-labelledby="job-description-heading"
+                >
+                  <CardHeader className="mb-3">
+                    <CardTitle id="job-description-heading" as="h2" size="md">
+                      About the Role
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="rich-text max-h-96 overflow-y-auto pr-2 text-muted-foreground">
                     {renderHtml(job.description)}
-                  </div>
+                  </CardContent>
                 </Card>
               ) : (
                 <Card raised className="text-body-md text-muted-foreground">
@@ -108,13 +124,17 @@ export function JobDetail({ jobId }: JobDetailProps) {
                 </Card>
               )}
 
-              <ScreeningQuestionsCard
-                questions={job.screeningQuestions ?? []}
+              <JobDetailRecentApplications
+                job={job}
+                applications={jobDetail.recentApplications ?? []}
               />
             </div>
 
-            <aside aria-label="Job summary">
+            <aside aria-label="Job summary" className="flex flex-col gap-5">
               <JobDetailSummary job={job} />
+              <JobDetailScreeningQuestions
+                questions={job.screeningQuestions ?? []}
+              />
             </aside>
           </div>
         </>

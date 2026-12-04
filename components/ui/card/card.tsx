@@ -24,6 +24,8 @@ interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
 
 interface CardTitleProps
   extends HTMLAttributes<HTMLHeadingElement>, CardTitleVariantsProps {
+  /** Heading level to render. Defaults to one derived from `size`. */
+  as?: "h2" | "h3" | "h4";
   children: ReactNode;
 }
 
@@ -93,12 +95,13 @@ export function CardContent({
 }
 
 export function CardTitle({
+  as,
   size,
   className,
   children,
   ...rest
 }: CardTitleProps) {
-  const Tag = size ? CARD_TITLE_TAG[size] : "h3";
+  const Tag = as ?? (size ? CARD_TITLE_TAG[size] : "h3");
 
   return (
     <Tag className={cn(cardTitleVariants({ size }), className)} {...rest}>
