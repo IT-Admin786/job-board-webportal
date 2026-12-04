@@ -1,4 +1,4 @@
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, isToday } from "date-fns";
 
 import {
   AVATAR_TONE_CLASSES,
@@ -9,7 +9,7 @@ import {
   LOCATION_TYPE_TONE,
   PAY_CYCLE_SUFFIX,
 } from "@/lib/constants";
-import type { ApiJobDetail } from "@/lib/schemas";
+import type { ApiCandidateApplication, ApiJobDetail } from "@/lib/schemas";
 import type {
   AddressLabelParams,
   BadgeTone,
@@ -104,6 +104,28 @@ export function formatPostedLabel(
   if (!posted) return "Recently posted";
 
   return formatDistanceToNow(posted, { addSuffix: true });
+}
+
+/** Formats a change time relative to now, e.g. "today" or "2 days ago". */
+export function formatLastUpdatedLabel(date: Date): string {
+  if (isToday(date)) return "today";
+
+  return formatDistanceToNow(date, { addSuffix: true });
+}
+
+/** A job's city and state, e.g. "Brooklyn, NY", falling back to its location type. */
+export function getApplicationLocationLabel({
+  address,
+  locationType,
+}: Pick<ApiCandidateApplication["job"], "address" | "locationType">): string {
+  const cityState = [address?.city, address?.stateCode || address?.state]
+    .filter(Boolean)
+    .join(", ");
+
+  if (cityState) return cityState;
+  if (locationType) return capitalize(removeDelimiters(locationType));
+
+  return FALLBACK_VALUE;
 }
 
 /** Returns the initial letter(s) used for an avatar placeholder. */
