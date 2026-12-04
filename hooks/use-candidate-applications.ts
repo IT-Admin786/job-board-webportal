@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import {
     getCandidateApplications,
@@ -33,7 +33,6 @@ export function useCandidateApplications({
                 limit: String(DEFAULT_PAGE_LIMIT),
                 status,
             }),
-        placeholderData: keepPreviousData,
     });
 
     const { data: countsResponse } = useQuery({
