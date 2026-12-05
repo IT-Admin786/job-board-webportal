@@ -3,13 +3,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays, startOfToday } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useForm, UseFormReturn } from "react-hook-form";
+import { useForm, UseFormReturn, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useStepper } from "@/components/context";
 
 import {
   createEmployerJob,
+  deleteJobScreeningQuestion,
   getEmployerJob,
   getEmployerSchool,
   updateEmployerJob,
@@ -113,13 +114,6 @@ export function usePostJobForm(editJobId?: string) {
     JobBenefitEnum[] | null
   >(null);
   /**
-   * Job profile the screening questions were drafted from, kept here so
-   * questions removed on purpose aren't drafted again; null until drafted.
-   */
-  const [draftedScreeningProfileId, setDraftedScreeningProfileId] = useState<
-    string | null
-  >(null);
-  /**
    * Location last sent, so an unchanged custom address isn't saved again as a
    * new row.
    */
@@ -176,6 +170,35 @@ export function usePostJobForm(editJobId?: string) {
     resolver: zodResolver(jobScreeningQuestionsSchema),
     defaultValues: jobScreeningQuestionsDefaultValues,
   });
+  const screeningQuestions = useWatch({
+    control: screeningForm.control,
+    name: "screeningQuestions",
+  });
+
+  /**
+   * Deletes every screening question, so the screening step adds the new job
+   * profile's questions. Questions that fail to delete are kept.
+   */
+  const clearScreeningQuestions = async () => {
+    const questions = screeningForm.getValues("screeningQuestions");
+    const deleted = await Promise.all(
+      questions.map(
+        async ({ jobScreeningQuestionId }) =>
+          !jobScreeningQuestionId ||
+          (await deleteJobScreeningQuestion(jobScreeningQuestionId)).success,
+      ),
+    );
+    const remaining = questions.filter((_, index) => !deleted[index]);
+
+    screeningForm.setValue("screeningQuestions", remaining);
+
+    if (remaining.length > 0) {
+      toast.error("Some screening questions couldn't be removed. Try again.");
+      return false;
+    }
+
+    return true;
+  };
 
   /**
    * Validates through handleSubmit rather than trigger(), so the first invalid
@@ -404,7 +427,6 @@ export function usePostJobForm(editJobId?: string) {
     setCategoryLabel(null);
     setPickedSchool(null);
     setDraftedBenefits(null);
-    setDraftedScreeningProfileId(null);
     setSavedJob(null);
     setPublishedAt(null);
     setPostMessage("");
@@ -551,8 +573,8 @@ export function usePostJobForm(editJobId?: string) {
     screeningForm,
     draftedBenefits,
     setDraftedBenefits,
-    draftedScreeningProfileId,
-    setDraftedScreeningProfileId,
+    hasScreeningQuestions: screeningQuestions.length > 0,
+    clearScreeningQuestions,
     goToStep,
     saveDraft,
     publishJob,

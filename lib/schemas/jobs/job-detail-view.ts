@@ -11,6 +11,7 @@ export const jobDetailCategorySchema = z.object({
 export type JobDetailCategory = z.infer<typeof jobDetailCategorySchema>;
 
 export const jobDetailAddressSchema = z.object({
+  addressLine1: stringSchema().nullish(),
   city: stringSchema(),
   stateCode: stringSchema().nullish(),
   location: z

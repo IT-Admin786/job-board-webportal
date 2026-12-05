@@ -126,7 +126,7 @@ export function JobDetail({ jobId }: JobDetailProps) {
 
               <JobDetailRecentApplications
                 job={job}
-                applications={jobDetail.recentApplications ?? []}
+                applications={jobDetail?.recentApplications ?? []}
               />
             </div>
 

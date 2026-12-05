@@ -64,17 +64,12 @@ interface ScreeningQuestionSuggestion {
 interface JobScreeningQuestionsStepProps {
   jobId: string | null;
   jobProfileId?: string | null;
-  /** Job profile the questions were drafted from; null until drafted. */
-  draftedProfileId: string | null;
-  onDraftProfile: (jobProfileId: string) => void;
   onSimulationChange: (isSimulating: boolean) => void;
 }
 
 export function JobScreeningQuestionsStep({
   jobId,
   jobProfileId,
-  draftedProfileId,
-  onDraftProfile,
   onSimulationChange,
 }: JobScreeningQuestionsStepProps) {
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
@@ -112,8 +107,6 @@ export function JobScreeningQuestionsStep({
   const { isDrafting } = useJobProfileScreeningQuestionsDraft({
     jobId,
     jobProfileId,
-    draftedProfileId,
-    onDraftProfile,
     replace,
   });
 

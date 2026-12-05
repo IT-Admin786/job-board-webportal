@@ -65,7 +65,6 @@ export function LocationMap({
         ref={mapRef}
         initialViewState={{ longitude, latitude, zoom }}
         minZoom={minZoom}
-        attributionControl={false}
         mapStyle={LOCATION_MAP_STYLE_URL}
       >
         <NavigationControl position="top-right" />

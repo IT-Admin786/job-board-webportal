@@ -52,8 +52,8 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
     screeningForm,
     draftedBenefits,
     setDraftedBenefits,
-    draftedScreeningProfileId,
-    setDraftedScreeningProfileId,
+    hasScreeningQuestions,
+    clearScreeningQuestions,
     jobId,
     goToStep,
     saveDraft,
@@ -133,6 +133,8 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
                 addedSchools={addedSchools}
                 onAddSchool={addSchool}
                 isSchoolLoading={isSchoolLoading}
+                hasScreeningQuestions={hasScreeningQuestions}
+                onClearScreeningQuestions={clearScreeningQuestions}
               />
             </FormProvider>
           )}
@@ -164,8 +166,6 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
               <JobScreeningQuestionsStep
                 jobId={jobId}
                 jobProfileId={detailForm.getValues("jobProfileId")}
-                draftedProfileId={draftedScreeningProfileId}
-                onDraftProfile={setDraftedScreeningProfileId}
                 onSimulationChange={setIsSimulating}
               />
             </FormProvider>

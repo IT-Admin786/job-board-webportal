@@ -13,29 +13,23 @@ import { getApiMessage, getJobScreeningQuestionFromApi } from "@/lib/utils";
 interface UseJobProfileScreeningQuestionsDraftOptions {
   jobId: string | null;
   jobProfileId?: string | null;
-  /** Job profile the questions were drafted from; null until drafted. */
-  draftedProfileId: string | null;
-  onDraftProfile: (jobProfileId: string) => void;
   replace: UseFieldArrayReplace<JobScreeningQuestions, "screeningQuestions">;
 }
 
 /**
- * Adds the job profile's screening questions when the job has none yet. When
- * the profile changes, the server swaps the questions added from a suggestion
- * for the new profile's questions and keeps the employer's own questions. A
- * draft that already has questions is left as it is.
+ * Adds the job profile's screening questions when the step opens with none.
+ * Changing the job profile deletes every question, so the new profile's
+ * questions are added the next time the step opens.
  */
 export function useJobProfileScreeningQuestionsDraft({
   jobId,
   jobProfileId,
-  draftedProfileId,
-  onDraftProfile,
   replace,
 }: UseJobProfileScreeningQuestionsDraftOptions) {
   const { getValues } = useFormContext<JobScreeningQuestions>();
-  const checkedProfileIdRef = useRef<string | null>(null);
+  const hasCheckedRef = useRef(false);
 
-  const replaceSuggestedQuestions = async (newJobProfileId: string) => {
+  const draftQuestions = async (profileId: string) => {
     if (!jobId) {
       toast.error(DEFAULT_API_ERROR_MESSAGE);
       return;
@@ -43,7 +37,7 @@ export function useJobProfileScreeningQuestionsDraft({
 
     const response = await replaceJobScreeningQuestionsWithJobProfile({
       jobId,
-      jobProfileId: newJobProfileId,
+      jobProfileId: profileId,
     });
 
     if (!response.success || !response.data) {
@@ -51,46 +45,24 @@ export function useJobProfileScreeningQuestionsDraft({
       return;
     }
 
-    const currentQuestions = new Map(
-      getValues("screeningQuestions").map((question) => [
-        question.jobScreeningQuestionId,
-        question,
-      ]),
-    );
-
     replace(
       response.data.flatMap(
-        (apiQuestion) =>
-          currentQuestions.get(apiQuestion.jobScreeningQuestionId) ??
-          getJobScreeningQuestionFromApi(apiQuestion) ??
-          [],
+        (apiQuestion) => getJobScreeningQuestionFromApi(apiQuestion) ?? [],
       ),
     );
   };
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: replaceSuggestedQuestions,
-  });
+  const { mutate, isPending } = useMutation({ mutationFn: draftQuestions });
 
   useEffect(() => {
-    if (
-      !jobProfileId ||
-      jobProfileId === draftedProfileId ||
-      checkedProfileIdRef.current === jobProfileId
-    ) {
-      return;
-    }
+    if (!jobProfileId || hasCheckedRef.current) return;
 
-    checkedProfileIdRef.current = jobProfileId;
-    onDraftProfile(jobProfileId);
+    hasCheckedRef.current = true;
 
-    const isSavedDraft =
-      !draftedProfileId && getValues("screeningQuestions").length > 0;
-
-    if (isSavedDraft) return;
+    if (getValues("screeningQuestions").length > 0) return;
 
     mutate(jobProfileId);
-  }, [jobProfileId, draftedProfileId, getValues, onDraftProfile, mutate]);
+  }, [jobProfileId, getValues, mutate]);
 
   return { isDrafting: isPending };
 }

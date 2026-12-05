@@ -2,10 +2,12 @@
 
 import { addDays, startOfToday } from "date-fns";
 import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
 import {
   ChoiceCardGroup,
+  ConfirmModal,
   DatePicker,
   InputWithLabel,
   SelectWithLabel,
@@ -40,6 +42,9 @@ interface JobDetailsStepProps {
   addedSchools: ApiEmployerSchool[];
   onAddSchool: (school: ApiEmployerSchool) => void;
   isSchoolLoading: boolean;
+  hasScreeningQuestions: boolean;
+  /** Resolves to true once every screening question is deleted. */
+  onClearScreeningQuestions: () => Promise<boolean>;
 }
 
 const toProfileOption = (profile: ApiJobProfile): SelectOption => ({
@@ -59,8 +64,14 @@ export function JobDetailsStep({
   addedSchools,
   onAddSchool,
   isSchoolLoading,
+  hasScreeningQuestions,
+  onClearScreeningQuestions,
 }: JobDetailsStepProps) {
   const { control, setValue } = useFormContext<JobDetails>();
+  /** Profile picked while screening questions exist, awaiting confirmation. */
+  const [pendingProfileOption, setPendingProfileOption] =
+    useState<SelectOption | null>(null);
+  const [isClearingQuestions, setIsClearingQuestions] = useState(false);
 
   const {
     data: profiles,
@@ -91,6 +102,29 @@ export function JobDetailsStep({
     if (profile && isTitleSameAsProfile) {
       setValue("title", profile.name, { shouldValidate: true });
     }
+  };
+
+  const changeProfile = (option: SelectOption | null) => {
+    setValue("jobProfileId", option?.value.toString() ?? "", {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    fillFromProfile(option);
+    setSelectedProfileOption(option);
+    onProfileChange(option);
+  };
+
+  const confirmProfileChange = async () => {
+    if (!pendingProfileOption) return;
+
+    setIsClearingQuestions(true);
+    const isCleared = await onClearScreeningQuestions();
+    setIsClearingQuestions(false);
+
+    if (!isCleared) return;
+
+    changeProfile(pendingProfileOption);
+    setPendingProfileOption(null);
   };
 
   /** Turning it back on resets the title to the profile's name. */
@@ -131,10 +165,14 @@ export function JobDetailsStep({
               value: selectedProfileOption ?? null,
               onInputValueChange: setProfileSearch,
               onValueChange: (option) => {
-                field.onChange(option?.value ?? "");
-                fillFromProfile(option);
-                setSelectedProfileOption(option);
-                onProfileChange(option);
+                if (!option || option.value === field.value) return;
+
+                if (hasScreeningQuestions) {
+                  setPendingProfileOption(option);
+                  return;
+                }
+
+                changeProfile(option);
               },
             }}
             comboboxListProps={{
@@ -263,6 +301,17 @@ export function JobDetailsStep({
             error={fieldState.error?.message}
           />
         )}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(pendingProfileOption)}
+        onClose={() => setPendingProfileOption(null)}
+        title="Change job profile?"
+        description="All screening questions on this job will be removed. The new job profile's questions are added when you reach the Screening Questions step."
+        variant="destructive"
+        confirmLabel="Change Profile"
+        isLoading={isClearingQuestions}
+        onConfirm={confirmProfileChange}
       />
     </>
   );
