@@ -8,3 +8,4 @@ export * from "./employer";
 export * from "./job-application";
 export * from "./post-job";
 export * from "./enum";
+export * from "./candidate-application";
