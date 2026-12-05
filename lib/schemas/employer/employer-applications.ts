@@ -91,11 +91,27 @@ const screeningMatchScoreApiSchema = z.object({
   totalApplicableQuestions: numberSchema({ name: "Applicable Questions" }),
 });
 
+const screeningApplicationAnswerApiSchema = z.object({
+  jobApplicationQuestionAnswerId: uuidSchema({ name: "Answer ID" }),
+  answerLabel: stringSchema({ name: "Answer" }),
+  answerValue: stringSchema({ name: "Answer Value" }),
+  isIdeal: z.boolean(),
+});
+
+/** A screening question with what the applicant answered to it. */
+export const screeningAnsweredQuestionApiSchema =
+  screeningQuestionApiSchema.extend({
+    applicationAnswers: z
+      .array(screeningApplicationAnswerApiSchema)
+      .nullish()
+      .transform((answers) => answers ?? []),
+  });
+
 /** Response shape for GET /employer/jobs/applicants/:jobApplicationId/screening-answers. */
 export const screeningAnswerApiSchema = z.object({
   jobApplicationId: uuidSchema({ name: "Job Application ID" }),
   matchScore: screeningMatchScoreApiSchema,
-  questions: z.array(screeningQuestionApiSchema),
+  questions: z.array(screeningAnsweredQuestionApiSchema),
 });
 
 export type ApiScreeningAnswer = z.infer<typeof screeningAnswerApiSchema>;
@@ -150,3 +166,34 @@ export type ApplicantNoteForm = z.infer<typeof applicantNoteFormSchema>;
 export const applicantNoteFormDefaultValues: ApplicantNoteForm = {
   note: "",
 };
+
+const applicantCertificationApiSchema = z.object({
+  jobCertificationId: uuidSchema({ name: "Certification ID" }),
+  certificationArea: stringSchema({ name: "Certification Area" }),
+  certificationAreaType: stringSchema({ name: "Certification Type" }).nullish(),
+  certificateId: stringSchema({ name: "Certificate ID" }).nullish(),
+  issueDate: dateStringSchema({ name: "Issue Date" }).nullish(),
+  expirationDate: dateStringSchema({ name: "Expiration Date" }).nullish(),
+  doesNotExpire: z.boolean().nullish(),
+});
+
+export type ApiApplicantCertification = z.infer<
+  typeof applicantCertificationApiSchema
+>;
+
+/** A row of GET /employer/jobs/applicants/documents, only the fields read. */
+export const applicantWithDocumentsApiSchema = z.object({
+  jobApplicationId: uuidSchema({ name: "Job Application ID" }),
+  certifications: z
+    .array(applicantCertificationApiSchema)
+    .nullish()
+    .transform((certifications) => certifications ?? []),
+});
+
+export type ApiApplicantWithDocuments = z.infer<
+  typeof applicantWithDocumentsApiSchema
+>;
+
+export const applicantWithDocumentsListApiSchema = z.array(
+  applicantWithDocumentsApiSchema,
+);

@@ -1,0 +1,15 @@
+// Keeps the mobile decision bar clear of the home indicator on notched phones.
+.safe-area-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+// Faux text lines inside the resume preview placeholder.
+.resume-preview-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--border) 0,
+    var(--border) 0.5rem,
+    transparent 0.5rem,
+    transparent 1.25rem
+  );
+}

@@ -1,14 +1,19 @@
+import { differenceInCalendarDays, startOfDay, subDays } from "date-fns";
 import type { Route } from "next";
 
 import {
+  ANY_FILTER_OPTION,
+  APPLIED_WITHIN_OPTIONS,
+  CUSTOM_DATE_RANGE_OPTION,
   DateFormat,
   FALLBACK_VALUE,
   MATCH_SCORE_THRESHOLDS,
   PATHS,
+  REJECTION_REMARK_SEPARATOR,
 } from "@/lib/constants";
-import { ApiScreeningQuestion } from "@/lib/schemas";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
-import { getYesNoLabel, safeDateFormat } from "./common";
+import { ApiApplicant, ApiScreeningQuestion } from "@/lib/schemas";
+import { RejectionDetails, ScreeningQuestionInputTypeEnum } from "@/lib/types";
+import { getFullName, getYesNoLabel, safeDateFormat } from "./common";
 
 export function getEmployerApplicationDetailLink(
   jobApplicationId: string,
@@ -84,4 +89,37 @@ export function getScreeningIdealAnswerLabel({
     default:
       return answers.join(", ");
   }
+}
+
+/** The remark stored on a rejected application, e.g. "Position filled — Hired internally". */
+export function getRejectionRemark({ reason, explanation }: RejectionDetails) {
+  return explanation
+    ? `${reason}${REJECTION_REMARK_SEPARATOR}${explanation}`
+    : reason;
+}
+
+/** "First Last" for an applicant, without a trailing space when there's no last name. */
+export function getApplicantName({
+  firstName,
+  lastName,
+}: Pick<ApiApplicant, "firstName" | "lastName">) {
+  return getFullName(firstName ?? "", lastName).trim();
+}
+
+/** The "Applied within" option for a date range: Any, a preset, or Custom range when no preset matches. */
+export function getAppliedWithinValue(dateFrom?: Date, dateTo?: Date) {
+  if (!dateFrom && !dateTo) return String(ANY_FILTER_OPTION.value);
+  if (!dateFrom || dateTo) return String(CUSTOM_DATE_RANGE_OPTION.value);
+
+  const days = String(differenceInCalendarDays(new Date(), dateFrom));
+
+  return APPLIED_WITHIN_OPTIONS.some(({ value }) => String(value) === days)
+    ? days
+    : String(CUSTOM_DATE_RANGE_OPTION.value);
+}
+
+export function getAppliedWithinStartDate(value: string) {
+  const days = Number(value);
+
+  return Number.isNaN(days) ? undefined : startOfDay(subDays(new Date(), days));
 }

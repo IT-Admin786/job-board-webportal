@@ -15,3 +15,4 @@ export * from "./use-job-templates";
 export * from "./use-candidate-applications";
 export * from "./use-contact-documents";
 export * from "./use-mobile";
+export * from "./use-applicant-review";

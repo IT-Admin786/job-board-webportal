@@ -53,8 +53,10 @@ export function ScreeningQuestionsCard({
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {question.dealBreaker && (
-                    <Badge tone="danger">Deal breaker</Badge>
+                  {question.dealBreaker ? (
+                    <Badge tone="danger">Essential</Badge>
+                  ) : (
+                    <Badge tone="neutral">Optional</Badge>
                   )}
                   {question.isMatched && (
                     <span className="flex items-center gap-1 text-body-sm text-success">

@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Briefcase,
+  Check,
   CirclePause,
   CirclePlay,
   CircleX,
@@ -12,10 +13,15 @@ import {
   Send,
   StickyNote,
   TriangleAlert,
+  Undo2,
+  UserCheck,
   Users,
 } from "lucide-react";
 
 import {
+  ApplicantFilterFieldKindEnum,
+  ApplicantFilterSection,
+  ApplicantReviewStage,
   ApplicantSortByEnum,
   ApplicantSortOption,
   ApplicationFilters,
@@ -31,6 +37,7 @@ import {
   JobStatusEnum,
   JobStatusTransition,
   PreferredContactMethodEnum,
+  ScreeningEvaluationEnum,
   SelectOption,
   SortOrderEnum,
 } from "@/lib/types";
@@ -210,14 +217,6 @@ export const UNASSIGNED_LABEL = "Unassigned";
 export const ACTION_NOT_AVAILABLE_MESSAGE =
   "This action will be available soon.";
 
-/** The stage the primary action on an application moves it to. */
-export const NEXT_APPLICATION_STATUS: Partial<
-  Record<JobApplicationStatusEnum, JobApplicationStatusEnum>
-> = {
-  [JobApplicationStatusEnum.APPLIED]: JobApplicationStatusEnum.SHORTLISTED,
-  [JobApplicationStatusEnum.SHORTLISTED]: JobApplicationStatusEnum.HIRED,
-};
-
 export const PREFERRED_CONTACT_METHOD_LABELS: Record<
   PreferredContactMethodEnum,
   string
@@ -287,6 +286,11 @@ export const APPLICANT_NOTES_PAGE_LIMIT = 20;
 
 export const APPLICANT_NOTE_MAX_LENGTH = 5000;
 
+/** The backend rejects an application remark longer than this. */
+export const APPLICATION_REMARK_MAX_LENGTH = 255;
+
+export const REJECTION_REMARK_SEPARATOR = " — ";
+
 export const APPLICANT_ACTIVITY_ICONS: Record<
   JobApplicationActivityTypeEnum,
   LucideIcon
@@ -301,3 +305,374 @@ export const APPLICANT_ACTIVITY_ICONS: Record<
 
 /** Employer-only API routes; a 401 from these means the employer's session has ended. */
 export const EMPLOYER_API_PATH_PREFIX = "/employer/";
+
+/** The applicant review screen loads one job's applicants in a stage at once. */
+export const APPLICANT_REVIEW_LIST_LIMIT = 100;
+
+export const APPLICANT_REVIEW_MOBILE_LIST_COUNT = 6;
+
+export const DISPOSITION_TOAST_DURATION_MS = 8000;
+
+/** One error toast at a time, dismissed when the reviewer moves to another applicant. */
+export const DISPOSITION_ERROR_TOAST_ID = "applicant-disposition-error";
+
+/** Lists, stage counts and the job barely change while reviewing, so moving between applicants reuses them. */
+export const APPLICANT_REVIEW_STALE_TIME_MS = 60_000;
+
+export const APPLICANT_REVIEW_STAGES: ApplicantReviewStage[] = [
+  JobApplicationStatusEnum.APPLIED,
+  JobApplicationStatusEnum.SHORTLISTED,
+  JobApplicationStatusEnum.HIRED,
+  JobApplicationStatusEnum.REJECTED,
+];
+
+/** Review context kept in the URL, so it survives moving between applicants. */
+export const APPLICANT_REVIEW_PARAMS = {
+  STAGE: "stage",
+  SORT: "sort",
+  LOCATION: "location",
+  DATE_FROM: "dateFrom",
+  DATE_TO: "dateTo",
+  AUTO_ADVANCE: "autoAdvance",
+} as const;
+
+/** The one-click decisions offered for an applicant in each stage. */
+export const APPLICANT_STAGE_ACTIONS: Partial<
+  Record<JobApplicationStatusEnum, ApplicantReviewStage[]>
+> = {
+  [JobApplicationStatusEnum.APPLIED]: [
+    JobApplicationStatusEnum.SHORTLISTED,
+    JobApplicationStatusEnum.REJECTED,
+  ],
+  [JobApplicationStatusEnum.SHORTLISTED]: [
+    JobApplicationStatusEnum.HIRED,
+    JobApplicationStatusEnum.REJECTED,
+  ],
+  [JobApplicationStatusEnum.HIRED]: [JobApplicationStatusEnum.SHORTLISTED],
+  [JobApplicationStatusEnum.REJECTED]: [
+    JobApplicationStatusEnum.APPLIED,
+    JobApplicationStatusEnum.SHORTLISTED,
+  ],
+};
+
+export const APPLICANT_STAGE_ACTION_LABELS: Record<
+  ApplicantReviewStage,
+  string
+> = {
+  [JobApplicationStatusEnum.APPLIED]: "Return to Applied",
+  [JobApplicationStatusEnum.SHORTLISTED]: "Shortlist",
+  [JobApplicationStatusEnum.HIRED]: "Hire",
+  [JobApplicationStatusEnum.REJECTED]: "Reject",
+};
+
+export const APPLICANT_STAGE_ACTION_ICONS: Record<
+  ApplicantReviewStage,
+  LucideIcon
+> = {
+  [JobApplicationStatusEnum.APPLIED]: Undo2,
+  [JobApplicationStatusEnum.SHORTLISTED]: Check,
+  [JobApplicationStatusEnum.HIRED]: UserCheck,
+  [JobApplicationStatusEnum.REJECTED]: CircleX,
+};
+
+export const OTHER_REJECTION_REASON = "Other";
+
+export const REJECTION_REASON_OPTIONS: SelectOption[] = [
+  "Does not meet required experience",
+  "Missing required credential or certification",
+  "Screening answers did not meet requirements",
+  "Location or schedule mismatch",
+  "Work authorization requirement",
+  "Position filled",
+  "Duplicate application",
+  OTHER_REJECTION_REASON,
+].map((reason) => ({ value: reason, label: reason }));
+
+export const SCREENING_EVALUATION_LABELS: Record<
+  ScreeningEvaluationEnum,
+  string
+> = {
+  [ScreeningEvaluationEnum.MEETS]: "Meets requirement",
+  [ScreeningEvaluationEnum.NEEDS_REVIEW]: "Needs review",
+  [ScreeningEvaluationEnum.DOES_NOT_MEET]: "Does not meet requirement",
+  [ScreeningEvaluationEnum.NOT_EVALUATED]: "Not evaluated",
+};
+
+export const SCREENING_EVALUATION_OPTIONS: SelectOption[] = Object.values(
+  ScreeningEvaluationEnum,
+).map((evaluation) => ({
+  value: evaluation,
+  label: SCREENING_EVALUATION_LABELS[evaluation],
+}));
+
+export const NOT_RATED_LABEL = "Not yet rated";
+
+/** Shown in the disposition bar's menu; the backend doesn't support them yet. */
+export const UPCOMING_APPLICANT_ACTIONS = [
+  "Schedule interview",
+  "Forward to hiring manager",
+];
+
+export const NOT_PROVIDED_LABEL = "Not provided";
+
+export const APPLIED_WITHIN_OPTIONS: SelectOption[] = [
+  { value: "3", label: "Last 3 days" },
+  { value: "7", label: "Last 7 days" },
+  { value: "14", label: "Last 14 days" },
+  { value: "30", label: "Last 30 days" },
+];
+
+export const ANY_FILTER_OPTION: SelectOption = { value: "any", label: "Any" };
+
+/** A date range from the URL that doesn't match any "Applied within" preset. */
+export const CUSTOM_DATE_RANGE_OPTION: SelectOption = {
+  value: "custom",
+  label: "Custom range",
+};
+
+const YES_NO_FILTER_OPTIONS: SelectOption[] = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
+
+/** Keys of the drawer filters the applicants API supports. */
+export const APPLICANT_FILTER_KEYS = {
+  LOCATION: "location",
+  APPLIED_WITHIN: "appliedWithin",
+} as const;
+
+export const APPLICANT_FILTER_SECTIONS: ApplicantFilterSection[] = [
+  {
+    key: "candidate_profile",
+    label: "Candidate profile",
+    fields: [
+      {
+        key: APPLICANT_FILTER_KEYS.LOCATION,
+        label: "Candidate location",
+        kind: ApplicantFilterFieldKindEnum.TEXT,
+        isSupported: true,
+      },
+      {
+        key: "workAuthorization",
+        label: "Work authorization",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "relocation",
+        label: "Willingness to relocate",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: YES_NO_FILTER_OPTIONS,
+      },
+      {
+        key: "workMode",
+        label: "Work-mode preference",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "availability",
+        label: "Availability",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+    ],
+  },
+  {
+    key: "experience",
+    label: "Experience",
+    fields: [
+      {
+        key: "experience",
+        label: "Years of relevant experience",
+        kind: ApplicantFilterFieldKindEnum.RANGE,
+        bounds: [0, 20],
+        boundsLabel: "0 years — 20+ years",
+      },
+      {
+        key: "currentRole",
+        label: "Current role",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "previousEmployer",
+        label: "Previous employer",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "managementExperience",
+        label: "Management experience",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: YES_NO_FILTER_OPTIONS,
+      },
+      {
+        key: "industry",
+        label: "Industry experience",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+    ],
+  },
+  {
+    key: "skills_and_credentials",
+    label: "Skills and credentials",
+    fields: [
+      {
+        key: "requiredSkills",
+        label: "Required skills",
+        kind: ApplicantFilterFieldKindEnum.SKILLS,
+      },
+      {
+        key: "preferredSkills",
+        label: "Preferred skills",
+        kind: ApplicantFilterFieldKindEnum.SKILLS,
+      },
+      {
+        key: "certification",
+        label: "Certifications",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "educationLevel",
+        label: "Education level",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "degreeField",
+        label: "Degree field",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+    ],
+  },
+  {
+    key: "application_details",
+    label: "Application details",
+    fields: [
+      {
+        key: APPLICANT_FILTER_KEYS.APPLIED_WITHIN,
+        label: "Application date",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: APPLIED_WITHIN_OPTIONS,
+        isSupported: true,
+      },
+      {
+        key: "hasResume",
+        label: "Resume available",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: YES_NO_FILTER_OPTIONS,
+      },
+      {
+        key: "hasCoverLetter",
+        label: "Cover letter available",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: YES_NO_FILTER_OPTIONS,
+      },
+      {
+        key: "hasNotes",
+        label: "Internal notes present",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: YES_NO_FILTER_OPTIONS,
+      },
+      {
+        key: "hasUnread",
+        label: "Unread activity",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: YES_NO_FILTER_OPTIONS,
+      },
+      {
+        key: "recruiter",
+        label: "Assigned recruiter",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+    ],
+  },
+  {
+    key: "screening_criteria",
+    label: "Screening criteria",
+    fields: [
+      {
+        key: "requiredAnswered",
+        label: "Required questions answered",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "requiredPassed",
+        label: "Required questions passed",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "screeningConcern",
+        label: "Screening concern",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+      {
+        key: "workAuthorizationResponse",
+        label: "Work authorization response",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: SCREENING_EVALUATION_OPTIONS,
+      },
+      {
+        key: "locationResponse",
+        label: "Location response",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: SCREENING_EVALUATION_OPTIONS,
+      },
+      {
+        key: "compensationResponse",
+        label: "Compensation response",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: SCREENING_EVALUATION_OPTIONS,
+      },
+    ],
+  },
+  {
+    key: "rating_and_match",
+    label: "Rating and match",
+    fields: [
+      {
+        key: "matchScore",
+        label: "Match score",
+        kind: ApplicantFilterFieldKindEnum.RANGE,
+        bounds: [0, 100],
+        boundsLabel: "0% — 100%",
+      },
+      {
+        key: "minRating",
+        label: "Employer rating",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+      },
+    ],
+  },
+  {
+    key: "compensation",
+    label: "Compensation",
+    fields: [
+      {
+        key: "salary",
+        label: "Candidate salary expectation",
+        kind: ApplicantFilterFieldKindEnum.RANGE,
+        bounds: [80000, 250000],
+        boundsLabel: "$80k — $250k+",
+        helperText: "Applicants without a stated expectation are excluded.",
+      },
+    ],
+  },
+  {
+    key: "distance",
+    label: "Distance",
+    fields: [
+      {
+        key: "distance",
+        label: "Distance from the job",
+        kind: ApplicantFilterFieldKindEnum.RANGE,
+        bounds: [0, 100],
+        boundsLabel: "0 mi — 100+ mi",
+      },
+    ],
+  },
+];
+
+export const DEFAULT_OPEN_FILTER_SECTIONS = [
+  "candidate_profile",
+  "experience",
+  "skills_and_credentials",
+];
+
+export const FILTER_NOT_AVAILABLE_MESSAGE =
+  "Not available yet: applications don't include this information.";

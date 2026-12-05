@@ -1,0 +1,564 @@
+"use client";
+
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAfter, isValid, parseISO } from "date-fns";
+import type { Route } from "next";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import {
+  createEmployerApplicantNote,
+  getEmployerApplicantDetails,
+  getEmployerApplicants,
+  getEmployerJob,
+  getEmployerJobPerformance,
+  updateEmployerApplicantStatus,
+} from "@/lib/api";
+import {
+  APPLICANT_REVIEW_LIST_LIMIT,
+  APPLICANT_REVIEW_PARAMS,
+  APPLICANT_REVIEW_STAGES,
+  APPLICANT_REVIEW_STALE_TIME_MS,
+  APPLICANT_SORT_OPTIONS,
+  APPLICATIONS_JOB_FILTER_LIMIT,
+  DateFormat,
+  DEFAULT_APPLICATION_FILTERS,
+} from "@/lib/constants";
+import {
+  ApplicantsQueryParams,
+  ApplicationFilters,
+  JobApplicationStatusEnum,
+  RejectionDetails,
+} from "@/lib/types";
+import {
+  getEmployerApplicationDetailLink,
+  getRejectionRemark,
+  safeDateFormat,
+} from "@/lib/utils";
+
+type ReviewParamChanges = Partial<
+  Record<
+    (typeof APPLICANT_REVIEW_PARAMS)[keyof typeof APPLICANT_REVIEW_PARAMS],
+    string | undefined
+  >
+>;
+
+export interface StatusChangeResult {
+  isSuccess: boolean;
+  jobApplicationId: string;
+  from: JobApplicationStatusEnum;
+  to: JobApplicationStatusEnum;
+  rejection?: RejectionDetails;
+  isNoteSaveFailed?: boolean;
+}
+
+const APPLICANT_DETAILS_KEY = "employer-applicant-details";
+
+function applyParamChanges(
+  current: URLSearchParams,
+  changes: ReviewParamChanges,
+) {
+  const params = new URLSearchParams(current);
+
+  Object.entries(changes).forEach(([key, value]) => {
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+  });
+
+  return params;
+}
+
+function getStageParam(params: URLSearchParams) {
+  const stage = params.get(APPLICANT_REVIEW_PARAMS.STAGE);
+
+  return APPLICANT_REVIEW_STAGES.find((reviewStage) => reviewStage === stage);
+}
+
+function getDateParam(params: URLSearchParams, key: string) {
+  const value = params.get(key);
+
+  return value && isValid(parseISO(value)) ? value : undefined;
+}
+
+/** Drops malformed dates and swaps a reversed range, which the backend rejects. */
+function getDateRangeParams(params: URLSearchParams) {
+  const dateFrom = getDateParam(params, APPLICANT_REVIEW_PARAMS.DATE_FROM);
+  const dateTo = getDateParam(params, APPLICANT_REVIEW_PARAMS.DATE_TO);
+
+  return dateFrom && dateTo && isAfter(parseISO(dateFrom), parseISO(dateTo))
+    ? { dateFrom: dateTo, dateTo: dateFrom }
+    : { dateFrom, dateTo };
+}
+
+function getSortOption(value: string | null) {
+  return (
+    APPLICANT_SORT_OPTIONS.find((option) => option.value === value) ??
+    APPLICANT_SORT_OPTIONS[0]
+  );
+}
+
+function getListQuery(
+  params: URLSearchParams,
+  jobId: string | undefined,
+  defaultStage: JobApplicationStatusEnum,
+): ApplicantsQueryParams {
+  const sort = getSortOption(params.get(APPLICANT_REVIEW_PARAMS.SORT));
+
+  return {
+    jobId,
+    stage: getStageParam(params) ?? defaultStage,
+    location: params.get(APPLICANT_REVIEW_PARAMS.LOCATION) || undefined,
+    ...getDateRangeParams(params),
+    sortBy: sort.sortBy,
+    sortOrder: sort.sortOrder,
+    limit: String(APPLICANT_REVIEW_LIST_LIMIT),
+  };
+}
+
+function getListQueryKey(query: ApplicantsQueryParams) {
+  return ["employer-applications", "review", query];
+}
+
+function getApplicantDetailsQuery(jobApplicationId: string) {
+  return {
+    queryKey: [APPLICANT_DETAILS_KEY, jobApplicationId],
+    queryFn: () => getEmployerApplicantDetails(jobApplicationId),
+  };
+}
+
+export function useApplicantReview(jobApplicationId: string) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
+  const [isReviewComplete, setIsReviewComplete] = useState(false);
+  /** Where the applicant sat in the list before a decision moved them out of it. */
+  const [anchorIndex, setAnchorIndex] = useState<number | null>(null);
+  const [pendingStatus, setPendingStatus] =
+    useState<JobApplicationStatusEnum>();
+  /** Async work that finishes after the reviewer has moved on must not navigate. */
+  const isMountedRef = useRef(false);
+  const latestViewRequestRef = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const {
+    data: detailsResponse,
+    isPending: isApplicationPending,
+    isFetching: isApplicationFetching,
+    refetch: refetchApplication,
+  } = useQuery(getApplicantDetailsQuery(jobApplicationId));
+
+  const application = detailsResponse?.data;
+  const isApplicationError = detailsResponse?.success === false;
+  const jobId = application?.job.jobId;
+  const defaultStage = application?.status ?? JobApplicationStatusEnum.APPLIED;
+  const listQuery = getListQuery(searchParams, jobId, defaultStage);
+  const stage = listQuery.stage ?? defaultStage;
+  const sort = getSortOption(searchParams.get(APPLICANT_REVIEW_PARAMS.SORT));
+  const isAutoAdvance =
+    searchParams.get(APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE) !== "false";
+
+  const { data: listResponse, isPending: isListPending } = useQuery({
+    queryKey: getListQueryKey(listQuery),
+    queryFn: () => getEmployerApplicants(listQuery),
+    enabled: Boolean(jobId),
+    staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+  });
+
+  const stageCountQueries = useQueries({
+    queries: APPLICANT_REVIEW_STAGES.map((reviewStage) => ({
+      queryKey: ["employer-applications", "review-count", jobId, reviewStage],
+      queryFn: () =>
+        getEmployerApplicants({ jobId, stage: reviewStage, limit: "1" }),
+      enabled: Boolean(jobId),
+      staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+    })),
+  });
+
+  const { data: jobResponse, isPending: isJobPending } = useQuery({
+    queryKey: ["employer-job", jobId],
+    queryFn: () => getEmployerJob(jobId ?? ""),
+    enabled: Boolean(jobId),
+    staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+  });
+
+  const { data: jobs } = useQuery({
+    queryKey: ["employer-application-job-filter"],
+    queryFn: async () => {
+      const response = await getEmployerJobPerformance({
+        limit: String(APPLICATIONS_JOB_FILTER_LIMIT),
+      });
+
+      return response.data ?? [];
+    },
+    staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+  });
+
+  const applicants = listResponse?.data ?? [];
+  const isListError = listResponse?.success === false;
+  const stageCounts = Object.fromEntries(
+    APPLICANT_REVIEW_STAGES.map((reviewStage, index) => [
+      reviewStage,
+      stageCountQueries[index].data?.total,
+    ]),
+  ) as Partial<Record<JobApplicationStatusEnum, number>>;
+  const jobApplicantCount = stageCountQueries.every(
+    ({ data }) => data?.total !== undefined,
+  )
+    ? stageCountQueries.reduce((sum, { data }) => sum + (data?.total ?? 0), 0)
+    : undefined;
+  const isJobContextPending =
+    isJobPending || stageCountQueries.some(({ isPending }) => isPending);
+
+  const selectedIndex = applicants.findIndex(
+    (applicant) => applicant.jobApplicationId === jobApplicationId,
+  );
+  const baseIndex = anchorIndex ?? 0;
+  const nextIndex = selectedIndex >= 0 ? selectedIndex + 1 : baseIndex;
+  const previousIndex = (selectedIndex >= 0 ? selectedIndex : baseIndex) - 1;
+  const isDeciding = Boolean(pendingStatus);
+  const hasPrevious =
+    !isDeciding &&
+    (isReviewComplete
+      ? applicants.length > 0
+      : selectedIndex >= 0
+        ? selectedIndex > 0
+        : anchorIndex !== null && baseIndex > 0);
+  const hasNext =
+    !isDeciding &&
+    !isReviewComplete &&
+    (selectedIndex >= 0
+      ? selectedIndex < applicants.length - 1
+      : baseIndex < applicants.length);
+
+  const neighborIds = [
+    applicants[previousIndex]?.jobApplicationId,
+    applicants[nextIndex]?.jobApplicationId,
+  ]
+    .filter(Boolean)
+    .join(",");
+
+  useEffect(() => {
+    neighborIds
+      .split(",")
+      .filter(Boolean)
+      .forEach((neighborId) => {
+        void queryClient.prefetchQuery({
+          ...getApplicantDetailsQuery(neighborId),
+          staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+        });
+      });
+  }, [neighborIds, queryClient]);
+
+  const dateRange = getDateRangeParams(searchParams);
+  const filters: ApplicationFilters = {
+    ...DEFAULT_APPLICATION_FILTERS,
+    location: searchParams.get(APPLICANT_REVIEW_PARAMS.LOCATION) ?? "",
+    dateFrom: dateRange.dateFrom ? parseISO(dateRange.dateFrom) : undefined,
+    dateTo: dateRange.dateTo ? parseISO(dateRange.dateTo) : undefined,
+  };
+  const activeFilterCount = [
+    Boolean(filters.location),
+    Boolean(filters.dateFrom || filters.dateTo),
+  ].filter(Boolean).length;
+
+  const getHref = useCallback((targetId: string, params: URLSearchParams) => {
+    const query = params.toString();
+
+    return `${getEmployerApplicationDetailLink(targetId)}${
+      query ? `?${query}` : ""
+    }` as Route;
+  }, []);
+
+  /** Keeps the current stage in the URL, so a decision doesn't switch the view. */
+  const openApplicant = useCallback(
+    (targetId: string, changes: ReviewParamChanges = {}) => {
+      router.push(
+        getHref(
+          targetId,
+          applyParamChanges(searchParams, {
+            [APPLICANT_REVIEW_PARAMS.STAGE]: stage,
+            ...changes,
+          }),
+        ),
+      );
+    },
+    [getHref, router, searchParams, stage],
+  );
+
+  /** Applies a new view, and opens its first applicant if this one isn't in it. */
+  const changeView = useCallback(
+    async (changes: ReviewParamChanges) => {
+      const requestId = latestViewRequestRef.current + 1;
+      latestViewRequestRef.current = requestId;
+      const params = applyParamChanges(searchParams, changes);
+      const query = getListQuery(params, jobId, defaultStage);
+      setIsReviewComplete(false);
+      setAnchorIndex(null);
+
+      const response = await queryClient.fetchQuery({
+        queryKey: getListQueryKey(query),
+        queryFn: () => getEmployerApplicants(query),
+        staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+      });
+      const isLatestRequest = requestId === latestViewRequestRef.current;
+      if (!isLatestRequest || !isMountedRef.current) return;
+
+      const list = response.data ?? [];
+      const isInView = list.some(
+        (applicant) => applicant.jobApplicationId === jobApplicationId,
+      );
+      const targetId =
+        isInView || list.length === 0
+          ? jobApplicationId
+          : list[0].jobApplicationId;
+
+      router.replace(getHref(targetId, params), { scroll: false });
+    },
+    [
+      defaultStage,
+      getHref,
+      jobApplicationId,
+      jobId,
+      queryClient,
+      router,
+      searchParams,
+    ],
+  );
+
+  const goToIndex = (index: number) => {
+    const target = applicants[index];
+    if (target) openApplicant(target.jobApplicationId);
+  };
+
+  const goNext = () => {
+    if (selectedIndex >= 0 && selectedIndex === applicants.length - 1) {
+      setIsReviewComplete(true);
+      return;
+    }
+    goToIndex(nextIndex);
+  };
+
+  const goPrevious = () => {
+    if (isReviewComplete) {
+      goToIndex(applicants.length - 1);
+      return;
+    }
+    goToIndex(previousIndex);
+  };
+
+  const restartReview = () => {
+    setIsReviewComplete(false);
+    if (applicants[0]) openApplicant(applicants[0].jobApplicationId);
+  };
+
+  const getNewestApplicant = async (query: ApplicantsQueryParams) => {
+    const response = await queryClient.fetchQuery({
+      queryKey: getListQueryKey(query),
+      queryFn: () => getEmployerApplicants(query),
+      staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+    });
+
+    return response.data?.[0];
+  };
+
+  /** Opens the newest applicant still to review, or the newest in any stage. */
+  const switchJob = async (nextJobId: string) => {
+    const newestQuery: ApplicantsQueryParams = {
+      jobId: nextJobId,
+      limit: "1",
+      sortBy: APPLICANT_SORT_OPTIONS[0].sortBy,
+      sortOrder: APPLICANT_SORT_OPTIONS[0].sortOrder,
+    };
+    const applicant =
+      (await getNewestApplicant({
+        ...newestQuery,
+        stage: JobApplicationStatusEnum.APPLIED,
+      })) ?? (await getNewestApplicant(newestQuery));
+    if (!applicant || !isMountedRef.current) return Boolean(applicant);
+
+    const params = applyParamChanges(new URLSearchParams(), {
+      [APPLICANT_REVIEW_PARAMS.STAGE]:
+        applicant.status ?? JobApplicationStatusEnum.APPLIED,
+      [APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE]: isAutoAdvance
+        ? undefined
+        : "false",
+    });
+    router.push(getHref(applicant.jobApplicationId, params));
+    return true;
+  };
+
+  const refreshApplicant = (targetId: string) =>
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: [APPLICANT_DETAILS_KEY, targetId],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["employer-applicant-activities", targetId],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["employer-applicant-notes", targetId],
+      }),
+      queryClient.invalidateQueries({ queryKey: ["employer-applications"] }),
+    ]);
+
+  const changeStatus = async (
+    to: JobApplicationStatusEnum,
+    rejection?: RejectionDetails,
+  ): Promise<StatusChangeResult | null> => {
+    const from = application?.status;
+    if (!from) return null;
+
+    setPendingStatus(to);
+    const response = await updateEmployerApplicantStatus(jobApplicationId, {
+      status: to,
+      remark: rejection ? getRejectionRemark(rejection) : undefined,
+    });
+    const change = { jobApplicationId, from, to, rejection };
+
+    if (!response.success) {
+      setPendingStatus(undefined);
+      return { ...change, isSuccess: false };
+    }
+
+    if (isMountedRef.current) {
+      router.replace(
+        getHref(
+          jobApplicationId,
+          applyParamChanges(searchParams, {
+            [APPLICANT_REVIEW_PARAMS.STAGE]: stage,
+          }),
+        ),
+        { scroll: false },
+      );
+    }
+
+    const noteResponse = rejection?.internalNote
+      ? await createEmployerApplicantNote(jobApplicationId, {
+          note: rejection.internalNote,
+        })
+      : undefined;
+    const result: StatusChangeResult = {
+      ...change,
+      isSuccess: true,
+      isNoteSaveFailed: noteResponse?.success === false,
+    };
+
+    const isLeavingView = to !== stage && selectedIndex >= 0;
+    const remaining = applicants.filter(
+      (applicant) => applicant.jobApplicationId !== jobApplicationId,
+    );
+    const nextApplicant = isLeavingView ? remaining[selectedIndex] : undefined;
+
+    await refreshApplicant(jobApplicationId);
+    if (!isMountedRef.current) return result;
+
+    setPendingStatus(undefined);
+
+    if (isAutoAdvance && nextApplicant) {
+      openApplicant(nextApplicant.jobApplicationId);
+    } else if (isAutoAdvance && isLeavingView && remaining.length > 0) {
+      setAnchorIndex(selectedIndex);
+      setIsReviewComplete(true);
+    } else if (isLeavingView) {
+      setAnchorIndex(selectedIndex);
+    }
+
+    return result;
+  };
+
+  const undoStatusChange = async ({
+    jobApplicationId: targetId,
+    from,
+  }: StatusChangeResult) => {
+    const response = await updateEmployerApplicantStatus(targetId, {
+      status: from,
+    });
+    if (!response.success) return false;
+
+    await refreshApplicant(targetId);
+    openApplicant(targetId, { [APPLICANT_REVIEW_PARAMS.STAGE]: from });
+    return true;
+  };
+
+  const changeFilters = (changes: Partial<ApplicationFilters>) => {
+    const next = { ...filters, ...changes };
+
+    changeView({
+      [APPLICANT_REVIEW_PARAMS.LOCATION]: next.location.trim() || undefined,
+      [APPLICANT_REVIEW_PARAMS.DATE_FROM]:
+        safeDateFormat(next.dateFrom, DateFormat.DATE_IN_Y_M_D, null) ??
+        undefined,
+      [APPLICANT_REVIEW_PARAMS.DATE_TO]:
+        safeDateFormat(next.dateTo, DateFormat.DATE_IN_Y_M_D, null) ??
+        undefined,
+    });
+  };
+
+  return {
+    application,
+    isApplicationPending,
+    isApplicationError,
+    isApplicationRetrying: isApplicationError && isApplicationFetching,
+    retryApplication: () => refetchApplication(),
+    job: jobResponse?.data,
+    jobs: jobs ?? [],
+    jobApplicantCount,
+    isJobContextPending,
+    listQuery,
+    stage,
+    stageCounts,
+    setStage: (nextStage: JobApplicationStatusEnum) =>
+      changeView({ [APPLICANT_REVIEW_PARAMS.STAGE]: nextStage }),
+    sort,
+    setSort: (value: string) =>
+      changeView({ [APPLICANT_REVIEW_PARAMS.SORT]: value }),
+    filters,
+    activeFilterCount,
+    changeFilters,
+    clearFilters: () =>
+      changeView({
+        [APPLICANT_REVIEW_PARAMS.LOCATION]: undefined,
+        [APPLICANT_REVIEW_PARAMS.DATE_FROM]: undefined,
+        [APPLICANT_REVIEW_PARAMS.DATE_TO]: undefined,
+      }),
+    applicants,
+    isListPending: Boolean(jobId) && isListPending,
+    isListError,
+    selectedIndex,
+    anchorIndex,
+    hasPrevious,
+    hasNext,
+    goNext,
+    goPrevious,
+    openApplicant,
+    isDeciding,
+    isReviewComplete,
+    restartReview,
+    switchJob,
+    isAutoAdvance,
+    setAutoAdvance: (value: boolean) =>
+      router.replace(
+        getHref(
+          jobApplicationId,
+          applyParamChanges(searchParams, {
+            [APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE]: value ? undefined : "false",
+          }),
+        ),
+        { scroll: false },
+      ),
+    pendingStatus,
+    changeStatus,
+    undoStatusChange,
+  };
+}
+
+export type ApplicantReviewState = ReturnType<typeof useApplicantReview>;

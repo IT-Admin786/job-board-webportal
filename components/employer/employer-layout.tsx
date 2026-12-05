@@ -12,7 +12,7 @@ interface EmployerLayoutProps {
 
 export function EmployerLayout({
   children,
-  defaultSidebarOpen = true,
+  defaultSidebarOpen = false,
 }: EmployerLayoutProps) {
   return (
     <SidebarProvider defaultOpen={defaultSidebarOpen} className="bg-background">
