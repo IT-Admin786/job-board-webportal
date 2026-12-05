@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function useEmployerSignOut() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const setAuth = useAuth({ key: "setAuth" });
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -22,6 +24,8 @@ export function useEmployerSignOut() {
       return;
     }
 
+    await queryClient.cancelQueries();
+    queryClient.clear();
     setAuth({ contact: null });
     toast.success(getApiMessage(response));
     router.replace(PATHS.HOME);

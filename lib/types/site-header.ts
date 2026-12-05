@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { Route } from "next";
 
 export enum NavNotificationIconEnum {
   APPLICATION = "application",
@@ -18,4 +19,5 @@ export interface ProfileMenuItem {
   id: string;
   label: string;
   icon: LucideIcon;
+  href?: Route;
 }

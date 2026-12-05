@@ -1,21 +1,27 @@
 import type { ReactNode } from "react";
 
+import { SidebarInset, SidebarProvider } from "@/components/ui";
+
 import { EmployerSidebar } from "./employer-sidebar";
 import { EmployerTopBar } from "./employer-top-bar";
 
 interface EmployerLayoutProps {
   children: ReactNode;
+  defaultSidebarOpen?: boolean;
 }
 
-export function EmployerLayout({ children }: EmployerLayoutProps) {
+export function EmployerLayout({
+  children,
+  defaultSidebarOpen = true,
+}: EmployerLayoutProps) {
   return (
-    <div className="flex min-h-screen bg-background">
+    <SidebarProvider defaultOpen={defaultSidebarOpen} className="bg-background">
       <EmployerSidebar />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <SidebarInset>
         <EmployerTopBar />
-        <main className="flex-1 overflow-y-auto bg-background">{children}</main>
-      </div>
-    </div>
+        <main className="flex-1 bg-background">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

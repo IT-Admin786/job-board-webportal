@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, LogOut } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { IconMenuItem } from "@/components/common";
 import {
@@ -35,9 +35,20 @@ export function ProfileMenu({
   onSignOut,
 }: ProfileMenuProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const fullName = getFullName(contact.firstName, contact.lastName);
   const email = contact.emails[0]?.email;
   const isEmployerPath = pathname.startsWith("/employers");
+
+  function handleNavigation({
+    href,
+    id,
+  }: Pick<ProfileMenuItem, "href" | "id">) {
+    if (href) {
+      router.push(href);
+    }
+    onNavigate?.(id);
+  }
 
   return (
     <DropdownMenu>
@@ -78,11 +89,11 @@ export function ProfileMenu({
         {!isEmployerPath && (
           <>
             <DropdownMenuGroup className="p-2">
-              {items.map(({ id, label, icon }) => (
+              {items.map(({ id, label, icon, href }) => (
                 <IconMenuItem
                   key={id}
                   icon={icon}
-                  onSelect={() => onNavigate?.(id)}
+                  onSelect={() => handleNavigation({ href, id })}
                 >
                   {label}
                 </IconMenuItem>

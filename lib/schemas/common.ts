@@ -29,6 +29,21 @@ export const stringSchema = (options?: CommonSchemaOptions) => {
   return z.string(`${fieldName} is invalid`).trim();
 };
 
+export function booleanSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z.boolean(`${fieldName} is invalid`);
+}
+
+export function enumSchema<TEnum extends z.core.util.EnumLike>(
+  values: TEnum,
+  options?: CommonSchemaOptions,
+) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  return z.enum(values, `${fieldName} is invalid`);
+}
+
 export function uuidSchema(options?: CommonSchemaOptions) {
   const fieldName = getSchemaFieldName(options?.name);
 

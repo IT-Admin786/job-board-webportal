@@ -1,4 +1,13 @@
-import type { JobContractTypeEnum, JobLocationTypeEnum } from "./job";
+import type { LucideIcon } from "lucide-react";
+import type { Route } from "next";
+
+import type { FilterOptionEnum } from "./common";
+import type { BadgeTone } from "./common-components";
+import type {
+  JobApplicationStatusEnum,
+  JobContractTypeEnum,
+  JobLocationTypeEnum,
+} from "./job";
 
 export enum OAuthProviderEnum {
   GOOGLE = "google",
@@ -30,6 +39,30 @@ export interface CandidateDocument {
   sizeLabel: string;
   uploadedLabel: string;
   isPrimary?: boolean;
+}
+
+export enum ContactDocumentTypeEnum {
+  RESUME = "RESUME",
+  COVER_LETTER = "COVER_LETTER",
+  CERTIFICATE = "CERTIFICATE",
+  OTHER = "OTHER",
+}
+
+export interface ContactDocumentSection {
+  type: ContactDocumentTypeEnum;
+  title: string;
+  emptyText: string;
+  uploadLabel: string;
+  uploadPath: string;
+  uploadFieldName: string;
+  accept: string;
+  allowsMultiple: boolean;
+}
+
+export interface CandidateProfileNavItem {
+  id: string;
+  label: string;
+  href?: Route;
 }
 
 export interface WorkExperience {
@@ -76,3 +109,30 @@ export enum EmailMobileTypeEnum {
   WORK = "work",
   UNKNOWN = "unknown",
 }
+
+/** Statuses a candidate sees; drafts aren't applications yet. */
+export type CandidateApplicationStatus = Exclude<
+  JobApplicationStatusEnum,
+  JobApplicationStatusEnum.DRAFT
+>;
+
+export type CandidateApplicationTabValue =
+  CandidateApplicationStatus | FilterOptionEnum.ALL;
+
+export interface CandidateApplicationTab {
+  value: CandidateApplicationTabValue;
+  label: string;
+}
+
+export interface CandidateApplicationStatusDisplay {
+  label: string;
+  tone: BadgeTone;
+  icon: LucideIcon;
+}
+
+export type CandidateApplicationsQueryParams = Pick<
+  BaseApiQueryParams,
+  "page" | "limit"
+> & {
+  status?: CandidateApplicationStatus;
+};

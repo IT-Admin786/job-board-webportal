@@ -19,7 +19,7 @@ import { ProfileMenu } from "./profile-menu";
 
 interface NavLink {
   label: string;
-  href: string;
+  href: Route;
   isActive?: boolean;
 }
 
@@ -31,8 +31,7 @@ interface SiteHeaderProps {
 
 const DEFAULT_LINKS: NavLink[] = [
   { label: "Find Jobs", href: "/jobs", isActive: true },
-  { label: "Companies", href: "/companies" },
-  { label: "Career Resources", href: "/resources" },
+  { label: "Schools", href: "/" },
 ];
 
 const navLinkVariants = cva(
@@ -66,8 +65,7 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
   const { contact, isEmployer } = useAuth();
   const { signOut } = useSignOut();
 
-  const visibleNavLinks = navLinks;
-  const hasNavLinks = visibleNavLinks.length > 0;
+  const hasNavLinks = navLinks.length > 0;
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card">
@@ -79,10 +77,10 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
               className="hidden items-center gap-6 desktop-sm:flex"
               aria-label="Primary"
             >
-              {visibleNavLinks.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
-                  href={"/"}
+                  href={link.href}
                   className={siteHeaderNavLinkClassName({
                     active: link.isActive,
                   })}
@@ -131,10 +129,10 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
             </div>
           </div>
           <nav aria-label="Mobile" className="flex flex-col">
-            {visibleNavLinks.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
-                href={"/"}
+                href={link.href}
                 className={siteHeaderNavLinkClassName({
                   active: link.isActive,
                 })}

@@ -39,6 +39,7 @@ export enum DateFormat {
   ISO_DATE = "yyyy-MM-ddTHH:mm:ss.SSSZ",
   MONTH_YEAR = "MMM yyyy",
   LONG_DATE = "dd MMMM yyyy",
+  MEDIUM_DATE = "MMM d, yyyy",
 }
 
 export const PATH_LABELS = {
@@ -67,6 +68,7 @@ export const PATH_LABELS = {
   APPLICATIONS: "Applications",
   APPLICATION_DETAIL: "Application",
   POST_JOB: "Post a Job",
+  RESUME_AND_DOCUMENTS: "Resume & Documents",
 } as const;
 
 export const PATHS = {
@@ -92,6 +94,8 @@ export const PATHS = {
     VERIFY_OTP: "/candidates/verify-otp",
     VERIFY_EMAIL: "/candidates/verify-email",
     CHECK_EMAIL: "/candidates/check-email",
+    RESUME_AND_DOCUMENTS: "/candidate/documents",
+    APPLICATIONS: "/jobs/applications",
   },
   EMPLOYER: {
     SIGN_UP: "/employers/sign-up",
@@ -148,3 +152,14 @@ export const DESCRIPTION_MAX_LENGTH = 1000;
 
 /** Gmail's compose window; `to` pre-fills the recipient. */
 export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1";
+
+export const SIDEBAR_COOKIE_NAME = "sidebar_state";
+
+export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+export const SIDEBAR_KEYBOARD_SHORTCUT = "b";
+
+/** Below this width the sidebar opens as a drawer. Must equal Tailwind's default `lg` breakpoint, which the sidebar's `lg:` classes use. */
+export const SIDEBAR_MOBILE_BREAKPOINT = "64rem";
+
+export const SIDEBAR_HOVER_OPEN_DELAY_MS = 500;

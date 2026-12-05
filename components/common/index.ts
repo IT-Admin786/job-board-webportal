@@ -1,6 +1,7 @@
 export * from "./common-select";
 export * from "./date-picker";
 export * from "./file-upload";
+export * from "./file-upload-input";
 export * from "./image-placeholder";
 export * from "./input-with-label";
 export * from "./otp-input";
