@@ -33,6 +33,7 @@ export function CandidateProfessionalSummary({
               length: application.yearsOfExperience,
               singular: "year",
               plural: "years",
+              empty: "Less than a year",
               showCount: true,
             }),
     },

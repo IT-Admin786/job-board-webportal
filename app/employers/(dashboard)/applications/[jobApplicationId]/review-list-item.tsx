@@ -28,6 +28,7 @@ export function ReviewListItem({
           length: applicant.yearsOfExperience,
           singular: "year",
           plural: "years",
+          empty: "Less than a year",
           showCount: true,
         }),
   ].filter(Boolean);

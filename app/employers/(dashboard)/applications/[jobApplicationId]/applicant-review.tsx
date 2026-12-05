@@ -2,7 +2,7 @@
 
 import { FileX, SearchX, Users, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui";
@@ -12,7 +12,6 @@ import {
   APPLICANT_REVIEW_PARAMS,
   APPLICATION_STATUS_LABELS,
   DEFAULT_API_ERROR_MESSAGE,
-  DISPOSITION_ERROR_TOAST_ID,
   PATHS,
 } from "@/lib/constants";
 import { JobApplicationStatusEnum, RejectionDetails } from "@/lib/types";
@@ -20,7 +19,6 @@ import { getApplicantName, getEmployerJobDetailLink } from "@/lib/utils";
 import { StatusChangeResult, useApplicantReview } from "@/hooks";
 import { CandidateRecord } from "./candidate-record";
 import { CandidateRecordHeader } from "./candidate-record-header";
-import { showDispositionToast } from "./disposition-toast";
 import { RejectApplicantDialog } from "./reject-applicant-dialog";
 import { ReviewDispositionBar } from "./review-disposition-bar";
 import { ReviewEmptyState } from "./review-empty-state";
@@ -47,13 +45,6 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
   const [isListOpen, setIsListOpen] = useState(false);
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [isMobileListExpanded, setIsMobileListExpanded] = useState(false);
-
-  useEffect(
-    () => () => {
-      toast.dismiss(DISPOSITION_ERROR_TOAST_ID);
-    },
-    [],
-  );
 
   const { application, applicants, stage } = review;
 
@@ -97,18 +88,12 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     const targetLabel = APPLICATION_STATUS_LABELS[change.to];
 
     if (!change.isSuccess) {
-      showDispositionToast({
-        id: DISPOSITION_ERROR_TOAST_ID,
-        tone: "error",
-        title: "The stage couldn't be updated",
+      toast.error("The stage couldn't be updated", {
         description: `${applicantName} is still in ${APPLICATION_STATUS_LABELS[change.from]}.`,
-        actions: [
-          {
-            label: "Retry",
-            onClick: () => void decide(change.to, change.rejection),
-          },
-          { label: "Dismiss", onClick: () => undefined },
-        ],
+        action: {
+          label: "Retry",
+          onClick: () => void decide(change.to, change.rejection),
+        },
       });
       return;
     }
@@ -120,37 +105,29 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     }
 
     const undo = async () => {
-      const isUndone = await review.undoStatusChange(change);
-      if (!isUndone) {
-        showDispositionToast({
-          id: DISPOSITION_ERROR_TOAST_ID,
-          tone: "error",
-          title: "Undo failed",
-          description: `${applicantName} is still in ${targetLabel}. Try again.`,
-          actions: [
-            { label: "Retry", onClick: undo },
-            { label: "Dismiss", onClick: () => undefined },
-          ],
-        });
-      }
+      const { isUndone, currentStatus } = await review.undoStatusChange(change);
+      if (isUndone) return;
+
+      toast.error("Undo failed", {
+        description: `${applicantName} is in ${APPLICATION_STATUS_LABELS[currentStatus ?? change.to]}.`,
+        action: currentStatus
+          ? undefined
+          : { label: "Retry", onClick: () => void undo() },
+      });
     };
 
-    showDispositionToast({
-      tone: "success",
-      title: `${applicantName} was moved to ${targetLabel}.`,
+    toast.success(`${applicantName} was moved to ${targetLabel}.`, {
       description: change.rejection
-        ? "Undo restores the stage. The rejection reason and team note stay on the application."
+        ? "Undo restores the stage. The rejection reason stays on the application."
         : undefined,
-      actions: [
-        { label: "Undo", onClick: undo },
-        {
-          label: `View ${targetLabel}`,
-          onClick: () =>
-            review.openApplicant(change.jobApplicationId, {
-              [APPLICANT_REVIEW_PARAMS.STAGE]: change.to,
-            }),
-        },
-      ],
+      action: { label: "Undo", onClick: () => void undo() },
+      cancel: {
+        label: `View ${targetLabel}`,
+        onClick: () =>
+          review.openApplicant(change.jobApplicationId, {
+            [APPLICANT_REVIEW_PARAMS.STAGE]: change.to,
+          }),
+      },
     });
   };
 
@@ -171,6 +148,19 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     return result.isSuccess;
   };
 
+  const switchJob = async (jobId: string) => {
+    const result = await review.switchJob(jobId);
+
+    if (result === "empty") {
+      toast.info("No one has applied to that job yet.");
+    } else if (result === "failed") {
+      toast.error("That job's applicants couldn't be loaded", {
+        description: "You're still reviewing this job. Try again in a moment.",
+        action: { label: "Retry", onClick: () => void switchJob(jobId) },
+      });
+    }
+  };
+
   const handleAction = (to: JobApplicationStatusEnum) => {
     if (to === JobApplicationStatusEnum.REJECTED) {
       setIsRejectOpen(true);
@@ -180,7 +170,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
   };
 
   const renderEmptyState = () => {
-    if (review.isListPending || isRecordVisible) return null;
+    if (review.isListPending || review.isListError || isRecordVisible) {
+      return null;
+    }
 
     if (review.isReviewComplete) {
       return (
@@ -257,10 +249,8 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         jobs={review.jobs}
         applicantCount={review.jobApplicantCount}
         isLoading={review.isJobContextPending}
-        onJobChange={async (jobId) => {
-          if (jobId === application.job.jobId) return;
-          const hasApplicants = await review.switchJob(jobId);
-          if (!hasApplicants) toast.info("No one has applied to that job yet.");
+        onJobChange={(jobId) => {
+          if (jobId !== application.job.jobId) void switchJob(jobId);
         }}
       />
 

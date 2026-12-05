@@ -43,6 +43,7 @@ export function BlogLikeButton({ label, iconSize = 16 }: BlogLikeButtonProps) {
             length: likeCount,
             singular: "Like",
             plural: "Likes",
+            empty: "Like",
             showCount: true,
           })}
     </Button>

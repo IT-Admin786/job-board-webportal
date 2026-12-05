@@ -71,6 +71,7 @@ const APPLICATIONS_TABLE_COLUMNS: ColumnDef<ApiApplicant>[] = [
             length: yearsOfExperience,
             singular: "yr",
             plural: "yrs",
+            empty: "< 1 yr",
             showCount: true,
           });
     },

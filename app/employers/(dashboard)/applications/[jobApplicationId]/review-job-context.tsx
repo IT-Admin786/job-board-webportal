@@ -55,6 +55,7 @@ export function ReviewJobContext({
           length: applicantCount,
           singular: "applicant",
           plural: "applicants",
+          empty: "No applicants",
           showCount: true,
         }),
   ].filter(Boolean);

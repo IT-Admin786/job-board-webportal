@@ -36,31 +36,31 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
     queryFn: () => getEmployerApplicantScreeningAnswers(jobApplicationId),
   });
 
+  /** The documents endpoint can't filter by applicant, so it's narrowed by email. */
+  const documentsSearch =
+    application.email || application.firstName || undefined;
+
   const {
     data: documentsResponse,
     isPending: isDocumentsPending,
     isError: isDocumentsRequestError,
   } = useQuery({
-    queryKey: [
-      "employer-applicant-documents",
-      jobId,
-      APPLICANT_REVIEW_LIST_LIMIT,
-    ],
+    queryKey: ["employer-applicant-documents", jobId, documentsSearch],
     queryFn: () =>
       getEmployerApplicantDocuments({
         jobId,
+        search: documentsSearch,
         limit: String(APPLICANT_REVIEW_LIST_LIMIT),
       }),
   });
 
   const screeningAnswers = screeningResponse?.data;
   const isScreeningError = screeningResponse?.success === false;
+  const certifications = documentsResponse?.data?.find(
+    (applicant) => applicant.jobApplicationId === jobApplicationId,
+  )?.certifications;
   const isDocumentsError =
-    isDocumentsRequestError || documentsResponse?.success === false;
-  const certifications =
-    documentsResponse?.data?.find(
-      (applicant) => applicant.jobApplicationId === jobApplicationId,
-    )?.certifications ?? [];
+    isDocumentsRequestError || (Boolean(documentsResponse) && !certifications);
 
   useEffect(() => {
     if (isScreeningError) {
@@ -86,7 +86,7 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
         <CandidateWorkExperience />
         <CandidateEducation />
         <CandidateCertifications
-          certifications={certifications}
+          certifications={certifications ?? []}
           isLoading={isDocumentsPending}
           isError={isDocumentsError}
         />

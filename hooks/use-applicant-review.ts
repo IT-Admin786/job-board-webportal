@@ -24,6 +24,7 @@ import {
   DateFormat,
   DEFAULT_APPLICATION_FILTERS,
 } from "@/lib/constants";
+import { ApiApplicant } from "@/lib/schemas";
 import {
   ApplicantsQueryParams,
   ApplicationFilters,
@@ -118,6 +119,30 @@ function getListQuery(
   };
 }
 
+/** Navigation must reach every applicant in the view, so all pages are loaded. */
+async function getAllApplicants(
+  query: ApplicantsQueryParams,
+): Promise<ApiPaginationResponse<ApiApplicant[]>> {
+  const firstPage = await getEmployerApplicants({ ...query, page: "1" });
+  const loaded = firstPage.data?.length ?? 0;
+  const total = firstPage.total ?? loaded;
+  if (!firstPage.success || loaded === 0 || loaded >= total) return firstPage;
+
+  const pageCount = Math.ceil(total / loaded);
+  const remainingPages = await Promise.all(
+    Array.from({ length: pageCount - 1 }, (_, index) =>
+      getEmployerApplicants({ ...query, page: String(index + 2) }),
+    ),
+  );
+  const failedPage = remainingPages.find((page) => !page.success);
+  if (failedPage) return failedPage;
+
+  return {
+    ...firstPage,
+    data: [firstPage, ...remainingPages].flatMap((page) => page.data ?? []),
+  };
+}
+
 function getListQueryKey(query: ApplicantsQueryParams) {
   return ["employer-applications", "review", query];
 }
@@ -168,7 +193,7 @@ export function useApplicantReview(jobApplicationId: string) {
 
   const { data: listResponse, isPending: isListPending } = useQuery({
     queryKey: getListQueryKey(listQuery),
-    queryFn: () => getEmployerApplicants(listQuery),
+    queryFn: () => getAllApplicants(listQuery),
     enabled: Boolean(jobId),
     staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
   });
@@ -306,7 +331,7 @@ export function useApplicantReview(jobApplicationId: string) {
 
       const response = await queryClient.fetchQuery({
         queryKey: getListQueryKey(query),
-        queryFn: () => getEmployerApplicants(query),
+        queryFn: () => getAllApplicants(query),
         staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
       });
       const isLatestRequest = requestId === latestViewRequestRef.current;
@@ -360,16 +385,6 @@ export function useApplicantReview(jobApplicationId: string) {
     if (applicants[0]) openApplicant(applicants[0].jobApplicationId);
   };
 
-  const getNewestApplicant = async (query: ApplicantsQueryParams) => {
-    const response = await queryClient.fetchQuery({
-      queryKey: getListQueryKey(query),
-      queryFn: () => getEmployerApplicants(query),
-      staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
-    });
-
-    return response.data?.[0];
-  };
-
   /** Opens the newest applicant still to review, or the newest in any stage. */
   const switchJob = async (nextJobId: string) => {
     const newestQuery: ApplicantsQueryParams = {
@@ -378,12 +393,19 @@ export function useApplicantReview(jobApplicationId: string) {
       sortBy: APPLICANT_SORT_OPTIONS[0].sortBy,
       sortOrder: APPLICANT_SORT_OPTIONS[0].sortOrder,
     };
-    const applicant =
-      (await getNewestApplicant({
-        ...newestQuery,
-        stage: JobApplicationStatusEnum.APPLIED,
-      })) ?? (await getNewestApplicant(newestQuery));
-    if (!applicant || !isMountedRef.current) return Boolean(applicant);
+    const toReview = await getEmployerApplicants({
+      ...newestQuery,
+      stage: JobApplicationStatusEnum.APPLIED,
+    });
+    const response =
+      toReview.success && !toReview.data?.length
+        ? await getEmployerApplicants(newestQuery)
+        : toReview;
+    if (!response.success) return "failed";
+
+    const applicant = response.data?.[0];
+    if (!applicant) return "empty";
+    if (!isMountedRef.current) return "opened";
 
     const params = applyParamChanges(new URLSearchParams(), {
       [APPLICANT_REVIEW_PARAMS.STAGE]:
@@ -393,7 +415,7 @@ export function useApplicantReview(jobApplicationId: string) {
         : "false",
     });
     router.push(getHref(applicant.jobApplicationId, params));
-    return true;
+    return "opened";
   };
 
   const refreshApplicant = (targetId: string) =>
@@ -465,11 +487,9 @@ export function useApplicantReview(jobApplicationId: string) {
 
     if (isAutoAdvance && nextApplicant) {
       openApplicant(nextApplicant.jobApplicationId);
-    } else if (isAutoAdvance && isLeavingView && remaining.length > 0) {
-      setAnchorIndex(selectedIndex);
-      setIsReviewComplete(true);
     } else if (isLeavingView) {
       setAnchorIndex(selectedIndex);
+      setIsReviewComplete(isAutoAdvance);
     }
 
     return result;
@@ -478,15 +498,26 @@ export function useApplicantReview(jobApplicationId: string) {
   const undoStatusChange = async ({
     jobApplicationId: targetId,
     from,
+    to,
   }: StatusChangeResult) => {
+    const latest = await queryClient.fetchQuery({
+      ...getApplicantDetailsQuery(targetId),
+      staleTime: 0,
+    });
+    const currentStatus = latest.data?.status;
+    if (currentStatus !== to) {
+      await refreshApplicant(targetId);
+      return { isUndone: false, currentStatus };
+    }
+
     const response = await updateEmployerApplicantStatus(targetId, {
       status: from,
     });
-    if (!response.success) return false;
+    if (!response.success) return { isUndone: false };
 
     await refreshApplicant(targetId);
     openApplicant(targetId, { [APPLICANT_REVIEW_PARAMS.STAGE]: from });
-    return true;
+    return { isUndone: true };
   };
 
   const changeFilters = (changes: Partial<ApplicationFilters>) => {

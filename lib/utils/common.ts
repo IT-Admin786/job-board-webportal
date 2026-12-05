@@ -178,23 +178,19 @@ export function safeDateFormat(
 }
 
 /**
- * Pick the singular or plural form of a noun based on `length`, optionally
- * prefixed with the count.
+ * Pick the empty text, or the singular or plural form of a noun based on
+ * `length`, optionally prefixed with the count.
  *
- * @example pluralize({ length: 1, singular: "Job", plural: "Jobs" }) // "Job"
- * @example pluralize({ length: 3, singular: "Applicant", plural: "Applicants", showCount: true }) // "3 Applicants"
- * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", showCount: true }) // "0 Open Roles"
+ * @example pluralize({ length: 1, singular: "Job", plural: "Jobs", empty: "No jobs" }) // "Job"
+ * @example pluralize({ length: 3, singular: "Applicant", plural: "Applicants", empty: "No applicants", showCount: true }) // "3 Applicants"
+ * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", empty: "No open roles", showCount: true }) // "No open roles"
  */
 export const pluralize = (options: PluralizeOptions): string => {
-  let pluralizedWord = options.showCount ? options.length.toString() + " " : "";
+  if (options.length === 0) return options.empty;
 
-  if (options.length > 1) {
-    pluralizedWord += options.plural;
-  } else {
-    pluralizedWord += options.singular;
-  }
+  const noun = options.length === 1 ? options.singular : options.plural;
 
-  return pluralizedWord;
+  return options.showCount ? `${options.length} ${noun}` : noun;
 };
 
 /** "Yes", "No", or the fallback when the answer is missing. */

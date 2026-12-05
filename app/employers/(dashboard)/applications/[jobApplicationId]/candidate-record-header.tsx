@@ -47,12 +47,13 @@ export function CandidateRecordHeader({
     location,
     application.yearsOfExperience == null
       ? null
-      : `${pluralize({
+      : pluralize({
           length: application.yearsOfExperience,
-          singular: "year",
-          plural: "years",
+          singular: "year experience",
+          plural: "years experience",
+          empty: "Less than a year experience",
           showCount: true,
-        })} experience`,
+        }),
     `Applied ${safeDateFormat(application.appliedAt, DateFormat.DATE)}`,
   ].filter(Boolean);
   const contacts = [

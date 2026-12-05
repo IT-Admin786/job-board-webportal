@@ -75,6 +75,7 @@ const ReviewListDrawerBody = ({
                 length: applicants.length,
                 singular: "applicant",
                 plural: "applicants",
+                empty: "No applicants",
                 showCount: true,
               })}
             </DrawerDescription>

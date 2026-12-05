@@ -160,8 +160,10 @@ const FilterDrawerBody = ({
     !isCalculating && !isError && (matchCount > 0 || appliedCount === 0);
   const applicantsLabel = pluralize({
     length: matchCount,
-    singular: "applicant",
-    plural: "applicants",
+    singular: "matching applicant",
+    plural: "matching applicants",
+    empty: "No matching applicants",
+    showCount: true,
   });
 
   const toggleSection = (section: string) =>
@@ -310,9 +312,7 @@ const FilterDrawerBody = ({
             </div>
           ) : (
             <>
-              <p className="text-body-md font-semibold">
-                {matchCount} matching {applicantsLabel}
-              </p>
+              <p className="text-body-md font-semibold">{applicantsLabel}</p>
               <p className="text-body-sm text-muted-foreground">
                 {APPLICATION_STATUS_LABELS[stage]} · {appliedCount}{" "}
                 {appliedCount === 1 ? "filter" : "filters"} applied
@@ -370,11 +370,12 @@ const FilterDrawerBody = ({
         <Button className="flex-1" disabled={!canApply} onClick={apply}>
           {isCalculating
             ? "Calculating…"
-            : `Show ${matchCount} ${pluralize({
+            : pluralize({
                 length: matchCount,
-                singular: "Applicant",
-                plural: "Applicants",
-              })}`}
+                singular: "Show 1 Applicant",
+                plural: `Show ${matchCount} Applicants`,
+                empty: "No Applicants",
+              })}
         </Button>
       </DrawerFooter>
     </>

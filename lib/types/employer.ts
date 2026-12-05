@@ -135,8 +135,6 @@ export interface RejectionDetails {
   internalNote?: string;
 }
 
-export type DispositionToastTone = "success" | "error";
-
 /** The stages an applicant can be moved between; drafts aren't submitted yet. */
 export type ApplicantReviewStage = Exclude<
   JobApplicationStatusEnum,

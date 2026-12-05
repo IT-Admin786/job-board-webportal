@@ -311,11 +311,6 @@ export const APPLICANT_REVIEW_LIST_LIMIT = 100;
 
 export const APPLICANT_REVIEW_MOBILE_LIST_COUNT = 6;
 
-export const DISPOSITION_TOAST_DURATION_MS = 8000;
-
-/** One error toast at a time, dismissed when the reviewer moves to another applicant. */
-export const DISPOSITION_ERROR_TOAST_ID = "applicant-disposition-error";
-
 /** Lists, stage counts and the job barely change while reviewing, so moving between applicants reuses them. */
 export const APPLICANT_REVIEW_STALE_TIME_MS = 60_000;
 

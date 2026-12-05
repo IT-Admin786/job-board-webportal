@@ -47,7 +47,14 @@ export function CandidateResume({
       link.click();
       URL.revokeObjectURL(fileUrl);
     } catch {
-      window.open(attachmentUrl, "_blank", "noopener,noreferrer");
+      toast.error("The resume couldn't be downloaded", {
+        description: "Open it in a new tab and save it from there.",
+        action: {
+          label: "Open resume",
+          onClick: () =>
+            window.open(attachmentUrl, "_blank", "noopener,noreferrer"),
+        },
+      });
     } finally {
       setIsDownloading(false);
     }

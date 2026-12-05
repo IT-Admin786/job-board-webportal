@@ -50,6 +50,7 @@ export function ScreeningAnswersCard({
                   length: matchScore.totalApplicableQuestions,
                   singular: "question",
                   plural: "questions",
+                  empty: "0 questions",
                   showCount: true,
                 })}{" "}
                 met
