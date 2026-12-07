@@ -1,14 +1,18 @@
 import Link from "next/link";
 
 import type { ApiCandidateSimilarJob } from "@/lib/schemas";
-import { getJobDetailLink, getJobSalaryLabel } from "@/lib/utils";
+import {
+  formatPayCycleSuffix,
+  getJobDetailLink,
+  getJobSalaryLabel,
+} from "@/lib/utils";
 
 interface CandidateSimilarJobItemProps {
   job: ApiCandidateSimilarJob;
 }
 
 export function CandidateSimilarJobItem({ job }: CandidateSimilarJobItemProps) {
-  const salaryLabel = getJobSalaryLabel(job, true);
+  const salaryLabel = getJobSalaryLabel(job);
   const locationLabel = [job.address?.city, job.address?.stateCode]
     .filter(Boolean)
     .join(", ");
@@ -29,6 +33,9 @@ export function CandidateSimilarJobItem({ job }: CandidateSimilarJobItemProps) {
         {salaryLabel && (
           <p className="text-body-sm font-semibold text-success-600">
             {salaryLabel}
+            <span className="text-label-sm font-medium text-muted-foreground">
+              {formatPayCycleSuffix(job.showPayBy)}
+            </span>
           </p>
         )}
       </div>

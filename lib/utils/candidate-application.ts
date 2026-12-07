@@ -20,7 +20,7 @@ import {
   JobApplicationStatusEnum,
 } from "@/lib/types";
 import { capitalize, removeDelimiters, safeDateFormat } from "./common";
-import { formatMoneyRange, formatPayCycleSuffix } from "./format";
+import { formatMoneyRange } from "./format";
 
 const EMPLOYER_FALLBACK_NAME = "The employer";
 
@@ -45,7 +45,11 @@ function getTimelineContent({
     return CANDIDATE_APPLICATION_REVIEWED_STEP;
   }
 
-  if (status && status !== JobApplicationStatusEnum.DRAFT) {
+  if (
+    activityType === JobApplicationActivityTypeEnum.STATUS_CHANGED &&
+    status &&
+    status !== JobApplicationStatusEnum.DRAFT
+  ) {
     return CANDIDATE_APPLICATION_STATUS_STEPS[status];
   }
 
@@ -97,22 +101,18 @@ export function getCandidateApplicationTimeline({
   ];
 }
 
-/** e.g. "$120,000 – $145,000/yr"; null when the pay is hidden or unknown. */
-export function getJobSalaryLabel(
-  {
-    minPay,
-    maxPay,
-    doNotDisclosePay,
-    showPayBy,
-  }: Pick<
-    ApiCandidateApplicationDetails["job"],
-    "minPay" | "maxPay" | "doNotDisclosePay" | "showPayBy"
-  >,
-  isCompact = false,
-): string | null {
+/** e.g. "$120K – $145K"; null when the pay is hidden or unknown. */
+export function getJobSalaryLabel({
+  minPay,
+  maxPay,
+  doNotDisclosePay,
+}: Pick<
+  ApiCandidateApplicationDetails["job"],
+  "minPay" | "maxPay" | "doNotDisclosePay"
+>): string | null {
   if (doNotDisclosePay || (!minPay && !maxPay)) return null;
 
-  return `${formatMoneyRange(minPay, maxPay, isCompact)}${formatPayCycleSuffix(showPayBy)}`;
+  return formatMoneyRange(minPay ?? 0, maxPay ?? 0, true);
 }
 
 /** e.g. "Brooklyn, NY · Hybrid · Full time". */

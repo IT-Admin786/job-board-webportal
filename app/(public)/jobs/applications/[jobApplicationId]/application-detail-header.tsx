@@ -3,6 +3,7 @@ import { Avatar, Card } from "@/components/ui";
 
 import type { ApiCandidateApplicationDetails } from "@/lib/schemas";
 import {
+  formatPayCycleSuffix,
   getApplicationJobMetaLabel,
   getAvatarToneClassName,
   getJobSalaryLabel,
@@ -48,6 +49,9 @@ export function ApplicationDetailHeader({
           {salaryLabel && (
             <p className="text-body-md font-semibold text-success-600">
               {salaryLabel}
+              <span className="text-body-sm font-medium text-muted-foreground">
+                {formatPayCycleSuffix(job.showPayBy)}
+              </span>
             </p>
           )}
         </div>

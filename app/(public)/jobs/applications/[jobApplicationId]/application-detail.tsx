@@ -1,12 +1,11 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
-
 import { CandidateApplicationTimeline } from "@/components/candidate";
+import { Breadcrumb } from "@/components/common";
 import { Button, Card } from "@/components/ui";
 
 import { PATHS } from "@/lib/constants";
+import type { BreadcrumbItem } from "@/lib/types";
 import { getCandidateApplicationTimeline } from "@/lib/utils";
 import { useCandidateApplicationDetails } from "@/hooks";
 import { ApplicationDates } from "./application-dates";
@@ -31,29 +30,15 @@ export function ApplicationDetail({
         .join(" at ")
     : undefined;
 
+  const breadcrumbItems: BreadcrumbItem[] = [
+    { label: "Applications", href: PATHS.CANDIDATE.APPLICATIONS },
+    ...(breadcrumbLabel ? [{ label: breadcrumbLabel }] : []),
+  ];
+
   return (
     <main className="flex flex-col bg-muted">
       <div className="mx-auto flex w-full max-w-app flex-col gap-6 px-6 py-6 md:pb-12">
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 text-body-sm text-muted-foreground">
-            <li>
-              <Link
-                href={PATHS.CANDIDATE.APPLICATIONS}
-                className="text-primary hover:underline"
-              >
-                Applications
-              </Link>
-            </li>
-            {breadcrumbLabel && (
-              <>
-                <li aria-hidden="true">
-                  <ChevronRight className="size-4" />
-                </li>
-                <li aria-current="page">{breadcrumbLabel}</li>
-              </>
-            )}
-          </ol>
-        </nav>
+        <Breadcrumb items={breadcrumbItems} />
 
         {isLoading && <ApplicationDetailSkeleton />}
 

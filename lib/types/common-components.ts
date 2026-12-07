@@ -1,6 +1,7 @@
 import { Combobox } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
 import { LucideIcon } from "lucide-react";
+import type { Route } from "next";
 import {
   ComponentProps,
   InputHTMLAttributes,
@@ -239,4 +240,15 @@ export interface ActionOption {
   onClick: () => void;
   variant?: "default" | "destructive";
   disabled?: boolean;
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: Route;
+}
+
+export interface BreadcrumbProps {
+  /** Ordered from the root; a last item without an href is the current page. */
+  items: BreadcrumbItem[];
+  className?: string;
 }
