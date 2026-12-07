@@ -112,7 +112,7 @@ export function getJobSalaryLabel({
 >): string | null {
   if (doNotDisclosePay || (!minPay && !maxPay)) return null;
 
-  return formatMoneyRange(minPay ?? 0, maxPay ?? 0, true);
+  return formatMoneyRange(minPay, maxPay, true);
 }
 
 /** e.g. "Brooklyn, NY · Hybrid · Full time". */
