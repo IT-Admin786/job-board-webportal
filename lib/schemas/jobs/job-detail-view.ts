@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { stringSchema, uuidSchema } from "@/lib/schemas";
+import { numberSchema, stringSchema, uuidSchema } from "@/lib/schemas";
 import { jobCardJobSchema } from "./job-card";
 
 export const jobDetailCategorySchema = z.object({
@@ -15,7 +15,7 @@ export const jobDetailAddressSchema = z.object({
   city: stringSchema(),
   stateCode: stringSchema().nullish(),
   state: stringSchema().nullish(),
-  zipCode: stringSchema().nullish(),
+  zipCode: numberSchema().nullish(),
   location: z
     .object({
       coordinates: z.array(z.number()).length(2).nullish(),

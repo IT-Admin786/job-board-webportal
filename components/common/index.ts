@@ -18,6 +18,7 @@ export * from "./select";
 export * from "./select-with-label";
 
 export * from "./action-menu";
+export * from "./breadcrumb";
 export * from "./choice-card-group";
 export * from "./common-carousel";
 export * from "./detail-row";
