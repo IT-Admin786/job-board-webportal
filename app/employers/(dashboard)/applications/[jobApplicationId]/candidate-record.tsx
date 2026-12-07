@@ -55,7 +55,7 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
           limit: String(APPLICANT_REVIEW_LIST_LIMIT),
         });
         const isLastPage =
-          page * APPLICANT_REVIEW_LIST_LIMIT >= (response.total ?? 0);
+          (response.data?.length ?? 0) < APPLICANT_REVIEW_LIST_LIMIT;
         const isFound = response.data?.some(
           (applicant) => applicant.jobApplicationId === jobApplicationId,
         );
