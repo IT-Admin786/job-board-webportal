@@ -45,13 +45,23 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
     isPending: isDocumentsPending,
     isError: isDocumentsRequestError,
   } = useQuery({
-    queryKey: ["employer-applicant-documents", jobId, documentsSearch],
-    queryFn: () =>
-      getEmployerApplicantDocuments({
-        jobId,
-        search: documentsSearch,
-        limit: String(APPLICANT_REVIEW_LIST_LIMIT),
-      }),
+    queryKey: ["employer-applicant-documents", jobApplicationId],
+    queryFn: async () => {
+      for (let page = 1; ; page += 1) {
+        const response = await getEmployerApplicantDocuments({
+          jobId,
+          search: documentsSearch,
+          page: String(page),
+          limit: String(APPLICANT_REVIEW_LIST_LIMIT),
+        });
+        const isLastPage =
+          page * APPLICANT_REVIEW_LIST_LIMIT >= (response.total ?? 0);
+        const isFound = response.data?.some(
+          (applicant) => applicant.jobApplicationId === jobApplicationId,
+        );
+        if (!response.success || isFound || isLastPage) return response;
+      }
+    },
   });
 
   const screeningAnswers = screeningResponse?.data;
