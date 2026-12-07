@@ -516,6 +516,7 @@ export function useApplicantReview(jobApplicationId: string) {
     if (!response.success) return { isUndone: false };
 
     await refreshApplicant(targetId);
+    setIsReviewComplete(false);
     openApplicant(targetId, { [APPLICANT_REVIEW_PARAMS.STAGE]: from });
     return { isUndone: true };
   };

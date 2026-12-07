@@ -211,8 +211,6 @@ export const ALL_JOBS_FILTER_OPTION: SelectOption = {
   label: "All Jobs",
 };
 
-export const UNASSIGNED_LABEL = "Unassigned";
-
 /** Shown for employer actions the backend doesn't support yet. */
 export const ACTION_NOT_AVAILABLE_MESSAGE =
   "This action will be available soon.";
@@ -399,8 +397,6 @@ export const SCREENING_EVALUATION_OPTIONS: SelectOption[] = Object.values(
   value: evaluation,
   label: SCREENING_EVALUATION_LABELS[evaluation],
 }));
-
-export const NOT_RATED_LABEL = "Not yet rated";
 
 /** Shown in the disposition bar's menu; the backend doesn't support them yet. */
 export const UPCOMING_APPLICANT_ACTIONS = [

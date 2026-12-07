@@ -342,6 +342,11 @@ export function getPhoneCallUrl(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
+/** "5551241000" → "555-124-1000"; anything that isn't 10 digits is returned as-is. */
+export function formatPhoneNumber(phone: string) {
+  return phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
+}
+
 /** A random item of a non-empty list. */
 export function pickRandom<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];

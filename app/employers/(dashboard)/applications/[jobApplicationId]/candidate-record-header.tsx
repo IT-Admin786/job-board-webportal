@@ -7,15 +7,11 @@ import { ActionMenu } from "@/components/common";
 import { ApplicationStatusBadge } from "@/components/employer";
 import { Avatar, Button, Card } from "@/components/ui";
 
-import {
-  DateFormat,
-  HTTPS_REGEX,
-  NOT_RATED_LABEL,
-  UNASSIGNED_LABEL,
-} from "@/lib/constants";
+import { DateFormat, HTTPS_REGEX } from "@/lib/constants";
 import { ApiApplicantDetails } from "@/lib/schemas";
 import { JobApplicationStatusEnum } from "@/lib/types";
 import {
+  formatPhoneNumber,
   getApplicantName,
   getGmailComposeUrl,
   getPhoneCallUrl,
@@ -66,7 +62,9 @@ export function CandidateRecordHeader({
     {
       icon: Phone,
       label: "Phone",
-      value: application.primaryMobile,
+      value:
+        application.primaryMobile &&
+        formatPhoneNumber(application.primaryMobile),
       href:
         application.primaryMobile && getPhoneCallUrl(application.primaryMobile),
     },
@@ -77,10 +75,6 @@ export function CandidateRecordHeader({
       href: application.linkedinUrl,
     },
   ].filter(({ value, href }) => value && href);
-
-  const reviewerName = application.reviewer
-    ? getApplicantName(application.reviewer)
-    : UNASSIGNED_LABEL;
 
   const copy = async (label: string, value: string) => {
     try {
@@ -126,15 +120,6 @@ export function CandidateRecordHeader({
             )}
             {summary.join(" · ")}
           </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm">
-            <span className="text-muted-foreground">{NOT_RATED_LABEL}</span>
-            <span className="text-muted-foreground">
-              Reviewer:{" "}
-              <span className="font-medium text-foreground">
-                {reviewerName}
-              </span>
-            </span>
-          </div>
           {contacts.length > 0 && (
             <ul
               className="mt-1 flex flex-col gap-x-4 sm:flex-row sm:flex-wrap"
