@@ -8,6 +8,7 @@ import {
   jobSchoolVerificationApiSchema,
   nameSchema,
   numberSchema,
+  schoolApiSchema,
   stringSchema,
   uuidSchema,
 } from "@/lib/schemas";
@@ -52,6 +53,7 @@ export const employerJobDetailApiSchema = jobApiSchema.extend({
   category: jobCategoryApiSchema.nullish(),
   profile: jobProfileApiSchema.nullish(),
   address: addressApiSchema.nullish(),
+  school: schoolApiSchema.nullish(),
   screeningQuestions: z.array(screeningQuestionApiSchema).nullish(),
 });
 

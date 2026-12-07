@@ -14,6 +14,8 @@ export const jobDetailAddressSchema = z.object({
   addressLine1: stringSchema().nullish(),
   city: stringSchema(),
   stateCode: stringSchema().nullish(),
+  state: stringSchema().nullish(),
+  zipCode: stringSchema().nullish(),
   location: z
     .object({
       coordinates: z.array(z.number()).length(2).nullish(),
