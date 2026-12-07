@@ -1,7 +1,6 @@
 import type { Route } from "next";
 
 import {
-  DateFormat,
   DEFAULT_EMPLOYER_JOB_FILTERS,
   EMPLOYER_JOB_SORT_OPTIONS,
   FALLBACK_VALUE,
@@ -16,10 +15,10 @@ import {
 import {
   EmployerJobsSearchState,
   JobPerformanceSortByEnum,
+  JobScreeningResponseTypeEnum,
   JobStatusEnum,
-  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types";
-import { getYesNoLabel, safeDateFormat } from "./common";
+import { getYesNoLabel } from "./common";
 
 export function getEmployerApplicationDetailLink(
   jobApplicationId: string,
@@ -86,7 +85,7 @@ export function getScreeningIdealAnswerLabel({
 }: ApiScreeningQuestion) {
   const answers = idealAnswers.map(({ idealAnswer }) => idealAnswer);
 
-  if (questionInputType === ScreeningQuestionInputTypeEnum.NUMERIC) {
+  if (questionInputType === JobScreeningResponseTypeEnum.NUMERIC) {
     if (minValue != null && maxValue != null)
       return `${minValue} – ${maxValue}`;
     if (minValue != null) return `At least ${minValue}`;
@@ -96,12 +95,10 @@ export function getScreeningIdealAnswerLabel({
   if (answers.length === 0) return FALLBACK_VALUE;
 
   switch (questionInputType) {
-    case ScreeningQuestionInputTypeEnum.BOOLEAN:
+    case JobScreeningResponseTypeEnum.YES_NO:
       return getYesNoLabel(answers[0] === "true");
-    case ScreeningQuestionInputTypeEnum.DATE:
-      return safeDateFormat(answers[0], DateFormat.DATE);
-    case ScreeningQuestionInputTypeEnum.RADIO:
-    case ScreeningQuestionInputTypeEnum.CHECKBOX:
+    case JobScreeningResponseTypeEnum.RADIO:
+    case JobScreeningResponseTypeEnum.CHECKBOX:
       return answers
         .map(
           (answer) =>

@@ -39,7 +39,6 @@ import {
   JobTemplatePlaceholderValues,
   JobTemplateSource,
   LocationSelectOption,
-  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types";
 import { safeDateFormat, safeDateParse } from "./common";
 import { getEnumLabel } from "./enum";
@@ -57,17 +56,6 @@ const RESPONSE_TYPE_TO_INPUT_TYPE: Record<
   [JobScreeningResponseTypeEnum.RADIO]: JobScreeningQuestionInputTypeEnum.RADIO,
   [JobScreeningResponseTypeEnum.CHECKBOX]:
     JobScreeningQuestionInputTypeEnum.CHECKBOX,
-};
-
-const INPUT_TYPE_TO_RESPONSE_TYPE: Partial<
-  Record<ScreeningQuestionInputTypeEnum, JobScreeningResponseTypeEnum>
-> = {
-  [ScreeningQuestionInputTypeEnum.BOOLEAN]: JobScreeningResponseTypeEnum.YES_NO,
-  [ScreeningQuestionInputTypeEnum.NUMERIC]:
-    JobScreeningResponseTypeEnum.NUMERIC,
-  [ScreeningQuestionInputTypeEnum.RADIO]: JobScreeningResponseTypeEnum.RADIO,
-  [ScreeningQuestionInputTypeEnum.CHECKBOX]:
-    JobScreeningResponseTypeEnum.CHECKBOX,
 };
 
 export function isJobScreeningOptionType(
@@ -601,7 +589,7 @@ export function getJobCompensationFromApi(
 export function getJobScreeningQuestionFromApi(
   question: ApiScreeningQuestion,
 ): JobScreeningQuestion | null {
-  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[question.questionInputType];
+  const responseType = question.questionInputType;
 
   if (!responseType) return null;
 
@@ -643,7 +631,7 @@ export function getJobScreeningQuestionFromApi(
 export function getJobScreeningQuestionFromSuggestion(
   suggestion: ApiSuggestedScreeningQuestion,
 ): JobScreeningQuestion | null {
-  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[suggestion.inputType];
+  const responseType = suggestion.inputType;
 
   if (!responseType) return null;
 

@@ -53,5 +53,8 @@ export interface JobApplicationQuestionAnswersPayload extends Record<
   unknown
 > {
   jobApplicationId: string;
-  answers: Omit<JobApplicationQuestionAnswerPayload, "jobApplicationId">[];
+  answers: Pick<
+    JobApplicationQuestionAnswerPayload,
+    "jobScreeningQuestionId" | "answerLabel" | "answerValue"
+  >[];
 }

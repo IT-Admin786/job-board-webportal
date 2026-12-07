@@ -7,13 +7,14 @@ import {
   Lightbulb,
   Pencil,
   Plus,
+  RefreshCw,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Select, SwitchInput } from "@/components/common";
+import { ConfirmModal, Select, SwitchInput } from "@/components/common";
 import { Badge, Button, Skeleton } from "@/components/ui";
 
 import {
@@ -34,7 +35,11 @@ import {
   JobScreeningQuestions,
   jobScreeningQuestionTemplates,
 } from "@/lib/schemas";
-import { JobScreeningQuestionTemplateEnum, SelectOption } from "@/lib/types";
+import {
+  JobScreeningQuestionsDraft,
+  JobScreeningQuestionTemplateEnum,
+  SelectOption,
+} from "@/lib/types";
 import { getApiMessage, getJobScreeningQuestionPayload } from "@/lib/utils";
 import { useApiSelect, useSuggestedScreeningQuestions } from "@/hooks";
 import { JobScreeningQuestionModal } from "./job-screening-question-modal";
@@ -64,12 +69,17 @@ interface ScreeningQuestionSuggestion {
 interface JobScreeningQuestionsStepProps {
   jobId: string | null;
   jobProfileId?: string | null;
+  /** What the current questions were drafted for; null when not drafted. */
+  draft: JobScreeningQuestionsDraft | null;
+  onDraft: (draft: JobScreeningQuestionsDraft) => void;
   onSimulationChange: (isSimulating: boolean) => void;
 }
 
 export function JobScreeningQuestionsStep({
   jobId,
   jobProfileId,
+  draft,
+  onDraft,
   onSimulationChange,
 }: JobScreeningQuestionsStepProps) {
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
@@ -88,6 +98,7 @@ export function JobScreeningQuestionsStep({
   const [selectedCategory, setSelectedCategory] = useState<SelectOption | null>(
     null,
   );
+  const [isRedraftConfirmOpen, setIsRedraftConfirmOpen] = useState(false);
   const {
     selectOptions: categoryOptions,
     debouncedSearch: categorySearch,
@@ -104,11 +115,14 @@ export function JobScreeningQuestionsStep({
     isLoadingMoreSuggestions,
     loadMoreSuggestions,
   } = useSuggestedScreeningQuestions(selectedCategory?.value?.toString());
-  const { isDrafting } = useJobProfileScreeningQuestionsDraft({
-    jobId,
-    jobProfileId,
-    replace,
-  });
+  const { isDrafting, hasProfileChanged, redraftWithProfile } =
+    useJobProfileScreeningQuestionsDraft({
+      jobId,
+      jobProfileId,
+      draft,
+      onDraft,
+      replace,
+    });
 
   const changeSimulationQuestions = (
     questions: JobScreeningQuestion[] | null,
@@ -242,16 +256,31 @@ export function JobScreeningQuestionsStep({
               Added Questions
               <Badge tone="primary">{fields.length}</Badge>
             </h3>
-            <Button
-              variant="secondary"
-              size="sm"
-              leadingIcon={<CirclePlay className="size-4" />}
-              onClick={() =>
-                changeSimulationQuestions(getValues("screeningQuestions"))
-              }
-            >
-              Try out your questions
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {hasProfileChanged && (
+                <Button
+                  variant="tertiary"
+                  size="sm"
+                  leadingIcon={
+                    <RefreshCw className="size-4" aria-hidden="true" />
+                  }
+                  disabled={isMutatingQuestion}
+                  onClick={() => setIsRedraftConfirmOpen(true)}
+                >
+                  Regenerate with new job profile
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                leadingIcon={<CirclePlay className="size-4" />}
+                onClick={() =>
+                  changeSimulationQuestions(getValues("screeningQuestions"))
+                }
+              >
+                Try out your questions
+              </Button>
+            </div>
           </div>
 
           <ul className="flex flex-col gap-2">
@@ -447,6 +476,19 @@ export function JobScreeningQuestionsStep({
           onSave={saveQuestion}
         />
       )}
+
+      <ConfirmModal
+        isOpen={isRedraftConfirmOpen}
+        onClose={() => setIsRedraftConfirmOpen(false)}
+        title="Regenerate screening questions?"
+        description="Every question on this job, including ones you added or edited, is replaced with the new job profile's questions."
+        variant="destructive"
+        confirmLabel="Regenerate"
+        onConfirm={() => {
+          setIsRedraftConfirmOpen(false);
+          redraftWithProfile();
+        }}
+      />
     </>
   );
 }

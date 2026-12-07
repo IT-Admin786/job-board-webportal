@@ -5,7 +5,7 @@ import { getVersion, setWorkerUrl } from "maplibre-gl";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Map, { MapRef, Marker, NavigationControl } from "react-map-gl/maplibre";
 
 import { Button } from "@/components/ui";
@@ -48,13 +48,20 @@ export function LocationMap({
 }: LocationMapProps) {
   const mapRef = useRef<MapRef>(null);
 
-  const resetPosition = () => {
-    mapRef.current?.flyTo({
-      center: [longitude, latitude],
-      zoom,
-      duration: LOCATION_MAP_RESET_DURATION_MS,
-    });
-  };
+  const resetPosition = useCallback(
+    ({ longitude, latitude }: { latitude: number; longitude: number }) => {
+      mapRef.current?.flyTo({
+        center: [longitude, latitude],
+        zoom,
+        duration: LOCATION_MAP_RESET_DURATION_MS,
+      });
+    },
+    [zoom],
+  );
+
+  useEffect(() => {
+    resetPosition({ longitude, latitude });
+  }, [resetPosition, longitude, latitude]);
 
   return (
     <figure
@@ -82,7 +89,7 @@ export function LocationMap({
           size="icon-xs"
           title="Reset position"
           aria-label="Reset position"
-          onClick={resetPosition}
+          onClick={() => resetPosition({ longitude, latitude })}
           className={cn("w-8", MAP_CONTROL_CLASS_NAME)}
         >
           <RotateCcw size={16} strokeWidth={3} aria-hidden="true" />

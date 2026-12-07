@@ -31,7 +31,7 @@ export enum JobScreeningQuestionTemplateEnum {
 }
 
 export enum JobScreeningResponseTypeEnum {
-  YES_NO = "yes_no",
+  YES_NO = "boolean",
   NUMERIC = "numeric",
   RADIO = "radio",
   CHECKBOX = "checkbox",
@@ -158,6 +158,18 @@ export enum JobBenefitEnum {
 export interface JobBenefitsFrame {
   header: string;
   footer: string;
+}
+
+/** What a drafted job description was written with. */
+export interface JobDescriptionDraft {
+  benefits: JobBenefitEnum[];
+  jobProfileId: string;
+}
+
+/** The job and job profile screening questions were drafted for. */
+export interface JobScreeningQuestionsDraft {
+  jobId: string;
+  jobProfileId: string;
 }
 
 /** What the wizard knows about the job when a template is applied. */

@@ -3,7 +3,7 @@ import {
   ApiApplicantScreeningQuestion,
   JobApplicationScreeningAnswer,
 } from "@/lib/schemas";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
+import { JobScreeningResponseTypeEnum } from "@/lib/types";
 import { JobApplicationQuestionAnswerPayload } from "@/lib/types/job-application";
 
 export function getScreeningAnswerDefaultValues(
@@ -25,7 +25,7 @@ function getScreeningAnswerLabel(
   value: string,
 ) {
   const options =
-    question.questionInputType === ScreeningQuestionInputTypeEnum.BOOLEAN
+    question.questionInputType === JobScreeningResponseTypeEnum.YES_NO
       ? SCREENING_BOOLEAN_ANSWER_OPTIONS
       : question.options;
 
@@ -49,7 +49,7 @@ export function getScreeningAnswerPayloads(
     }
 
     const values =
-      answer.questionInputType === ScreeningQuestionInputTypeEnum.CHECKBOX
+      answer.questionInputType === JobScreeningResponseTypeEnum.CHECKBOX
         ? answer.values
         : [answer.value.trim()].filter(Boolean);
 

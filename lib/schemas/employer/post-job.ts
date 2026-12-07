@@ -24,7 +24,6 @@ import {
   JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
   JobStatusEnum,
-  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types";
 import { parsePayAmount, stripHtml } from "@/lib/utils";
 
@@ -589,7 +588,7 @@ export const suggestedScreeningQuestionApiSchema = z.object({
     name: "Screening Question Category ID",
   }).nullish(),
   question: stringSchema({ name: "Question" }),
-  inputType: z.enum(ScreeningQuestionInputTypeEnum),
+  inputType: z.enum(JobScreeningResponseTypeEnum),
   options: z
     .array(
       z.object({

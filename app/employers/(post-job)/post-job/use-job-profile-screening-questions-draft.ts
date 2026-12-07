@@ -8,22 +8,29 @@ import { toast } from "sonner";
 import { replaceJobScreeningQuestionsWithJobProfile } from "@/lib/api";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import { JobScreeningQuestions } from "@/lib/schemas";
+import { JobScreeningQuestionsDraft } from "@/lib/types";
 import { getApiMessage, getJobScreeningQuestionFromApi } from "@/lib/utils";
 
 interface UseJobProfileScreeningQuestionsDraftOptions {
   jobId: string | null;
   jobProfileId?: string | null;
+  /** What the current questions were drafted for; null when not drafted. */
+  draft: JobScreeningQuestionsDraft | null;
+  onDraft: (draft: JobScreeningQuestionsDraft) => void;
   replace: UseFieldArrayReplace<JobScreeningQuestions, "screeningQuestions">;
 }
 
 /**
- * Adds the job profile's screening questions when the step opens with none.
- * Changing the job profile deletes every question, so the new profile's
- * questions are added the next time the step opens.
+ * Adds the job profile's screening questions when the step opens with none
+ * and they weren't drafted for this job and profile yet, so questions the
+ * employer removed stay removed. When the job profile changes after drafting,
+ * offers to replace every question with the new profile's.
  */
 export function useJobProfileScreeningQuestionsDraft({
   jobId,
   jobProfileId,
+  draft,
+  onDraft,
   replace,
 }: UseJobProfileScreeningQuestionsDraftOptions) {
   const { getValues } = useFormContext<JobScreeningQuestions>();
@@ -50,19 +57,33 @@ export function useJobProfileScreeningQuestionsDraft({
         (apiQuestion) => getJobScreeningQuestionFromApi(apiQuestion) ?? [],
       ),
     );
+    onDraft({ jobId, jobProfileId: profileId });
   };
 
   const { mutate, isPending } = useMutation({ mutationFn: draftQuestions });
+
+  const isDraftedForJob = draft !== null && draft.jobId === jobId;
+  const isDraftedForProfile =
+    isDraftedForJob && draft.jobProfileId === jobProfileId;
 
   useEffect(() => {
     if (!jobProfileId || hasCheckedRef.current) return;
 
     hasCheckedRef.current = true;
 
-    if (getValues("screeningQuestions").length > 0) return;
+    if (isDraftedForProfile || getValues("screeningQuestions").length > 0) {
+      return;
+    }
 
     mutate(jobProfileId);
-  }, [jobProfileId, getValues, mutate]);
+  }, [jobProfileId, isDraftedForProfile, getValues, mutate]);
 
-  return { isDrafting: isPending };
+  const hasProfileChanged =
+    Boolean(jobProfileId) && isDraftedForJob && !isDraftedForProfile;
+
+  const redraftWithProfile = () => {
+    if (jobProfileId) mutate(jobProfileId);
+  };
+
+  return { isDrafting: isPending, hasProfileChanged, redraftWithProfile };
 }

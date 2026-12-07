@@ -5,7 +5,7 @@ export * from "./candidate";
 export * from "./candidate-applications";
 export * from "./common";
 export * from "./contact-documents";
-export * from "./employer";
+export * from "./employer-client";
 export * from "./employer-applications";
 export * from "./employer-dashboard";
 export * from "./employer-jobs";

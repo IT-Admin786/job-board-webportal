@@ -329,11 +329,10 @@ export function useJobApplicationForm(
           }
 
           reset({
+            ...getValues(),
             ...resetFields,
             resume: file,
-            screeningAnswers: getValues("screeningAnswers"),
           });
-          setLocation(null);
         }
       } else {
         toast.error(response.message);

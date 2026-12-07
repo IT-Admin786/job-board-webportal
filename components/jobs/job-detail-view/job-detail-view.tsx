@@ -144,7 +144,7 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
             </Card>
           )}
 
-          {job.address && (
+          {job.address && latitude && longitude && (
             <Card
               as="section"
               padded="md"
