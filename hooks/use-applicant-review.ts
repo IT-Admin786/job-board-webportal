@@ -521,10 +521,12 @@ export function useApplicantReview(jobApplicationId: string) {
     if (!isSameView()) return result;
 
     const isLeavingView = to !== stage && selectedIndex >= 0;
-    const refreshedApplicants =
-      queryClient.getQueryData<ApiPaginationResponse<ApiApplicant[]>>(
-        getListQueryKey(listQuery),
-      )?.data ?? applicants;
+    const refreshedList = queryClient.getQueryData<
+      ApiPaginationResponse<ApiApplicant[]>
+    >(getListQueryKey(listQuery));
+    const refreshedApplicants = refreshedList?.success
+      ? (refreshedList.data ?? [])
+      : applicants;
     const remaining = refreshedApplicants.filter(
       (applicant) => applicant.jobApplicationId !== jobApplicationId,
     );
@@ -538,7 +540,7 @@ export function useApplicantReview(jobApplicationId: string) {
       openApplicant(nextApplicant.jobApplicationId);
     } else if (isLeavingView) {
       setAnchorIndex(selectedIndex);
-      setIsReviewComplete(isAutoAdvanceNow);
+      setIsReviewComplete(isAutoAdvanceNow && Boolean(refreshedList?.success));
     }
 
     return result;
