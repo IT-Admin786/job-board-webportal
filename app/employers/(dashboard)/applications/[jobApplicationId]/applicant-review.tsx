@@ -78,10 +78,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
       ? JobApplicationStatusEnum.SHORTLISTED
       : JobApplicationStatusEnum.APPLIED;
   const isRecordVisible =
-    !review.isReviewComplete &&
-    (review.isListError ||
-      applicants.length > 0 ||
-      review.anchorIndex !== null);
+    review.isListError ||
+    (!review.isReviewComplete &&
+      (applicants.length > 0 || review.anchorIndex !== null));
 
   const announceChange = (
     change: StatusChangeResult,
@@ -91,7 +90,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
 
     if (!change.isSuccess) {
       toast.error("The stage couldn't be updated", {
-        description: `${applicantName} is still in ${APPLICATION_STATUS_LABELS[change.from]}.`,
+        description: change.currentStatus
+          ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[change.currentStatus]}.`
+          : `${applicantName}'s current stage couldn't be confirmed.`,
         action: {
           label: "Retry",
           onClick: () => void decide(change.to, change.rejection),
@@ -111,7 +112,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
       if (isUndone) return;
 
       toast.error("Undo failed", {
-        description: `${applicantName} is in ${APPLICATION_STATUS_LABELS[currentStatus ?? change.to]}.`,
+        description: currentStatus
+          ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[currentStatus]}.`
+          : `${applicantName}'s current stage couldn't be confirmed.`,
         action: currentStatus
           ? undefined
           : { label: "Retry", onClick: () => void undo() },
@@ -291,6 +294,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
       <div
         id="applicant-review-panel"
         role="tabpanel"
+        tabIndex={0}
         aria-label={`${stageLabel} applicants`}
         className="flex flex-col gap-5 md:gap-6"
       >

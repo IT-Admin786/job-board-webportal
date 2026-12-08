@@ -52,6 +52,8 @@ export interface StatusChangeResult {
   to: JobApplicationStatusEnum;
   rejection?: RejectionDetails;
   isNoteSaveFailed?: boolean;
+  /** Read back after a failed save; undefined when it couldn't be confirmed. */
+  currentStatus?: JobApplicationStatusEnum;
 }
 
 const APPLICANT_DETAILS_KEY = "employer-applicant-details";
@@ -152,6 +154,11 @@ async function getAllApplicants(
   };
 }
 
+/** A failed list is stale at once, so the next read retries it instead of reusing the error. */
+function getListStaleTime(data?: ApiPaginationResponse<ApiApplicant[]>) {
+  return data?.success === false ? 0 : APPLICANT_REVIEW_STALE_TIME_MS;
+}
+
 function getListQueryKey(query: ApplicantsQueryParams) {
   return ["employer-applications", "review", query];
 }
@@ -205,7 +212,7 @@ export function useApplicantReview(jobApplicationId: string) {
     queryKey: getListQueryKey(listQuery),
     queryFn: () => getAllApplicants(listQuery),
     enabled: Boolean(jobId),
-    staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+    staleTime: ({ state }) => getListStaleTime(state.data),
   });
 
   const stageCountQueries = useQueries({
@@ -270,6 +277,7 @@ export function useApplicantReview(jobApplicationId: string) {
         : anchorIndex !== null && baseIndex > 0);
   const hasNext =
     !isDeciding &&
+    !isListError &&
     !isReviewComplete &&
     (selectedIndex >= 0
       ? selectedIndex < applicants.length - 1
@@ -347,7 +355,7 @@ export function useApplicantReview(jobApplicationId: string) {
       const response = await queryClient.fetchQuery({
         queryKey: getListQueryKey(query),
         queryFn: () => getAllApplicants(query),
-        staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+        staleTime: ({ state }) => getListStaleTime(state.data),
       });
       const isLatestRequest = requestId === latestViewRequestRef.current;
       if (!isLatestRequest || !isMountedRef.current) return;
@@ -361,7 +369,10 @@ export function useApplicantReview(jobApplicationId: string) {
           ? jobApplicationId
           : list[0].jobApplicationId;
 
-      router.replace(getHref(targetId, params), { scroll: false });
+      router.replace(
+        getHref(targetId, applyParamChanges(getLiveParams(), changes)),
+        { scroll: false },
+      );
     },
     [
       defaultStage,
@@ -466,10 +477,18 @@ export function useApplicantReview(jobApplicationId: string) {
       remark: rejection ? getRejectionRemark(rejection) : undefined,
     });
     const change = { jobApplicationId, from, to, rejection };
+    const currentStatus = response.success
+      ? to
+      : ((
+          await queryClient.fetchQuery({
+            ...getApplicantDetailsQuery(jobApplicationId),
+            staleTime: 0,
+          })
+        ).data?.status ?? undefined);
 
-    if (!response.success) {
+    if (currentStatus !== to) {
       setPendingStatus(undefined);
-      return { ...change, isSuccess: false };
+      return { ...change, isSuccess: false, currentStatus };
     }
 
     if (isSameView()) {
@@ -495,19 +514,23 @@ export function useApplicantReview(jobApplicationId: string) {
       isNoteSaveFailed: noteResponse?.success === false,
     };
 
-    const isLeavingView = to !== stage && selectedIndex >= 0;
-    const remaining = applicants.filter(
-      (applicant) => applicant.jobApplicationId !== jobApplicationId,
-    );
-    const nextApplicant = isLeavingView
-      ? (remaining[selectedIndex] ?? remaining[0])
-      : undefined;
-
     await refreshApplicant(jobApplicationId);
     if (!isMountedRef.current) return result;
 
     setPendingStatus(undefined);
     if (!isSameView()) return result;
+
+    const isLeavingView = to !== stage && selectedIndex >= 0;
+    const refreshedApplicants =
+      queryClient.getQueryData<ApiPaginationResponse<ApiApplicant[]>>(
+        getListQueryKey(listQuery),
+      )?.data ?? applicants;
+    const remaining = refreshedApplicants.filter(
+      (applicant) => applicant.jobApplicationId !== jobApplicationId,
+    );
+    const nextApplicant = isLeavingView
+      ? (remaining[selectedIndex] ?? remaining[0])
+      : undefined;
 
     const isAutoAdvanceNow =
       getLiveParams().get(APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE) !== "false";
