@@ -33,7 +33,14 @@ export function EmployerNavLinks() {
                 href={href}
                 aria-current={isCurrentPage ? "page" : undefined}
                 onClick={(event) => {
-                  if (isCurrentPage) {
+                  const isUnmodifiedPrimaryClick =
+                    event.button === 0 &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey;
+
+                  if (isCurrentPage && isUnmodifiedPrimaryClick) {
                     event.preventDefault();
                   }
 

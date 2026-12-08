@@ -145,12 +145,18 @@ function JobDescriptionEditor({
     setValue("description", composeDraft(profileTemplates[0]), {
       shouldDirty: true,
     });
-    onDraft({ benefits, jobProfileId });
+
+    if (draft === null || haveBenefitsChanged || hasProfileChanged) {
+      onDraft({ benefits, jobProfileId });
+    }
   }, [
     profileTemplates,
     composeDraft,
     benefits,
     jobProfileId,
+    draft,
+    haveBenefitsChanged,
+    hasProfileChanged,
     onDraft,
     getValues,
     setValue,
@@ -168,7 +174,7 @@ function JobDescriptionEditor({
           actions={
             (redraftLabel || hasTemplates) && (
               <div className="flex flex-wrap items-center gap-2">
-                {redraftLabel && (
+                {redraftLabel && hasTemplates && (
                   <Button
                     variant="tertiary"
                     size="sm"

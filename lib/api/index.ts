@@ -8,7 +8,7 @@ export * from "./contact-documents";
 export * from "./employer-client";
 export * from "./employer-applications";
 export * from "./employer-dashboard";
-export * from "./employer-jobs";
+export * from "./employer-jobs-client";
 export * from "./home";
 export * from "./job-categories";
 export * from "./jobs";

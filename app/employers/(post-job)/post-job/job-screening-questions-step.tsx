@@ -257,7 +257,7 @@ export function JobScreeningQuestionsStep({
               <Badge tone="primary">{fields.length}</Badge>
             </h3>
             <div className="flex flex-wrap items-center gap-2">
-              {hasProfileChanged && (
+              {hasProfileChanged && suggestions && (
                 <Button
                   variant="tertiary"
                   size="sm"
