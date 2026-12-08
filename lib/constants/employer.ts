@@ -122,6 +122,9 @@ export const JOB_STATUS_TONE: Record<JobStatusEnum, BadgeTone> = {
   [JobStatusEnum.CLOSED]: "neutral",
 };
 
+export const JOB_VERIFICATION_PENDING_REASON =
+  "This job uses a school you added, which our team hasn't verified yet. Candidates can't see it until the school is verified.";
+
 export const DASHBOARD_RECENT_APPLICANTS_LIMIT = 5;
 
 export const APPLICATION_STATUS_LABELS: Record<

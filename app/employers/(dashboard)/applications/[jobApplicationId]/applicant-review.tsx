@@ -79,7 +79,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
       : JobApplicationStatusEnum.APPLIED;
   const isRecordVisible =
     !review.isReviewComplete &&
-    (applicants.length > 0 || review.anchorIndex !== null);
+    (review.isListError ||
+      applicants.length > 0 ||
+      review.anchorIndex !== null);
 
   const announceChange = (
     change: StatusChangeResult,

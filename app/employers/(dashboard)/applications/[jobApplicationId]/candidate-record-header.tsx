@@ -69,6 +69,16 @@ export function CandidateRecordHeader({
         application.primaryMobile && getPhoneCallUrl(application.primaryMobile),
     },
     {
+      icon: Phone,
+      label: "Alternate phone",
+      value:
+        application.alternateMobile &&
+        formatPhoneNumber(application.alternateMobile),
+      href:
+        application.alternateMobile &&
+        getPhoneCallUrl(application.alternateMobile),
+    },
+    {
       icon: Link,
       label: "LinkedIn",
       value: application.linkedinUrl?.replace(HTTPS_REGEX, ""),

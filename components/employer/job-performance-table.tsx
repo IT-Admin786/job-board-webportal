@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { CommonTable } from "@/components/common";
 
 import { ApiJobPerformance } from "@/lib/schemas";
-import { formatApiDate } from "@/lib/utils";
+import { formatApiDate, isJobVerificationPending } from "@/lib/utils";
 import { useTable } from "@/hooks";
 import { JobStatusBadge } from "./job-status-badge";
 
@@ -26,7 +26,12 @@ const JOB_PERFORMANCE_TABLE_COLUMNS: ColumnDef<ApiJobPerformance>[] = [
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => <JobStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <JobStatusBadge
+        status={row.original.status}
+        isVerificationPending={isJobVerificationPending(row.original)}
+      />
+    ),
   },
   {
     accessorKey: "totalApplicants",

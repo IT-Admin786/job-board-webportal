@@ -1,14 +1,19 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import type { ReactNode } from "react";
+import Link from "next/link";
+import { useMemo, type ReactNode } from "react";
 
 import { CommonTable } from "@/components/common";
 import { Avatar } from "@/components/ui";
 
 import { DateFormat } from "@/lib/constants";
 import { ApiRecentApplicant } from "@/lib/schemas";
-import { getFullName, safeDateFormat } from "@/lib/utils";
+import {
+  getEmployerApplicationDetailLink,
+  getFullName,
+  safeDateFormat,
+} from "@/lib/utils";
 import { useTable } from "@/hooks";
 import { ApplicationStatusBadge } from "./application-status-badge";
 
@@ -17,6 +22,8 @@ interface RecentApplicantsTableProps {
   isLoading?: boolean;
   errorMessage?: ReactNode;
   emptyMessage?: ReactNode;
+  /** Hide when every applicant applied to the same job, e.g. on a job's page. */
+  showJobColumn?: boolean;
 }
 
 const RECENT_APPLICANTS_TABLE_COLUMNS: ColumnDef<ApiRecentApplicant>[] = [
@@ -32,7 +39,14 @@ const RECENT_APPLICANTS_TABLE_COLUMNS: ColumnDef<ApiRecentApplicant>[] = [
       return (
         <span className="flex items-center gap-3">
           <Avatar name={fullName} size={32} shape="circle" />
-          <span className="font-semibold text-foreground">{fullName}</span>
+          <Link
+            href={getEmployerApplicationDetailLink(
+              row.original.jobApplicationId,
+            )}
+            className="font-semibold text-foreground hover:text-primary hover:underline"
+          >
+            {fullName}
+          </Link>
         </span>
       );
     },
@@ -61,8 +75,16 @@ export function RecentApplicantsTable({
   isLoading,
   errorMessage,
   emptyMessage,
+  showJobColumn = true,
 }: RecentApplicantsTableProps) {
-  const table = useTable(applicants, RECENT_APPLICANTS_TABLE_COLUMNS);
+  const columns = useMemo(
+    () =>
+      showJobColumn
+        ? RECENT_APPLICANTS_TABLE_COLUMNS
+        : RECENT_APPLICANTS_TABLE_COLUMNS.filter(({ id }) => id !== "jobTitle"),
+    [showJobColumn],
+  );
+  const table = useTable(applicants, columns);
 
   return (
     <CommonTable

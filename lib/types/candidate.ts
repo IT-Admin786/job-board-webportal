@@ -136,3 +136,9 @@ export type CandidateApplicationsQueryParams = Pick<
 > & {
   status?: CandidateApplicationStatus;
 };
+
+/** What a timeline step says; the employer's school name fills the description. */
+export interface CandidateApplicationTimelineContent {
+  title: string;
+  getDescription: (schoolName: string) => string;
+}

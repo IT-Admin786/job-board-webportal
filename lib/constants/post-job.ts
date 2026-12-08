@@ -1,4 +1,12 @@
 import {
+  CircleCheck,
+  CircleDot,
+  Hash,
+  SquareCheck,
+  type LucideIcon,
+} from "lucide-react";
+
+import {
   ChoiceCardOption,
   JobBenefitEnum,
   JobBenefitsFrame,
@@ -70,6 +78,8 @@ export const JOB_TITLE_MIN_LENGTH = 2;
 export const JOB_TITLE_MAX_LENGTH = 100;
 
 export const JOB_SCREENING_QUESTION_MAX_LENGTH = 200;
+
+export const JOB_SCREENING_SUGGESTION_PAGE_SIZE = 5;
 export const JOB_SCREENING_MIN_OPTIONS = 2;
 export const JOB_SCREENING_MAX_OPTIONS = 10;
 export const JOB_SCREENING_OPTION_MAX_LENGTH = 100;
@@ -97,6 +107,16 @@ export const JOB_SCREENING_RESPONSE_TYPE_LABELS: Record<
   [JobScreeningResponseTypeEnum.NUMERIC]: "Numeric",
   [JobScreeningResponseTypeEnum.RADIO]: "Choices (Single Select)",
   [JobScreeningResponseTypeEnum.CHECKBOX]: "Choices (Multi Select)",
+};
+
+export const JOB_SCREENING_RESPONSE_TYPE_ICONS: Record<
+  JobScreeningResponseTypeEnum,
+  LucideIcon
+> = {
+  [JobScreeningResponseTypeEnum.YES_NO]: CircleCheck,
+  [JobScreeningResponseTypeEnum.NUMERIC]: Hash,
+  [JobScreeningResponseTypeEnum.RADIO]: CircleDot,
+  [JobScreeningResponseTypeEnum.CHECKBOX]: SquareCheck,
 };
 
 const JOB_SCREENING_RESPONSE_TYPE_DESCRIPTIONS: Record<

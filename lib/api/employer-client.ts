@@ -1,3 +1,4 @@
+import { api } from "@/lib/api/common/request";
 import {
   EmployerSignIn,
   EmployerSignUp,
@@ -6,7 +7,6 @@ import {
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
-import { api } from "./common/request";
 
 type SignUpEmployerPayload = Omit<EmployerSignUp, "agreedToTerms">;
 

@@ -4,11 +4,16 @@ import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
-import { ActionMenu, CommonTable } from "@/components/common";
+import { ActionMenu, CommonTable, InfoTooltip } from "@/components/common";
 
+import { JOB_VERIFICATION_PENDING_REASON } from "@/lib/constants";
 import { ApiJobPerformance } from "@/lib/schemas";
 import { ActionOption } from "@/lib/types";
-import { formatApiDate, getEmployerJobApplicationsLink } from "@/lib/utils";
+import {
+  formatApiDate,
+  getEmployerJobApplicationsLink,
+  isJobVerificationPending,
+} from "@/lib/utils";
 import { useTable } from "@/hooks";
 import { JobStatusBadge } from "./job-status-badge";
 
@@ -37,7 +42,24 @@ export function EmployerJobsTable({
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) => <JobStatusBadge status={row.original.status} />,
+        cell: ({ row }) => {
+          const isVerificationPending = isJobVerificationPending(row.original);
+
+          return (
+            <div className="flex items-center gap-1">
+              <JobStatusBadge
+                status={row.original.status}
+                isVerificationPending={isVerificationPending}
+              />
+              {isVerificationPending && (
+                <InfoTooltip
+                  content={JOB_VERIFICATION_PENDING_REASON}
+                  ariaLabel="Why is verification pending?"
+                />
+              )}
+            </div>
+          );
+        },
       },
       {
         accessorKey: "totalApplicants",

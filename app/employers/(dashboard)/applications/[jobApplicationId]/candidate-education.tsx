@@ -4,7 +4,7 @@ export function CandidateEducation() {
   return (
     <CandidateSectionCard title="Education" isCollapsibleOnMobile>
       <p className="text-body-sm text-muted-foreground">
-        No education history provided.
+        Education history isn&apos;t available yet.
       </p>
     </CandidateSectionCard>
   );

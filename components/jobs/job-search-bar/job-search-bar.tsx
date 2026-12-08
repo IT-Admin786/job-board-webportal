@@ -101,8 +101,8 @@ export function JobSearchBar() {
           return (
             <SearchInput
               containerClassName="lg:col-span-2 space-y-0"
-              aria-label="Job title, keywords, or company"
-              placeholder="Job title, keywords, or company"
+              aria-label="Job title"
+              placeholder="Job title"
               error={error?.message}
               isNotEmpty={Boolean(field.value)}
               {...field}

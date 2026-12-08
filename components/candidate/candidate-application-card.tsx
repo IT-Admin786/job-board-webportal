@@ -9,7 +9,7 @@ import {
   formatLastUpdatedLabel,
   getApplicationLocationLabel,
   getAvatarToneClassName,
-  getJobDetailLink,
+  getCandidateApplicationDetailLink,
   safeDateFormat,
 } from "@/lib/utils";
 import { CandidateApplicationStatusBadge } from "./candidate-application-status-badge";
@@ -72,7 +72,7 @@ export function CandidateApplicationCard({
           </time>
         </p>
         <Link
-          href={getJobDetailLink(job.slug)}
+          href={getCandidateApplicationDetailLink(application.jobApplicationId)}
           aria-label={`View details for ${job.title}`}
           className="inline-flex items-center gap-1 text-body-sm font-medium text-primary underline-offset-4 hover:underline"
         >

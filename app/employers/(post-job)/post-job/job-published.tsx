@@ -15,6 +15,7 @@ import {
   getAbsoluteUrl,
   getEmployerJobApplicationsLink,
   getJobDetailLink,
+  isJobVerificationPending,
 } from "@/lib/utils";
 
 interface JobPublishedProps {
@@ -34,6 +35,10 @@ export function JobPublished({
 }: JobPublishedProps) {
   const listingPath = getJobDetailLink(job.slug);
   const listingUrl = getAbsoluteUrl(listingPath);
+  const isVerificationPending = isJobVerificationPending({
+    ...job,
+    status: job.status ?? JobStatusEnum.OPEN,
+  });
 
   return (
     <main className="flex flex-1 justify-center px-4 py-8 sm:py-16">
@@ -42,7 +47,12 @@ export function JobPublished({
         className="flex w-full max-w-xl flex-col items-center gap-6"
       >
         <DotLottieReact
-          src="/lottie/success.json"
+          key={isVerificationPending ? "pending" : "success"}
+          src={
+            isVerificationPending
+              ? "/lottie/pending.json"
+              : "/lottie/success.json"
+          }
           autoplay
           loop
           aria-hidden="true"
@@ -50,9 +60,13 @@ export function JobPublished({
         />
         <div className="flex flex-col gap-2 text-center">
           <h1 className="text-heading-lg font-bold text-foreground">
-            Job Posted
+            {isVerificationPending ? "Verification Pending" : "Job Posted"}
           </h1>
-          <p className="text-caption text-muted-foreground">{message}</p>
+          <p className="text-caption text-muted-foreground">
+            {isVerificationPending
+              ? "Your job is saved. It will go live once our team verifies the school you added."
+              : message}
+          </p>
         </div>
 
         <Card raised className="flex w-full flex-col gap-4">
@@ -66,7 +80,10 @@ export function JobPublished({
             <DetailRow
               label="Status"
               value={
-                <JobStatusBadge status={job.status ?? JobStatusEnum.OPEN} />
+                <JobStatusBadge
+                  status={job.status ?? JobStatusEnum.OPEN}
+                  isVerificationPending={isVerificationPending}
+                />
               }
             />
           </dl>

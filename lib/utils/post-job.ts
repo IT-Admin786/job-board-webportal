@@ -12,6 +12,7 @@ import type {
   ApiEmployerJobDetail,
   ApiEmployerSchool,
   ApiScreeningQuestion,
+  ApiSuggestedScreeningQuestion,
   JobAddress,
   JobCompensation,
   JobCompensationInput,
@@ -31,13 +32,13 @@ import {
   JobScreeningQuestionInputTypeEnum,
   JobScreeningQuestionPayload,
   JobScreeningResponseTypeEnum,
+  JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
   JobStatusEnum,
   JobTemplateOption,
   JobTemplatePlaceholderValues,
   JobTemplateSource,
   LocationSelectOption,
-  ScreeningQuestionInputTypeEnum,
 } from "@/lib/types";
 import { safeDateFormat, safeDateParse } from "./common";
 import { getEnumLabel } from "./enum";
@@ -55,17 +56,6 @@ const RESPONSE_TYPE_TO_INPUT_TYPE: Record<
   [JobScreeningResponseTypeEnum.RADIO]: JobScreeningQuestionInputTypeEnum.RADIO,
   [JobScreeningResponseTypeEnum.CHECKBOX]:
     JobScreeningQuestionInputTypeEnum.CHECKBOX,
-};
-
-const INPUT_TYPE_TO_RESPONSE_TYPE: Partial<
-  Record<ScreeningQuestionInputTypeEnum, JobScreeningResponseTypeEnum>
-> = {
-  [ScreeningQuestionInputTypeEnum.BOOLEAN]: JobScreeningResponseTypeEnum.YES_NO,
-  [ScreeningQuestionInputTypeEnum.NUMERIC]:
-    JobScreeningResponseTypeEnum.NUMERIC,
-  [ScreeningQuestionInputTypeEnum.RADIO]: JobScreeningResponseTypeEnum.RADIO,
-  [ScreeningQuestionInputTypeEnum.CHECKBOX]:
-    JobScreeningResponseTypeEnum.CHECKBOX,
 };
 
 export function isJobScreeningOptionType(
@@ -240,6 +230,7 @@ export function getJobScreeningQuestionPayload(
 ): JobScreeningQuestionPayload {
   const { responseType } = question;
   const payload: JobScreeningQuestionPayload = {
+    screeningQuestionId: question.screeningQuestionId ?? undefined,
     question: question.question,
     questionInputType: RESPONSE_TYPE_TO_INPUT_TYPE[responseType],
     dealBreaker: question.isEssential,
@@ -598,7 +589,7 @@ export function getJobCompensationFromApi(
 export function getJobScreeningQuestionFromApi(
   question: ApiScreeningQuestion,
 ): JobScreeningQuestion | null {
-  const responseType = INPUT_TYPE_TO_RESPONSE_TYPE[question.questionInputType];
+  const responseType = question.questionInputType;
 
   if (!responseType) return null;
 
@@ -607,6 +598,7 @@ export function getJobScreeningQuestionFromApi(
   );
   const base = {
     jobScreeningQuestionId: question.jobScreeningQuestionId,
+    screeningQuestionId: question.screeningQuestionId,
     question: question.question,
     responseType,
     isEssential: question.dealBreaker,
@@ -630,4 +622,38 @@ export function getJobScreeningQuestionFromApi(
   }
 
   return { ...base, idealAnswer: idealAnswers[0] ?? null };
+}
+
+/**
+ * A suggested screening question in the wizard's shape; null for unsupported
+ * types. Options show their labels.
+ */
+export function getJobScreeningQuestionFromSuggestion(
+  suggestion: ApiSuggestedScreeningQuestion,
+): JobScreeningQuestion | null {
+  const responseType = suggestion.inputType;
+
+  if (!responseType) return null;
+
+  const options = suggestion.options ?? [];
+  const base = {
+    screeningQuestionId: suggestion.screeningQuestionId,
+    question: suggestion.question,
+    responseType,
+    isEssential: false,
+  };
+
+  if (isJobScreeningOptionType(responseType)) {
+    return {
+      ...base,
+      options: options.map(({ label }) => label),
+      idealAnswers: [],
+    };
+  }
+
+  if (responseType === JobScreeningResponseTypeEnum.NUMERIC) {
+    return { ...base, isRange: false, minValue: null, maxValue: null };
+  }
+
+  return { ...base, idealAnswer: JobScreeningYesNoAnswerEnum.YES };
 }

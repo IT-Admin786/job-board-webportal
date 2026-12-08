@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         "danger-outline":
           "border border-destructive text-destructive hover:bg-destructive-subtle",
         link: "border-transparent bg-transparent text-primary underline-offset-4 hover:underline cursor-pointer",
-        transparent: "bg-transparent text-foreground hover:bg-transparent",
+        transparent: "bg-transparent text-foreground",
       },
       size: {
         sm: "min-h-control-sm px-3 text-body-sm",

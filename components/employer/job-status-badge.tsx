@@ -9,9 +9,18 @@ import { JobStatusEnum } from "@/lib/types";
 
 interface JobStatusBadgeProps {
   status?: JobStatusEnum | null;
+  /** Shown instead of the status while the job's school awaits verification. */
+  isVerificationPending?: boolean;
 }
 
-export function JobStatusBadge({ status }: JobStatusBadgeProps) {
+export function JobStatusBadge({
+  status,
+  isVerificationPending,
+}: JobStatusBadgeProps) {
+  if (isVerificationPending) {
+    return <Badge tone="warning">Verification Pending</Badge>;
+  }
+
   if (!status) return FALLBACK_VALUE;
 
   return (

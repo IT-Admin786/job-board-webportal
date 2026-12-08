@@ -93,6 +93,16 @@ export function JobDetailsStep({
     }
   };
 
+  const changeProfile = (option: SelectOption | null) => {
+    setValue("jobProfileId", option?.value.toString() ?? "", {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    fillFromProfile(option);
+    setSelectedProfileOption(option);
+    onProfileChange(option);
+  };
+
   /** Turning it back on resets the title to the profile's name. */
   const changeTitleSameAsProfile = (isSame: boolean) => {
     onTitleSameAsProfileChange(isSame);
@@ -131,10 +141,9 @@ export function JobDetailsStep({
               value: selectedProfileOption ?? null,
               onInputValueChange: setProfileSearch,
               onValueChange: (option) => {
-                field.onChange(option?.value ?? "");
-                fillFromProfile(option);
-                setSelectedProfileOption(option);
-                onProfileChange(option);
+                if (!option || option.value === field.value) return;
+
+                changeProfile(option);
               },
             }}
             comboboxListProps={{

@@ -1,11 +1,15 @@
 import {
+  CANDIDATE_JOB_APPLICATIONS_API_PATH,
+  GUEST_JOB_APPLICATIONS_API_PATH,
+} from "@/lib/constants/job-applications";
+import {
   JobApplication,
   UploadResumeData,
   uploadResumeDataSchema,
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import {
-  JobApplicationQuestionAnswerPayload,
+  JobApplicationQuestionAnswersPayload,
   SavedJobApplication,
 } from "@/lib/types/job-application";
 import { handleApiError, toFormData } from "@/lib/utils";
@@ -18,12 +22,18 @@ export type SaveJobApplicationPayload = Omit<
   jobId: string;
 };
 
+const getJobApplicationsPath = (isCandidate: boolean) =>
+  isCandidate
+    ? CANDIDATE_JOB_APPLICATIONS_API_PATH
+    : GUEST_JOB_APPLICATIONS_API_PATH;
+
 export async function saveJobApplication(
   payload: SaveJobApplicationPayload,
+  isCandidate: boolean,
 ): Promise<ApiResponse<SavedJobApplication>> {
   try {
     const response = await api<FormData>({
-      path: "/job-applications",
+      path: getJobApplicationsPath(isCandidate),
       method: RequestMethod.POST,
       body: toFormData(payload),
     });
@@ -34,13 +44,14 @@ export async function saveJobApplication(
   }
 }
 
+/** Only the logged-in candidate who owns the application can update it. */
 export async function updateJobApplication(
   jobApplicationId: string,
   payload: Partial<SaveJobApplicationPayload>,
 ): Promise<ApiResponse<SavedJobApplication>> {
   try {
     const response = await api<FormData>({
-      path: `/job-applications/${jobApplicationId}`,
+      path: `${CANDIDATE_JOB_APPLICATIONS_API_PATH}/${jobApplicationId}`,
       method: RequestMethod.PUT,
       body: toFormData(payload),
     });
@@ -52,11 +63,12 @@ export async function updateJobApplication(
 }
 
 export async function uploadResume(
-  payload?: FormData,
+  payload: FormData,
+  isCandidate: boolean,
 ): Promise<ApiResponse<UploadResumeData>> {
   try {
     const response = await api<FormData>({
-      path: "/job-applications/resume",
+      path: `${getJobApplicationsPath(isCandidate)}/resume`,
       method: RequestMethod.POST,
       body: payload,
     });
@@ -72,17 +84,16 @@ export async function uploadResume(
   }
 }
 
-export async function saveJobApplicationQuestionAnswer(
-  payload: JobApplicationQuestionAnswerPayload,
+/** Saves every answer or none of them. */
+export async function saveJobApplicationQuestionAnswers(
+  payload: JobApplicationQuestionAnswersPayload,
 ): Promise<ApiResponse> {
   try {
-    const response = await api<JobApplicationQuestionAnswerPayload>({
-      path: "/job-application-question-answers",
+    return await api<JobApplicationQuestionAnswersPayload>({
+      path: "/job-application-question-answers/bulk",
       method: RequestMethod.POST,
       body: payload,
     });
-
-    return response;
   } catch (e) {
     return handleApiError(e);
   }

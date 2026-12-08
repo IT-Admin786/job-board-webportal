@@ -34,7 +34,8 @@ import {
   jobScreeningQuestionTemplates,
 } from "@/lib/schemas";
 import {
-  JobBenefitEnum,
+  JobDescriptionDraft,
+  JobScreeningQuestionsDraft,
   JobScreeningQuestionTemplateEnum,
   JobStatusEnum,
   PostJobStepEnum,
@@ -49,6 +50,7 @@ import {
   getEmployerJobPayload,
   getJobAddressFromSchool,
   getJobCompensationFromApi,
+  getJobCompensationValues,
   getJobDetailsFromApi,
   getJobScreeningQuestionFromApi,
   safeDateFormat,
@@ -106,12 +108,17 @@ export function usePostJobForm(editJobId?: string) {
    */
   const [addedSchools, setAddedSchools] = useState<ApiEmployerSchool[]>([]);
   /**
-   * Benefits the current description draft was written with, kept here so
-   * they survive step changes.
+   * What the current description draft was written with, kept here so it
+   * survives step changes.
    */
-  const [draftedBenefits, setDraftedBenefits] = useState<
-    JobBenefitEnum[] | null
-  >(null);
+  const [descriptionDraft, setDescriptionDraft] =
+    useState<JobDescriptionDraft | null>(null);
+  /**
+   * The job and profile the screening questions were drafted for, kept here
+   * so removed questions aren't drafted again after a step change.
+   */
+  const [screeningDraft, setScreeningDraft] =
+    useState<JobScreeningQuestionsDraft | null>(null);
   /**
    * Location last sent, so an unchanged custom address isn't saved again as a
    * new row.
@@ -396,7 +403,8 @@ export function usePostJobForm(editJobId?: string) {
     setIsTitleSameAsProfile(true);
     setCategoryLabel(null);
     setPickedSchool(null);
-    setDraftedBenefits(null);
+    setDescriptionDraft(null);
+    setScreeningDraft(null);
     setSavedJob(null);
     setPublishedAt(null);
     setPostMessage("");
@@ -431,7 +439,7 @@ export function usePostJobForm(editJobId?: string) {
           queryFn: fetchEmployerSchool,
         }),
       ]);
-      const job = jobResponse.data;
+      const job = jobResponse.data?.job;
 
       if (isCancelled) return;
 
@@ -466,16 +474,32 @@ export function usePostJobForm(editJobId?: string) {
       );
       const { profile } = job;
 
-      detailForm.reset(details);
-      compensationForm.reset(
-        getJobCompensationFromApi(job, jobCompensationDefaultValues),
+      const compensation = getJobCompensationFromApi(
+        job,
+        jobCompensationDefaultValues,
       );
+
+      detailForm.reset(details);
+      compensationForm.reset(compensation);
       descriptionForm.reset({ description: job.description ?? "" });
       screeningForm.reset({ screeningQuestions });
       setProfileOption(
         profile ? { label: profile.name, value: profile.jobProfileId } : null,
       );
       setIsTitleSameAsProfile(profile?.name === job.title);
+      setDescriptionDraft(
+        job.description && profile
+          ? {
+              benefits: getJobCompensationValues(compensation).benefits,
+              jobProfileId: profile.jobProfileId,
+            }
+          : null,
+      );
+      setScreeningDraft(
+        screeningQuestions.length > 0 && profile
+          ? { jobId: job.jobId, jobProfileId: profile.jobProfileId }
+          : null,
+      );
       setCategoryLabel(job.category?.name ?? profile?.category?.name ?? null);
       setSavedJob({
         jobId: job.jobId,
@@ -541,8 +565,10 @@ export function usePostJobForm(editJobId?: string) {
     compensationForm,
     descriptionForm,
     screeningForm,
-    draftedBenefits,
-    setDraftedBenefits,
+    descriptionDraft,
+    setDescriptionDraft,
+    screeningDraft,
+    setScreeningDraft,
     goToStep,
     saveDraft,
     publishJob,

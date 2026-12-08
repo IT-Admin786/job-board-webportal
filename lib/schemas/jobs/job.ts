@@ -4,6 +4,7 @@ import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
+  JobStatusEnum,
 } from "@/lib/types";
 import { addressApiSchema } from "./address";
 import { jobCategoryApiSchema } from "./job-category";
@@ -37,7 +38,7 @@ export const jobApiSchema = z.object({
   doNotDisclosePay: z.boolean().nullish(),
   paymentCycle: z.enum(JobPayCycleEnum).nullish(),
   urgentlyNeeded: z.boolean().nullish(),
-  status: z.string().nullish(),
+  status: z.enum(JobStatusEnum).nullish(),
   expectedHours: z.number().nullish(),
   postedOn: z.string().nullish(),
   expiresAt: z.string().nullish(),

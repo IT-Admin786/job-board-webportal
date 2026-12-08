@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { getSimilarJobs, searchLocationsApi } from "@/lib/api";
 import {
   saveJobApplication,
-  saveJobApplicationQuestionAnswer,
+  saveJobApplicationQuestionAnswers,
   updateJobApplication,
   uploadResume,
 } from "@/lib/api/job-applications";
@@ -45,6 +45,7 @@ import {
   getScreeningAnswerDefaultValues,
   getScreeningAnswerPayloads,
 } from "@/lib/utils";
+import { useAuth } from "@/hooks";
 
 export function useJobApplicationForm(
   jobResponsePromise: Promise<ApiResponse<ApiJobDetail>>,
@@ -61,6 +62,8 @@ export function useJobApplicationForm(
   const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
   const savedScreeningAnswerKeys = useRef(new Set<string>());
+  const { isAuthenticated, isEmployer } = useAuth();
+  const isCandidate = isAuthenticated() && !isEmployer();
 
   const { data: job } = useMemo(() => response, [response]);
   const screeningQuestions = useMemo(
@@ -98,24 +101,31 @@ export function useJobApplicationForm(
         !savedScreeningAnswerKeys.current.has(getScreeningAnswerKey(payload)),
     );
 
-    const responses = await Promise.all(
-      payloads.map(async (payload) => {
-        const response = await saveJobApplicationQuestionAnswer(payload);
-
-        if (response.success) {
-          savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload));
-        }
-
-        return response;
-      }),
-    );
-    const failedResponse = responses.find((response) => !response.success);
-
-    if (failedResponse) {
-      toast.error(failedResponse.message);
+    if (!payloads.length) {
+      return true;
     }
 
-    return !failedResponse;
+    const response = await saveJobApplicationQuestionAnswers({
+      jobApplicationId: applicationId,
+      answers: payloads.map(
+        ({ jobScreeningQuestionId, answerLabel, answerValue }) => ({
+          jobScreeningQuestionId,
+          answerLabel,
+          answerValue,
+        }),
+      ),
+    });
+
+    if (!response.success) {
+      toast.error(response.message);
+      return false;
+    }
+
+    payloads.forEach((payload) =>
+      savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload)),
+    );
+
+    return true;
   };
 
   const onSubmit = async ({ screeningAnswers, ...data }: JobApplication) => {
@@ -124,10 +134,13 @@ export function useJobApplicationForm(
     let savedApplication: SavedJobApplication | undefined;
 
     if (!jobApplicationId) {
-      const response = await saveJobApplication({
-        ...data,
-        jobId: job.jobId,
-      });
+      const response = await saveJobApplication(
+        {
+          ...data,
+          jobId: job.jobId,
+        },
+        isCandidate,
+      );
 
       success = response.success;
       message = response.message;
@@ -211,7 +224,7 @@ export function useJobApplicationForm(
       const formData = new FormData();
       formData.append("resume", file);
       formData.append("jobId", job.jobId);
-      const response = await uploadResume(formData);
+      const response = await uploadResume(formData, isCandidate);
 
       if (response.success) {
         toast.success(
@@ -220,11 +233,13 @@ export function useJobApplicationForm(
         );
         const responseData = response.data;
 
-        if (responseData && responseData.applicationId) {
-          if (responseData.applicationId) {
-            setJobApplicationId(responseData.applicationId);
-          }
+        // Guests can't update an application, so they finish by creating one
+        // and the upload's application id is only kept for candidates.
+        if (isCandidate && responseData?.applicationId) {
+          setJobApplicationId(responseData.applicationId);
+        }
 
+        if (responseData) {
           const candidate = responseData.candidate;
 
           const resetFields: Partial<JobApplicationInput> = {};
@@ -314,11 +329,10 @@ export function useJobApplicationForm(
           }
 
           reset({
+            ...getValues(),
             ...resetFields,
             resume: file,
-            screeningAnswers: getValues("screeningAnswers"),
           });
-          setLocation(null);
         }
       } else {
         toast.error(response.message);

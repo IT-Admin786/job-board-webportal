@@ -1,7 +1,6 @@
 import { ClipboardList } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
 
-import { DatePicker } from "@/components/common";
 import {
   Card,
   CardHeader,
@@ -11,15 +10,13 @@ import {
   RadioGroup,
 } from "@/components/ui";
 
-import { DateFormat } from "@/lib/constants";
 import { SCREENING_BOOLEAN_ANSWER_OPTIONS } from "@/lib/constants/job-applications";
 import {
   ApiApplicantScreeningQuestion,
   JobApplication,
   JobApplicationInput,
 } from "@/lib/schemas";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
-import { safeDateFormat, safeDateParse } from "@/lib/utils";
+import { JobScreeningResponseTypeEnum } from "@/lib/types";
 import { onlyPositiveFloat } from "@/lib/utils/validation";
 
 interface JobApplicationScreeningQuestionsProps {
@@ -89,7 +86,7 @@ function JobApplicationScreeningQuestion({
         )}
       </p>
 
-      {questionInputType === ScreeningQuestionInputTypeEnum.CHECKBOX ? (
+      {questionInputType === JobScreeningResponseTypeEnum.CHECKBOX ? (
         <Controller
           control={control}
           name={`screeningAnswers.${index}.values`}
@@ -131,7 +128,7 @@ function JobApplicationScreeningQuestion({
           name={`screeningAnswers.${index}.value`}
           render={({ field, fieldState }) => (
             <>
-              {questionInputType === ScreeningQuestionInputTypeEnum.NUMERIC && (
+              {questionInputType === JobScreeningResponseTypeEnum.NUMERIC && (
                 <Input
                   ref={field.ref}
                   type="number"
@@ -148,38 +145,19 @@ function JobApplicationScreeningQuestion({
                 />
               )}
 
-              {questionInputType === ScreeningQuestionInputTypeEnum.DATE && (
-                <DatePicker
-                  ref={field.ref}
-                  selected={
-                    safeDateParse(field.value, DateFormat.DATE_IN_Y_M_D) ??
-                    undefined
-                  }
-                  onSelect={(date) =>
-                    field.onChange(
-                      safeDateFormat(date, DateFormat.DATE_IN_Y_M_D, null) ??
-                        "",
-                    )
-                  }
-                  placeholder="Select a date"
-                  disabled={isSubmitting}
-                  fieldClassName="max-w-64"
-                />
-              )}
-
-              {(questionInputType === ScreeningQuestionInputTypeEnum.BOOLEAN ||
-                questionInputType === ScreeningQuestionInputTypeEnum.RADIO) && (
+              {(questionInputType === JobScreeningResponseTypeEnum.YES_NO ||
+                questionInputType === JobScreeningResponseTypeEnum.RADIO) && (
                 <RadioGroup
                   name={questionId}
                   legend={questionLabel}
                   hideLegend
                   orientation={
-                    questionInputType === ScreeningQuestionInputTypeEnum.BOOLEAN
+                    questionInputType === JobScreeningResponseTypeEnum.YES_NO
                       ? "horizontal"
                       : "vertical"
                   }
                   options={
-                    questionInputType === ScreeningQuestionInputTypeEnum.BOOLEAN
+                    questionInputType === JobScreeningResponseTypeEnum.YES_NO
                       ? SCREENING_BOOLEAN_ANSWER_OPTIONS
                       : question.options
                   }
