@@ -16,6 +16,7 @@ import {
   type PluralizeOptions,
   type ShareTarget,
 } from "@/lib/types";
+import { env } from "@/env";
 
 export const customTwMerge = extendTailwindMerge({
   extend: {
@@ -44,6 +45,20 @@ export const customTwMerge = extendTailwindMerge({
 
 export function cn(...inputs: ClassValue[]) {
   return customTwMerge(clsx(inputs));
+}
+
+type GetGoogleMapSearchUrlParams = {
+  latitude: number;
+  longitude: number;
+};
+
+export function getGoogleMapSearchUrl({
+  latitude,
+  longitude,
+}: GetGoogleMapSearchUrlParams): URL {
+  return new URL(
+    `${env.NEXT_PUBLIC_GOOGLE_MAP_SEARCH_URL}/?api=${env.NEXT_PUBLIC_GOOGLE_MAP_SEARCH_URL_VER}&query=${latitude},${longitude}`,
+  );
 }
 
 export function capitalize(str: string) {

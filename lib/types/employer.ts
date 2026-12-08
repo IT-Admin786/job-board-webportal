@@ -108,6 +108,22 @@ export interface EmployerJobFilters {
   status: string;
 }
 
+/** The employer jobs list state that is kept in the URL query params. */
+export interface EmployerJobsSearchState {
+  search: string;
+  filters: EmployerJobFilters;
+  sortBy: JobPerformanceSortByEnum;
+  page: number;
+}
+
+/** Query params written to the URL by the employer jobs list; null removes one. */
+export type EmployerJobsQueryParams = {
+  search?: string | null;
+  status?: string | null;
+  sortBy?: JobPerformanceSortByEnum | null;
+  page?: number | null;
+};
+
 /** A "Sort by" choice on the employer jobs list. */
 export interface EmployerJobSortOption extends SelectOption {
   value: JobPerformanceSortByEnum;
@@ -125,10 +141,10 @@ export interface JobStatusTransition {
 /** The fields of a job the employer job row actions need. */
 export type EmployerJobActionTarget = Pick<
   ApiJobPerformance,
-  "jobId" | "title" | "slug" | "status"
+  "jobId" | "title" | "slug" | "status" | "school"
 >;
 
 export interface UseEmployerJobActionsOptions {
-  /** View, Preview and View Applicants; off where they're already buttons. */
+  /** View, Preview, View Applicants and Edit; off where the page already shows them. */
   showNavigationActions?: boolean;
 }

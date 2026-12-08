@@ -1,14 +1,24 @@
 import type { Route } from "next";
 
 import {
-  DateFormat,
+  DEFAULT_EMPLOYER_JOB_FILTERS,
+  EMPLOYER_JOB_SORT_OPTIONS,
   FALLBACK_VALUE,
   MATCH_SCORE_THRESHOLDS,
   PATHS,
 } from "@/lib/constants";
-import { ApiScreeningQuestion } from "@/lib/schemas";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types";
-import { getYesNoLabel, safeDateFormat } from "./common";
+import {
+  ApiJobPerformance,
+  ApiScreeningQuestion,
+  jobStatusSchema,
+} from "@/lib/schemas";
+import {
+  EmployerJobsSearchState,
+  JobPerformanceSortByEnum,
+  JobScreeningResponseTypeEnum,
+  JobStatusEnum,
+} from "@/lib/types";
+import { getYesNoLabel } from "./common";
 
 export function getEmployerApplicationDetailLink(
   jobApplicationId: string,
@@ -29,6 +39,22 @@ export function getEmployerEditJobLink(jobId: string): Route {
   const query = new URLSearchParams({ jobId });
 
   return `${PATHS.EMPLOYER.POST_JOB}?${query}` as Route;
+}
+
+/**
+ * An open job at a school staff haven't verified yet. It stays hidden from
+ * candidates until the school is verified.
+ */
+export function isJobVerificationPending({
+  status,
+  school,
+}: Pick<ApiJobPerformance, "status" | "school">) {
+  return status === JobStatusEnum.OPEN && Boolean(school && !school.verifiedAt);
+}
+
+/** Whether candidates can see the job on the public site. */
+export function isJobLive(job: Pick<ApiJobPerformance, "status" | "school">) {
+  return job.status === JobStatusEnum.OPEN && !isJobVerificationPending(job);
 }
 
 export function getEmployerJobPreviewLink(jobId: string): Route {
@@ -59,7 +85,7 @@ export function getScreeningIdealAnswerLabel({
 }: ApiScreeningQuestion) {
   const answers = idealAnswers.map(({ idealAnswer }) => idealAnswer);
 
-  if (questionInputType === ScreeningQuestionInputTypeEnum.NUMERIC) {
+  if (questionInputType === JobScreeningResponseTypeEnum.NUMERIC) {
     if (minValue != null && maxValue != null)
       return `${minValue} – ${maxValue}`;
     if (minValue != null) return `At least ${minValue}`;
@@ -69,12 +95,10 @@ export function getScreeningIdealAnswerLabel({
   if (answers.length === 0) return FALLBACK_VALUE;
 
   switch (questionInputType) {
-    case ScreeningQuestionInputTypeEnum.BOOLEAN:
+    case JobScreeningResponseTypeEnum.YES_NO:
       return getYesNoLabel(answers[0] === "true");
-    case ScreeningQuestionInputTypeEnum.DATE:
-      return safeDateFormat(answers[0], DateFormat.DATE);
-    case ScreeningQuestionInputTypeEnum.RADIO:
-    case ScreeningQuestionInputTypeEnum.CHECKBOX:
+    case JobScreeningResponseTypeEnum.RADIO:
+    case JobScreeningResponseTypeEnum.CHECKBOX:
       return answers
         .map(
           (answer) =>
@@ -84,4 +108,22 @@ export function getScreeningIdealAnswerLabel({
     default:
       return answers.join(", ");
   }
+}
+
+/** Reads the employer jobs list state from the URL, ignoring invalid values. */
+export function parseEmployerJobsSearchParams(
+  searchParams: URLSearchParams,
+): EmployerJobsSearchState {
+  const status = jobStatusSchema.safeParse(searchParams.get("status")).data;
+  const sortOption = EMPLOYER_JOB_SORT_OPTIONS.find(
+    ({ value }) => value === searchParams.get("sortBy"),
+  );
+  const page = Number(searchParams.get("page"));
+
+  return {
+    search: searchParams.get("search") ?? "",
+    filters: status ? { status } : DEFAULT_EMPLOYER_JOB_FILTERS,
+    sortBy: sortOption?.value ?? JobPerformanceSortByEnum.MOST_RECENT,
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+  };
 }

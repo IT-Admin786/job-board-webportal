@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { stringSchema, uuidSchema } from "@/lib/schemas/common";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types/job";
+import { JobScreeningResponseTypeEnum } from "@/lib/types";
 
 const applicantScreeningQuestionOptionApiSchema = z.object({
   jobScreeningQuestionOptionId: uuidSchema({ name: "Option ID" }),
@@ -13,7 +13,7 @@ const applicantScreeningQuestionOptionApiSchema = z.object({
 export const applicantScreeningQuestionApiSchema = z.object({
   jobScreeningQuestionId: uuidSchema({ name: "Question ID" }),
   question: stringSchema({ name: "Question" }),
-  questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
+  questionInputType: z.enum(JobScreeningResponseTypeEnum),
   isRequired: z.boolean(),
   options: z.array(applicantScreeningQuestionOptionApiSchema),
 });
@@ -30,13 +30,13 @@ export const applicantScreeningQuestionListApiSchema = z.array(
 export const jobApplicationScreeningAnswerSchema = z
   .object({
     jobScreeningQuestionId: uuidSchema({ name: "Question ID" }),
-    questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
+    questionInputType: z.enum(JobScreeningResponseTypeEnum),
     isRequired: z.boolean(),
     value: z.string(),
     values: z.array(z.string()),
   })
   .superRefine((data, ctx) => {
-    if (data.questionInputType === ScreeningQuestionInputTypeEnum.CHECKBOX) {
+    if (data.questionInputType === JobScreeningResponseTypeEnum.CHECKBOX) {
       if (data.isRequired && data.values.length === 0) {
         ctx.addIssue({
           code: "custom",
@@ -63,7 +63,7 @@ export const jobApplicationScreeningAnswerSchema = z
     }
 
     if (
-      data.questionInputType === ScreeningQuestionInputTypeEnum.NUMERIC &&
+      data.questionInputType === JobScreeningResponseTypeEnum.NUMERIC &&
       !Number.isFinite(Number(value))
     ) {
       ctx.addIssue({

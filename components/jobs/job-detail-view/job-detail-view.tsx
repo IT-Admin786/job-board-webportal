@@ -4,10 +4,18 @@ import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
-import { ShareDialog } from "@/components/common";
+import { LocationMap, ShareDialog } from "@/components/common";
 import { LinkedinIcon } from "@/components/icons";
 import { JobCard } from "@/components/jobs/job-card";
-import { Avatar, Badge, Button, Card } from "@/components/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui";
 
 import { DateFormat } from "@/lib/constants";
 import type { JobDetailViewJob } from "@/lib/schemas/jobs";
@@ -17,6 +25,7 @@ import {
   formatMoneyRange,
   formatPayCycleSuffix,
   formatPostedLabel,
+  getAddressLabel,
   getJobApplyLink,
   getJobDetailLink,
   pluralize,
@@ -36,6 +45,8 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
   const salaryLabel = hasSalary
     ? formatMoneyRange(job.minPay ?? 0, job.maxPay ?? 0, true)
     : null;
+
+  const [longitude, latitude] = job.address?.location?.coordinates ?? [];
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
@@ -101,33 +112,63 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {job.description ? (
             <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                About the Role
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+              <CardHeader className="mb-3">
+                <CardTitle as="h2" size="md">
+                  About the Role
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="rich-text text-muted-foreground">
                 {renderHtml(job.description)}
-              </div>
+              </CardContent>
             </Card>
           ) : null}
 
-          {job.school && job.school?.description ? (
+          {job.school && job.school?.description && (
             <Card>
-              <h2 className="text-heading-sm font-semibold text-foreground">
-                About {job.school.name}
-              </h2>
-              <div className="rich-text mt-3 text-body-md text-muted-foreground">
+              <CardHeader className="mb-3">
+                <CardTitle as="h2" size="md">
+                  About {job.school.name}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="rich-text text-muted-foreground">
                 {renderHtml(job.school?.description)}
-              </div>
-              {job.school.website ? (
+              </CardContent>
+              {job.school.website && (
                 <Link
                   href={job.school.website as Route}
                   className="mt-3 inline-block text-body-md font-medium text-primary hover:underline"
                 >
                   View company profile →
                 </Link>
-              ) : null}
+              )}
             </Card>
-          ) : null}
+          )}
+
+          {job.address && latitude && longitude && (
+            <Card
+              as="section"
+              padded="md"
+              raised
+              aria-labelledby="job-location-heading"
+            >
+              <CardHeader className="mb-3">
+                <CardTitle id="job-location-heading" as="h2" size="md">
+                  Location
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <p className="text-muted-foreground">
+                  {getAddressLabel(job.address)}
+                </p>
+
+                <LocationMap
+                  latitude={latitude}
+                  longitude={longitude}
+                  ariaLabel={`Map of ${job.title} location`}
+                />
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <aside

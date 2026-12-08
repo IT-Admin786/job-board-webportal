@@ -20,6 +20,7 @@ export function EmployerNavLinks() {
     <SidebarMenu>
       {EMPLOYER_NAV_ITEMS.map(({ label, href, icon: Icon }) => {
         const isActive = pathname.startsWith(href);
+        const isCurrentPage = pathname === href;
 
         return (
           <SidebarMenuItem key={href}>
@@ -30,8 +31,23 @@ export function EmployerNavLinks() {
             >
               <Link
                 href={href}
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => isMobile && setOpenMobile(false)}
+                aria-current={isCurrentPage ? "page" : undefined}
+                onClick={(event) => {
+                  const isUnmodifiedPrimaryClick =
+                    event.button === 0 &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey;
+
+                  if (isCurrentPage && isUnmodifiedPrimaryClick) {
+                    event.preventDefault();
+                  }
+
+                  if (isMobile) {
+                    setOpenMobile(false);
+                  }
+                }}
               >
                 <Icon aria-hidden="true" />
                 <span>{label}</span>

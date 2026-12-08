@@ -50,8 +50,10 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
     compensationForm,
     descriptionForm,
     screeningForm,
-    draftedBenefits,
-    setDraftedBenefits,
+    descriptionDraft,
+    setDescriptionDraft,
+    screeningDraft,
+    setScreeningDraft,
     jobId,
     goToStep,
     saveDraft,
@@ -152,8 +154,8 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
                   schoolName: locationSchool?.name,
                   schoolAddress,
                 }}
-                draftedBenefits={draftedBenefits}
-                onDraft={setDraftedBenefits}
+                draft={descriptionDraft}
+                onDraft={setDescriptionDraft}
               />
             </FormProvider>
           )}
@@ -161,6 +163,9 @@ export function PostJobForm({ jobId: editJobId }: PostJobFormProps) {
             <FormProvider {...screeningForm}>
               <JobScreeningQuestionsStep
                 jobId={jobId}
+                jobProfileId={detailForm.getValues("jobProfileId")}
+                draft={screeningDraft}
+                onDraft={setScreeningDraft}
                 onSimulationChange={setIsSimulating}
               />
             </FormProvider>

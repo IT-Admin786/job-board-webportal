@@ -46,3 +46,15 @@ export interface JobApplicationQuestionAnswerPayload extends Record<
   answerLabel: string;
   answerValue: string;
 }
+
+/** Body of POST /job-application-question-answers/bulk. */
+export interface JobApplicationQuestionAnswersPayload extends Record<
+  string,
+  unknown
+> {
+  jobApplicationId: string;
+  answers: Pick<
+    JobApplicationQuestionAnswerPayload,
+    "jobScreeningQuestionId" | "answerLabel" | "answerValue"
+  >[];
+}

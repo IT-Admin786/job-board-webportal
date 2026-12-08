@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { numberSchema, stringSchema, uuidSchema } from "@/lib/schemas/common";
-import { ScreeningQuestionInputTypeEnum } from "@/lib/types/job";
+import { JobScreeningResponseTypeEnum } from "@/lib/types";
 
 const screeningQuestionOptionApiSchema = z.object({
   jobScreeningQuestionOptionId: uuidSchema({ name: "Option ID" }),
@@ -16,8 +16,9 @@ const screeningIdealAnswerApiSchema = z.object({
 
 export const screeningQuestionApiSchema = z.object({
   jobScreeningQuestionId: uuidSchema({ name: "Question ID" }),
+  screeningQuestionId: uuidSchema({ name: "Screening Question ID" }).nullish(),
   question: stringSchema({ name: "Question" }),
-  questionInputType: z.enum(ScreeningQuestionInputTypeEnum),
+  questionInputType: z.enum(JobScreeningResponseTypeEnum),
   dealBreaker: z.boolean(),
   isRequired: z.boolean(),
   minValue: numberSchema({ name: "Minimum Value" }).nullish(),
@@ -28,3 +29,7 @@ export const screeningQuestionApiSchema = z.object({
 });
 
 export type ApiScreeningQuestion = z.infer<typeof screeningQuestionApiSchema>;
+
+export const screeningQuestionListApiSchema = z.array(
+  screeningQuestionApiSchema,
+);

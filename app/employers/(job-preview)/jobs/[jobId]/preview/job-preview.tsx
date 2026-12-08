@@ -6,7 +6,7 @@ import { JobDetailView, JobDetailViewSkeleton } from "@/components/jobs";
 import { Card } from "@/components/ui";
 
 import { getEmployerJobPreview } from "@/lib/api";
-import { jobStatusSchema } from "@/lib/schemas";
+import { isJobVerificationPending } from "@/lib/utils";
 import { JobPreviewBar } from "./job-preview-bar";
 
 interface JobPreviewProps {
@@ -35,7 +35,11 @@ export function JobPreview({ jobId }: JobPreviewProps) {
     <>
       <JobPreviewBar
         jobId={jobId}
-        status={jobStatusSchema.safeParse(job?.status).data}
+        status={job?.status}
+        isVerificationPending={isJobVerificationPending({
+          status: job?.status,
+          school: job?.school,
+        })}
       />
 
       {isPending && <JobDetailViewSkeleton />}

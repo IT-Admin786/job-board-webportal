@@ -13,6 +13,7 @@ import {
   JOB_TITLE_MIN_LENGTH,
 } from "@/lib/constants";
 import { stringSchema, uuidSchema } from "@/lib/schemas/common";
+import { jobSchoolVerificationApiSchema } from "@/lib/schemas/jobs/school";
 import {
   JobBenefitEnum,
   JobContractTypeEnum,
@@ -210,6 +211,10 @@ export const jobScreeningQuestionSchema = z
       name: "Screening question ID",
     }).nullish(),
     template: z.enum(JobScreeningQuestionTemplateEnum).nullish(),
+    /** The suggested question this one was added from. */
+    screeningQuestionId: stringSchema({
+      name: "Screening question ID",
+    }).nullish(),
     question: stringSchema({ name: "Question" })
       .min(1, "Question is required.")
       .max(
@@ -531,6 +536,7 @@ export const employerJobApiSchema = z.object({
   title: stringSchema({ name: "Title" }),
   slug: stringSchema({ name: "Slug" }),
   status: z.enum(JobStatusEnum).nullish(),
+  school: jobSchoolVerificationApiSchema.nullish(),
 });
 
 export type ApiEmployerJob = z.infer<typeof employerJobApiSchema>;
@@ -557,6 +563,48 @@ export type ApiJobProfileTemplate = z.infer<typeof jobProfileTemplateApiSchema>;
 
 export const jobProfileTemplateListApiSchema = z.array(
   jobProfileTemplateApiSchema,
+);
+
+/** A row of GET /screening-question-categories. */
+export const screeningQuestionCategoryApiSchema = z.object({
+  screeningQuestionCategoryId: uuidSchema({
+    name: "Screening Question Category ID",
+  }),
+  name: stringSchema({ name: "Name" }),
+});
+
+export type ApiScreeningQuestionCategory = z.infer<
+  typeof screeningQuestionCategoryApiSchema
+>;
+
+export const screeningQuestionCategoryListApiSchema = z.array(
+  screeningQuestionCategoryApiSchema,
+);
+
+/** A row of GET /screening-questions, a question an employer can add. */
+export const suggestedScreeningQuestionApiSchema = z.object({
+  screeningQuestionId: uuidSchema({ name: "Screening Question ID" }),
+  screeningQuestionCategoryId: uuidSchema({
+    name: "Screening Question Category ID",
+  }).nullish(),
+  question: stringSchema({ name: "Question" }),
+  inputType: z.enum(JobScreeningResponseTypeEnum),
+  options: z
+    .array(
+      z.object({
+        value: stringSchema({ name: "Option Value" }),
+        label: stringSchema({ name: "Option Label" }),
+      }),
+    )
+    .nullish(),
+});
+
+export type ApiSuggestedScreeningQuestion = z.infer<
+  typeof suggestedScreeningQuestionApiSchema
+>;
+
+export const suggestedScreeningQuestionListApiSchema = z.array(
+  suggestedScreeningQuestionApiSchema,
 );
 
 /** A row of GET /job-benefit-templates, only the fields the wizard reads. */

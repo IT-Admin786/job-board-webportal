@@ -1,16 +1,19 @@
 import {
   ApiEmployerDistrict,
   ApiEmployerJob,
-  ApiEmployerJobDetail,
+  ApiEmployerJobDetailResponse,
   ApiEmployerSchool,
   ApiJobBenefitTemplate,
   ApiJobDetail,
   ApiJobProfile,
   ApiJobProfileTemplate,
   ApiJobScreeningQuestion,
+  ApiScreeningQuestion,
+  ApiScreeningQuestionCategory,
+  ApiSuggestedScreeningQuestion,
   employerDistrictListApiSchema,
   employerJobApiSchema,
-  employerJobDetailApiSchema,
+  employerJobDetailResponseApiSchema,
   employerSchoolApiSchema,
   employerSchoolListApiSchema,
   jobBenefitTemplateListApiSchema,
@@ -18,12 +21,17 @@ import {
   jobProfileListApiSchema,
   jobProfileTemplateListApiSchema,
   jobScreeningQuestionApiSchema,
+  screeningQuestionCategoryListApiSchema,
+  screeningQuestionListApiSchema,
+  suggestedScreeningQuestionListApiSchema,
 } from "@/lib/schemas";
 import {
   JobProfileTemplateQueryParams,
   JobScreeningQuestionPayload,
   NewSchoolPayload,
+  ReplaceJobProfileScreeningQuestionsPayload,
   RequestMethod,
+  ScreeningQuestionQueryParams,
 } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { api } from "./common/request";
@@ -125,14 +133,14 @@ export async function getJobProfilesClient(
 /** One of the logged in employer's jobs, with its category, profile and address. */
 export async function getEmployerJob(
   jobId: string,
-): Promise<ApiResponse<ApiEmployerJobDetail>> {
+): Promise<ApiResponse<ApiEmployerJobDetailResponse>> {
   try {
     const response = await api({ path: `/employer/jobs/${jobId}/details` });
 
     return {
       ...response,
       data: response?.data
-        ? employerJobDetailApiSchema.parse(response.data)
+        ? employerJobDetailResponseApiSchema.parse(response.data)
         : undefined,
     };
   } catch (e) {
@@ -260,6 +268,31 @@ export async function deleteJobScreeningQuestion(
   }
 }
 
+/**
+ * Swaps the job's questions added from a suggestion for the job profile's
+ * questions in one transaction. Returns every question on the job.
+ */
+export async function replaceJobScreeningQuestionsWithJobProfile(
+  payload: ReplaceJobProfileScreeningQuestionsPayload,
+): Promise<ApiPaginationResponse<ApiScreeningQuestion[]>> {
+  try {
+    const response = await api({
+      path: "/job-screening-questions/job-profile",
+      method: RequestMethod.PUT,
+      body: payload,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? screeningQuestionListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
 /** Active job profile templates an employer can start a description from. */
 export async function getJobProfileTemplates(
   query?: JobProfileTemplateQueryParams,
@@ -271,6 +304,45 @@ export async function getJobProfileTemplates(
       ...response,
       data: response?.data
         ? jobProfileTemplateListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Active screening question categories an employer can filter by. */
+export async function getScreeningQuestionCategories(
+  query?: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiScreeningQuestionCategory[]>> {
+  try {
+    const response = await api({
+      path: "/screening-question-categories",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? screeningQuestionCategoryListApiSchema.parse(response.data)
+        : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Active screening questions an employer can add to a job. */
+export async function getSuggestedScreeningQuestions(
+  query?: ScreeningQuestionQueryParams,
+): Promise<ApiPaginationResponse<ApiSuggestedScreeningQuestion[]>> {
+  try {
+    const response = await api({ path: "/screening-questions", query });
+
+    return {
+      ...response,
+      data: response?.data
+        ? suggestedScreeningQuestionListApiSchema.parse(response.data)
         : [],
     };
   } catch (e) {

@@ -10,7 +10,7 @@ import { Button, Skeleton } from "@/components/ui";
 import { JOB_BENEFITS_FRAMES } from "@/lib/constants";
 import { JobDescription } from "@/lib/schemas";
 import {
-  JobBenefitEnum,
+  JobDescriptionDraft,
   JobTemplateOption,
   JobTemplateSource,
 } from "@/lib/types";
@@ -23,20 +23,20 @@ import {
   stripHtml,
 } from "@/lib/utils";
 import { useJobProfileTemplates } from "@/hooks";
-import { JobDescriptionTemplatePicker } from "./job-description-template-picker";
+import { JobTemplatePicker } from "./job-template-picker";
 import { PostJobStepHeader } from "./post-job-step-header";
 
 interface JobDescriptionStepProps {
   /** The job's other steps, used to fill the drafted description. */
   templateSource: JobTemplateSource;
-  /** Benefits the current draft was written with; null when not drafted. */
-  draftedBenefits: JobBenefitEnum[] | null;
-  onDraft: (benefits: JobBenefitEnum[]) => void;
+  /** What the current draft was written with; null when not drafted. */
+  draft: JobDescriptionDraft | null;
+  onDraft: (draft: JobDescriptionDraft) => void;
 }
 
 export function JobDescriptionStep({
   templateSource,
-  draftedBenefits,
+  draft,
   onDraft,
 }: JobDescriptionStepProps) {
   const { profileTemplates, isLoading } = useJobProfileTemplates(
@@ -55,7 +55,7 @@ export function JobDescriptionStep({
       ) : (
         <JobDescriptionEditor
           templateSource={templateSource}
-          draftedBenefits={draftedBenefits}
+          draft={draft}
           onDraft={onDraft}
           profileTemplates={profileTemplates}
         />
@@ -84,12 +84,13 @@ interface JobDescriptionEditorProps extends JobDescriptionStepProps {
 /**
  * Drafts the description from the profile's first template, followed by the
  * benefits picked on the compensation step between a random intro and closing
- * line. A description that already has text is left alone. When the benefits
- * change after drafting, offers to redraft with the new ones.
+ * line. A description that already has text is left alone. When the job
+ * profile or benefits change after drafting, offers to redraft with the new
+ * ones.
  */
 function JobDescriptionEditor({
   templateSource,
-  draftedBenefits,
+  draft,
   onDraft,
   profileTemplates,
 }: JobDescriptionEditorProps) {
@@ -103,8 +104,12 @@ function JobDescriptionEditor({
   );
   const hasTemplates = profileTemplates.length > 0;
   const { benefits } = templateSource.compensation;
+  const { jobProfileId } = templateSource.details;
   const haveBenefitsChanged =
-    draftedBenefits !== null && !haveSameBenefits(draftedBenefits, benefits);
+    draft !== null && !haveSameBenefits(draft.benefits, benefits);
+  const hasProfileChanged =
+    draft !== null && draft.jobProfileId !== jobProfileId;
+  const redraftLabel = getRedraftLabel(hasProfileChanged, haveBenefitsChanged);
 
   const composeDraft = useCallback(
     (template?: JobTemplateOption) =>
@@ -124,10 +129,10 @@ function JobDescriptionEditor({
       shouldTouch: true,
       shouldValidate: true,
     });
-    onDraft(benefits);
+    onDraft({ benefits, jobProfileId });
   };
 
-  const redraftWithBenefits = () =>
+  const redraft = () =>
     applyDraft(
       profileTemplates.find(
         (template) => template.value === selectedTemplateId,
@@ -140,8 +145,22 @@ function JobDescriptionEditor({
     setValue("description", composeDraft(profileTemplates[0]), {
       shouldDirty: true,
     });
-    onDraft(benefits);
-  }, [profileTemplates, composeDraft, benefits, onDraft, getValues, setValue]);
+
+    if (draft === null || haveBenefitsChanged || hasProfileChanged) {
+      onDraft({ benefits, jobProfileId });
+    }
+  }, [
+    profileTemplates,
+    composeDraft,
+    benefits,
+    jobProfileId,
+    draft,
+    haveBenefitsChanged,
+    hasProfileChanged,
+    onDraft,
+    getValues,
+    setValue,
+  ]);
 
   return (
     <Controller
@@ -153,18 +172,18 @@ function JobDescriptionEditor({
           required
           error={fieldState.error?.message}
           actions={
-            (haveBenefitsChanged || hasTemplates) && (
+            (redraftLabel || hasTemplates) && (
               <div className="flex flex-wrap items-center gap-2">
-                {haveBenefitsChanged && (
+                {redraftLabel && hasTemplates && (
                   <Button
                     variant="tertiary"
                     size="sm"
                     leadingIcon={
                       <RefreshCw className="size-4" aria-hidden="true" />
                     }
-                    onClick={redraftWithBenefits}
+                    onClick={redraft}
                   >
-                    Regenerate with new benefits
+                    {redraftLabel}
                   </Button>
                 )}
                 {hasTemplates && (
@@ -194,9 +213,10 @@ function JobDescriptionEditor({
           }
           addon={
             isPickerOpen && (
-              <JobDescriptionTemplatePicker
+              <JobTemplatePicker
                 templates={profileTemplates}
                 selectedId={selectedTemplateId}
+                description="Picking a template replaces your current text."
                 onSelect={applyDraft}
               />
             )
@@ -213,4 +233,19 @@ function JobDescriptionEditor({
       )}
     />
   );
+}
+
+function getRedraftLabel(
+  hasProfileChanged: boolean,
+  haveBenefitsChanged: boolean,
+) {
+  if (hasProfileChanged && haveBenefitsChanged) {
+    return "Regenerate with new job profile and benefits";
+  }
+
+  if (hasProfileChanged) return "Regenerate with new job profile";
+
+  if (haveBenefitsChanged) return "Regenerate with new benefits";
+
+  return null;
 }

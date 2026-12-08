@@ -33,7 +33,7 @@ export function SwitchInput({
       {label && <FieldLabel>{label}</FieldLabel>}
       <div
         className={cn(
-          "flex items-center gap-2 text-caption-md",
+          "flex items-center gap-2 text-caption",
           switchContainerClassName,
         )}
       >

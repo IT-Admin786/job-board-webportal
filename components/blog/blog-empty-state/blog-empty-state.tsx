@@ -1,6 +1,6 @@
 import { ArrowRight, CloudOff, Newspaper, SearchX } from "lucide-react";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, CardTitle } from "@/components/ui";
 
 import { PATHS } from "@/lib/constants";
 import type { BlogListQueryParams } from "@/lib/types";
@@ -41,9 +41,9 @@ export function BlogEmptyState({ filters, hasError }: BlogEmptyStateProps) {
         role="status"
       >
         <SearchX className="size-16 text-gray-200" aria-hidden="true" />
-        <h2 className="text-heading-sm font-semibold text-foreground">
+        <CardTitle as="h2" size="md">
           No articles found
-        </h2>
+        </CardTitle>
         <p className="max-w-sm text-body-md text-muted-foreground">
           {filters.search
             ? `No articles match "${filters.search}". Try a different keyword or clear the filters.`
@@ -62,9 +62,9 @@ export function BlogEmptyState({ filters, hasError }: BlogEmptyStateProps) {
       role="status"
     >
       <Newspaper className="size-16 text-gray-200" aria-hidden="true" />
-      <h2 className="text-heading-sm font-semibold text-foreground">
+      <CardTitle as="h2" size="md">
         No articles published yet
-      </h2>
+      </CardTitle>
       <p className="max-w-sm text-body-md text-muted-foreground">
         We&apos;re working on career tips, education insights and district news.
         Check back soon.

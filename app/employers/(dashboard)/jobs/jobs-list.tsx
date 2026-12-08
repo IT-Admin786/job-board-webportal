@@ -17,17 +17,25 @@ import {
 import { jobStatusSchema } from "@/lib/schemas";
 import {
   EmployerJobFilters,
+  EmployerJobsQueryParams,
+  FilterOptionEnum,
   JobPerformanceQueryParams,
   JobPerformanceSortByEnum,
 } from "@/lib/types";
-import { useDebounce, useEmployerJobActions } from "@/hooks";
+import { parseEmployerJobsSearchParams } from "@/lib/utils";
+import { useDebounce, useEmployerJobActions, useQueryParams } from "@/hooks";
 import { JobsFilterDrawer } from "./jobs-filter-drawer";
 
 export function JobsList() {
-  const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState(DEFAULT_EMPLOYER_JOB_FILTERS);
-  const [sortBy, setSortBy] = useState(JobPerformanceSortByEnum.MOST_RECENT);
-  const [page, setPage] = useState(1);
+  const { searchParams, setParamsQuietly } =
+    useQueryParams<EmployerJobsQueryParams>();
+  const [initialState] = useState(() =>
+    parseEmployerJobsSearchParams(searchParams),
+  );
+  const [query, setQuery] = useState(initialState.search);
+  const [filters, setFilters] = useState(initialState.filters);
+  const [sortBy, setSortBy] = useState(initialState.sortBy);
+  const [page, setPage] = useState(initialState.page);
   const search = useDebounce({ value: query });
   const { getActions, confirmModalProps } = useEmployerJobActions();
 
@@ -54,9 +62,26 @@ export function JobsList() {
     placeholderData: keepPreviousData,
   });
 
-  const changeFilters = (changes: Partial<EmployerJobFilters>) => {
-    setFilters((current) => ({ ...current, ...changes }));
+  const changeQuery = (value: string) => {
+    setQuery(value);
     setPage(1);
+    setParamsQuietly({ search: value.trim() || null, page: null });
+  };
+
+  const changeFilters = (changes: Partial<EmployerJobFilters>) => {
+    const nextFilters = { ...filters, ...changes };
+    setFilters(nextFilters);
+    setPage(1);
+    setParamsQuietly({
+      status:
+        nextFilters.status === FilterOptionEnum.ALL ? null : nextFilters.status,
+      page: null,
+    });
+  };
+
+  const changePage = (nextPage: number) => {
+    setPage(nextPage);
+    setParamsQuietly({ page: nextPage > 1 ? nextPage : null });
   };
 
   const jobs = data?.jobs ?? [];
@@ -82,15 +107,9 @@ export function JobsList() {
             type="text"
             enterKeyHint="search"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => changeQuery(event.target.value)}
             isNotEmpty={query.length > 0}
-            onClear={() => {
-              setQuery("");
-              setPage(1);
-            }}
+            onClear={() => changeQuery("")}
             placeholder="Search jobs..."
             aria-label="Search jobs by title"
           />
@@ -113,6 +132,13 @@ export function JobsList() {
               if (!option) return;
               setSortBy(option.value);
               setPage(1);
+              setParamsQuietly({
+                sortBy:
+                  option.value === JobPerformanceSortByEnum.MOST_RECENT
+                    ? null
+                    : option.value,
+                page: null,
+              });
             }}
             aria-label="Sort jobs"
             className="w-44 bg-card"
@@ -141,7 +167,7 @@ export function JobsList() {
             <Pagination
               currentPage={page}
               totalPages={totalPages}
-              onPageChange={setPage}
+              onPageChange={changePage}
             />
           )}
         </div>

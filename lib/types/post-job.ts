@@ -1,4 +1,9 @@
-import type { JobAddress, JobCompensation, JobDetails } from "@/lib/schemas";
+import type {
+  JobAddress,
+  JobCompensation,
+  JobDetails,
+  JobScreeningQuestion,
+} from "@/lib/schemas";
 import type { SelectOption } from "./common-components";
 
 export enum JobLocationSourceEnum {
@@ -26,7 +31,7 @@ export enum JobScreeningQuestionTemplateEnum {
 }
 
 export enum JobScreeningResponseTypeEnum {
-  YES_NO = "yes_no",
+  YES_NO = "boolean",
   NUMERIC = "numeric",
   RADIO = "radio",
   CHECKBOX = "checkbox",
@@ -70,6 +75,7 @@ export interface NewSchoolPayload extends Record<string, unknown> {
 
 /** Body of POST/PUT /job-screening-questions. */
 export interface JobScreeningQuestionPayload extends Record<string, unknown> {
+  screeningQuestionId?: string;
   question: string;
   questionInputType: JobScreeningQuestionInputTypeEnum;
   dealBreaker: boolean;
@@ -78,6 +84,15 @@ export interface JobScreeningQuestionPayload extends Record<string, unknown> {
   idealAnswers?: JobScreeningIdealAnswerPayload[];
   minValue?: number | null;
   maxValue?: number | null;
+}
+
+/** Body of PUT /job-screening-questions/job-profile. */
+export interface ReplaceJobProfileScreeningQuestionsPayload extends Record<
+  string,
+  unknown
+> {
+  jobId: string;
+  jobProfileId: string;
 }
 
 /** Job fields a template can hold as placeholder chips, by `data-field-path`. */
@@ -145,6 +160,18 @@ export interface JobBenefitsFrame {
   footer: string;
 }
 
+/** What a drafted job description was written with. */
+export interface JobDescriptionDraft {
+  benefits: JobBenefitEnum[];
+  jobProfileId: string;
+}
+
+/** The job and job profile screening questions were drafted for. */
+export interface JobScreeningQuestionsDraft {
+  jobId: string;
+  jobProfileId: string;
+}
+
 /** What the wizard knows about the job when a template is applied. */
 export interface JobTemplateSource {
   details: JobDetails;
@@ -158,3 +185,13 @@ export interface JobTemplateSource {
 export type JobProfileTemplateQueryParams = BaseApiQueryParams & {
   jobProfileId?: string;
 };
+
+export type ScreeningQuestionQueryParams = BaseApiQueryParams & {
+  screeningQuestionCategoryId?: string;
+};
+
+/** A suggested screening question, ready to add. */
+export interface SuggestedJobScreeningQuestion {
+  screeningQuestionId: string;
+  question: JobScreeningQuestion;
+}
