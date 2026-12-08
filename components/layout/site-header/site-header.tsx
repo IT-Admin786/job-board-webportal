@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Menu, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { Logo } from "@/components/layout/logo";
@@ -30,8 +31,8 @@ interface SiteHeaderProps {
 }
 
 const DEFAULT_LINKS: NavLink[] = [
-  { label: "Find Jobs", href: "/jobs", isActive: true },
-  { label: "Schools", href: "/" },
+  { label: "Find Jobs", href: PATHS.JOBS.LIST },
+  { label: "Schools", href: PATHS.SCHOOLS },
 ];
 
 const navLinkVariants = cva(
@@ -64,8 +65,11 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { contact, isEmployer } = useAuth();
   const { signOut } = useSignOut();
+  const pathname = usePathname();
 
   const hasNavLinks = navLinks.length > 0;
+  const isLinkActive = (link: NavLink) =>
+    link.isActive ?? pathname.startsWith(link.href);
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card">
@@ -82,9 +86,9 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
                   key={link.href}
                   href={link.href}
                   className={siteHeaderNavLinkClassName({
-                    active: link.isActive,
+                    active: isLinkActive(link),
                   })}
-                  aria-current={link.isActive ? "page" : undefined}
+                  aria-current={isLinkActive(link) ? "page" : undefined}
                 >
                   {link.label}
                 </Link>
@@ -134,9 +138,9 @@ export function SiteHeader({ navLinks = DEFAULT_LINKS }: SiteHeaderProps) {
                 key={link.href}
                 href={link.href}
                 className={siteHeaderNavLinkClassName({
-                  active: link.isActive,
+                  active: isLinkActive(link),
                 })}
-                aria-current={link.isActive ? "page" : undefined}
+                aria-current={isLinkActive(link) ? "page" : undefined}
                 onClick={() => setDrawerOpen(false)}
               >
                 {link.label}

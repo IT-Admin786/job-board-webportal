@@ -20,8 +20,8 @@ export function useQueryParams<T extends Record<string, unknown>>() {
     },
     setParamsQuietly(params: T) {
       if (typeof window === "undefined") return;
-      const query = createQueryParams(params, searchParams);
-      const newUrl = `${pathname}?${query.toString()}`;
+      const query = createQueryParams(params, searchParams).toString();
+      const newUrl = `${pathname}${query ? `?${query}` : ""}`;
 
       window.history.replaceState(null, "", newUrl);
     },
