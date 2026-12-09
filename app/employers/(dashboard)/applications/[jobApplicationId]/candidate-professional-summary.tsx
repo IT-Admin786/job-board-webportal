@@ -68,9 +68,9 @@ export function CandidateProfessionalSummary({
   ];
 
   return (
-    <CandidateSectionCard title="Professional Summary" isCollapsibleOnMobile>
+    <CandidateSectionCard title="Professional Summary">
       <p className="mb-4 text-body-sm text-muted-foreground">
-        No professional summary provided.
+        A professional summary isn&apos;t available yet.
       </p>
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
         {rows.map(({ label, value }) => (

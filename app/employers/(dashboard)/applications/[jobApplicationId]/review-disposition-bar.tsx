@@ -29,6 +29,7 @@ interface ReviewDispositionBarProps {
   status: JobApplicationStatusEnum;
   pendingStatus?: JobApplicationStatusEnum;
   isAutoAdvance: boolean;
+  isAutoAdvanceDisabled: boolean;
   onAutoAdvanceChange: (value: boolean) => void;
   onAction: (status: JobApplicationStatusEnum) => void;
 }
@@ -38,6 +39,7 @@ export function ReviewDispositionBar({
   status,
   pendingStatus,
   isAutoAdvance,
+  isAutoAdvanceDisabled,
   onAutoAdvanceChange,
   onAction,
 }: ReviewDispositionBarProps) {
@@ -57,6 +59,7 @@ export function ReviewDispositionBar({
           <Switch
             id={switchId}
             checked={isAutoAdvance}
+            disabled={isAutoAdvanceDisabled}
             onCheckedChange={onAutoAdvanceChange}
           />
           <label htmlFor={switchId} className="text-body-sm text-foreground">

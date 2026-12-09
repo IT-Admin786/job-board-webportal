@@ -1,10 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { toast } from "sonner";
 
-import { Skeleton } from "@/components/ui";
+import { Button, Skeleton } from "@/components/ui";
 
 import {
   getEmployerApplicantDocuments,
@@ -12,7 +10,6 @@ import {
 } from "@/lib/api";
 import { APPLICANT_REVIEW_LIST_LIMIT } from "@/lib/constants";
 import { ApiApplicantDetails } from "@/lib/schemas";
-import { getApplicantName } from "@/lib/utils";
 import { ApplicationActivityHistory } from "./application-activity-history";
 import { ApplicationTeamNotes } from "./application-team-notes";
 import { CandidateCertifications } from "./candidate-certifications";
@@ -31,19 +28,29 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
   const { jobApplicationId } = application;
   const { jobId } = application.job;
 
-  const { data: screeningResponse, isPending: isScreeningPending } = useQuery({
+  const {
+    data: screeningResponse,
+    isPending: isScreeningPending,
+    isFetching: isScreeningFetching,
+    refetch: refetchScreening,
+  } = useQuery({
     queryKey: ["employer-applicant-screening-answers", jobApplicationId],
     queryFn: () => getEmployerApplicantScreeningAnswers(jobApplicationId),
   });
 
-  /** The documents endpoint can't filter by applicant, so it's narrowed by email. */
+  /** The documents endpoint can't filter by applicant, so it's narrowed by email or name. */
   const documentsSearch =
-    application.email || application.firstName || undefined;
+    application.email ||
+    application.firstName ||
+    application.lastName ||
+    undefined;
 
   const {
     data: documentsResponse,
     isPending: isDocumentsPending,
     isError: isDocumentsRequestError,
+    isFetching: isDocumentsFetching,
+    refetch: refetchDocuments,
   } = useQuery({
     queryKey: ["employer-applicant-documents", jobApplicationId],
     queryFn: async () => {
@@ -54,12 +61,15 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
           page: String(page),
           limit: String(APPLICANT_REVIEW_LIST_LIMIT),
         });
-        const isLastPage =
-          (response.data?.length ?? 0) < APPLICANT_REVIEW_LIST_LIMIT;
         const isFound = response.data?.some(
           (applicant) => applicant.jobApplicationId === jobApplicationId,
         );
-        if (!response.success || isFound || isLastPage) return response;
+        const pageCount = Math.ceil(
+          (response.total ?? 0) / APPLICANT_REVIEW_LIST_LIMIT,
+        );
+        if (!response.success || isFound || page >= pageCount) {
+          return response;
+        }
       }
     },
   });
@@ -70,20 +80,30 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
     (applicant) => applicant.jobApplicationId === jobApplicationId,
   )?.certifications;
   const isDocumentsError =
-    isDocumentsRequestError || (Boolean(documentsResponse) && !certifications);
-
-  useEffect(() => {
-    if (isScreeningError) {
-      toast.error(
-        "Screening questions couldn't be loaded. Refresh the page to try again.",
-      );
-    }
-  }, [isScreeningError]);
+    isDocumentsRequestError || documentsResponse?.success === false;
 
   return (
     <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
       <aside className="flex min-w-0 flex-col gap-5 lg:order-2 lg:gap-6 lg:self-start">
         {isScreeningPending && <Skeleton className="h-48 w-full rounded-xl" />}
+        {isScreeningError && (
+          <div
+            role="alert"
+            className="flex flex-col items-start gap-2 rounded-xl border border-border bg-card p-5"
+          >
+            <p className="text-body-sm text-destructive">
+              Screening questions couldn&apos;t be loaded.
+            </p>
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={isScreeningFetching}
+              onClick={() => void refetchScreening()}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
         {screeningAnswers && (
           <ScreeningAnswersCard screeningAnswers={screeningAnswers} />
         )}
@@ -93,20 +113,21 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
 
       <div className="flex min-w-0 flex-col gap-5 lg:order-1 lg:col-span-2 lg:gap-6">
         <CandidateProfessionalSummary application={application} />
-        <CandidateWorkExperience />
-        <CandidateEducation />
+        <CandidateWorkExperience
+          employmentHistories={application.employmentHistories}
+        />
+        <CandidateEducation educations={application.educations} />
         <CandidateCertifications
           certifications={certifications ?? []}
           isLoading={isDocumentsPending}
           isError={isDocumentsError}
+          isRetrying={isDocumentsError && isDocumentsFetching}
+          onRetry={() => void refetchDocuments()}
+          isUnavailable={!certifications}
         />
         <CandidateResume
           resume={application.resume}
           coverLetter={application.coverLetter}
-          applicantName={getApplicantName({
-            firstName: application.firstName,
-            lastName: application.lastName,
-          })}
         />
         <ApplicationTeamNotes jobApplicationId={jobApplicationId} />
       </div>

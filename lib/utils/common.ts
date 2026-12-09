@@ -10,6 +10,7 @@ import {
   GMAIL_COMPOSE_URL,
 } from "@/lib/constants/common";
 import { PAGINATION_ELLIPSIS } from "@/lib/constants/common-components";
+import { HTTPS_REGEX } from "@/lib/constants/regex";
 import {
   ShareChannel,
   type PaginationRangeItem,
@@ -350,6 +351,23 @@ export function getFormArrayError({
 /** Opens Gmail in the browser with a new email to `email`. */
 export function getGmailComposeUrl(email: string) {
   return `${GMAIL_COMPOSE_URL}&to=${encodeURIComponent(email)}`;
+}
+
+/** A user-entered link as an absolute http(s) URL ("linkedin.com/in/jane" gets https://); undefined when it can't be one. */
+export function getExternalUrl(value?: string | null) {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+
+  try {
+    const url = new URL(
+      HTTPS_REGEX.test(trimmed) ? trimmed : `https://${trimmed}`,
+    );
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Opens the device's calling app; formatting like "(555) 234-5678" is dropped. */

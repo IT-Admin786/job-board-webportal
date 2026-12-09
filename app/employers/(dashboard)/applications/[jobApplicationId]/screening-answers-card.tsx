@@ -1,4 +1,5 @@
 import { Check, TriangleAlert } from "lucide-react";
+import { useId } from "react";
 
 import { ScoreRing } from "@/components/common";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@/components/ui";
 
 import { ApiScreeningAnswer } from "@/lib/schemas";
-import { getMatchScoreToneClassName, pluralize } from "@/lib/utils";
+import { cn, getMatchScoreToneClassName, pluralize } from "@/lib/utils";
 
 interface ScreeningAnswersCardProps {
   screeningAnswers: ApiScreeningAnswer;
@@ -19,17 +20,14 @@ interface ScreeningAnswersCardProps {
 export function ScreeningAnswersCard({
   screeningAnswers: { matchScore, questions },
 }: ScreeningAnswersCardProps) {
+  const headingId = useId();
+
   if (questions.length === 0) return null;
 
   return (
-    <Card
-      as="section"
-      padded="md"
-      raised
-      aria-labelledby="screening-questions-heading"
-    >
+    <Card as="section" padded="md" raised aria-labelledby={headingId}>
       <CardHeader className="mb-4">
-        <CardTitle id="screening-questions-heading" className="text-heading-sm">
+        <CardTitle id={headingId} className="text-heading-sm">
           Screening Questions
         </CardTitle>
       </CardHeader>
@@ -105,11 +103,10 @@ export function ScreeningAnswersCard({
                 )}
                 {isScored && applicationAnswers.length > 0 && (
                   <p
-                    className={
-                      isMet
-                        ? "flex items-center gap-1.5 text-body-md font-medium text-success"
-                        : "flex items-center gap-1.5 text-body-md font-medium text-warning-subtle-foreground"
-                    }
+                    className={cn(
+                      "flex items-center gap-1.5 text-body-md font-medium",
+                      isMet ? "text-success" : "text-warning-subtle-foreground",
+                    )}
                   >
                     {isMet ? (
                       <Check className="size-4" aria-hidden="true" />

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, Loader2, Minus, Plus, SearchX, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { CommonSelect, InputWithLabel } from "@/components/common";
 import {
@@ -26,9 +26,11 @@ import {
   CUSTOM_DATE_RANGE_OPTION,
   DateFormat,
   DEFAULT_OPEN_FILTER_SECTIONS,
+  EMPTY_APPLICANT_FILTER_DRAFT,
   FILTER_NOT_AVAILABLE_MESSAGE,
 } from "@/lib/constants";
 import {
+  ApplicantFilterDraft,
   ApplicantFilterField,
   ApplicantFilterFieldKindEnum,
   ApplicantsQueryParams,
@@ -53,16 +55,6 @@ interface ApplicantFilterDrawerProps {
   filters: ApplicationFilters;
   onApply: (changes: Partial<ApplicationFilters>) => void;
 }
-
-interface FilterDraft {
-  location: string;
-  appliedWithin: string;
-}
-
-const EMPTY_DRAFT: FilterDraft = {
-  location: "",
-  appliedWithin: String(ANY_FILTER_OPTION.value),
-};
 
 export function ApplicantFilterDrawer({
   open,
@@ -109,7 +101,8 @@ const FilterDrawerBody = ({
     filters.dateFrom,
     filters.dateTo,
   );
-  const [draft, setDraft] = useState<FilterDraft>({
+  const fieldIdPrefix = useId();
+  const [draft, setDraft] = useState<ApplicantFilterDraft>({
     location: filters.location,
     appliedWithin: initialAppliedWithin,
   });
@@ -217,6 +210,7 @@ const FilterDrawerBody = ({
     }
 
     const isAppliedWithin = field.key === APPLICANT_FILTER_KEYS.APPLIED_WITHIN;
+    const selectId = `${fieldIdPrefix}-${field.key}`;
     const options = [
       ANY_FILTER_OPTION,
       ...(isAppliedWithin && hasCustomRange ? [CUSTOM_DATE_RANGE_OPTION] : []),
@@ -225,8 +219,9 @@ const FilterDrawerBody = ({
 
     return (
       <div key={field.key} className="flex flex-col gap-1.5">
-        <Label>{field.label}</Label>
+        <Label htmlFor={selectId}>{field.label}</Label>
         <CommonSelect
+          id={selectId}
           options={options}
           value={
             isAppliedWithin
@@ -240,7 +235,6 @@ const FilterDrawerBody = ({
               : undefined
           }
           disabled={!field.isSupported}
-          aria-label={field.label}
           className="w-full"
         />
         {!field.isSupported && (
@@ -314,8 +308,13 @@ const FilterDrawerBody = ({
             <>
               <p className="text-body-md font-semibold">{applicantsLabel}</p>
               <p className="text-body-sm text-muted-foreground">
-                {APPLICATION_STATUS_LABELS[stage]} · {appliedCount}{" "}
-                {appliedCount === 1 ? "filter" : "filters"} applied
+                {APPLICATION_STATUS_LABELS[stage]} ·{" "}
+                {pluralize({
+                  length: appliedCount,
+                  singular: "1 filter applied",
+                  plural: `${appliedCount} filters applied`,
+                  empty: "No filters applied",
+                })}
               </p>
             </>
           )}
@@ -363,7 +362,7 @@ const FilterDrawerBody = ({
         <Button
           variant="secondary"
           className="flex-1"
-          onClick={() => setDraft(EMPTY_DRAFT)}
+          onClick={() => setDraft(EMPTY_APPLICANT_FILTER_DRAFT)}
         >
           Reset All
         </Button>
@@ -374,7 +373,7 @@ const FilterDrawerBody = ({
                 length: matchCount,
                 singular: "Show 1 Applicant",
                 plural: `Show ${matchCount} Applicants`,
-                empty: "No Applicants",
+                empty: appliedCount === 0 ? "Clear Filters" : "No Applicants",
               })}
         </Button>
       </DrawerFooter>

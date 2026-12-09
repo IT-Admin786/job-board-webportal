@@ -7,11 +7,12 @@ import {
   APPLICATION_STATUS_LABELS,
 } from "@/lib/constants";
 import { JobApplicationStatusEnum } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, pluralize } from "@/lib/utils";
 
 interface ReviewStageTabsProps {
   value: JobApplicationStatusEnum;
   counts: Partial<Record<JobApplicationStatusEnum, number>>;
+  isDisabled: boolean;
   onValueChange: (stage: JobApplicationStatusEnum) => void;
 }
 
@@ -35,6 +36,7 @@ function getFocusTarget(key: string, index: number) {
 export function ReviewStageTabs({
   value,
   counts,
+  isDisabled,
   onValueChange,
 }: ReviewStageTabsProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -71,10 +73,11 @@ export function ReviewStageTabs({
             aria-selected={isActive}
             aria-controls="applicant-review-panel"
             tabIndex={isActive ? 0 : -1}
+            disabled={isDisabled && !isActive}
             onKeyDown={(event) => moveFocus(event, index)}
             onClick={() => !isActive && onValueChange(stage)}
             className={cn(
-              "-mb-px flex shrink-0 items-center gap-2 rounded-t-lg border-b-2 px-2 py-3 text-body-sm font-medium whitespace-nowrap transition-colors md:px-5 md:py-2.5",
+              "-mb-px flex shrink-0 items-center gap-2 rounded-t-lg border-b-2 px-2 py-3 text-body-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60 md:px-5 md:py-2.5",
               isActive
                 ? "border-primary bg-primary-subtle text-primary"
                 : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
@@ -89,8 +92,19 @@ export function ReviewStageTabs({
                   : "bg-muted text-muted-foreground",
               )}
             >
-              {count === undefined ? "–" : count.toLocaleString()}
-              <span className="sr-only"> applicants</span>
+              <span aria-hidden="true">
+                {count === undefined ? "–" : count.toLocaleString()}
+              </span>
+              <span className="sr-only">
+                {count === undefined
+                  ? "count unavailable"
+                  : pluralize({
+                      length: count,
+                      singular: "1 applicant",
+                      plural: `${count.toLocaleString()} applicants`,
+                      empty: "no applicants",
+                    })}
+              </span>
             </span>
           </button>
         );

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui";
 
 interface ReviewNavigatorProps {
   total: number;
+  /** While the list loads or after it fails, so "0 of 0" isn't shown next to an open record. */
+  isCountUnavailable: boolean;
   selectedIndex: number;
   isReviewComplete: boolean;
   contextLabel: string;
@@ -17,6 +19,7 @@ interface ReviewNavigatorProps {
 
 export function ReviewNavigator({
   total,
+  isCountUnavailable,
   selectedIndex,
   isReviewComplete,
   contextLabel,
@@ -54,7 +57,9 @@ export function ReviewNavigator({
           aria-live="polite"
           className="text-body-sm font-semibold whitespace-nowrap text-foreground"
         >
-          Candidate {position} of {total}
+          {isCountUnavailable
+            ? "Candidate position unavailable"
+            : `Candidate ${position} of ${total}`}
         </p>
         <p className="hidden text-caption whitespace-nowrap text-muted-foreground md:block">
           {contextLabel}

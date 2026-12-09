@@ -2,7 +2,7 @@ import { CandidateSectionCard } from "./candidate-section-card";
 
 export function CandidateSkills() {
   return (
-    <CandidateSectionCard title="Skills" isCollapsibleOnMobile>
+    <CandidateSectionCard title="Skills">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-body-sm font-medium text-foreground">

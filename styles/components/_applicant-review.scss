@@ -1,6 +1,9 @@
-// Keeps the mobile decision bar clear of the home indicator on notched phones.
-.safe-area-bottom {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+// Keeps bottom bars clear of the home indicator on notched phones. Below
+// Tailwind's md breakpoint only, so md:p-* utilities keep working on desktop.
+@media (width < 48rem) {
+  .safe-area-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
 }
 
 // Faux text lines inside the resume preview placeholder.

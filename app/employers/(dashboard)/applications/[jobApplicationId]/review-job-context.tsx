@@ -26,6 +26,11 @@ interface ReviewJobContextProps {
   jobTitle: string;
   job?: ApiEmployerJobDetail;
   jobs: ApiJobPerformance[];
+  isJobsError: boolean;
+  isJobsRetrying: boolean;
+  onRetryJobs: () => void;
+  /** Switching jobs while a decision saves would race it. */
+  isSwitchDisabled: boolean;
   applicantCount?: number;
   isLoading: boolean;
   onJobChange: (jobId: string) => void;
@@ -36,6 +41,10 @@ export function ReviewJobContext({
   jobTitle,
   job,
   jobs,
+  isJobsError,
+  isJobsRetrying,
+  onRetryJobs,
+  isSwitchDisabled,
   applicantCount,
   isLoading,
   onJobChange,
@@ -96,7 +105,7 @@ export function ReviewJobContext({
               size="sm"
               className="bg-card"
               trailingIcon={<ChevronDown className="size-4" />}
-              disabled={jobs.length === 0}
+              disabled={isSwitchDisabled || (!isJobsError && jobs.length === 0)}
             >
               Switch job
             </Button>
@@ -104,6 +113,18 @@ export function ReviewJobContext({
           <DropdownMenuContent align="end" className="max-h-80 w-72">
             <DropdownMenuLabel>Your jobs</DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {isJobsError && (
+              <DropdownMenuItem
+                disabled={isJobsRetrying}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  onRetryJobs();
+                }}
+                className="cursor-pointer text-destructive"
+              >
+                Your jobs couldn&apos;t be loaded. Try again
+              </DropdownMenuItem>
+            )}
             {jobs.map((item) => (
               <DropdownMenuItem
                 key={item.jobId}

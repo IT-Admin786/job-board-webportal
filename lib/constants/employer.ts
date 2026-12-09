@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import {
+  ApplicantFilterDraft,
   ApplicantFilterFieldKindEnum,
   ApplicantFilterSection,
   ApplicantReviewStage,
@@ -384,6 +385,16 @@ export const REJECTION_REASON_OPTIONS: SelectOption[] = [
   OTHER_REJECTION_REASON,
 ].map((reason) => ({ value: reason, label: reason }));
 
+/** Before a reason is picked, the explanation limit assumes the longest one. */
+export const LONGEST_REJECTION_REASON_LENGTH = Math.max(
+  ...REJECTION_REASON_OPTIONS.map(({ value }) => String(value).length),
+);
+
+export const APPLICANT_NAME_FALLBACK = "Applicant";
+
+export const STATUS_CHANGE_IN_PROGRESS_MESSAGE =
+  "Another stage change is still saving. Try again in a moment.";
+
 export const SCREENING_EVALUATION_LABELS: Record<
   ScreeningEvaluationEnum,
   string
@@ -417,6 +428,11 @@ export const APPLIED_WITHIN_OPTIONS: SelectOption[] = [
 ];
 
 export const ANY_FILTER_OPTION: SelectOption = { value: "any", label: "Any" };
+
+export const EMPTY_APPLICANT_FILTER_DRAFT: ApplicantFilterDraft = {
+  location: "",
+  appliedWithin: String(ANY_FILTER_OPTION.value),
+};
 
 /** A date range from the URL that doesn't match any "Applied within" preset. */
 export const CUSTOM_DATE_RANGE_OPTION: SelectOption = {

@@ -13,10 +13,19 @@ import {
   APPLICATION_STATUS_LABELS,
   DEFAULT_API_ERROR_MESSAGE,
   PATHS,
+  STATUS_CHANGE_IN_PROGRESS_MESSAGE,
 } from "@/lib/constants";
-import { JobApplicationStatusEnum, RejectionDetails } from "@/lib/types";
-import { getApplicantName, getEmployerJobDetailLink } from "@/lib/utils";
-import { StatusChangeResult, useApplicantReview } from "@/hooks";
+import {
+  JobApplicationStatusEnum,
+  RejectionDetails,
+  StatusChangeResult,
+} from "@/lib/types";
+import {
+  getApplicantName,
+  getEmployerJobDetailLink,
+  pluralize,
+} from "@/lib/utils";
+import { useApplicantReview } from "@/hooks";
 import { CandidateRecord } from "./candidate-record";
 import { CandidateRecordHeader } from "./candidate-record-header";
 import { RejectApplicantDialog } from "./reject-applicant-dialog";
@@ -108,8 +117,12 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     }
 
     const undo = async () => {
-      const { isUndone, currentStatus } = await review.undoStatusChange(change);
-      if (isUndone) return;
+      const { outcome, currentStatus } = await review.undoStatusChange(change);
+      if (outcome === "undone") return;
+      if (outcome === "busy") {
+        toast.info(STATUS_CHANGE_IN_PROGRESS_MESSAGE);
+        return;
+      }
 
       toast.error("Undo failed", {
         description: currentStatus
@@ -141,16 +154,19 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     rejection?: RejectionDetails,
   ) => {
     const result = await review.changeStatus(to, rejection);
-    if (!result) {
+    if (result === "busy") {
+      toast.info(STATUS_CHANGE_IN_PROGRESS_MESSAGE);
+      return;
+    }
+    if (result === "unavailable") {
       toast.error(DEFAULT_API_ERROR_MESSAGE);
-      return false;
+      return;
     }
 
     announceChange(result, name);
     if (result.isSuccess && to === JobApplicationStatusEnum.REJECTED) {
       setIsRejectOpen(false);
     }
-    return result.isSuccess;
   };
 
   const switchJob = async (jobId: string) => {
@@ -252,6 +268,10 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         jobTitle={application.job.title}
         job={review.job}
         jobs={review.jobs}
+        isJobsError={review.isJobsError}
+        isJobsRetrying={review.isJobsRetrying}
+        onRetryJobs={review.retryJobs}
+        isSwitchDisabled={review.isDeciding}
         applicantCount={review.jobApplicantCount}
         isLoading={review.isJobContextPending}
         onJobChange={(jobId) => {
@@ -263,6 +283,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         <ReviewStageTabs
           value={stage}
           counts={review.stageCounts}
+          isDisabled={review.isDeciding}
           onValueChange={review.setStage}
         />
 
@@ -270,6 +291,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
           navigation={
             <ReviewNavigator
               total={applicants.length}
+              isCountUnavailable={review.isListPending || review.isListError}
               selectedIndex={review.selectedIndex}
               isReviewComplete={review.isReviewComplete}
               contextLabel={contextLabel}
@@ -288,6 +310,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
           activeFilterCount={review.activeFilterCount}
           onFiltersChange={review.changeFilters}
           resultCount={applicants.length}
+          isDisabled={review.isDeciding}
         />
       </div>
 
@@ -299,9 +322,23 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         className="flex flex-col gap-5 md:gap-6"
       >
         {review.isListError && (
-          <p className="text-body-sm text-destructive">
-            Applicants couldn&apos;t be loaded. Refresh the page to try again.
-          </p>
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive bg-destructive-subtle p-3"
+          >
+            <p className="text-body-sm text-foreground">
+              Applicants couldn&apos;t be loaded, so moving between applicants
+              is paused.
+            </p>
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={review.isListRetrying}
+              onClick={() => void review.retryList()}
+            >
+              Try again
+            </Button>
+          </div>
         )}
 
         {renderEmptyState()}
@@ -321,7 +358,8 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
                 className="rounded-lg border border-border bg-muted p-3 text-body-sm text-foreground"
               >
                 {name} is now in {APPLICATION_STATUS_LABELS[application.status]}
-                . Use Next to keep reviewing {stageLabel}.
+                .
+                {review.hasNext && ` Use Next to keep reviewing ${stageLabel}.`}
               </p>
             )}
             <CandidateRecordHeader
@@ -338,6 +376,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
                 status={application.status}
                 pendingStatus={review.pendingStatus}
                 isAutoAdvance={review.isAutoAdvance}
+                isAutoAdvanceDisabled={review.isDeciding}
                 onAutoAdvanceChange={review.setAutoAdvance}
                 onAction={handleAction}
               />
@@ -375,7 +414,12 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
               >
                 {isMobileListExpanded
                   ? "Show fewer applicants"
-                  : `Show ${hiddenMobileCount} more applicants`}
+                  : pluralize({
+                      length: hiddenMobileCount,
+                      singular: "Show 1 more applicant",
+                      plural: `Show ${hiddenMobileCount} more applicants`,
+                      empty: "Show all applicants",
+                    })}
               </Button>
             )}
           </section>

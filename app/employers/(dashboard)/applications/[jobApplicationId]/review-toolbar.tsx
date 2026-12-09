@@ -16,6 +16,7 @@ import {
 
 import { APPLICANT_SORT_OPTIONS, DateFormat } from "@/lib/constants";
 import {
+  ApplicantFilterChip,
   ApplicantSortOption,
   ApplicantsQueryParams,
   ApplicationFilters,
@@ -23,12 +24,6 @@ import {
 } from "@/lib/types";
 import { safeDateFormat } from "@/lib/utils";
 import { ApplicantFilterDrawer } from "./applicant-filter-drawer";
-
-interface FilterChip {
-  id: string;
-  label: string;
-  onRemove: () => void;
-}
 
 interface ReviewToolbarProps {
   navigation: ReactNode;
@@ -41,6 +36,8 @@ interface ReviewToolbarProps {
   activeFilterCount: number;
   onFiltersChange: (changes: Partial<ApplicationFilters>) => void;
   resultCount: number;
+  /** Changing the view while a decision saves would race it. */
+  isDisabled: boolean;
 }
 
 export function ReviewToolbar({
@@ -54,6 +51,7 @@ export function ReviewToolbar({
   activeFilterCount,
   onFiltersChange,
   resultCount,
+  isDisabled,
 }: ReviewToolbarProps) {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -73,7 +71,7 @@ export function ReviewToolbar({
       onRemove: () =>
         onFiltersChange({ dateFrom: undefined, dateTo: undefined }),
     },
-  ].filter((chip): chip is FilterChip => Boolean(chip));
+  ].filter((chip): chip is ApplicantFilterChip => Boolean(chip));
 
   return (
     <section
@@ -88,6 +86,7 @@ export function ReviewToolbar({
             className="bg-card"
             aria-haspopup="dialog"
             leadingIcon={<SlidersHorizontal className="size-4" />}
+            disabled={isDisabled}
             onClick={() => setIsFilterOpen(true)}
           >
             Filters{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
@@ -109,6 +108,7 @@ export function ReviewToolbar({
                 variant="ghost"
                 className="flex-1 bg-card md:flex-none"
                 leadingIcon={<ArrowUpDown className="size-4" />}
+                disabled={isDisabled}
               >
                 Sort: {sort.label}
               </Button>
@@ -140,9 +140,10 @@ export function ReviewToolbar({
             <li key={chip.id}>
               <button
                 type="button"
+                disabled={isDisabled}
                 onClick={chip.onRemove}
                 aria-label={`Remove filter ${chip.label}`}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-caption font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-caption font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {chip.label}
                 <X className="size-3.5" aria-hidden="true" />

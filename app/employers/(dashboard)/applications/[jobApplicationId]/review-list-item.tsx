@@ -59,7 +59,8 @@ export function ReviewListItem({
         </span>
       )}
       <span className="flex items-center gap-2 text-caption text-muted-foreground">
-        Applied {safeDateFormat(applicant.appliedAt, DateFormat.DATE)}
+        {applicant.appliedAt &&
+          `Applied ${safeDateFormat(applicant.appliedAt, DateFormat.DATE)}`}
         <ApplicationStatusBadge status={applicant.status} />
       </span>
     </button>

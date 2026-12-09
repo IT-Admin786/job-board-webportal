@@ -42,6 +42,37 @@ export type ApiApplicantAttachment = z.infer<
   typeof applicantAttachmentApiSchema
 >;
 
+const applicantEducationApiSchema = z.object({
+  jobEducationId: uuidSchema({ name: "Education ID" }),
+  educationLevel: stringSchema({ name: "Education Level" }),
+  nameOfSchool: stringSchema({ name: "School Name" }),
+  typeOfSchool: stringSchema({ name: "School Type" }).nullish(),
+  degree: stringSchema({ name: "Degree" }).nullish(),
+  gpa: stringSchema({ name: "GPA" }).nullish(),
+  state: stringSchema({ name: "State" }).nullish(),
+  graduationDate: stringSchema({ name: "Graduation Date" }).nullish(),
+  isCurrentlyPersuing: z.boolean().nullish(),
+});
+
+export type ApiApplicantEducation = z.infer<typeof applicantEducationApiSchema>;
+
+const applicantEmploymentHistoryApiSchema = z.object({
+  jobEmploymentHistoryId: uuidSchema({ name: "Employment ID" }),
+  title: stringSchema({ name: "Title" }),
+  schoolName: stringSchema({ name: "School Name" }),
+  employerName: stringSchema({ name: "Employer Name" }).nullish(),
+  employerCity: stringSchema({ name: "Employer City" }).nullish(),
+  employerState: stringSchema({ name: "Employer State" }).nullish(),
+  fromDate: stringSchema({ name: "From Date" }),
+  toDate: stringSchema({ name: "To Date" }).nullish(),
+  currentlyWorking: z.boolean().nullish(),
+  description: stringSchema({ name: "Description" }).nullish(),
+});
+
+export type ApiApplicantEmploymentHistory = z.infer<
+  typeof applicantEmploymentHistoryApiSchema
+>;
+
 /** Response shape for GET /employer/jobs/applicants/:jobApplicationId. */
 export const applicantDetailsApiSchema = z.object({
   jobApplicationId: uuidSchema({ name: "Job Application ID" }),
@@ -79,6 +110,8 @@ export const applicantDetailsApiSchema = z.object({
       lastName: nameSchema({ name: "Reviewer Last Name" }).nullish(),
     })
     .nullish(),
+  educations: z.array(applicantEducationApiSchema).nullish(),
+  employmentHistories: z.array(applicantEmploymentHistoryApiSchema).nullish(),
 });
 
 export type ApiApplicantDetails = z.infer<typeof applicantDetailsApiSchema>;
@@ -99,13 +132,12 @@ const screeningApplicationAnswerApiSchema = z.object({
 });
 
 /** A screening question with what the applicant answered to it. */
-export const screeningAnsweredQuestionApiSchema =
-  screeningQuestionApiSchema.extend({
-    applicationAnswers: z
-      .array(screeningApplicationAnswerApiSchema)
-      .nullish()
-      .transform((answers) => answers ?? []),
-  });
+const screeningAnsweredQuestionApiSchema = screeningQuestionApiSchema.extend({
+  applicationAnswers: z
+    .array(screeningApplicationAnswerApiSchema)
+    .nullish()
+    .transform((answers) => answers ?? []),
+});
 
 /** Response shape for GET /employer/jobs/applicants/:jobApplicationId/screening-answers. */
 export const screeningAnswerApiSchema = z.object({
@@ -172,8 +204,8 @@ const applicantCertificationApiSchema = z.object({
   certificationArea: stringSchema({ name: "Certification Area" }),
   certificationAreaType: stringSchema({ name: "Certification Type" }).nullish(),
   certificateId: stringSchema({ name: "Certificate ID" }).nullish(),
-  issueDate: dateStringSchema({ name: "Issue Date" }).nullish(),
-  expirationDate: dateStringSchema({ name: "Expiration Date" }).nullish(),
+  issueDate: stringSchema({ name: "Issue Date" }).nullish(),
+  expirationDate: stringSchema({ name: "Expiration Date" }).nullish(),
   doesNotExpire: z.boolean().nullish(),
 });
 

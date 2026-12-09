@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import {
   ANY_FILTER_OPTION,
+  APPLICANT_NAME_FALLBACK,
   APPLIED_WITHIN_OPTIONS,
   CUSTOM_DATE_RANGE_OPTION,
   DEFAULT_EMPLOYER_JOB_FILTERS,
@@ -124,12 +125,14 @@ export function getRejectionRemark({ reason, explanation }: RejectionDetails) {
     : reason;
 }
 
-/** "First Last" for an applicant, without a trailing space when there's no last name. */
+/** "First Last" for an applicant, without a trailing space when there's no last name; "Applicant" when both are missing. */
 export function getApplicantName({
   firstName,
   lastName,
 }: Pick<ApiApplicant, "firstName" | "lastName">) {
-  return getFullName(firstName ?? "", lastName).trim();
+  return (
+    getFullName(firstName ?? "", lastName).trim() || APPLICANT_NAME_FALLBACK
+  );
 }
 
 /** The "Applied within" option for a date range: Any, a preset, or Custom range when no preset matches. */

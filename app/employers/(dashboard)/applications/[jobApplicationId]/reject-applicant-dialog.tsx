@@ -14,6 +14,7 @@ import { Button, DialogFooter, Label } from "@/components/ui";
 import {
   APPLICANT_NOTE_MAX_LENGTH,
   APPLICATION_REMARK_MAX_LENGTH,
+  LONGEST_REJECTION_REASON_LENGTH,
   OTHER_REJECTION_REASON,
   REJECTION_REASON_OPTIONS,
   REJECTION_REMARK_SEPARATOR,
@@ -28,10 +29,6 @@ interface RejectApplicantDialogProps {
   isPending: boolean;
   onConfirm: (details: RejectionDetails) => void;
 }
-
-const LONGEST_REJECTION_REASON_LENGTH = Math.max(
-  ...REJECTION_REASON_OPTIONS.map(({ value }) => String(value).length),
-);
 
 export function RejectApplicantDialog({
   isOpen,
@@ -60,6 +57,7 @@ const RejectApplicantForm = ({
   const [explanation, setExplanation] = useState("");
   const [internalNote, setInternalNote] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const reasonId = useId();
   const reasonErrorId = useId();
 
   const needsExplanation = reason === OTHER_REJECTION_REASON;
@@ -115,13 +113,16 @@ const RejectApplicantForm = ({
         }}
       >
         <div className="flex flex-col gap-2">
-          <Label required>Rejection reason</Label>
+          <Label htmlFor={reasonId} required>
+            Rejection reason
+          </Label>
           <CommonSelect
+            id={reasonId}
             options={REJECTION_REASON_OPTIONS}
             value={reason}
             onValueChange={setReason}
             placeholder="Select a reason"
-            aria-label="Rejection reason"
+            required
             aria-invalid={Boolean(reasonError)}
             aria-describedby={reasonError ? reasonErrorId : undefined}
             className="w-full"

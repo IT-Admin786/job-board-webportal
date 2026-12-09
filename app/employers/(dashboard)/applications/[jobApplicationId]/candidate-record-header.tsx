@@ -13,6 +13,7 @@ import { JobApplicationStatusEnum } from "@/lib/types";
 import {
   formatPhoneNumber,
   getApplicantName,
+  getExternalUrl,
   getGmailComposeUrl,
   getPhoneCallUrl,
   pluralize,
@@ -50,7 +51,8 @@ export function CandidateRecordHeader({
           empty: "Less than a year experience",
           showCount: true,
         }),
-    `Applied ${safeDateFormat(application.appliedAt, DateFormat.DATE)}`,
+    application.appliedAt &&
+      `Applied ${safeDateFormat(application.appliedAt, DateFormat.DATE)}`,
   ].filter(Boolean);
   const contacts = [
     {
@@ -81,8 +83,8 @@ export function CandidateRecordHeader({
     {
       icon: Link,
       label: "LinkedIn",
-      value: application.linkedinUrl?.replace(HTTPS_REGEX, ""),
-      href: application.linkedinUrl,
+      value: application.linkedinUrl?.trim().replace(HTTPS_REGEX, ""),
+      href: getExternalUrl(application.linkedinUrl),
     },
   ].filter(({ value, href }) => value && href);
 
@@ -160,7 +162,7 @@ export function CandidateRecordHeader({
                     aria-label={`Copy ${label.toLowerCase()} ${value}`}
                     onClick={() => copy(label, value ?? "")}
                   >
-                    <Copy className="size-3.5" />
+                    <Copy className="size-3.5" aria-hidden="true" />
                   </Button>
                 </li>
               ))}

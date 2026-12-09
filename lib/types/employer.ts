@@ -151,6 +151,37 @@ export interface RejectionDetails {
   internalNote?: string;
 }
 
+/** A stage change made on the applicant review screen. */
+export interface StatusChangeResult {
+  isSuccess: boolean;
+  jobApplicationId: string;
+  from: JobApplicationStatusEnum;
+  to: JobApplicationStatusEnum;
+  rejection?: RejectionDetails;
+  isNoteSaveFailed?: boolean;
+  /** Read back after a failed save; undefined when it couldn't be confirmed. */
+  currentStatus?: JobApplicationStatusEnum;
+}
+
+/** Undo of a stage change: `busy` when another change is still saving. */
+export interface UndoStatusChangeResult {
+  outcome: "undone" | "busy" | "failed";
+  currentStatus?: JobApplicationStatusEnum;
+}
+
+/** What has been picked in the applicant filter drawer but not applied yet. */
+export interface ApplicantFilterDraft {
+  location: string;
+  appliedWithin: string;
+}
+
+/** An applied filter shown as a removable chip above the applicant list. */
+export interface ApplicantFilterChip {
+  id: string;
+  label: string;
+  onRemove: () => void;
+}
+
 /** The stages an applicant can be moved between; drafts aren't submitted yet. */
 export type ApplicantReviewStage = Exclude<
   JobApplicationStatusEnum,

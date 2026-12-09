@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui";
 
-import { ACTION_NOT_AVAILABLE_MESSAGE } from "@/lib/constants";
 import { ApiApplicantAttachment } from "@/lib/schemas";
 import { formatFileSize } from "@/lib/utils";
 import { CandidateSectionCard } from "./candidate-section-card";
@@ -15,7 +14,6 @@ import { CandidateSectionCard } from "./candidate-section-card";
 interface CandidateResumeProps {
   resume?: ApiApplicantAttachment | null;
   coverLetter?: ApiApplicantAttachment | null;
-  applicantName: string;
 }
 
 const getFileDetails = ({ mimeType, size }: ApiApplicantAttachment) =>
@@ -23,11 +21,7 @@ const getFileDetails = ({ mimeType, size }: ApiApplicantAttachment) =>
     .filter(Boolean)
     .join(" · ");
 
-export function CandidateResume({
-  resume,
-  coverLetter,
-  applicantName,
-}: CandidateResumeProps) {
+export function CandidateResume({ resume, coverLetter }: CandidateResumeProps) {
   const [isDownloading, setIsDownloading] = useState(false);
 
   /** Browsers ignore `download` on links to another origin, so the file is fetched first. */
@@ -44,8 +38,10 @@ export function CandidateResume({
       const link = document.createElement("a");
       link.href = fileUrl;
       link.download = name;
+      document.body.append(link);
       link.click();
-      URL.revokeObjectURL(fileUrl);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(fileUrl), 0);
     } catch {
       toast.error("The resume couldn't be downloaded", {
         description: "Open it in a new tab and save it from there.",
@@ -61,7 +57,7 @@ export function CandidateResume({
   };
 
   return (
-    <CandidateSectionCard title="Resume" isCollapsibleOnMobile>
+    <CandidateSectionCard title="Resume">
       {resume ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
@@ -109,21 +105,9 @@ export function CandidateResume({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-start gap-2 rounded-lg border border-dashed border-border p-4">
-          <p className="text-body-md font-semibold text-foreground">
-            No resume attached
-          </p>
-          <p className="text-body-sm text-muted-foreground">
-            {applicantName} applied without a resume.
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toast.info(ACTION_NOT_AVAILABLE_MESSAGE)}
-          >
-            Request resume
-          </Button>
-        </div>
+        <p className="text-body-sm text-muted-foreground">
+          No resume attached to this application.
+        </p>
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
@@ -136,7 +120,7 @@ export function CandidateResume({
               ? [coverLetter.name, getFileDetails(coverLetter)]
                   .filter(Boolean)
                   .join(" · ")
-              : "Not provided"}
+              : "No cover letter attached"}
           </span>
         </span>
         {coverLetter && (
