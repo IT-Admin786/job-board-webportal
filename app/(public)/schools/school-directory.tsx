@@ -130,6 +130,7 @@ export function SchoolDirectory() {
                   length: total,
                   singular: "school",
                   plural: "schools",
+                  empty: "No schools",
                 })}{" "}
                 found
               </p>

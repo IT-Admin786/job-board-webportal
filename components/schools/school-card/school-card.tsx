@@ -153,6 +153,7 @@ export function SchoolCard({ school }: SchoolCardProps) {
                 singular: "open role",
                 plural: "open roles",
                 showCount: true,
+                empty: "No open roles",
               })}
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
