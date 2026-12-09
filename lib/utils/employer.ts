@@ -1,13 +1,21 @@
+import { differenceInCalendarDays, startOfDay, subDays } from "date-fns";
 import type { Route } from "next";
 
 import {
+  ANY_FILTER_OPTION,
+  APPLICANT_NAME_FALLBACK,
+  APPLIED_WITHIN_OPTIONS,
+  CUSTOM_DATE_RANGE_OPTION,
   DEFAULT_EMPLOYER_JOB_FILTERS,
   EMPLOYER_JOB_SORT_OPTIONS,
   FALLBACK_VALUE,
   MATCH_SCORE_THRESHOLDS,
   PATHS,
+  REJECTION_REMARK_SEPARATOR,
 } from "@/lib/constants";
 import {
+  ApiApplicant,
+  ApiApplicantCertification,
   ApiJobPerformance,
   ApiScreeningQuestion,
   jobStatusSchema,
@@ -17,8 +25,19 @@ import {
   JobPerformanceSortByEnum,
   JobScreeningResponseTypeEnum,
   JobStatusEnum,
+  RejectionDetails,
 } from "@/lib/types";
-import { getYesNoLabel } from "./common";
+import { formatMonthYear, getFullName, getYesNoLabel } from "./common";
+
+export function getCertificationExpiryLabel({
+  doesNotExpire,
+  expirationDate,
+}: Pick<ApiApplicantCertification, "doesNotExpire" | "expirationDate">) {
+  if (doesNotExpire === true) return "No expiration";
+
+  const expiresOn = formatMonthYear(expirationDate);
+  return expiresOn && `Expires ${expiresOn}`;
+}
 
 export function getEmployerApplicationDetailLink(
   jobApplicationId: string,
@@ -108,6 +127,41 @@ export function getScreeningIdealAnswerLabel({
     default:
       return answers.join(", ");
   }
+}
+
+/** The remark stored on a rejected application, e.g. "Position filled — Hired internally". */
+export function getRejectionRemark({ reason, explanation }: RejectionDetails) {
+  return explanation
+    ? `${reason}${REJECTION_REMARK_SEPARATOR}${explanation}`
+    : reason;
+}
+
+/** "First Last" for an applicant, without a trailing space when there's no last name; "Applicant" when both are missing. */
+export function getApplicantName({
+  firstName,
+  lastName,
+}: Pick<ApiApplicant, "firstName" | "lastName">) {
+  return (
+    getFullName(firstName ?? "", lastName).trim() || APPLICANT_NAME_FALLBACK
+  );
+}
+
+/** The "Applied within" option for a date range: Any, a preset, or Custom range when no preset matches. */
+export function getAppliedWithinValue(dateFrom?: Date, dateTo?: Date) {
+  if (!dateFrom && !dateTo) return String(ANY_FILTER_OPTION.value);
+  if (!dateFrom || dateTo) return String(CUSTOM_DATE_RANGE_OPTION.value);
+
+  const days = String(differenceInCalendarDays(new Date(), dateFrom));
+
+  return APPLIED_WITHIN_OPTIONS.some(({ value }) => String(value) === days)
+    ? days
+    : String(CUSTOM_DATE_RANGE_OPTION.value);
+}
+
+export function getAppliedWithinStartDate(value: string) {
+  const days = Number(value);
+
+  return Number.isNaN(days) ? undefined : startOfDay(subDays(new Date(), days));
 }
 
 /** Reads the employer jobs list state from the URL, ignoring invalid values. */

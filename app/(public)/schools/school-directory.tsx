@@ -80,6 +80,7 @@ export function SchoolDirectory() {
                     singular: "open role",
                     plural: "open roles",
                     showCount: true,
+                    empty: "No open roles",
                   })}
                 </strong>{" "}
                 and find a place where your work makes a difference.

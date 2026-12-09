@@ -1,5 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
-import { format, isValid, parse } from "date-fns";
+import { format, isValid, parse, parseISO } from "date-fns";
 import { extendTailwindMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
@@ -10,6 +10,7 @@ import {
   GMAIL_COMPOSE_URL,
 } from "@/lib/constants/common";
 import { PAGINATION_ELLIPSIS } from "@/lib/constants/common-components";
+import { HTTPS_REGEX } from "@/lib/constants/regex";
 import {
   ShareChannel,
   type PaginationRangeItem,
@@ -192,24 +193,27 @@ export function safeDateFormat(
   return format(parsedDate, dateFormat);
 }
 
+/** Formats an ISO date-only string as "Jan 2024", or returns null when it's missing or invalid. */
+export function formatMonthYear(date?: string | null) {
+  return date
+    ? safeDateFormat(parseISO(date), DateFormat.MONTH_YEAR, null)
+    : null;
+}
+
 /**
- * Pick the singular or plural form of a noun based on `length`, optionally
- * prefixed with the count.
+ * Pick the empty text, or the singular or plural form of a noun based on
+ * `length`, optionally prefixed with the count.
  *
- * @example pluralize({ length: 1, singular: "Job", plural: "Jobs" }) // "Job"
- * @example pluralize({ length: 3, singular: "Applicant", plural: "Applicants", showCount: true }) // "3 Applicants"
- * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", showCount: true }) // "0 Open Roles"
+ * @example pluralize({ length: 1, singular: "Job", plural: "Jobs", empty: "No jobs" }) // "Job"
+ * @example pluralize({ length: 3, singular: "Applicant", plural: "Applicants", empty: "No applicants", showCount: true }) // "3 Applicants"
+ * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", empty: "No open roles", showCount: true }) // "No open roles"
  */
 export const pluralize = (options: PluralizeOptions): string => {
-  let pluralizedWord = options.showCount ? options.length.toString() + " " : "";
+  if (options.length === 0) return options.empty;
 
-  if (options.length > 1) {
-    pluralizedWord += options.plural;
-  } else {
-    pluralizedWord += options.singular;
-  }
+  const noun = options.length === 1 ? options.singular : options.plural;
 
-  return pluralizedWord;
+  return options.showCount ? `${options.length} ${noun}` : noun;
 };
 
 /** "Yes", "No", or the fallback when the answer is missing. */
@@ -356,9 +360,31 @@ export function getGmailComposeUrl(email: string) {
   return `${GMAIL_COMPOSE_URL}&to=${encodeURIComponent(email)}`;
 }
 
+/** A user-entered link as an absolute http(s) URL ("linkedin.com/in/jane" gets https://); undefined when it can't be one. */
+export function getExternalUrl(value?: string | null) {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+
+  try {
+    const url = new URL(
+      HTTPS_REGEX.test(trimmed) ? trimmed : `https://${trimmed}`,
+    );
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Opens the device's calling app; formatting like "(555) 234-5678" is dropped. */
 export function getPhoneCallUrl(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/** "5551241000" → "555-124-1000"; anything that isn't 10 digits is returned as-is. */
+export function formatPhoneNumber(phone: string) {
+  return phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
 }
 
 /** A random item of a non-empty list. */

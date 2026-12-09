@@ -280,6 +280,7 @@ export function JobDetailView({ job, isPreview = false }: JobDetailViewProps) {
                 length: job.applicantsCount,
                 singular: "applicant",
                 plural: "applicants",
+                empty: "No applicants yet",
                 showCount: true,
               })}
             </p>
