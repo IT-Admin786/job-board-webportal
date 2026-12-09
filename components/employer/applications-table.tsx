@@ -11,8 +11,8 @@ import { Avatar } from "@/components/ui";
 import { DateFormat, FALLBACK_VALUE } from "@/lib/constants";
 import { ApiApplicant } from "@/lib/schemas";
 import {
+  getApplicantName,
   getEmployerApplicationDetailLink,
-  getFullName,
   pluralize,
   safeDateFormat,
 } from "@/lib/utils";
@@ -25,9 +25,6 @@ interface ApplicationsTableProps {
   errorMessage?: ReactNode;
   emptyMessage?: ReactNode;
 }
-
-const getApplicantName = (application: ApiApplicant) =>
-  getFullName(application.firstName ?? "", application.lastName).trim();
 
 const APPLICATIONS_TABLE_COLUMNS: ColumnDef<ApiApplicant>[] = [
   {
@@ -74,6 +71,7 @@ const APPLICATIONS_TABLE_COLUMNS: ColumnDef<ApiApplicant>[] = [
             length: yearsOfExperience,
             singular: "yr",
             plural: "yrs",
+            empty: "< 1 yr",
             showCount: true,
           });
     },

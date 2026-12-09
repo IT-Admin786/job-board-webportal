@@ -237,6 +237,10 @@ export interface ApplicantNotePayload extends Record<string, unknown> {
   note: string;
 }
 
+export type ApplicantDocumentsQueryParams = BaseApiQueryParams & {
+  jobId?: string;
+};
+
 export interface ApplicantStatusPayload extends Record<string, unknown> {
   status: JobApplicationStatusEnum;
   remark?: string;

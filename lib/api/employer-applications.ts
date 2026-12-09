@@ -3,15 +3,18 @@ import {
   ApiApplicantActivity,
   ApiApplicantDetails,
   ApiApplicantNote,
+  ApiApplicantWithDocuments,
   ApiScreeningAnswer,
   applicantActivityListApiSchema,
   applicantDetailsApiSchema,
   applicantListApiSchema,
   applicantNoteListApiSchema,
+  applicantWithDocumentsListApiSchema,
   screeningAnswerApiSchema,
 } from "@/lib/schemas";
 import {
   ApplicantActivitiesQueryParams,
+  ApplicantDocumentsQueryParams,
   ApplicantNotePayload,
   ApplicantNotesQueryParams,
   ApplicantsQueryParams,
@@ -180,6 +183,27 @@ export async function updateEmployerApplicantStatus(
       method: RequestMethod.PATCH,
       body: payload,
     });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Applicants of the employer's jobs with their resume, cover letter and certifications. */
+export async function getEmployerApplicantDocuments(
+  query?: ApplicantDocumentsQueryParams,
+): Promise<ApiPaginationResponse<ApiApplicantWithDocuments[]>> {
+  try {
+    const response = await api({
+      path: "/employer/jobs/applicants/documents",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response?.data
+        ? applicantWithDocumentsListApiSchema.parse(response.data)
+        : [],
+    };
   } catch (e) {
     return handleApiError(e);
   }

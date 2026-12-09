@@ -24,6 +24,8 @@ export interface PluralizeOptions {
   length: number;
   singular: string;
   plural: string;
+  /** Shown as-is when `length` is 0, e.g. "No applicants". */
+  empty: string;
   showCount?: boolean;
 }
 

@@ -125,6 +125,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   length: blog.commentCount,
                   singular: "Comment",
                   plural: "Comments",
+                  empty: "Comment",
                   showCount: true,
                 })}
               </Button>
