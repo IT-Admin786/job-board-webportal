@@ -13,7 +13,10 @@ import {
   JOB_TITLE_MIN_LENGTH,
 } from "@/lib/constants";
 import { stringSchema, uuidSchema } from "@/lib/schemas/common";
-import { jobSchoolVerificationApiSchema } from "@/lib/schemas/jobs/school";
+import {
+  jobSchoolVerificationApiSchema,
+  schoolApiSchema,
+} from "@/lib/schemas/schools/school";
 import {
   JobBenefitEnum,
   JobContractTypeEnum,
@@ -456,22 +459,22 @@ export type ApiJobProfile = z.infer<typeof jobProfileApiSchema>;
 export const jobProfileListApiSchema = z.array(jobProfileApiSchema);
 
 /** Response of GET /employer/schools/me, only the fields the wizard reads. */
-export const employerSchoolApiSchema = z.object({
-  schoolId: uuidSchema({ name: "School ID" }),
-  name: stringSchema({ name: "Name" }),
-  address: z
-    .object({
-      addressLine1: stringSchema({ name: "Address line 1" }).nullish(),
-      addressLine2: stringSchema({ name: "Address line 2" }).nullish(),
-      city: stringSchema({ name: "City" }).nullish(),
-      state: stringSchema({ name: "State" }).nullish(),
-      stateCode: stringSchema({ name: "State code" }).nullish(),
-      zipCode: z.coerce.string().nullish(),
-      country: stringSchema({ name: "Country" }).nullish(),
-      countryCode: stringSchema({ name: "Country code" }).nullish(),
-    })
-    .nullish(),
-});
+export const employerSchoolApiSchema = schoolApiSchema
+  .pick({ schoolId: true, name: true })
+  .extend({
+    address: z
+      .object({
+        addressLine1: stringSchema({ name: "Address line 1" }).nullish(),
+        addressLine2: stringSchema({ name: "Address line 2" }).nullish(),
+        city: stringSchema({ name: "City" }).nullish(),
+        state: stringSchema({ name: "State" }).nullish(),
+        stateCode: stringSchema({ name: "State code" }).nullish(),
+        zipCode: z.coerce.string().nullish(),
+        country: stringSchema({ name: "Country" }).nullish(),
+        countryCode: stringSchema({ name: "Country code" }).nullish(),
+      })
+      .nullish(),
+  });
 
 export type ApiEmployerSchool = z.infer<typeof employerSchoolApiSchema>;
 

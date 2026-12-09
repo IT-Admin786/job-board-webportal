@@ -36,7 +36,5 @@ export function isEnumValue<T extends EnumObject>(
   enumObject: T,
   value: unknown,
 ): value is T[keyof T] {
-  return getEnumEntries(enumObject).some(
-    ([, enumValue]) => enumValue === value,
-  );
+  return Object.values(enumObject).includes(value as T[keyof T]);
 }

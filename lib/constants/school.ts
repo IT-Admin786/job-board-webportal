@@ -53,3 +53,5 @@ export const SCHOOL_SORT_OPTIONS: SelectOption[] = [
   { value: SchoolSortByEnum.NAME_A_TO_Z, label: "Sort: Name (A-Z)" },
   { value: SchoolSortByEnum.LARGEST, label: "Sort: Largest First" },
 ];
+
+export const SCHOOL_SUMMARY_STALE_TIME_MS = 15 * 60 * 1000;

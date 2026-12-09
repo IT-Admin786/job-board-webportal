@@ -6,6 +6,7 @@ import { getSchools, getSchoolSummary } from "@/lib/api";
 import {
   SCHOOL_PAGE_LIMIT,
   SCHOOL_SUMMARY_QUERY_KEY,
+  SCHOOL_SUMMARY_STALE_TIME_MS,
   SCHOOLS_QUERY_KEY,
 } from "@/lib/constants";
 import type { SchoolFilters } from "@/lib/types";
@@ -47,7 +48,7 @@ export function useSchoolSummary() {
   const { data: response } = useQuery({
     queryKey: SCHOOL_SUMMARY_QUERY_KEY,
     queryFn: getSchoolSummary,
-    staleTime: Infinity,
+    staleTime: SCHOOL_SUMMARY_STALE_TIME_MS,
   });
 
   return response?.data;
