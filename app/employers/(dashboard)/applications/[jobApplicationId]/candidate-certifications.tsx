@@ -1,10 +1,7 @@
-import { parseISO } from "date-fns";
-
 import { Button, Skeleton } from "@/components/ui";
 
-import { DateFormat } from "@/lib/constants";
 import { ApiApplicantCertification } from "@/lib/schemas";
-import { safeDateFormat } from "@/lib/utils";
+import { formatMonthYear, getCertificationExpiryLabel } from "@/lib/utils";
 import { CandidateSectionCard } from "./candidate-section-card";
 
 interface CandidateCertificationsProps {
@@ -15,22 +12,6 @@ interface CandidateCertificationsProps {
   onRetry: () => void;
   /** The documents list loaded but didn't include this applicant. */
   isUnavailable: boolean;
-}
-
-function formatMonthYear(date?: string | null) {
-  return date
-    ? safeDateFormat(parseISO(date), DateFormat.MONTH_YEAR, null)
-    : null;
-}
-
-function getExpiryLabel({
-  doesNotExpire,
-  expirationDate,
-}: ApiApplicantCertification) {
-  if (doesNotExpire === true) return "No expiration";
-
-  const expiresOn = formatMonthYear(expirationDate);
-  return expiresOn && `Expires ${expiresOn}`;
 }
 
 export function CandidateCertifications({
@@ -98,7 +79,7 @@ export function CandidateCertifications({
                 {[
                   certification.certificationAreaType,
                   issuedOn && `Issued ${issuedOn}`,
-                  getExpiryLabel(certification),
+                  getCertificationExpiryLabel(certification),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

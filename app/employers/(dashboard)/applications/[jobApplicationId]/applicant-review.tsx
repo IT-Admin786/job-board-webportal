@@ -124,13 +124,14 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         return;
       }
 
+      const canRetry = !currentStatus || currentStatus === change.to;
       toast.error("Undo failed", {
         description: currentStatus
           ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[currentStatus]}.`
           : `${applicantName}'s current stage couldn't be confirmed.`,
-        action: currentStatus
-          ? undefined
-          : { label: "Retry", onClick: () => void undo() },
+        action: canRetry
+          ? { label: "Retry", onClick: () => void undo() }
+          : undefined,
       });
     };
 

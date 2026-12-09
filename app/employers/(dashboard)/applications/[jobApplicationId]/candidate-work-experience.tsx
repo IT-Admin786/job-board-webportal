@@ -1,16 +1,9 @@
-import { parseISO } from "date-fns";
-
-import { DateFormat } from "@/lib/constants";
 import { ApiApplicantEmploymentHistory } from "@/lib/schemas";
-import { safeDateFormat } from "@/lib/utils";
+import { formatMonthYear } from "@/lib/utils";
 import { CandidateSectionCard } from "./candidate-section-card";
 
 interface CandidateWorkExperienceProps {
   employmentHistories?: ApiApplicantEmploymentHistory[] | null;
-}
-
-function formatMonthYear(date: string) {
-  return safeDateFormat(parseISO(date), DateFormat.MONTH_YEAR, null);
 }
 
 export function CandidateWorkExperience({
@@ -33,7 +26,7 @@ export function CandidateWorkExperience({
             const toDate =
               employment.currentlyWorking === true
                 ? "Present"
-                : employment.toDate && formatMonthYear(employment.toDate);
+                : formatMonthYear(employment.toDate);
             const location = [employment.employerCity, employment.employerState]
               .filter(Boolean)
               .join(", ");

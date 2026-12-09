@@ -15,6 +15,7 @@ import {
 } from "@/lib/constants";
 import {
   ApiApplicant,
+  ApiApplicantCertification,
   ApiJobPerformance,
   ApiScreeningQuestion,
   jobStatusSchema,
@@ -26,7 +27,17 @@ import {
   JobStatusEnum,
   RejectionDetails,
 } from "@/lib/types";
-import { getFullName, getYesNoLabel } from "./common";
+import { formatMonthYear, getFullName, getYesNoLabel } from "./common";
+
+export function getCertificationExpiryLabel({
+  doesNotExpire,
+  expirationDate,
+}: Pick<ApiApplicantCertification, "doesNotExpire" | "expirationDate">) {
+  if (doesNotExpire === true) return "No expiration";
+
+  const expiresOn = formatMonthYear(expirationDate);
+  return expiresOn && `Expires ${expiresOn}`;
+}
 
 export function getEmployerApplicationDetailLink(
   jobApplicationId: string,

@@ -210,6 +210,8 @@ export function useApplicantReview(jobApplicationId: string) {
   const latestViewRequestRef = useRef(0);
   /** View changes not in the URL yet, so a quick second change doesn't drop the first. */
   const pendingViewChangesRef = useRef<ReviewParamChanges>({});
+  /** A decision made while a new view loads mustn't navigate within the old one. */
+  const isViewChangingRef = useRef(false);
   const latestJobSwitchRef = useRef(0);
   /** Toast actions run outside the render, so the saving lock can't rely on state alone. */
   const isSavingStatusRef = useRef(false);
@@ -336,10 +338,12 @@ export function useApplicantReview(jobApplicationId: string) {
       .split(",")
       .filter(Boolean)
       .forEach((neighborId) => {
-        void queryClient.prefetchQuery({
-          ...getApplicantDetailsQuery(neighborId),
-          staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
-        });
+        queryClient
+          .query({
+            ...getApplicantDetailsQuery(neighborId),
+            staleTime: APPLICANT_REVIEW_STALE_TIME_MS,
+          })
+          .catch(() => undefined);
       });
   }, [neighborIds, queryClient]);
 
@@ -395,16 +399,21 @@ export function useApplicantReview(jobApplicationId: string) {
         jobId,
         defaultStage,
       );
+      isViewChangingRef.current = true;
       setIsReviewComplete(false);
       setAnchorIndex(null);
 
-      const response = await queryClient.fetchQuery<
-        ApiPaginationResponse<ApiApplicant[]>
-      >({
-        queryKey: getListQueryKey(query),
-        queryFn: () => getAllApplicants(query),
-        staleTime: getResponseStaleTime,
-      });
+      const response = await queryClient
+        .query<ApiPaginationResponse<ApiApplicant[]>>({
+          queryKey: getListQueryKey(query),
+          queryFn: () => getAllApplicants(query),
+          staleTime: getResponseStaleTime,
+        })
+        .finally(() => {
+          if (requestId === latestViewRequestRef.current) {
+            isViewChangingRef.current = false;
+          }
+        });
       const isLatestRequest = requestId === latestViewRequestRef.current;
       if (!isLatestRequest || !isMountedRef.current) return;
 
@@ -528,7 +537,9 @@ export function useApplicantReview(jobApplicationId: string) {
     setPendingStatus(to);
     const viewRequestId = latestViewRequestRef.current;
     const isSameView = () =>
-      isMountedRef.current && viewRequestId === latestViewRequestRef.current;
+      isMountedRef.current &&
+      !isViewChangingRef.current &&
+      viewRequestId === latestViewRequestRef.current;
 
     try {
       const response = await updateEmployerApplicantStatus(jobApplicationId, {
@@ -615,6 +626,8 @@ export function useApplicantReview(jobApplicationId: string) {
     isSavingStatusRef.current = true;
     const isCurrentApplicant = targetId === jobApplicationId;
     if (isCurrentApplicant) setPendingStatus(from);
+    /** Undo reopens the applicant only if the reviewer is still where they clicked it. */
+    const startUrl = window.location.href;
 
     try {
       const currentStatus = await readCurrentStatus(targetId);
@@ -626,10 +639,20 @@ export function useApplicantReview(jobApplicationId: string) {
       const response = await updateEmployerApplicantStatus(targetId, {
         status: from,
       });
-      if (!response.success) return { outcome: "failed" };
+      const restoredStatus = response.success
+        ? from
+        : await readCurrentStatus(targetId);
+      if (restoredStatus !== from) {
+        if (restoredStatus && restoredStatus !== to) {
+          await refreshApplicant(targetId);
+        }
+        return { outcome: "failed", currentStatus: restoredStatus };
+      }
 
       await refreshApplicant(targetId);
-      openApplicant(targetId, { [APPLICANT_REVIEW_PARAMS.STAGE]: from });
+      if (window.location.href === startUrl) {
+        openApplicant(targetId, { [APPLICANT_REVIEW_PARAMS.STAGE]: from });
+      }
       return { outcome: "undone" };
     } finally {
       isSavingStatusRef.current = false;

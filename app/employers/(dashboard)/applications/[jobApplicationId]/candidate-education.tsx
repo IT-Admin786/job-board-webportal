@@ -1,8 +1,5 @@
-import { parseISO } from "date-fns";
-
-import { DateFormat } from "@/lib/constants";
 import { ApiApplicantEducation } from "@/lib/schemas";
-import { safeDateFormat } from "@/lib/utils";
+import { formatMonthYear } from "@/lib/utils";
 import { CandidateSectionCard } from "./candidate-section-card";
 
 interface CandidateEducationProps {
@@ -34,12 +31,7 @@ export function CandidateEducation({ educations }: CandidateEducationProps) {
                   education.state,
                   education.isCurrentlyPersuing === true
                     ? "Currently enrolled"
-                    : education.graduationDate &&
-                      safeDateFormat(
-                        parseISO(education.graduationDate),
-                        DateFormat.MONTH_YEAR,
-                        null,
-                      ),
+                    : formatMonthYear(education.graduationDate),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

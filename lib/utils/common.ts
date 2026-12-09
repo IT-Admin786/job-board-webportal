@@ -1,5 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
-import { format, isValid, parse } from "date-fns";
+import { format, isValid, parse, parseISO } from "date-fns";
 import { extendTailwindMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
@@ -191,6 +191,13 @@ export function safeDateFormat(
   }
 
   return format(parsedDate, dateFormat);
+}
+
+/** Formats an ISO date-only string as "Jan 2024", or returns null when it's missing or invalid. */
+export function formatMonthYear(date?: string | null) {
+  return date
+    ? safeDateFormat(parseISO(date), DateFormat.MONTH_YEAR, null)
+    : null;
 }
 
 /**
