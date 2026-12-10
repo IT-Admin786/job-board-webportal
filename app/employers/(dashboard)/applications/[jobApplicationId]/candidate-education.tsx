@@ -3,17 +3,13 @@ import { formatMonthYear } from "@/lib/utils";
 import { CandidateSectionCard } from "./candidate-section-card";
 
 interface CandidateEducationProps {
-  educations?: ApiApplicantEducation[] | null;
+  educations: ApiApplicantEducation[];
 }
 
 export function CandidateEducation({ educations }: CandidateEducationProps) {
   return (
     <CandidateSectionCard title="Education">
-      {!educations ? (
-        <p className="text-body-sm text-muted-foreground">
-          Education history isn&apos;t available yet.
-        </p>
-      ) : educations.length === 0 ? (
+      {educations.length === 0 ? (
         <p className="text-body-sm text-muted-foreground">
           No education listed.
         </p>

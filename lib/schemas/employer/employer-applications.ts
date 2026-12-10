@@ -8,6 +8,7 @@ import {
   stringSchema,
   uuidSchema,
 } from "@/lib/schemas/common";
+import { contactSchema } from "@/lib/schemas/contact/contact";
 import {
   JobApplicationActivityTypeEnum,
   PreferredContactMethodEnum,
@@ -109,9 +110,9 @@ export const applicantDetailsApiSchema = z.object({
     })
     .nullish(),
   /** The applicant's profile; null for guest applicants. */
-  contact: z
-    .object({
-      profileUrl: stringSchema({ name: "Profile Picture" }).nullish(),
+  contact: contactSchema
+    .pick({ profileUrl: true })
+    .extend({
       educations: z.array(applicantEducationApiSchema).nullish(),
       employmentHistories: z
         .array(applicantEmploymentHistoryApiSchema)

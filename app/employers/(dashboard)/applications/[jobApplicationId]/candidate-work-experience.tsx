@@ -3,7 +3,7 @@ import { formatMonthYear } from "@/lib/utils";
 import { CandidateSectionCard } from "./candidate-section-card";
 
 interface CandidateWorkExperienceProps {
-  employmentHistories?: ApiApplicantEmploymentHistory[] | null;
+  employmentHistories: ApiApplicantEmploymentHistory[];
 }
 
 export function CandidateWorkExperience({
@@ -11,11 +11,7 @@ export function CandidateWorkExperience({
 }: CandidateWorkExperienceProps) {
   return (
     <CandidateSectionCard title="Work Experience">
-      {!employmentHistories ? (
-        <p className="text-body-sm text-muted-foreground">
-          Work experience isn&apos;t available yet.
-        </p>
-      ) : employmentHistories.length === 0 ? (
+      {employmentHistories.length === 0 ? (
         <p className="text-body-sm text-muted-foreground">
           No work experience listed.
         </p>

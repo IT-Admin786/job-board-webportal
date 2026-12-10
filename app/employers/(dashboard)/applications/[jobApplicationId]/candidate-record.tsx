@@ -114,9 +114,11 @@ export function CandidateRecord({ application }: CandidateRecordProps) {
       <div className="flex min-w-0 flex-col gap-5 lg:order-1 lg:col-span-2 lg:gap-6">
         <CandidateProfessionalSummary application={application} />
         <CandidateWorkExperience
-          employmentHistories={application.contact?.employmentHistories}
+          employmentHistories={application.contact?.employmentHistories ?? []}
         />
-        <CandidateEducation educations={application.contact?.educations} />
+        <CandidateEducation
+          educations={application.contact?.educations ?? []}
+        />
         <CandidateCertifications
           certifications={certifications ?? []}
           isLoading={isDocumentsPending}
