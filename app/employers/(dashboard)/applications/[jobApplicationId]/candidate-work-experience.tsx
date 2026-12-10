@@ -33,7 +33,7 @@ export function CandidateWorkExperience({
 
             return (
               <li
-                key={employment.jobEmploymentHistoryId}
+                key={employment.contactEmploymentHistoryId}
                 className="wrap-break-word"
               >
                 <p className="text-body-md font-semibold text-foreground">

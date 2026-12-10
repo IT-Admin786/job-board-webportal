@@ -20,14 +20,13 @@ export function CandidateEducation({ educations }: CandidateEducationProps) {
       ) : (
         <ul className="flex flex-col gap-3">
           {educations.map((education) => (
-            <li key={education.jobEducationId} className="wrap-break-word">
+            <li key={education.contactEducationId} className="wrap-break-word">
               <p className="text-body-md font-semibold text-foreground">
                 {education.nameOfSchool}
               </p>
               <p className="text-body-sm text-muted-foreground">
                 {[
                   education.degree || education.educationLevel,
-                  education.gpa && `GPA ${education.gpa}`,
                   education.state,
                   education.isCurrentlyPersuing === true
                     ? "Currently enrolled"

@@ -43,12 +43,11 @@ export type ApiApplicantAttachment = z.infer<
 >;
 
 const applicantEducationApiSchema = z.object({
-  jobEducationId: uuidSchema({ name: "Education ID" }),
+  contactEducationId: uuidSchema({ name: "Education ID" }),
   educationLevel: stringSchema({ name: "Education Level" }),
   nameOfSchool: stringSchema({ name: "School Name" }),
   typeOfSchool: stringSchema({ name: "School Type" }).nullish(),
   degree: stringSchema({ name: "Degree" }).nullish(),
-  gpa: stringSchema({ name: "GPA" }).nullish(),
   state: stringSchema({ name: "State" }).nullish(),
   graduationDate: stringSchema({ name: "Graduation Date" }).nullish(),
   isCurrentlyPersuing: z.boolean().nullish(),
@@ -57,7 +56,7 @@ const applicantEducationApiSchema = z.object({
 export type ApiApplicantEducation = z.infer<typeof applicantEducationApiSchema>;
 
 const applicantEmploymentHistoryApiSchema = z.object({
-  jobEmploymentHistoryId: uuidSchema({ name: "Employment ID" }),
+  contactEmploymentHistoryId: uuidSchema({ name: "Employment ID" }),
   title: stringSchema({ name: "Title" }),
   schoolName: stringSchema({ name: "School Name" }),
   employerName: stringSchema({ name: "Employer Name" }).nullish(),
@@ -83,7 +82,6 @@ export const applicantDetailsApiSchema = z.object({
   primaryMobile: stringSchema({ name: "Mobile" }).nullish(),
   alternateMobile: stringSchema({ name: "Alternate Mobile" }).nullish(),
   linkedinUrl: stringSchema({ name: "LinkedIn URL" }).nullish(),
-  profilePicture: stringSchema({ name: "Profile Picture" }).nullish(),
   yearsOfExperience: numberSchema({ name: "Years of Experience" }).nullish(),
   city: stringSchema({ name: "City" }).nullish(),
   state: stringSchema({ name: "State" }).nullish(),
@@ -110,8 +108,16 @@ export const applicantDetailsApiSchema = z.object({
       lastName: nameSchema({ name: "Reviewer Last Name" }).nullish(),
     })
     .nullish(),
-  educations: z.array(applicantEducationApiSchema).nullish(),
-  employmentHistories: z.array(applicantEmploymentHistoryApiSchema).nullish(),
+  /** The applicant's profile; null for guest applicants. */
+  contact: z
+    .object({
+      profileUrl: stringSchema({ name: "Profile Picture" }).nullish(),
+      educations: z.array(applicantEducationApiSchema).nullish(),
+      employmentHistories: z
+        .array(applicantEmploymentHistoryApiSchema)
+        .nullish(),
+    })
+    .nullish(),
 });
 
 export type ApiApplicantDetails = z.infer<typeof applicantDetailsApiSchema>;
