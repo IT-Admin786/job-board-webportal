@@ -19,3 +19,9 @@ export const TRUSTED_EMBED_URL_REGEX =
 export const DIGITS_ONLY_REGEX = /^\d+$/;
 
 export const NON_PAY_AMOUNT_CHARS_REGEX = /[^\d.]/g;
+
+/** The protocol and "www." of a URL, dropped to show a shorter link. */
+export const URL_PROTOCOL_AND_WWW_REGEX = /^https?:\/\/(www\.)?/i;
+
+/** The US "+1" in front of a 10-digit number. */
+export const US_COUNTRY_CODE_REGEX = /^\+1(?=\d{10}$)/;

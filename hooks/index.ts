@@ -18,3 +18,4 @@ export * from "./use-contact-documents";
 export * from "./use-mobile";
 export * from "./use-schools";
 export * from "./use-applicant-review";
+export * from "./use-location-hash";
