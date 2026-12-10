@@ -109,7 +109,7 @@ export function CandidateRecordHeader({
       <div className="contents md:flex md:min-w-0 md:flex-1 md:gap-4">
         <Avatar
           name={name}
-          imageUrl={application.profilePicture ?? undefined}
+          imageUrl={application.contact?.profileUrl ?? undefined}
           size={56}
           shape="rounded"
         />
