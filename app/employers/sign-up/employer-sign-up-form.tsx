@@ -9,13 +9,19 @@ import { toast } from "sonner";
 
 import {
   DatePicker,
+  GoogleSignInButton,
   InputWithLabel,
+  LinkedinSignInButton,
   SelectWithLabel,
 } from "@/components/common";
 import { LinkedinIcon } from "@/components/icons";
 import { Button, Checkbox, FieldError } from "@/components/ui";
 
-import { signUpEmployer } from "@/lib/api";
+import {
+  employerGoogleLogIn,
+  employerLinkedInLogIn,
+  signUpEmployer,
+} from "@/lib/api";
 import {
   DateFormat,
   EMPLOYER_DOB_MAX_AGE_IN_YEARS,
@@ -39,13 +45,16 @@ export function EmployerSignUpForm() {
     formState: { isSubmitting },
   } = useForm<EmployerSignUpInput, unknown, EmployerSignUp>({
     resolver: zodResolver(employerSignUpSchema),
-    mode: "onTouched",
+    mode: "onBlur",
     defaultValues: employerSignUpDefaultValues,
   });
 
   const today = new Date();
 
-  const onSubmit = async ({ agreedToTerms: _, ...payload }: EmployerSignUp) => {
+  const onSubmit = async ({
+    agreedToTerms: _agreedToTerms,
+    ...payload
+  }: EmployerSignUp) => {
     const response = await signUpEmployer(payload);
 
     if (response.success) {
@@ -66,6 +75,25 @@ export function EmployerSignUpForm() {
           Start hiring on Rolenaro in minutes.
         </p>
       </hgroup>
+
+      <div className="flex flex-col desktop-sm:flex-row gap-2">
+        <GoogleSignInButton
+          onClick={employerGoogleLogIn}
+          disabled={isSubmitting}
+        />
+        <LinkedinSignInButton
+          onClick={employerLinkedInLogIn}
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div className="flex items-center gap-3 sm:col-span-2 my-2">
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <span className="text-body-sm whitespace-nowrap text-muted-foreground">
+          or
+        </span>
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+      </div>
 
       <form
         className="grid grid-cols-1 gap-5 sm:grid-cols-2"
@@ -139,7 +167,6 @@ export function EmployerSignUpForm() {
           render={({ field, fieldState }) => (
             <InputWithLabel
               label="Mobile Number"
-              required
               containerClassName="sm:col-span-2"
               error={fieldState.error?.message}
               inputProps={{
@@ -161,7 +188,6 @@ export function EmployerSignUpForm() {
           render={({ field, fieldState }) => (
             <InputWithLabel
               label="School Name"
-              required
               containerClassName="sm:col-span-2"
               error={fieldState.error?.message}
               inputProps={{
@@ -233,7 +259,7 @@ export function EmployerSignUpForm() {
               error={fieldState.error?.message}
               inputProps={{
                 ...field,
-                value: field.value ? String(field.value) : "",
+                value: typeof field.value === "string" ? field.value : "",
                 type: "url",
                 placeholder: "https://linkedin.com/in/your-profile",
                 leadingIcon: <LinkedinIcon size={18} />,
@@ -257,7 +283,7 @@ export function EmployerSignUpForm() {
                 disabled={isSubmitting}
                 aria-invalid={fieldState.invalid || undefined}
               />
-              {fieldState.error && (
+              {fieldState.error != null && (
                 <FieldError>{fieldState.error.message}</FieldError>
               )}
             </div>
@@ -271,21 +297,6 @@ export function EmployerSignUpForm() {
           className="sm:col-span-2"
         >
           Create Account
-        </Button>
-
-        <div className="flex items-center gap-3 sm:col-span-2">
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
-          <span className="text-body-sm whitespace-nowrap text-muted-foreground">
-            or continue with
-          </span>
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
-        </div>
-
-        <Button type="button" variant="ghost" fullWidth disabled>
-          Google (Coming Soon)
-        </Button>
-        <Button type="button" variant="ghost" fullWidth disabled>
-          Microsoft (Coming Soon)
         </Button>
       </form>
     </>

@@ -6,6 +6,7 @@ import {
   DOCUMENT_ALLOWED_MIME_TYPES,
   DOCUMENT_MAX_SIZE_IN_BYTES,
   DOCUMENT_MAX_SIZE_IN_MB,
+  MOBILE_REGEX,
   NAME_REGEX,
   PASSWORD_RULES,
 } from "@/lib/constants";
@@ -71,7 +72,9 @@ export function urlSchema(options?: CommonSchemaOptions) {
 
   return z.preprocess(
     (val) => {
-      if (typeof val !== "string") return val;
+      if (typeof val !== "string") {
+        return val;
+      }
 
       let trimmed = val.trim();
       if (!/^https?:\/\//i.test(trimmed)) {
@@ -90,10 +93,19 @@ export function genderSchema(options?: CommonSchemaOptions) {
 
 export function mobileSchema(options?: CommonSchemaOptions) {
   const fieldName = getSchemaFieldName(options?.name);
-  return numberSchema(options).refine(
-    (value) => value.toString().length === 10,
-    `${fieldName} must be of 10 digits`,
-  );
+  return stringSchema()
+    .regex(
+      MOBILE_REGEX,
+      `${fieldName} should be 10 digits long and contain only numbers`,
+    )
+    .refine((value) => {
+      if (value.length > 0) {
+        const firstChar = Number(value.charAt(0));
+        return firstChar >= 2 && firstChar <= 9;
+      }
+
+      return true;
+    }, `${fieldName} should be a valid USA number`);
 }
 
 export const emailSchema = z

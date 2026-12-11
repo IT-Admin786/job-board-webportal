@@ -7,8 +7,12 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
-import { InputWithLabel, PasswordInputWithLabel } from "@/components/common";
-import { GoogleIcon, LinkedinIcon } from "@/components/icons";
+import {
+  GoogleSignInButton,
+  InputWithLabel,
+  LinkedinSignInButton,
+  PasswordInputWithLabel,
+} from "@/components/common";
 import { Logo } from "@/components/layout";
 import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
@@ -72,7 +76,7 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
           </p>
         </CardHeader>
 
-        {oauthError && (
+        {oauthError != null && oauthError.length > 0 && (
           <p
             role="alert"
             className="flex items-center gap-2 rounded-lg bg-destructive-subtle px-4 py-3 text-body-sm text-destructive-subtle-foreground"
@@ -151,18 +155,8 @@ export function CandidateSignInForm({ oauthError }: CandidateSignInFormProps) {
           </Button>
         </form>
         <div className="flex flex-col gap-2">
-          <div
-            className="flex justify-center items-center gap-2 border border-border p-3 rounded-xl font-semibold hover:bg-muted cursor-pointer"
-            onClick={CandidateGoogleLogIn}
-          >
-            Continue With Google <GoogleIcon size={18} />{" "}
-          </div>
-          <div
-            className="flex justify-center items-center gap-2 border border-border p-3 rounded-xl font-semibold hover:bg-muted cursor-pointer"
-            onClick={CandidateLinkedInLogIn}
-          >
-            Continue With LinkedIn <LinkedinIcon size={18} />
-          </div>
+          <GoogleSignInButton onClick={CandidateGoogleLogIn} />
+          <LinkedinSignInButton onClick={CandidateLinkedInLogIn} />
         </div>
         <p className="text-center text-body-sm text-muted-foreground">
           Don&apos;t have an account?{" "}

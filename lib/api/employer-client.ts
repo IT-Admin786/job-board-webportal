@@ -1,3 +1,4 @@
+import { redirectToOAuth } from "@/lib/api/common/oauth";
 import { api } from "@/lib/api/common/request";
 import {
   EmployerSignIn,
@@ -5,7 +6,7 @@ import {
   VerifyEmailOtpPayload,
   VerifyOtp,
 } from "@/lib/schemas";
-import { RequestMethod } from "@/lib/types";
+import { OAuthProviderEnum, OAuthScopeEnum, RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 
 type SignUpEmployerPayload = Omit<EmployerSignUp, "agreedToTerms">;
@@ -86,4 +87,12 @@ export async function signOutEmployer(): Promise<ApiResponse> {
   } catch (e) {
     return handleApiError(e);
   }
+}
+
+export function employerGoogleLogIn() {
+  redirectToOAuth(OAuthScopeEnum.EMPLOYER, OAuthProviderEnum.GOOGLE);
+}
+
+export function employerLinkedInLogIn() {
+  redirectToOAuth(OAuthScopeEnum.EMPLOYER, OAuthProviderEnum.LINKEDIN);
 }

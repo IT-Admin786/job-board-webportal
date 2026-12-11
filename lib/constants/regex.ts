@@ -1,5 +1,7 @@
 export const NAME_REGEX = /^[a-zA-Z\u00C0-\u024F\s'-]*$/;
 
+export const MOBILE_REGEX = /^([0-9]{10})?$/;
+
 export const HTTPS_REGEX = /^https?:\/\//i;
 
 export const LINKEDIN_URL_REGEX =

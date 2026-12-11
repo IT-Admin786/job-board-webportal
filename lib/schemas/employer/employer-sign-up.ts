@@ -15,7 +15,7 @@ export const employerSignUpSchema = z.object({
   workEmail: emailSchema,
   firstName: nameSchema({ name: "First name" }),
   lastName: nameSchema({ name: "Last name" }),
-  mobile: mobileSchema({ name: "Mobile" }).transform(String),
+  mobile: mobileSchema({ name: "Mobile" }).nullish(),
   gender: genderSchema({ name: "Gender" }).nullish(),
   dob: stringSchema({ name: "Date of birth" }).nullish(),
   linkedinUrl: urlSchema({ name: "Linkedin URL" })
@@ -24,10 +24,7 @@ export const employerSignUpSchema = z.object({
       "Linkedin URL must be a linkedin.com link",
     )
     .nullish(),
-  unverifiedSchoolName: stringSchema({ name: "School name" }).min(
-    1,
-    "School name is required",
-  ),
+  unverifiedSchoolName: stringSchema({ name: "School name" }).nullish(),
   agreedToTerms: z.literal(true, "You must agree to the terms to continue"),
 });
 
