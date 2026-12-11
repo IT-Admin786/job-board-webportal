@@ -76,7 +76,7 @@ export function EmployerSignUpForm() {
         </p>
       </hgroup>
 
-      <div className="flex gap-2">
+      <div className="flex flex-col desktop-sm:flex-row gap-2">
         <GoogleSignInButton
           onClick={employerGoogleLogIn}
           disabled={isSubmitting}

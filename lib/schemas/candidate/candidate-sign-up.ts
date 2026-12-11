@@ -14,7 +14,10 @@ export const candidateSignUpSchema = z
     firstName: nameSchema({ name: "First name" }),
     lastName: nameSchema({ name: "Last name" }),
     email: emailSchema,
-    mobile: mobileSchema({ name: "Phone Number" }),
+    mobile: mobileSchema({ name: "Phone Number" }).min(
+      1,
+      "Phone Number is required",
+    ),
     password: passwordSchema,
     confirmPassword: stringSchema({ name: "Confirm password" }).min(
       1,
