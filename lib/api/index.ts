@@ -15,3 +15,4 @@ export * from "./jobs";
 export * from "./jobs-client";
 export * from "./location";
 export * from "./schools";
+export * from "./schools-server";

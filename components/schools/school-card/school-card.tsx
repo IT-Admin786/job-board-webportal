@@ -1,19 +1,22 @@
 import { ArrowRight, Globe, MapPin, School, Sparkles } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { Avatar, Badge, Button, Card } from "@/components/ui";
 
 import {
   FALLBACK_VALUE,
   SCHOOL_LEVEL_LABELS,
+  SCHOOL_SECTOR_LABELS,
+  SCHOOL_SECTOR_TONES,
   SCHOOL_TYPE_LABELS,
-  SCHOOL_TYPE_TONES,
 } from "@/lib/constants";
 import type { ApiSchoolPublic } from "@/lib/schemas";
 import {
   formatStudentCount,
-  getSchoolJobsLink,
+  getSchoolDetailLink,
   getSchoolLocationLabel,
+  getSchoolOpenJobsLink,
   pluralize,
 } from "@/lib/utils";
 
@@ -24,6 +27,8 @@ interface SchoolCardProps {
 export function SchoolCard({ school }: SchoolCardProps) {
   const titleId = `school-${school.schoolId}`;
   const isHiring = school.openJobsCount > 0;
+  const profileLink = school.slug ? getSchoolDetailLink(school.slug) : null;
+  const openJobsLink = school.slug ? getSchoolOpenJobsLink(school.slug) : null;
 
   return (
     <Card
@@ -75,7 +80,16 @@ export function SchoolCard({ school }: SchoolCardProps) {
             id={titleId}
             className="line-clamp-1 text-heading-sm font-semibold text-foreground"
           >
-            {school.name}
+            {profileLink ? (
+              <Link
+                href={profileLink}
+                className="hover:text-primary hover:underline"
+              >
+                {school.name}
+              </Link>
+            ) : (
+              school.name
+            )}
           </h2>
           {school.district?.name && (
             <p className="line-clamp-1 text-body-sm text-muted-foreground">
@@ -95,16 +109,21 @@ export function SchoolCard({ school }: SchoolCardProps) {
           </p>
         )}
 
-        {(school.type || school.levels.length > 0) && (
+        {(school.sector || school.type || school.levels.length > 0) && (
           <ul
             className="flex flex-wrap gap-2"
-            aria-label="School type and grades"
+            aria-label="School sector, type and levels"
           >
+            {school.sector && (
+              <li>
+                <Badge tone={SCHOOL_SECTOR_TONES[school.sector]}>
+                  {SCHOOL_SECTOR_LABELS[school.sector]}
+                </Badge>
+              </li>
+            )}
             {school.type && (
               <li>
-                <Badge tone={SCHOOL_TYPE_TONES[school.type]}>
-                  {SCHOOL_TYPE_LABELS[school.type]}
-                </Badge>
+                <Badge>{SCHOOL_TYPE_LABELS[school.type]}</Badge>
               </li>
             )}
             {school.levels.map((level) => (
@@ -138,43 +157,53 @@ export function SchoolCard({ school }: SchoolCardProps) {
           </div>
         </dl>
 
-        <footer className="flex items-center gap-2">
-          {isHiring ? (
-            <Button
-              href={getSchoolJobsLink(school.name)}
-              variant="secondary"
-              size="sm"
-              className="flex-1"
-              aria-label={`View open roles at ${school.name}`}
-            >
-              View{" "}
-              {pluralize({
-                length: school.openJobsCount,
-                singular: "open role",
-                plural: "open roles",
-                showCount: true,
-                empty: "No open roles",
-              })}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          ) : (
-            <p className="flex-1 text-body-sm text-muted-foreground">
-              Check back soon for openings
-            </p>
-          )}
+        {(profileLink || school.website) && (
+          <footer className="flex items-center gap-2">
+            {isHiring && openJobsLink && (
+              <Button
+                href={openJobsLink}
+                variant="secondary"
+                size="sm"
+                className="flex-1"
+                aria-label={`View open roles at ${school.name}`}
+              >
+                View{" "}
+                {pluralize({
+                  length: school.openJobsCount,
+                  singular: "open role",
+                  plural: "open roles",
+                  showCount: true,
+                  empty: "No open roles",
+                })}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Button>
+            )}
+            {!isHiring && profileLink && (
+              <Button
+                href={profileLink}
+                variant="secondary"
+                size="sm"
+                className="flex-1"
+                aria-label={`View ${school.name} profile`}
+              >
+                View school profile
+                <ArrowRight size={16} aria-hidden="true" />
+              </Button>
+            )}
 
-          {school.website && (
-            <a
-              href={school.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Visit ${school.name} website (opens in a new tab)`}
-              className="inline-flex size-control-sm items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <Globe size={16} aria-hidden="true" />
-            </a>
-          )}
-        </footer>
+            {school.website && (
+              <a
+                href={school.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${school.name} website (opens in a new tab)`}
+                className="inline-flex size-control-sm items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Globe size={16} aria-hidden="true" />
+              </a>
+            )}
+          </footer>
+        )}
       </div>
     </Card>
   );
