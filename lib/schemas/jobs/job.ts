@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { schoolApiSchema } from "@/lib/schemas/schools/school";
 import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
@@ -8,7 +9,6 @@ import {
 } from "@/lib/types";
 import { addressApiSchema } from "./address";
 import { jobCategoryApiSchema } from "./job-category";
-import { schoolApiSchema } from "./school";
 
 export const jobContractTypeSchema = z.enum(JobContractTypeEnum).nullish();
 export const jobLocationTypeSchema = z.enum(JobLocationTypeEnum).nullish();

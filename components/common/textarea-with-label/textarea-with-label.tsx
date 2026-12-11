@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import {
   Field,
   FieldDescription,
@@ -19,17 +21,21 @@ export const TextareaWithLabel = ({
   orientation,
   error,
 }: TextareaWithLabelProps) => {
+  const generatedId = useId();
+  const textareaId = textareaProps.id ?? labelProps?.htmlFor ?? generatedId;
+
   return (
     <Field orientation={orientation} className={containerClassName}>
       <FieldLabel
         {...labelProps}
+        htmlFor={textareaId}
         required={required}
         className={cn("whitespace-nowrap", labelProps?.className)}
       >
         {label}
       </FieldLabel>
       {description && <FieldDescription>{description}</FieldDescription>}
-      <Textarea {...textareaProps} />
+      <Textarea {...textareaProps} id={textareaId} />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );

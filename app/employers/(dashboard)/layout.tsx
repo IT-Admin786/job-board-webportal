@@ -12,7 +12,7 @@ export default async function EmployerDashboardLayout({
 }>) {
   const cookieStore = await cookies();
   const defaultSidebarOpen =
-    cookieStore.get(SIDEBAR_COOKIE_NAME)?.value !== "false";
+    cookieStore.get(SIDEBAR_COOKIE_NAME)?.value === "true";
 
   return (
     <EmployerLayout defaultSidebarOpen={defaultSidebarOpen}>

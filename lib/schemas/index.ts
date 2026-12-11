@@ -8,5 +8,6 @@ export * from "./employer";
 export * from "./home";
 export * from "./jobs";
 export * from "./role";
+export * from "./schools";
 export * from "./slices";
 export * from "./system-config";

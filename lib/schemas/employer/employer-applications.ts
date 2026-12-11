@@ -8,6 +8,7 @@ import {
   stringSchema,
   uuidSchema,
 } from "@/lib/schemas/common";
+import { contactSchema } from "@/lib/schemas/contact/contact";
 import {
   JobApplicationActivityTypeEnum,
   PreferredContactMethodEnum,
@@ -42,6 +43,36 @@ export type ApiApplicantAttachment = z.infer<
   typeof applicantAttachmentApiSchema
 >;
 
+const applicantEducationApiSchema = z.object({
+  contactEducationId: uuidSchema({ name: "Education ID" }),
+  educationLevel: stringSchema({ name: "Education Level" }),
+  nameOfSchool: stringSchema({ name: "School Name" }),
+  typeOfSchool: stringSchema({ name: "School Type" }).nullish(),
+  degree: stringSchema({ name: "Degree" }).nullish(),
+  state: stringSchema({ name: "State" }).nullish(),
+  graduationDate: stringSchema({ name: "Graduation Date" }).nullish(),
+  isCurrentlyPersuing: z.boolean().nullish(),
+});
+
+export type ApiApplicantEducation = z.infer<typeof applicantEducationApiSchema>;
+
+const applicantEmploymentHistoryApiSchema = z.object({
+  contactEmploymentHistoryId: uuidSchema({ name: "Employment ID" }),
+  title: stringSchema({ name: "Title" }),
+  schoolName: stringSchema({ name: "School Name" }),
+  employerName: stringSchema({ name: "Employer Name" }).nullish(),
+  employerCity: stringSchema({ name: "Employer City" }).nullish(),
+  employerState: stringSchema({ name: "Employer State" }).nullish(),
+  fromDate: stringSchema({ name: "From Date" }),
+  toDate: stringSchema({ name: "To Date" }).nullish(),
+  currentlyWorking: z.boolean().nullish(),
+  description: stringSchema({ name: "Description" }).nullish(),
+});
+
+export type ApiApplicantEmploymentHistory = z.infer<
+  typeof applicantEmploymentHistoryApiSchema
+>;
+
 /** Response shape for GET /employer/jobs/applicants/:jobApplicationId. */
 export const applicantDetailsApiSchema = z.object({
   jobApplicationId: uuidSchema({ name: "Job Application ID" }),
@@ -52,7 +83,6 @@ export const applicantDetailsApiSchema = z.object({
   primaryMobile: stringSchema({ name: "Mobile" }).nullish(),
   alternateMobile: stringSchema({ name: "Alternate Mobile" }).nullish(),
   linkedinUrl: stringSchema({ name: "LinkedIn URL" }).nullish(),
-  profilePicture: stringSchema({ name: "Profile Picture" }).nullish(),
   yearsOfExperience: numberSchema({ name: "Years of Experience" }).nullish(),
   city: stringSchema({ name: "City" }).nullish(),
   state: stringSchema({ name: "State" }).nullish(),
@@ -79,6 +109,16 @@ export const applicantDetailsApiSchema = z.object({
       lastName: nameSchema({ name: "Reviewer Last Name" }).nullish(),
     })
     .nullish(),
+  /** The applicant's profile; null for guest applicants. */
+  contact: contactSchema
+    .pick({ profileUrl: true })
+    .extend({
+      educations: z.array(applicantEducationApiSchema).nullish(),
+      employmentHistories: z
+        .array(applicantEmploymentHistoryApiSchema)
+        .nullish(),
+    })
+    .nullish(),
 });
 
 export type ApiApplicantDetails = z.infer<typeof applicantDetailsApiSchema>;
@@ -91,11 +131,26 @@ const screeningMatchScoreApiSchema = z.object({
   totalApplicableQuestions: numberSchema({ name: "Applicable Questions" }),
 });
 
+const screeningApplicationAnswerApiSchema = z.object({
+  jobApplicationQuestionAnswerId: uuidSchema({ name: "Answer ID" }),
+  answerLabel: stringSchema({ name: "Answer" }),
+  answerValue: stringSchema({ name: "Answer Value" }),
+  isIdeal: z.boolean(),
+});
+
+/** A screening question with what the applicant answered to it. */
+const screeningAnsweredQuestionApiSchema = screeningQuestionApiSchema.extend({
+  applicationAnswers: z
+    .array(screeningApplicationAnswerApiSchema)
+    .nullish()
+    .transform((answers) => answers ?? []),
+});
+
 /** Response shape for GET /employer/jobs/applicants/:jobApplicationId/screening-answers. */
 export const screeningAnswerApiSchema = z.object({
   jobApplicationId: uuidSchema({ name: "Job Application ID" }),
   matchScore: screeningMatchScoreApiSchema,
-  questions: z.array(screeningQuestionApiSchema),
+  questions: z.array(screeningAnsweredQuestionApiSchema),
 });
 
 export type ApiScreeningAnswer = z.infer<typeof screeningAnswerApiSchema>;
@@ -150,3 +205,34 @@ export type ApplicantNoteForm = z.infer<typeof applicantNoteFormSchema>;
 export const applicantNoteFormDefaultValues: ApplicantNoteForm = {
   note: "",
 };
+
+const applicantCertificationApiSchema = z.object({
+  jobCertificationId: uuidSchema({ name: "Certification ID" }),
+  certificationArea: stringSchema({ name: "Certification Area" }),
+  certificationAreaType: stringSchema({ name: "Certification Type" }).nullish(),
+  certificateId: stringSchema({ name: "Certificate ID" }).nullish(),
+  issueDate: stringSchema({ name: "Issue Date" }).nullish(),
+  expirationDate: stringSchema({ name: "Expiration Date" }).nullish(),
+  doesNotExpire: z.boolean().nullish(),
+});
+
+export type ApiApplicantCertification = z.infer<
+  typeof applicantCertificationApiSchema
+>;
+
+/** A row of GET /employer/jobs/applicants/documents, only the fields read. */
+export const applicantWithDocumentsApiSchema = z.object({
+  jobApplicationId: uuidSchema({ name: "Job Application ID" }),
+  certifications: z
+    .array(applicantCertificationApiSchema)
+    .nullish()
+    .transform((certifications) => certifications ?? []),
+});
+
+export type ApiApplicantWithDocuments = z.infer<
+  typeof applicantWithDocumentsApiSchema
+>;
+
+export const applicantWithDocumentsListApiSchema = z.array(
+  applicantWithDocumentsApiSchema,
+);

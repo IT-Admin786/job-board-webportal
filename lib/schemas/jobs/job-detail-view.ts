@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { numberSchema, stringSchema, uuidSchema } from "@/lib/schemas";
+import { numberSchema, stringSchema, uuidSchema } from "@/lib/schemas/common";
+import { schoolApiSchema } from "@/lib/schemas/schools/school";
 import { jobCardJobSchema } from "./job-card";
 
 export const jobDetailCategorySchema = z.object({
@@ -25,11 +26,11 @@ export const jobDetailAddressSchema = z.object({
 
 export type JobDetailAddress = z.infer<typeof jobDetailAddressSchema>;
 
-export const jobDetailSchoolSchema = z.object({
-  name: stringSchema(),
-  description: stringSchema().nullish(),
-  logoUrl: stringSchema().nullish(),
-  website: stringSchema().nullish(),
+export const jobDetailSchoolSchema = schoolApiSchema.pick({
+  name: true,
+  description: true,
+  logoUrl: true,
+  website: true,
 });
 
 export type JobDetailSchool = z.infer<typeof jobDetailSchoolSchema>;
