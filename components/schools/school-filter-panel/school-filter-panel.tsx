@@ -15,9 +15,14 @@ import {
   DrawerTrigger,
 } from "@/components/ui";
 
-import { SCHOOL_LEVEL_LABELS, SCHOOL_TYPE_LABELS } from "@/lib/constants";
+import {
+  SCHOOL_LEVEL_LABELS,
+  SCHOOL_SECTOR_LABELS,
+  SCHOOL_TYPE_LABELS,
+} from "@/lib/constants";
 import {
   SchoolLevelEnum,
+  SchoolSectorEnum,
   SchoolTypeEnum,
   type SchoolFilters,
 } from "@/lib/types";
@@ -99,7 +104,33 @@ function SchoolFilterContent({
         onCheckedChange={(isHiringOnly) => onFiltersChange({ isHiringOnly })}
       />
 
-      <Accordion type="multiple" defaultValue={["school-type", "school-level"]}>
+      <Accordion
+        type="multiple"
+        defaultValue={["school-sector", "school-type", "school-level"]}
+      >
+        <AccordionItem value="school-sector">
+          <AccordionTrigger>Sector</AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-1">
+            {Object.values(SchoolSectorEnum).map((sector) => (
+              <Checkbox
+                key={sector}
+                label={SCHOOL_SECTOR_LABELS[sector]}
+                aria-label={SCHOOL_SECTOR_LABELS[sector]}
+                checked={filters.sectors.includes(sector)}
+                onChange={(event) =>
+                  onFiltersChange({
+                    sectors: toggleValue(
+                      filters.sectors,
+                      sector,
+                      event.target.checked,
+                    ),
+                  })
+                }
+              />
+            ))}
+          </AccordionContent>
+        </AccordionItem>
+
         <AccordionItem value="school-type">
           <AccordionTrigger>School Type</AccordionTrigger>
           <AccordionContent className="flex flex-col gap-1">
@@ -107,6 +138,7 @@ function SchoolFilterContent({
               <Checkbox
                 key={type}
                 label={SCHOOL_TYPE_LABELS[type]}
+                aria-label={SCHOOL_TYPE_LABELS[type]}
                 checked={filters.types.includes(type)}
                 onChange={(event) =>
                   onFiltersChange({
@@ -129,6 +161,7 @@ function SchoolFilterContent({
               <Checkbox
                 key={level}
                 label={SCHOOL_LEVEL_LABELS[level]}
+                aria-label={SCHOOL_LEVEL_LABELS[level]}
                 checked={filters.levels.includes(level)}
                 onChange={(event) =>
                   onFiltersChange({

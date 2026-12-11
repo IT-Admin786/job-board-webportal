@@ -14,6 +14,7 @@ export const DEFAULT_PAGE_LIMIT = 10;
 export const FALLBACK_VALUE = "-";
 
 export const UNAUTHORIZED_STATUS_CODE = 401;
+export const NOT_FOUND_STATUS_CODE = 404;
 
 export const DOCUMENT_MAX_SIZE_IN_MB = 5;
 
@@ -84,7 +85,10 @@ export const PATHS = {
     DETAIL: "/jobs/:id",
     APPLY: "/jobs/:id/apply",
   },
-  SCHOOLS: "/schools",
+  SCHOOLS: {
+    LIST: "/schools",
+    DETAIL: "/schools/:slug",
+  },
   BLOG: {
     LIST: "/blog",
     DETAIL: "/blog/:slug",
