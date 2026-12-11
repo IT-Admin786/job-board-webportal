@@ -16,4 +16,5 @@ export * from "./use-candidate-application-details";
 export * from "./use-candidate-applications";
 export * from "./use-contact-documents";
 export * from "./use-mobile";
+export * from "./use-schools";
 export * from "./use-applicant-review";

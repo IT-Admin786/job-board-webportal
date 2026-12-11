@@ -13,10 +13,15 @@ import {
 import type { SelectOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-interface CommonSelectProps extends Omit<
-  ComponentProps<typeof Select>,
-  "children"
-> {
+type SelectTriggerHtmlProps = Pick<
+  ComponentProps<"button">,
+  "id" | "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid"
+>;
+
+interface CommonSelectProps
+  extends
+    Omit<ComponentProps<typeof Select>, "children">,
+    SelectTriggerHtmlProps {
   options: SelectOption[];
   placeholder?: string;
   className?: string;

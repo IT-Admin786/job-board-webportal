@@ -9,3 +9,4 @@ export * from "./job-application";
 export * from "./post-job";
 export * from "./enum";
 export * from "./candidate-application";
+export * from "./school";

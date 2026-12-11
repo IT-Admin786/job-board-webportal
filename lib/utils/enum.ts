@@ -30,3 +30,11 @@ export function getEnumLabel<T extends EnumObject>(
 
   return key ? formatEnumKey(key) : "";
 }
+
+/** Narrows an unknown value, such as a query param, to a member of a string enum. */
+export function isEnumValue<T extends EnumObject>(
+  enumObject: T,
+  value: unknown,
+): value is T[keyof T] {
+  return Object.values(enumObject).includes(value as T[keyof T]);
+}

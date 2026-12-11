@@ -7,6 +7,7 @@ import {
   uuidSchema,
 } from "@/lib/schemas/common";
 import { jobApiSchema } from "@/lib/schemas/jobs/job";
+import { schoolApiSchema } from "@/lib/schemas/schools/school";
 import {
   JobApplicationActivityTypeEnum,
   JobApplicationStatusEnum,
@@ -34,12 +35,8 @@ export const candidateApplicationApiSchema = z.object({
     title: stringSchema({ name: "Job Title" }),
     slug: stringSchema({ name: "Job Slug" }),
     locationType: z.enum(JobLocationTypeEnum).nullish(),
-    school: z
-      .object({
-        schoolId: uuidSchema({ name: "School ID" }),
-        name: stringSchema({ name: "School Name" }),
-        logoUrl: stringSchema({ name: "School Logo" }).nullish(),
-      })
+    school: schoolApiSchema
+      .pick({ schoolId: true, name: true, logoUrl: true })
       .nullish(),
     address: z
       .object({
@@ -144,7 +141,7 @@ export type ApiCandidateApplicationDetails = z.infer<
 
 /** A row of GET /candidate/job-applications/:jobApplicationId/similar-jobs. */
 export const candidateSimilarJobApiSchema = jobApiSchema.extend({
-  school: z.object({ name: stringSchema({ name: "School Name" }) }).nullish(),
+  school: schoolApiSchema.pick({ name: true }).nullish(),
 });
 
 export type ApiCandidateSimilarJob = z.infer<

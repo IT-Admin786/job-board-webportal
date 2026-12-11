@@ -10,6 +10,7 @@ export * from "./employer";
 export * from "./home";
 export * from "./job";
 export * from "./post-job";
+export * from "./school";
 export * from "./site-header";
 
 export * from "./table";
