@@ -29,7 +29,7 @@ export function SchoolOpenJobs({ school, initialPage }: SchoolOpenJobsProps) {
   const lastPage = Math.max(totalPages, 1);
 
   // Jobs closed while the reader was on a later page: move back to the new last page.
-  if (page > lastPage && !isLoading && !isChangingPage) {
+  if (page > lastPage && !isLoading && !isChangingPage && !isError) {
     setPage(lastPage);
   }
 

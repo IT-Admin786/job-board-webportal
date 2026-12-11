@@ -32,11 +32,11 @@ export async function getSchoolBySlug(
       fetchOptions: SCHOOL_DETAIL_FETCH_OPTIONS,
       unwrapResponse: false,
     });
-    const body: ApiResponse<unknown> = await response.json();
-
     if (response.status === NOT_FOUND_STATUS_CODE) {
-      return { ...body, success: false, data: undefined, isNotFound: true };
+      return { success: false, message: "School not found", isNotFound: true };
     }
+
+    const body: ApiResponse<unknown> = await response.json();
     if (!response.ok || !body.success) {
       return { ...body, success: false, data: undefined, isNotFound: false };
     }
