@@ -50,7 +50,11 @@ export async function publicServerApi({
   path,
   query,
   fetchOptions,
-}: Pick<RequestOptions<never>, "path" | "query" | "fetchOptions">) {
+  unwrapResponse = true,
+}: Pick<
+  RequestOptions<never>,
+  "path" | "query" | "fetchOptions" | "unwrapResponse"
+>) {
   const { API_URL, API_VER } = env;
 
   try {
@@ -71,7 +75,11 @@ export async function publicServerApi({
       fetchOptions,
     );
 
-    return await response.json();
+    if (unwrapResponse) {
+      return await response.json();
+    }
+
+    return response;
   } catch (error) {
     debugLog.info(error);
     throw error;

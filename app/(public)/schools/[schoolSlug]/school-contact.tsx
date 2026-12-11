@@ -10,12 +10,12 @@ import {
 } from "@/components/icons";
 import { Card, CardHeader, CardTitle } from "@/components/ui";
 
-import type { ApiSchoolPublic } from "@/lib/schemas";
+import type { ApiSchoolDetail } from "@/lib/schemas";
 import type { SchoolContactChannel, SchoolSocialPlatform } from "@/lib/types";
 import { getSchoolContactLinks, getSchoolSocialLinks } from "@/lib/utils";
 
 interface SchoolContactProps {
-  school: ApiSchoolPublic;
+  school: ApiSchoolDetail;
 }
 
 const CONTACT_ICONS: Record<SchoolContactChannel, ReactNode> = {

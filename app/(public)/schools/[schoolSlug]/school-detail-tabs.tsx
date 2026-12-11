@@ -4,15 +4,15 @@ import type { ReactNode } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 
-import type { ApiJob, ApiSchoolPublic } from "@/lib/schemas";
+import type { ApiSchoolDetail } from "@/lib/schemas";
 import { SchoolDetailTabEnum } from "@/lib/types";
 import { isEnumValue } from "@/lib/utils";
 import { useLocationHash } from "@/hooks";
-import { SchoolOpenJobs } from "./school-open-jobs";
 
 interface SchoolDetailTabsProps {
-  school: ApiSchoolPublic;
-  initialJobsPage: ApiPaginationResponse<ApiJob[]>;
+  school: ApiSchoolDetail;
+  /** The Open Roles panel, streamed in from the server. */
+  openRoles: ReactNode;
   /** The About panel, rendered on the server; without it only open roles show. */
   about: ReactNode;
 }
@@ -21,7 +21,7 @@ const TAB_PANEL_CLASS_NAME = "data-[state=inactive]:hidden";
 
 export function SchoolDetailTabs({
   school,
-  initialJobsPage,
+  openRoles,
   about,
 }: SchoolDetailTabsProps) {
   const [hash, setHash] = useLocationHash();
@@ -72,7 +72,7 @@ export function SchoolDetailTabs({
         forceMount
         className={TAB_PANEL_CLASS_NAME}
       >
-        <SchoolOpenJobs school={school} initialPage={initialJobsPage} />
+        {openRoles}
       </TabsContent>
     </Tabs>
   );

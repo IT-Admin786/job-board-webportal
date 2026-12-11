@@ -4,15 +4,16 @@ import { ArrowRight, BriefcaseBusiness } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { JobCard, Pagination } from "@/components/jobs";
-import { Button, Card, Skeleton } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 
 import { PATHS, SCHOOL_JOBS_PAGE_LIMIT } from "@/lib/constants";
-import type { ApiJob, ApiSchoolPublic } from "@/lib/schemas";
+import type { ApiJob, ApiSchoolDetail } from "@/lib/schemas";
 import { cn, pluralize } from "@/lib/utils";
 import { useSchoolJobs } from "@/hooks";
+import { SchoolOpenJobsSkeleton } from "./school-open-jobs-skeleton";
 
 interface SchoolOpenJobsProps {
-  school: ApiSchoolPublic;
+  school: ApiSchoolDetail;
   initialPage: ApiPaginationResponse<ApiJob[]>;
 }
 
@@ -25,6 +26,12 @@ export function SchoolOpenJobs({ school, initialPage }: SchoolOpenJobsProps) {
     initialPage,
   });
   const totalPages = Math.ceil(total / SCHOOL_JOBS_PAGE_LIMIT);
+  const lastPage = Math.max(totalPages, 1);
+
+  // Jobs closed while the reader was on a later page: move back to the new last page.
+  if (page > lastPage && !isLoading && !isChangingPage) {
+    setPage(lastPage);
+  }
 
   const changePage = (nextPage: number) => {
     setPage(nextPage);
@@ -77,18 +84,10 @@ export function SchoolOpenJobs({ school, initialPage }: SchoolOpenJobsProps) {
             Refresh the page or try again in a moment.
           </p>
         </Card>
-      ) : isLoading ? (
-        <ul
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-          aria-label="Loading open roles"
-        >
-          {Array.from({ length: SCHOOL_JOBS_PAGE_LIMIT }, (_, index) => (
-            <li key={index}>
-              <Skeleton className="h-48 w-full rounded-xl" />
-            </li>
-          ))}
-        </ul>
-      ) : jobs.length === 0 ? (
+      ) : isLoading ||
+        (jobs.length === 0 && (isChangingPage || page > lastPage)) ? (
+        <SchoolOpenJobsSkeleton />
+      ) : total === 0 ? (
         <Card align="center" className="gap-3 py-10">
           <span className="flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary">
             <BriefcaseBusiness size={24} aria-hidden="true" />
@@ -126,7 +125,7 @@ export function SchoolOpenJobs({ school, initialPage }: SchoolOpenJobsProps) {
 
       {totalPages > 1 && (
         <Pagination
-          currentPage={page}
+          currentPage={Math.min(page, lastPage)}
           totalPages={totalPages}
           onPageChange={changePage}
         />

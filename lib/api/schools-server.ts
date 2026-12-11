@@ -1,9 +1,12 @@
-import { SCHOOL_DETAIL_CACHE_MAX_AGE_SECONDS } from "@/lib/constants";
+import {
+  NOT_FOUND_STATUS_CODE,
+  SCHOOL_DETAIL_CACHE_MAX_AGE_SECONDS,
+} from "@/lib/constants";
 import {
   ApiJob,
-  ApiSchoolPublic,
+  ApiSchoolDetail,
   jobApiDataSchema,
-  schoolPublicApiSchema,
+  schoolDetailApiSchema,
 } from "@/lib/schemas";
 import type { SchoolJobsQueryParams } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
@@ -14,24 +17,37 @@ const SCHOOL_DETAIL_FETCH_OPTIONS = {
   next: { revalidate: SCHOOL_DETAIL_CACHE_MAX_AGE_SECONDS },
 } as const;
 
+interface SchoolLookupResponse extends ApiResponse<ApiSchoolDetail> {
+  /** True only when the API confirmed there is no listed school with this slug. */
+  isNotFound: boolean;
+}
+
 /** A listed school for its public page, cached for SCHOOL_DETAIL_CACHE_MAX_AGE_SECONDS. */
 export async function getSchoolBySlug(
   slug: string,
-): Promise<ApiResponse<ApiSchoolPublic>> {
+): Promise<SchoolLookupResponse> {
   try {
-    const response = await publicServerApi({
-      path: `/schools/${slug}`,
+    const response: Response = await publicServerApi({
+      path: `/schools/${encodeURIComponent(slug)}`,
       fetchOptions: SCHOOL_DETAIL_FETCH_OPTIONS,
+      unwrapResponse: false,
     });
+    const body: ApiResponse<unknown> = await response.json();
+
+    if (response.status === NOT_FOUND_STATUS_CODE) {
+      return { ...body, success: false, data: undefined, isNotFound: true };
+    }
+    if (!response.ok || !body.success) {
+      return { ...body, success: false, data: undefined, isNotFound: false };
+    }
 
     return {
-      ...response,
-      data: response?.data
-        ? schoolPublicApiSchema.parse(response.data)
-        : undefined,
+      ...body,
+      data: schoolDetailApiSchema.parse(body.data),
+      isNotFound: false,
     };
   } catch (e) {
-    return handleApiError(e);
+    return { ...handleApiError(e), isNotFound: false };
   }
 }
 

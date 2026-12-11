@@ -3,11 +3,11 @@ import { MapPin } from "lucide-react";
 import { LocationMap } from "@/components/common";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
-import type { ApiSchoolPublic } from "@/lib/schemas";
+import type { ApiSchoolDetail } from "@/lib/schemas";
 import { getSchoolStreetAddress } from "@/lib/utils";
 
 interface SchoolLocationProps {
-  school: ApiSchoolPublic;
+  school: ApiSchoolDetail;
 }
 
 export function SchoolLocation({ school }: SchoolLocationProps) {

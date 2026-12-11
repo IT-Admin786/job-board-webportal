@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
-import { getSchoolBySlug, getSchoolJobsServer } from "@/lib/api";
-import { SCHOOL_JOBS_PAGE_LIMIT } from "@/lib/constants";
+import { getSchoolBySlug } from "@/lib/api";
 import {
+  getApiMessage,
   getSchoolDetailLink,
   getSchoolJsonLd,
   getSchoolMetaDescription,
@@ -15,6 +16,8 @@ import { SchoolContact } from "./school-contact";
 import { SchoolDetailTabs } from "./school-detail-tabs";
 import { SchoolFacts } from "./school-facts";
 import { SchoolLocation } from "./school-location";
+import { SchoolOpenJobsSection } from "./school-open-jobs-section";
+import { SchoolOpenJobsSkeleton } from "./school-open-jobs-skeleton";
 import { SchoolProfileHeader } from "./school-profile-header";
 
 interface SchoolDetailPageProps {
@@ -55,14 +58,14 @@ export default async function SchoolDetailPage({
   params,
 }: SchoolDetailPageProps) {
   const { schoolSlug } = await params;
-  const { data: school } = await getSchoolBySlug(schoolSlug);
-  if (!school) notFound();
-
-  const initialJobsPage = await getSchoolJobsServer({
-    schoolId: school.schoolId,
-    page: 1,
-    limit: SCHOOL_JOBS_PAGE_LIMIT,
-  });
+  // Awaited before anything renders, so a missing school gets a real 404 status rather than a streamed one.
+  const {
+    data: school,
+    isNotFound,
+    message,
+  } = await getSchoolBySlug(schoolSlug);
+  if (isNotFound) notFound();
+  if (!school) throw new Error(getApiMessage({ message }));
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
@@ -82,7 +85,11 @@ export default async function SchoolDetailPage({
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <SchoolDetailTabs
             school={school}
-            initialJobsPage={initialJobsPage}
+            openRoles={
+              <Suspense fallback={<SchoolOpenJobsSkeleton hasHeading />}>
+                <SchoolOpenJobsSection school={school} />
+              </Suspense>
+            }
             about={
               school.description && (
                 <Card as="section" aria-labelledby="school-about-heading">

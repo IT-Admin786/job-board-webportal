@@ -11,16 +11,16 @@ import {
   SCHOOL_SECTOR_TONES,
   SCHOOL_TYPE_LABELS,
 } from "@/lib/constants";
-import type { ApiSchoolPublic } from "@/lib/schemas";
+import type { ApiSchoolDetail } from "@/lib/schemas";
 import {
   getSchoolDetailLink,
   getSchoolLocationLabel,
-  getSchoolOpenJobsLink,
   pluralize,
 } from "@/lib/utils";
+import { SchoolOpenRolesLink } from "./school-open-roles-link";
 
 interface SchoolProfileHeaderProps {
-  school: ApiSchoolPublic;
+  school: ApiSchoolDetail;
 }
 
 export function SchoolProfileHeader({ school }: SchoolProfileHeaderProps) {
@@ -79,7 +79,7 @@ export function SchoolProfileHeader({ school }: SchoolProfileHeaderProps) {
           <div className="flex flex-wrap items-center gap-2">
             {isHiring && (
               <Button asChild>
-                <a href={getSchoolOpenJobsLink(school.slug)}>
+                <SchoolOpenRolesLink slug={school.slug}>
                   See{" "}
                   {pluralize({
                     length: school.openJobsCount,
@@ -88,7 +88,7 @@ export function SchoolProfileHeader({ school }: SchoolProfileHeaderProps) {
                     empty: "No open roles",
                     showCount: true,
                   })}
-                </a>
+                </SchoolOpenRolesLink>
               </Button>
             )}
             {school.website && (

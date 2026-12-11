@@ -2,16 +2,16 @@ import { DetailRow } from "@/components/common";
 import { Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { SCHOOL_SECTOR_LABELS, SCHOOL_TYPE_LABELS } from "@/lib/constants";
-import type { ApiSchoolPublic } from "@/lib/schemas";
+import type { ApiSchoolDetail } from "@/lib/schemas";
 import {
   formatStudentCount,
   getSchoolGradeRangeLabel,
   getSchoolLevelsLabel,
-  getSchoolOpenJobsLink,
 } from "@/lib/utils";
+import { SchoolOpenRolesLink } from "./school-open-roles-link";
 
 interface SchoolFactsProps {
-  school: ApiSchoolPublic;
+  school: ApiSchoolDetail;
 }
 
 export function SchoolFacts({ school }: SchoolFactsProps) {
@@ -32,12 +32,12 @@ export function SchoolFacts({ school }: SchoolFactsProps) {
           label="Open roles"
           value={
             isHiring ? (
-              <a
-                href={getSchoolOpenJobsLink(school.slug)}
+              <SchoolOpenRolesLink
+                slug={school.slug}
                 className="font-semibold text-success-600 hover:underline"
               >
                 {school.openJobsCount}
-              </a>
+              </SchoolOpenRolesLink>
             ) : (
               "None right now"
             )
