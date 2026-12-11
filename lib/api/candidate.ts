@@ -7,9 +7,9 @@ import {
   VerifyEmailOtpPayload,
   VerifyOtp,
 } from "@/lib/schemas";
-import { OAuthProviderEnum, RequestMethod } from "@/lib/types";
+import { OAuthProviderEnum, OAuthScopeEnum, RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
-import { env } from "@/env";
+import { redirectToOAuth } from "./common/oauth";
 import { api } from "./common/request";
 
 type SignUpCandidatePayload = Omit<
@@ -162,20 +162,12 @@ export async function resetPasswordCandidate(
   }
 }
 
-function redirectToOAuth(provider: OAuthProviderEnum) {
-  const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
-
-  window.location.assign(
-    `${NEXT_PUBLIC_API_URL}/${NEXT_PUBLIC_API_VER}/auth/contact/${provider}`,
-  );
-}
-
 export function CandidateGoogleLogIn() {
-  redirectToOAuth(OAuthProviderEnum.GOOGLE);
+  redirectToOAuth(OAuthScopeEnum.CONTACT, OAuthProviderEnum.GOOGLE);
 }
 
 export function CandidateLinkedInLogIn() {
-  redirectToOAuth(OAuthProviderEnum.LINKEDIN);
+  redirectToOAuth(OAuthScopeEnum.CONTACT, OAuthProviderEnum.LINKEDIN);
 }
 
 export async function signOutCandidate(): Promise<ApiResponse> {

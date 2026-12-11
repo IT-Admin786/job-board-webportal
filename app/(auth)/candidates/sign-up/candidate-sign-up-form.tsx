@@ -7,8 +7,12 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { InputWithLabel, PasswordInputWithLabel } from "@/components/common";
-import { GoogleIcon, LinkedinIcon } from "@/components/icons";
+import {
+  GoogleSignInButton,
+  InputWithLabel,
+  LinkedinSignInButton,
+  PasswordInputWithLabel,
+} from "@/components/common";
 import { Logo } from "@/components/layout";
 import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
@@ -68,26 +72,8 @@ export function CandidateSignUpForm() {
       </CardHeader>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Button
-          type="button"
-          variant="ghost"
-          fullWidth
-          leadingIcon={<GoogleIcon size={18} />}
-          className="text-foreground"
-          onClick={CandidateGoogleLogIn}
-        >
-          Continue with Google
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          fullWidth
-          leadingIcon={<LinkedinIcon size={18} />}
-          className="text-foreground"
-          onClick={CandidateLinkedInLogIn}
-        >
-          Continue with LinkedIn
-        </Button>
+        <GoogleSignInButton onClick={CandidateGoogleLogIn} />
+        <LinkedinSignInButton onClick={CandidateLinkedInLogIn} />
       </div>
 
       <div className="flex items-center gap-3">

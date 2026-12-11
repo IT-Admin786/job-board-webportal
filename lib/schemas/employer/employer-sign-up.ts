@@ -5,8 +5,8 @@ import { LINKEDIN_URL_REGEX } from "@/lib/constants";
 import {
   emailSchema,
   genderSchema,
-  mobileSchema,
   nameSchema,
+  numberSchema,
   stringSchema,
   urlSchema,
 } from "@/lib/schemas/common";
@@ -15,7 +15,16 @@ export const employerSignUpSchema = z.object({
   workEmail: emailSchema,
   firstName: nameSchema({ name: "First name" }),
   lastName: nameSchema({ name: "Last name" }),
-  mobile: mobileSchema({ name: "Mobile" }).transform(String),
+  mobile: stringSchema()
+    .refine(
+      (value) => value.length === 0 || value.length === 10,
+      "Mobile should be 10 digits",
+    )
+    .pipe(
+      numberSchema({ name: "Mobile" }).transform((value) =>
+        String(value) === "0" ? "" : String(value),
+      ),
+    ),
   gender: genderSchema({ name: "Gender" }).nullish(),
   dob: stringSchema({ name: "Date of birth" }).nullish(),
   linkedinUrl: urlSchema({ name: "Linkedin URL" })
@@ -24,10 +33,7 @@ export const employerSignUpSchema = z.object({
       "Linkedin URL must be a linkedin.com link",
     )
     .nullish(),
-  unverifiedSchoolName: stringSchema({ name: "School name" }).min(
-    1,
-    "School name is required",
-  ),
+  unverifiedSchoolName: stringSchema({ name: "School name" }).nullish(),
   agreedToTerms: z.literal(true, "You must agree to the terms to continue"),
 });
 

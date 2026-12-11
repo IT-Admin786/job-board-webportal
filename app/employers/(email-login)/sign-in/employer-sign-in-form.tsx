@@ -7,10 +7,18 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { InputWithLabel } from "@/components/common";
+import {
+  GoogleSignInButton,
+  InputWithLabel,
+  LinkedinSignInButton,
+} from "@/components/common";
 import { Button } from "@/components/ui";
 
-import { sendEmployerOtp } from "@/lib/api";
+import {
+  employerGoogleLogIn,
+  employerLinkedInLogIn,
+  sendEmployerOtp,
+} from "@/lib/api";
 import { PATHS } from "@/lib/constants";
 import {
   EmployerSignIn,
@@ -86,6 +94,25 @@ export function EmployerSignInForm() {
           Send Code
         </Button>
       </form>
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <span className="text-body-sm whitespace-nowrap text-muted-foreground">
+          or continue with
+        </span>
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <GoogleSignInButton
+          onClick={employerGoogleLogIn}
+          disabled={isSubmitting}
+        />
+        <LinkedinSignInButton
+          onClick={employerLinkedInLogIn}
+          disabled={isSubmitting}
+        />
+      </div>
 
       <p className="text-center text-body-sm text-muted-foreground">
         Don&apos;t have an account?{" "}

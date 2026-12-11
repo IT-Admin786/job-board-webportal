@@ -9,6 +9,11 @@ import type {
   JobLocationTypeEnum,
 } from "./job";
 
+export enum OAuthScopeEnum {
+  CONTACT = "contact",
+  EMPLOYER = "employer",
+}
+
 export enum OAuthProviderEnum {
   GOOGLE = "google",
   LINKEDIN = "linkedin",
