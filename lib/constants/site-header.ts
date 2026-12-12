@@ -15,7 +15,12 @@ import {
 } from "@/lib/types/site-header";
 
 export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
-  { id: "profile", label: "My Profile", icon: User },
+  {
+    id: "profile",
+    label: "My Profile",
+    icon: User,
+    href: PATHS.CANDIDATE.PROFILE_OVERVIEW,
+  },
   {
     id: "applications",
     label: "My Applications",

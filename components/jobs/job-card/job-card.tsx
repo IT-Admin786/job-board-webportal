@@ -1,6 +1,6 @@
 "use client";
 
-import { ClockIcon, ExternalLinkIcon, MapPin } from "lucide-react";
+import { ClockIcon, MapPin, Share2 } from "lucide-react";
 import Link from "next/link";
 
 import { ShareDialog } from "@/components/common";
@@ -10,12 +10,12 @@ import type { JobCardJob } from "@/lib/schemas/jobs";
 import {
   capitalize,
   cn,
-  formatMoneyRange,
   formatPayCycleSuffix,
   formatPostedLabel,
   getAvatarToneClassName,
   getContractTypeTone,
   getJobDetailLink,
+  getJobSalaryLabel,
   getLocationTypeTone,
   removeDelimiters,
 } from "@/lib/utils";
@@ -31,6 +31,28 @@ interface JobCardProps {
   className?: string;
 }
 
+interface JobCardTagsProps {
+  job: JobCardJob;
+  className?: string;
+}
+
+function JobCardTags({ job, className }: JobCardTagsProps) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+      {job.contractType != null && (
+        <Badge tone={getContractTypeTone(job.contractType)}>
+          {capitalize(removeDelimiters(job.contractType))}
+        </Badge>
+      )}
+      {job.locationType != null && (
+        <Badge tone={getLocationTypeTone(job.locationType)}>
+          {capitalize(removeDelimiters(job.locationType))}
+        </Badge>
+      )}
+    </div>
+  );
+}
+
 export function JobCard({
   job,
   variant = "default",
@@ -38,13 +60,11 @@ export function JobCard({
   subtitle,
   className,
 }: JobCardProps) {
-  const hasSalary = !job.doNotDisclosePay && Boolean(job.minPay || job.maxPay);
-  const salaryLabel = hasSalary
-    ? formatMoneyRange(job.minPay, job.maxPay, true)
-    : null;
-  const locationLabel = job.address
-    ? `${job.address.city}, ${job.address.stateCode}`
-    : null;
+  const salaryLabel = getJobSalaryLabel(job);
+  const locationLabel =
+    job.address != null
+      ? `${job.address.city}, ${job.address.stateCode}`
+      : null;
 
   if (variant === "compact") {
     return (
@@ -59,28 +79,17 @@ export function JobCard({
               size={32}
               className={getAvatarToneClassName(job.jobId)}
             />
-            {salaryLabel ? (
+            {salaryLabel !== null && (
               <span className="whitespace-nowrap text-body-sm font-semibold text-success-600">
                 {salaryLabel}
                 {formatPayCycleSuffix(job.paymentCycle)}
               </span>
-            ) : null}
+            )}
           </div>
           <p className="mt-2 whitespace-normal text-body-md font-semibold text-foreground">
             {job.title}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {job.contractType ? (
-              <Badge tone={getContractTypeTone(job.contractType)}>
-                {capitalize(removeDelimiters(job.contractType))}
-              </Badge>
-            ) : null}
-            {job.locationType ? (
-              <Badge tone={getLocationTypeTone(job.locationType)}>
-                {capitalize(removeDelimiters(job.locationType))}
-              </Badge>
-            ) : null}
-          </div>
+          <JobCardTags job={job} className="mt-2" />
         </Card>
       </Link>
     );
@@ -100,15 +109,20 @@ export function JobCard({
           className={getAvatarToneClassName(job.jobId)}
         />
         <ul className="flex shrink-0 items-center gap-1">
-          <li></li>
           <li>
             <ShareDialog
               title={job.title}
               path={getJobDetailLink(job.slug)}
               dialogTitle="Share this job"
             >
-              <Button variant="ghost" title={`Share ${job.title}`} size="icon">
-                <ExternalLinkIcon />
+              <Button
+                variant="link"
+                size="icon"
+                className="bg-secondary hover:bg-secondary/50 p-3"
+                title={`Share ${job.title}`}
+                aria-label={`Share ${job.title}`}
+              >
+                <Share2 size={16} aria-hidden="true" />
               </Button>
             </ShareDialog>
           </li>
@@ -118,48 +132,37 @@ export function JobCard({
       <div className="flex flex-col gap-0.5">
         <Link
           href={getJobDetailLink(job.slug)}
-          className="text-heading-sm font-semibold text-foreground hover:text-primary"
+          className="text-heading-sm w-fit font-semibold text-foreground hover:text-primary"
         >
           {job.title}
         </Link>
-        {subtitle ? (
+        {subtitle != null && subtitle !== "" && (
           <span className="text-body-sm text-muted-foreground">{subtitle}</span>
-        ) : null}
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
-        {locationLabel ? (
+        {locationLabel !== null && (
           <span className="inline-flex items-center gap-1">
             <MapPin size={16} />
             {locationLabel}
           </span>
-        ) : null}
-        {locationLabel ? <span aria-hidden="true">•</span> : null}
+        )}
+        {locationLabel !== null && <span aria-hidden="true">•</span>}
         <span className="inline-flex items-center gap-1">
           <ClockIcon size={16} />
           {formatPostedLabel(job.postedOn)}
         </span>
       </div>
 
-      {salaryLabel ? (
+      {salaryLabel !== null && (
         <p className="text-heading-sm font-bold text-success-600">
           {salaryLabel}
           {formatPayCycleSuffix(job.paymentCycle)}
         </p>
-      ) : null}
+      )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {job.contractType ? (
-          <Badge tone={getContractTypeTone(job.contractType)}>
-            {capitalize(removeDelimiters(job.contractType))}
-          </Badge>
-        ) : null}
-        {job.locationType ? (
-          <Badge tone={getLocationTypeTone(job.locationType)}>
-            {capitalize(removeDelimiters(job.locationType))}
-          </Badge>
-        ) : null}
-      </div>
+      <JobCardTags job={job} />
     </Card>
   );
 }

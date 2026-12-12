@@ -24,14 +24,14 @@ export function CandidateDocuments() {
   }, [isError]);
 
   const uploadingType = upload.isPending
-    ? upload.variables?.section.type
+    ? upload.variables.section.type
     : undefined;
   const settingPrimaryId = setPrimary.isPending
     ? setPrimary.variables
     : undefined;
 
   const handleConfirmDelete = () => {
-    if (!pendingDelete) {
+    if (pendingDelete === undefined) {
       return;
     }
 

@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 
 import { EmployerLayout } from "@/components/employer";
 
-import { SIDEBAR_COOKIE_NAME } from "@/lib/constants";
+import { DashboardScopeEnum } from "@/lib/types";
+import { getDefaultSidebarOpen } from "@/lib/utils";
 
 export default async function EmployerDashboardLayout({
   children,
@@ -11,8 +12,10 @@ export default async function EmployerDashboardLayout({
   children: ReactNode;
 }>) {
   const cookieStore = await cookies();
-  const defaultSidebarOpen =
-    cookieStore.get(SIDEBAR_COOKIE_NAME)?.value === "true";
+  const defaultSidebarOpen = getDefaultSidebarOpen(
+    cookieStore,
+    DashboardScopeEnum.EMPLOYER,
+  );
 
   return (
     <EmployerLayout defaultSidebarOpen={defaultSidebarOpen}>

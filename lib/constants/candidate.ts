@@ -1,4 +1,16 @@
-import { Ban, CircleCheck, FileText, Search } from "lucide-react";
+import {
+  Ban,
+  Bell,
+  Briefcase,
+  CircleCheck,
+  FileText,
+  GraduationCap,
+  IdCard,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  UserRound,
+} from "lucide-react";
 
 import {
   ContactDocumentTypeEnum,
@@ -8,8 +20,9 @@ import {
   type CandidateApplicationStatusDisplay,
   type CandidateApplicationTab,
   type CandidateApplicationTimelineContent,
-  type CandidateProfileNavItem,
+  type CandidateProfileOverviewPlaceholder,
   type ContactDocumentSection,
+  type DashboardNavItem,
   type PasswordRule,
 } from "@/lib/types";
 import { PATHS } from "./common";
@@ -40,20 +53,103 @@ export const PASSWORD_RULES: PasswordRule[] = [
   },
 ];
 
-export const CANDIDATE_PROFILE_NAV_ITEMS: CandidateProfileNavItem[] = [
-  { id: "overview", label: "Profile Overview" },
-  { id: "personal", label: "Personal Information" },
+export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
   {
-    id: "documents",
+    label: "Profile Overview",
+    href: PATHS.CANDIDATE.PROFILE_OVERVIEW,
+    icon: UserRound,
+  },
+  { label: "Personal Information", icon: IdCard },
+  {
     label: "Resume & Documents",
     href: PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
+    icon: FileText,
   },
-  { id: "experience", label: "Work Experience" },
-  { id: "education", label: "Education & Skills" },
-  { id: "preferences", label: "Job Preferences" },
-  { id: "notifications", label: "Notifications" },
-  { id: "settings", label: "Account Settings" },
+  { label: "Work Experience", icon: Briefcase },
+  { label: "Education & Skills", icon: GraduationCap },
+  { label: "Job Preferences", icon: SlidersHorizontal },
+  { label: "Notifications", icon: Bell },
+  { label: "Account Settings", icon: Settings },
 ];
+
+export const CANDIDATE_PROFILE_OVERVIEW_PLACEHOLDER: CandidateProfileOverviewPlaceholder =
+  {
+    headline: "Senior Frontend Engineer",
+    location: "Brooklyn, New York",
+    contactFacts: [
+      { label: "Location", value: "Brooklyn, NY 11201" },
+      { label: "Preferred Contact", value: "Email" },
+    ],
+    checklist: [
+      { id: "work", label: "Work History", isComplete: true },
+      { id: "preferences", label: "Job Preferences", isComplete: false },
+      { id: "skills", label: "Skills & expertise", isComplete: false },
+    ],
+    skills: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "GraphQL",
+      "AWS",
+      "Docker",
+      "Figma",
+      "Git",
+    ],
+    experience: [
+      {
+        id: "meridian",
+        title: "Senior Frontend Engineer",
+        companyName: "Meridian Labs",
+        location: "Brooklyn, NY",
+        startLabel: "Jan 2022",
+        endLabel: "Present",
+        description:
+          "Led redesign of customer-facing dashboard using React and TypeScript. Mentored 3 junior developers. Reduced page load time by 40% through code splitting and lazy loading.",
+      },
+      {
+        id: "cobalt",
+        title: "Frontend Developer",
+        companyName: "Cobalt Systems",
+        location: "Manhattan, NY",
+        startLabel: "Mar 2019",
+        endLabel: "Dec 2021",
+        description:
+          "Built and maintained a component library serving 12 product teams.",
+      },
+      {
+        id: "startuphub",
+        title: "Junior Developer",
+        companyName: "StartupHub",
+        location: "Brooklyn, NY",
+        startLabel: "Jun 2018",
+        endLabel: "Feb 2019",
+        description: "Developed features for a SaaS analytics platform.",
+      },
+    ],
+    education: [
+      {
+        id: "nyu",
+        institution: "New York University",
+        degree: "B.S. Computer Science",
+        startLabel: "Sep 2015",
+        endLabel: "May 2019",
+      },
+      {
+        id: "laguardia",
+        institution: "LaGuardia Community College",
+        degree: "Associate of Science",
+        startLabel: "Sep 2015",
+        endLabel: "May 2017",
+      },
+    ],
+    preferenceSummary: [
+      { label: "Job Category", value: "Technology" },
+      { label: "Job Type", value: "Full-time" },
+      { label: "Work Mode", value: "Hybrid / Remote" },
+      { label: "Target Location", value: "Brooklyn, NY (25mi radius)" },
+      { label: "Expected Salary", value: "$140k+ minimum" },
+    ],
+  };
 
 export const CONTACT_DOCUMENTS_QUERY_KEY = ["contact-documents"];
 

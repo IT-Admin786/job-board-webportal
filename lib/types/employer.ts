@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import type { Route } from "next";
 
 import type {
   ApiEmployerDashboardSummary,
@@ -13,13 +12,6 @@ import type {
   JobStatusEnum,
   SortOrderEnum,
 } from "./job";
-
-/** A link in the employer console sidebar. */
-export interface EmployerNavItem {
-  label: string;
-  href: Route;
-  icon: LucideIcon;
-}
 
 /** A headline count on the employer dashboard, read from the summary API. */
 export interface EmployerDashboardStat {

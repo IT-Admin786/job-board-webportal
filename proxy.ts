@@ -24,6 +24,7 @@ export function proxy(req: NextRequest) {
   const isCandidateAuthenticated = req.cookies.has("contact_access_token");
 
   const CANDIDATE_PROTECTED_ROUTES: string[] = [
+    PATHS.CANDIDATE.PROFILE_OVERVIEW,
     PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
     PATHS.CANDIDATE.APPLICATIONS,
   ] satisfies Route[];

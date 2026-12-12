@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import type { Route } from "next";
 
 import type { FilterOptionEnum } from "./common";
 import type { BadgeTone } from "./common-components";
@@ -64,10 +63,27 @@ export interface ContactDocumentSection {
   allowsMultiple: boolean;
 }
 
-export interface CandidateProfileNavItem {
+export interface CandidateProfileFact {
+  label: string;
+  value: string;
+}
+
+export interface CandidateProfileChecklistItem {
   id: string;
   label: string;
-  href?: Route;
+  isComplete: boolean;
+}
+
+/** Overview content that no candidate API returns yet. */
+export interface CandidateProfileOverviewPlaceholder {
+  headline: string;
+  location: string;
+  contactFacts: CandidateProfileFact[];
+  checklist: CandidateProfileChecklistItem[];
+  skills: string[];
+  experience: WorkExperience[];
+  education: EducationEntry[];
+  preferenceSummary: CandidateProfileFact[];
 }
 
 export interface WorkExperience {

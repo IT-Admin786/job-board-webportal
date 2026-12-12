@@ -1,12 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
-import { Logo, ProfileMenu } from "@/components/layout";
+import { Logo } from "@/components/layout/logo";
+import { ProfileMenu } from "@/components/layout/site-header";
 import {
-  Button,
   SidebarTrigger,
   Tooltip,
   TooltipContent,
@@ -14,32 +13,36 @@ import {
   useSidebar,
 } from "@/components/ui";
 
-import {
-  EMPLOYER_NAV_ITEMS,
-  PATHS,
-  SIDEBAR_HOVER_OPEN_DELAY_MS,
-} from "@/lib/constants";
-import { useAuth, useEmployerSignOut } from "@/hooks";
+import { PATHS, SIDEBAR_HOVER_OPEN_DELAY_MS } from "@/lib/constants";
+import type { DashboardNavItem } from "@/lib/types";
+import { useAuth, useSignOut } from "@/hooks";
 
-export function EmployerTopBar() {
+interface DashboardTopBarProps {
+  navItems: DashboardNavItem[];
+  actions?: ReactNode;
+}
+
+export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
   const pathname = usePathname();
   const contact = useAuth({ key: "contact" });
-  const { signOut } = useEmployerSignOut();
+  const { signOut } = useSignOut();
   const { open, isMobile, setOpen } = useSidebar();
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const cancelHoverOpen = () => clearTimeout(hoverTimeoutRef.current);
 
   const openSidebarOnHover = () => {
-    if (open || isMobile) return;
+    if (open || isMobile) {
+      return;
+    }
     hoverTimeoutRef.current = setTimeout(
       () => setOpen(true),
       SIDEBAR_HOVER_OPEN_DELAY_MS,
     );
   };
 
-  const pageTitle = EMPLOYER_NAV_ITEMS.find(({ href }) =>
-    pathname.startsWith(href),
+  const pageTitle = navItems.find(
+    ({ href }) => href !== undefined && pathname.startsWith(href),
   )?.label;
 
   return (
@@ -56,7 +59,7 @@ export function EmployerTopBar() {
           <TooltipContent side="bottom">Toggle sidebar (Ctrl+B)</TooltipContent>
         </Tooltip>
         <Logo href={PATHS.HOME} className="lg:hidden" />
-        {pageTitle && (
+        {pageTitle !== undefined && (
           <h1 className="hidden text-heading-lg font-semibold text-foreground lg:block">
             {pageTitle}
           </h1>
@@ -64,15 +67,10 @@ export function EmployerTopBar() {
       </div>
 
       <div className="flex items-center gap-3">
-        {contact && <ProfileMenu contact={contact} onSignOut={signOut} />}
-        <Button
-          href={PATHS.EMPLOYER.POST_JOB}
-          size="sm"
-          leadingIcon={<Plus className="size-4" />}
-          className="hidden sm:inline-flex"
-        >
-          Post a Job
-        </Button>
+        {contact != null && (
+          <ProfileMenu contact={contact} onSignOut={signOut} />
+        )}
+        {actions}
       </div>
     </header>
   );

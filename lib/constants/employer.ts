@@ -27,10 +27,10 @@ import {
   ApplicantSortOption,
   ApplicationFilters,
   BadgeTone,
+  DashboardNavItem,
   EmployerDashboardStat,
   EmployerJobFilters,
   EmployerJobSortOption,
-  EmployerNavItem,
   FilterOptionEnum,
   JobApplicationActivityTypeEnum,
   JobApplicationStatusEnum,
@@ -67,7 +67,7 @@ export const OTP_RESEND_COOLDOWN_IN_SECONDS = 60;
 
 export const EMPLOYER_CONSOLE_LABEL = "Rolenaro for Employers";
 
-export const EMPLOYER_NAV_ITEMS: EmployerNavItem[] = [
+export const EMPLOYER_NAV_ITEMS: DashboardNavItem[] = [
   {
     label: "Dashboard",
     href: PATHS.EMPLOYER.DASHBOARD,

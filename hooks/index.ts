@@ -7,7 +7,6 @@ export * from "./use-resend-cooldown";
 export * from "./use-share-link";
 export * from "./use-system-config";
 export * from "./use-auth";
-export * from "./use-employer-sign-out";
 export * from "./use-sign-out";
 export * from "./use-table";
 export * from "./use-employer-job-actions";
