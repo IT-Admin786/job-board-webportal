@@ -68,24 +68,6 @@ export interface CandidateProfileFact {
   value: string;
 }
 
-export interface CandidateProfileChecklistItem {
-  id: string;
-  label: string;
-  isComplete: boolean;
-}
-
-/** Overview content that no candidate API returns yet. */
-export interface CandidateProfileOverviewPlaceholder {
-  headline: string;
-  location: string;
-  contactFacts: CandidateProfileFact[];
-  checklist: CandidateProfileChecklistItem[];
-  skills: string[];
-  experience: WorkExperience[];
-  education: EducationEntry[];
-  preferenceSummary: CandidateProfileFact[];
-}
-
 export interface WorkExperience {
   id: string;
   title: string;

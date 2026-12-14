@@ -47,7 +47,7 @@ export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
 
   return (
     <header className="sticky top-0 z-20 flex h-header items-center justify-between gap-4 border-b border-border bg-card px-4 md:px-8">
-      <div className="flex items-center gap-2 sm:gap-4">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <Tooltip>
           <TooltipTrigger asChild>
             <SidebarTrigger
@@ -58,9 +58,9 @@ export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
           </TooltipTrigger>
           <TooltipContent side="bottom">Toggle sidebar (Ctrl+B)</TooltipContent>
         </Tooltip>
-        <Logo href={PATHS.HOME} className="lg:hidden" />
+        <Logo href={PATHS.HOME} className="hidden sm:inline-flex lg:hidden" />
         {pageTitle !== undefined && (
-          <h1 className="hidden text-heading-lg font-semibold text-foreground lg:block">
+          <h1 className="truncate text-heading-sm font-semibold text-foreground lg:text-heading-lg">
             {pageTitle}
           </h1>
         )}
