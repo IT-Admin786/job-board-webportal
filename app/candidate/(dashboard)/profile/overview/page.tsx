@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { getContactDocumentsOnServer } from "@/lib/api";
-import { CandidateProfileOverview } from "./candidate-profile-overview";
+import { CandidateProfileOverviewSection } from "./candidate-profile-overview-section";
+import { CandidateProfileOverviewSkeleton } from "./candidate-profile-overview-skeleton";
 
 export const metadata: Metadata = {
   title: "Profile Overview",
   description: "See your profile, contact details, and active resume.",
 };
 
-export default async function CandidateProfileOverviewPage() {
-  const documentsResponse = await getContactDocumentsOnServer();
-
+export default function CandidateProfileOverviewPage() {
   return (
-    <CandidateProfileOverview initialDocumentsResponse={documentsResponse} />
+    <Suspense fallback={<CandidateProfileOverviewSkeleton />}>
+      <CandidateProfileOverviewSection />
+    </Suspense>
   );
 }

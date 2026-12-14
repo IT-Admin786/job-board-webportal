@@ -30,7 +30,7 @@ export function CandidateProfileCompletionCard({
             value={completionPercent}
             max={100}
             aria-label="Profile completion"
-            className="progress-bar h-2 flex-1 overflow-hidden rounded-full"
+            className="h-2 flex-1 appearance-none overflow-hidden rounded-full border-0 bg-secondary progress-track:bg-secondary progress-value:rounded-full progress-value:bg-primary"
           />
           <span className="text-body-sm font-medium whitespace-nowrap text-muted-foreground">
             {completionPercent}% Complete

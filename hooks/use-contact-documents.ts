@@ -18,6 +18,7 @@ import {
 import type { ApiContactDocument } from "@/lib/schemas";
 import { ContactDocumentSection, ContactDocumentTypeEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 interface UploadVariables {
   section: ContactDocumentSection;
@@ -40,13 +41,15 @@ export function useContactDocuments(
   initialResponse?: ApiPaginationResponse<ApiContactDocument[]>,
 ) {
   const queryClient = useQueryClient();
+  const contactId = useAuth({ key: "contact" })?.contactId;
 
   const { data: response, isPending } = useQuery({
-    queryKey: CONTACT_DOCUMENTS_QUERY_KEY,
+    queryKey: [...CONTACT_DOCUMENTS_QUERY_KEY, contactId],
     queryFn: () => getContactDocuments(),
     initialData:
       initialResponse?.success === true ? initialResponse : undefined,
-    staleTime: CONTACT_DOCUMENTS_STALE_TIME_MS,
+    staleTime: (query) =>
+      query.state.data?.success === true ? CONTACT_DOCUMENTS_STALE_TIME_MS : 0,
   });
 
   const handleSuccess = (result: Pick<ApiResponse, "message">) => {

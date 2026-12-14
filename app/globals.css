@@ -5,6 +5,15 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant progress-track (&::-webkit-progress-bar);
+@custom-variant progress-value {
+  &::-webkit-progress-value {
+    @slot;
+  }
+  &::-moz-progress-bar {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-chart-5: var(--chart-5);
