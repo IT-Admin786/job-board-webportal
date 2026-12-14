@@ -1,13 +1,12 @@
+import { CircleCheck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/layout";
 
-import {
-  EMPLOYER_SIGN_UP_STATS,
-  EMPLOYER_TESTIMONIAL,
-  PATHS,
-} from "@/lib/constants";
+import { EMPLOYER_SIGN_UP_PROMO, PATHS } from "@/lib/constants";
+import employerSignUpIllustration from "@/public/images/employer-sign-up-illustration.svg";
 
 export default function EmployerSignUpLayout({
   children,
@@ -42,40 +41,40 @@ export default function EmployerSignUpLayout({
           <div className="flex w-full max-w-md flex-col">{children}</div>
         </main>
 
-        <aside
-          aria-label="Employer testimonial"
-          className="hidden flex-1 flex-col justify-start gap-8 bg-muted p-10 lg:flex"
-        >
-          <figure className="flex max-w-lg flex-col gap-4">
-            <span
-              className="text-heading-lg font-bold text-primary"
-              aria-hidden="true"
-            >
-              &ldquo;
-            </span>
-            <blockquote className="text-heading-sm font-medium text-foreground">
-              &ldquo;{EMPLOYER_TESTIMONIAL.quote}&rdquo;
-            </blockquote>
-            <figcaption className="flex flex-col gap-1 text-body-md">
-              <span className="font-semibold text-foreground">
-                — {EMPLOYER_TESTIMONIAL.author}
-              </span>
-              <span className="text-muted-foreground">
-                {EMPLOYER_TESTIMONIAL.organization}
-              </span>
-            </figcaption>
-          </figure>
+        <aside className="hidden flex-1 flex-col items-center justify-center gap-8 bg-muted p-10 lg:flex">
+          <Image
+            src={employerSignUpIllustration}
+            alt="Employer reviewing verified candidates on a job board"
+            className="h-auto w-full max-w-md"
+            priority
+          />
 
-          <ul className="flex max-w-lg flex-wrap gap-3" role="list">
-            {EMPLOYER_SIGN_UP_STATS.map((stat) => (
-              <li
-                key={stat}
-                className="rounded-full bg-card px-3 py-2 text-body-sm font-medium text-foreground shadow-sm"
-              >
-                {stat}
-              </li>
-            ))}
-          </ul>
+          <div className="flex max-w-md flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <h2 className="text-heading-sm font-bold text-foreground">
+                {EMPLOYER_SIGN_UP_PROMO.title}
+              </h2>
+              <p className="text-body-md text-muted-foreground">
+                {EMPLOYER_SIGN_UP_PROMO.description}
+              </p>
+            </div>
+
+            <ul className="flex flex-col gap-3" role="list">
+              {EMPLOYER_SIGN_UP_PROMO.highlights.map((highlight) => (
+                <li
+                  key={highlight}
+                  className="flex items-center gap-3 text-body-md font-medium text-foreground"
+                >
+                  <CircleCheck
+                    size={20}
+                    className="shrink-0 text-success"
+                    aria-hidden="true"
+                  />
+                  {highlight}
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
       </div>
     </div>

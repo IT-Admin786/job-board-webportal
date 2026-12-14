@@ -10,9 +10,7 @@ import {
   LocationSearchSelect,
   SelectWithLabel,
 } from "@/components/common";
-import { LinkedinIcon } from "@/components/icons";
 import {
-  Button,
   Card,
   CardHeader,
   Field,
@@ -34,6 +32,7 @@ import {
   OnLocationChangeFunction,
   PreferredContactMethodEnum,
 } from "@/lib/types/job-application";
+import { isNonEmptyString } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation";
 
 interface JobApplicationFormContactDetailsProps {
@@ -73,7 +72,7 @@ export function JobApplicationFormContactDetails({
   ) => {
     onChange(file);
 
-    if ((file && hasScannableDetails) || Boolean(resume)) {
+    if ((file !== null && hasScannableDetails) || Boolean(resume)) {
       setPendingResume(file);
     } else {
       handleResumeUpload(file);
@@ -84,7 +83,7 @@ export function JobApplicationFormContactDetails({
     <Card className="space-y-8 w-full">
       <div className="mb-4">
         <CardHeader className="flex items-center gap-2">
-          <Form size={20} /> Apply with resume or Linkedin
+          <Form size={20} /> Apply with resume
         </CardHeader>
         <h3 className="text-muted-foreground">
           Upload your resume or apply with LinkedIn to auto fill.
@@ -92,15 +91,6 @@ export function JobApplicationFormContactDetails({
       </div>
 
       <div className="flex flex-col gap-4 w-full">
-        <Button
-          variant="secondary"
-          fullWidth
-          disabled={true || isResumeUploading}
-          leadingIcon={<LinkedinIcon size={16} />}
-        >
-          Apply With LinkedIn (Coming Soon)
-        </Button>
-
         <Controller
           control={control}
           name="resume"
@@ -243,7 +233,7 @@ export function JobApplicationFormContactDetails({
                     error={fieldState.error?.message}
                     inputProps={{
                       ...field,
-                      value: field.value ? String(field.value) : "",
+                      value: field.value != null ? String(field.value) : "",
                       placeholder: "https://",
                       disabled: isSubmitting,
                       invalid: fieldState.invalid,
@@ -259,7 +249,7 @@ export function JobApplicationFormContactDetails({
                   const selectedOption =
                     getGenderOptions().find(
                       (item) => item.value === field.value,
-                    ) || null;
+                    ) ?? null;
                   return (
                     <SelectWithLabel
                       label="Gender"
@@ -286,11 +276,11 @@ export function JobApplicationFormContactDetails({
                     <LocationSearchSelect
                       value={location}
                       onValueChange={setLocation}
-                      onLocationChange={(location) =>
-                        onLocationChange(onChange, location)
+                      onLocationChange={(selectedLocation) =>
+                        onLocationChange(onChange, selectedLocation)
                       }
                     />
-                    {fieldState.error?.message && (
+                    {isNonEmptyString(fieldState.error?.message) && (
                       <FieldError>{fieldState.error.message}</FieldError>
                     )}
                   </Field>

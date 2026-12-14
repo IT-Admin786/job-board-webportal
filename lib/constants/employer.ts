@@ -44,17 +44,15 @@ import {
 } from "@/lib/types";
 import { PATHS } from "./common";
 
-export const EMPLOYER_SIGN_UP_STATS = [
-  "50K+ Active Candidates",
-  "12K+ Companies",
-  "95% Satisfaction",
-];
-
-export const EMPLOYER_TESTIMONIAL = {
-  quote:
-    "Rolenaro helped us fill 12 teaching roles in just 6 weeks. The verified employer badge made a real difference in candidate trust.",
-  author: "Sarah Chen, Director of Talent",
-  organization: "Northstar Academy",
+export const EMPLOYER_SIGN_UP_PROMO = {
+  title: "Hire the right educators, faster",
+  description:
+    "Create your employer account to post openings, review applicants, and manage your hiring in one place.",
+  highlights: [
+    "Post job openings in minutes",
+    "Review and shortlist candidates easily",
+    "Reach educators in your community",
+  ],
 };
 
 export const EMPLOYER_ROLE = "employer";

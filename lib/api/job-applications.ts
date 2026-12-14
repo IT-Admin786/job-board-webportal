@@ -9,6 +9,7 @@ import {
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import {
+  GuestSavedJobApplication,
   JobApplicationQuestionAnswersPayload,
   SavedJobApplication,
 } from "@/lib/types/job-application";
@@ -27,6 +28,7 @@ const getJobApplicationsPath = (isCandidate: boolean) =>
     ? CANDIDATE_JOB_APPLICATIONS_API_PATH
     : GUEST_JOB_APPLICATIONS_API_PATH;
 
+/** Guests get a token back, which they need to update the application. */
 export async function saveJobApplication(
   payload: SaveJobApplicationPayload,
   isCandidate: boolean,
@@ -38,22 +40,39 @@ export async function saveJobApplication(
       body: toFormData(payload),
     });
 
-    return response;
+    if (isCandidate) {
+      return response;
+    }
+
+    const data: GuestSavedJobApplication | undefined = response?.data;
+
+    return {
+      ...response,
+      data:
+        data !== undefined
+          ? { ...data.application, token: data.token }
+          : undefined,
+    };
   } catch (e) {
     return handleApiError(e);
   }
 }
 
-/** Only the logged-in candidate who owns the application can update it. */
+/**
+ * Logged-in candidates update their own applications. Guests update theirs
+ * with the token returned when the application was saved.
+ */
 export async function updateJobApplication(
   jobApplicationId: string,
   payload: Partial<SaveJobApplicationPayload>,
+  isCandidate: boolean,
+  token?: string,
 ): Promise<ApiResponse<SavedJobApplication>> {
   try {
     const response = await api<FormData>({
-      path: `${CANDIDATE_JOB_APPLICATIONS_API_PATH}/${jobApplicationId}`,
+      path: `${getJobApplicationsPath(isCandidate)}/${jobApplicationId}`,
       method: RequestMethod.PUT,
-      body: toFormData(payload),
+      body: toFormData(isCandidate ? payload : { ...payload, token }),
     });
 
     return response;
@@ -75,9 +94,10 @@ export async function uploadResume(
 
     return {
       ...response,
-      data: response?.data
-        ? uploadResumeDataSchema.parse(response.data)
-        : undefined,
+      data:
+        response?.data != null
+          ? uploadResumeDataSchema.parse(response.data)
+          : undefined,
     };
   } catch (e) {
     return handleApiError(e);
