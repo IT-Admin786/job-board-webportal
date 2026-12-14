@@ -71,11 +71,6 @@ export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Account Settings", icon: Settings },
 ];
 
-export const SKELETON_COLUMNS = [
-  { id: "left", cardClassNames: ["h-28", "h-24", "h-32", "h-24"] },
-  { id: "right", cardClassNames: ["h-24", "h-24", "h-28", "h-24"] },
-];
-
 export const PROFILE_SECTION_NOT_AVAILABLE_MESSAGE = "Not available yet.";
 
 export const CONTACT_DOCUMENTS_QUERY_KEY = ["contact-documents"];

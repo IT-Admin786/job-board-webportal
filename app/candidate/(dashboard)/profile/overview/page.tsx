@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
-import { CandidateProfileOverviewSection } from "./candidate-profile-overview-section";
-import { CandidateProfileOverviewSkeleton } from "./candidate-profile-overview-skeleton";
+import { getContactDocumentsOnServer } from "@/lib/api";
+import { CandidateProfileOverview } from "./candidate-profile-overview";
 
 export const metadata: Metadata = {
   title: "Profile Overview",
@@ -10,9 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function CandidateProfileOverviewPage() {
-  return (
-    <Suspense fallback={<CandidateProfileOverviewSkeleton />}>
-      <CandidateProfileOverviewSection />
-    </Suspense>
-  );
+  const documentsPromise = getContactDocumentsOnServer();
+
+  return <CandidateProfileOverview documentsPromise={documentsPromise} />;
 }

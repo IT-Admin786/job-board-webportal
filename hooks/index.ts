@@ -14,6 +14,7 @@ export * from "./use-job-templates";
 export * from "./use-candidate-application-details";
 export * from "./use-candidate-applications";
 export * from "./use-contact-documents";
+export * from "./use-contact-resume";
 export * from "./use-mobile";
 export * from "./use-schools";
 export * from "./use-applicant-review";

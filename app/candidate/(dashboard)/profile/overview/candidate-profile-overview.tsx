@@ -1,30 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { Avatar, Button, Card, CardTitle } from "@/components/ui";
 
 import { FALLBACK_VALUE, PATHS } from "@/lib/constants";
 import type { ApiContactDocument } from "@/lib/schemas";
-import { ContactDocumentTypeEnum } from "@/lib/types";
 import { formatPhoneNumber, getFullName } from "@/lib/utils";
-import { useAuth, useContactDocuments } from "@/hooks";
+import { useAuth } from "@/hooks";
 import { CandidateProfileCompletionCard } from "./candidate-profile-completion-card";
+import { CandidateProfileCompletionSection } from "./candidate-profile-completion-section";
 import { CandidateProfileFactList } from "./candidate-profile-fact-list";
 import { CandidateProfileResumeCard } from "./candidate-profile-resume-card";
+import { CandidateProfileResumeSection } from "./candidate-profile-resume-section";
 import { CandidateProfileUnavailableCard } from "./candidate-profile-unavailable-card";
 
 interface CandidateProfileOverviewProps {
-  initialDocumentsResponse: ApiPaginationResponse<ApiContactDocument[]>;
+  documentsPromise: Promise<ApiPaginationResponse<ApiContactDocument[]>>;
 }
 
 export function CandidateProfileOverview({
-  initialDocumentsResponse,
+  documentsPromise,
 }: CandidateProfileOverviewProps) {
   const contact = useAuth({ key: "contact" });
-  const { documents, isLoading, isError } = useContactDocuments(
-    initialDocumentsResponse,
-  );
 
   if (contact == null) {
     return (
@@ -44,19 +43,6 @@ export function CandidateProfileOverview({
   const mobile = contact.mobiles
     .map((item) => item.mobile)
     .find((value): value is string => value != null && value !== "");
-  const resume = documents.find(
-    ({ type }) => type === ContactDocumentTypeEnum.RESUME,
-  );
-
-  const completionSteps = [
-    email !== undefined && mobile !== undefined,
-    resume !== undefined,
-  ];
-  const completionPercent = Math.round(
-    (completionSteps.filter((isDone) => isDone).length /
-      completionSteps.length) *
-      100,
-  );
 
   const contactFacts = [
     { label: "Email Address", value: email ?? FALLBACK_VALUE },
@@ -85,11 +71,20 @@ export function CandidateProfileOverview({
           </Button>
         </Card>
 
-        <CandidateProfileCompletionCard
-          completionPercent={completionPercent}
-          isLoading={isLoading}
-          isError={isError}
-        />
+        <Suspense
+          fallback={
+            <CandidateProfileCompletionCard
+              completionPercent={0}
+              isLoading
+              isError={false}
+            />
+          }
+        >
+          <CandidateProfileCompletionSection
+            documentsPromise={documentsPromise}
+            isContactComplete={email !== undefined && mobile !== undefined}
+          />
+        </Suspense>
 
         <Card as="section" padded="md">
           <CardTitle as="h2" size="md">
@@ -106,11 +101,11 @@ export function CandidateProfileOverview({
 
         <CandidateProfileUnavailableCard title="Education" />
 
-        <CandidateProfileResumeCard
-          resume={resume}
-          isLoading={isLoading}
-          isError={isError}
-        />
+        <Suspense
+          fallback={<CandidateProfileResumeCard isLoading isError={false} />}
+        >
+          <CandidateProfileResumeSection documentsPromise={documentsPromise} />
+        </Suspense>
 
         <CandidateProfileUnavailableCard title="Job Preferences" />
       </div>
