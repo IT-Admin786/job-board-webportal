@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
-import { FieldErrors, FormProvider } from "react-hook-form";
+import { FieldErrors, FormProvider, useFormContext } from "react-hook-form";
 
 import { useStepper } from "@/components/context";
 import { Avatar, Button, Card, CardHeader } from "@/components/ui";
@@ -9,12 +9,17 @@ import { Avatar, Button, Card, CardHeader } from "@/components/ui";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   ApiApplicantScreeningQuestion,
+  ApiJob,
   ApiJobDetail,
   JobApplicationInput,
 } from "@/lib/schemas";
-import { JobApplicationStepEnum } from "@/lib/types/job-application";
+import {
+  JobApplicationStepEnum,
+  SavedJobApplication,
+} from "@/lib/types/job-application";
 import { getFormArrayError, getJobSubtitle } from "@/lib/utils";
 import { ApplicationConfirmation } from "./application-confirmation";
+import { ApplicationEmailVerification } from "./application-email-verification";
 import { JobApplicationFormContactDetails } from "./job-application-form-contact-details";
 import { JobApplicationOtherDetails } from "./job-application-form-other-details";
 import { JobApplicationScreeningQuestions } from "./job-application-form-screening-questions";
@@ -60,6 +65,8 @@ export function JobApplicationForm({
     submittedApplication,
     similarJobs,
     screeningQuestions,
+    verificationEmail,
+    skipEmailVerification,
   } = useJobApplicationForm(jobResponsePromise, screeningQuestionsPromise);
   const { step, setStep } = useStepper();
 
@@ -67,14 +74,14 @@ export function JobApplicationForm({
     return <JobApplicationErrorState message={message} />;
   }
 
-  if (submittedApplication) {
+  if (submittedApplication !== null) {
     return (
-      <ApplicationConfirmation
-        applicationId={submittedApplication.jobApplicationId}
-        appliedAt={submittedApplication.appliedAt}
-        jobTitle={job.title}
-        company={job.school?.name}
+      <JobApplicationSubmittedState
+        job={job}
+        submittedApplication={submittedApplication}
+        verificationEmail={verificationEmail}
         similarJobs={similarJobs}
+        onSkipEmailVerification={skipEmailVerification}
       />
     );
   }
@@ -113,28 +120,7 @@ export function JobApplicationForm({
     }
   };
 
-  const { errors, isSubmitting } = form.formState;
-  const { hasErrors: educationHasErrors, errorMessage: educationError } =
-    getFormArrayError({ error: errors.educations, fallback: "Education" });
-
-  const { hasErrors: employmentHasErrors, errorMessage: employmentError } =
-    getFormArrayError({
-      error: errors.employmentHistories,
-      fallback: "Experience",
-    });
-  const {
-    hasErrors: certificationHasErrors,
-    errorMessage: certificationError,
-  } = getFormArrayError({
-    error: errors.certifications,
-    fallback: "Certification",
-  });
-  const screeningHasErrors =
-    isScreeningStep && Boolean(errors.screeningAnswers);
-  const detailsHaveErrors =
-    !isScreeningStep &&
-    (educationHasErrors || employmentHasErrors || certificationHasErrors);
-  const hasAnyRootErrors = detailsHaveErrors || screeningHasErrors;
+  const { isSubmitting } = form.formState;
 
   return (
     <FormProvider {...form}>
@@ -161,36 +147,7 @@ export function JobApplicationForm({
             </>
           )}
 
-          {hasAnyRootErrors && (
-            <Card
-              edge="rounded-flush-lg"
-              padded="sm"
-              tone="destructive-subtle"
-              className="w-full flex gap-2"
-            >
-              <TriangleAlert size={20} className="text-destructive" />
-              <div>
-                <CardHeader className="text-body-lg text-inherit flex items-center gap-2">
-                  These items need your attention before you can continue
-                </CardHeader>
-
-                <ol className="list-disc text-body-sm pl-4">
-                  {detailsHaveErrors && educationHasErrors && (
-                    <li>{educationError}</li>
-                  )}
-                  {detailsHaveErrors && employmentHasErrors && (
-                    <li>{employmentError}</li>
-                  )}
-                  {detailsHaveErrors && certificationHasErrors && (
-                    <li>{certificationError}</li>
-                  )}
-                  {screeningHasErrors && (
-                    <li>Answer the required screening questions</li>
-                  )}
-                </ol>
-              </div>
-            </Card>
-          )}
+          <JobApplicationRootErrors isScreeningStep={isScreeningStep} />
 
           <div className="flex justify-end gap-2 grow-1 mx-auto w-full my-5">
             {isScreeningStep && (
@@ -249,7 +206,7 @@ function JobApplicationFormHeader({ job }: JobApplicationHeaderProps) {
       layout="container"
     >
       <div className="flex items-center gap-5">
-        <Avatar name={job.school?.name || job.title} />
+        <Avatar name={job.school?.name ?? job.title} />
 
         <div>
           <CardHeader className="text-body-lg">{job.title}</CardHeader>
@@ -257,6 +214,108 @@ function JobApplicationFormHeader({ job }: JobApplicationHeaderProps) {
             {getJobSubtitle(job)}
           </h3>
         </div>
+      </div>
+    </Card>
+  );
+}
+
+interface JobApplicationSubmittedStateProps {
+  job: ApiJobDetail;
+  submittedApplication: SavedJobApplication;
+  verificationEmail: string | null;
+  similarJobs: ApiJob[];
+  onSkipEmailVerification: () => void;
+}
+
+function JobApplicationSubmittedState({
+  job,
+  submittedApplication,
+  verificationEmail,
+  similarJobs,
+  onSkipEmailVerification,
+}: JobApplicationSubmittedStateProps) {
+  if (verificationEmail !== null) {
+    return (
+      <ApplicationEmailVerification
+        email={verificationEmail}
+        applicationId={submittedApplication.jobApplicationId}
+        jobTitle={job.title}
+        company={job.school?.name}
+        onSkip={onSkipEmailVerification}
+      />
+    );
+  }
+
+  return (
+    <ApplicationConfirmation
+      applicationId={submittedApplication.jobApplicationId}
+      appliedAt={submittedApplication.appliedAt}
+      jobTitle={job.title}
+      company={job.school?.name}
+      similarJobs={similarJobs}
+    />
+  );
+}
+
+interface JobApplicationRootErrorsProps {
+  isScreeningStep: boolean;
+}
+
+function JobApplicationRootErrors({
+  isScreeningStep,
+}: JobApplicationRootErrorsProps) {
+  const {
+    formState: { errors },
+  } = useFormContext<JobApplicationInput>();
+  const { hasErrors: educationHasErrors, errorMessage: educationError } =
+    getFormArrayError({ error: errors.educations, fallback: "Education" });
+  const { hasErrors: employmentHasErrors, errorMessage: employmentError } =
+    getFormArrayError({
+      error: errors.employmentHistories,
+      fallback: "Experience",
+    });
+  const {
+    hasErrors: certificationHasErrors,
+    errorMessage: certificationError,
+  } = getFormArrayError({
+    error: errors.certifications,
+    fallback: "Certification",
+  });
+  const screeningHasErrors =
+    isScreeningStep && errors.screeningAnswers !== undefined;
+  const detailsHaveErrors =
+    !isScreeningStep &&
+    (educationHasErrors || employmentHasErrors || certificationHasErrors);
+
+  if (!detailsHaveErrors && !screeningHasErrors) {
+    return null;
+  }
+
+  return (
+    <Card
+      edge="rounded-flush-lg"
+      padded="sm"
+      tone="destructive-subtle"
+      className="w-full flex gap-2"
+    >
+      <TriangleAlert size={20} className="text-destructive" />
+      <div>
+        <CardHeader className="text-body-lg text-inherit flex items-center gap-2">
+          These items need your attention before you can continue
+        </CardHeader>
+
+        <ol className="list-disc text-body-sm pl-4">
+          {detailsHaveErrors && educationHasErrors && <li>{educationError}</li>}
+          {detailsHaveErrors && employmentHasErrors && (
+            <li>{employmentError}</li>
+          )}
+          {detailsHaveErrors && certificationHasErrors && (
+            <li>{certificationError}</li>
+          )}
+          {screeningHasErrors && (
+            <li>Answer the required screening questions</li>
+          )}
+        </ol>
       </div>
     </Card>
   );

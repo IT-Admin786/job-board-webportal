@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MailCheck } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -19,12 +19,15 @@ import {
   type VerifyOtp,
   type VerifyOtpInput,
 } from "@/lib/schemas";
-import { getApiMessage } from "@/lib/utils";
+import { getApiMessage, isNonEmptyString } from "@/lib/utils";
 import { useResendCooldown } from "@/hooks";
 
 interface VerifyOtpFormProps {
   email: string;
-  changeEmailHref: Route;
+  changeEmailHref?: Route;
+  title?: ReactNode;
+  description?: ReactNode;
+  submitLabel?: string;
   verifyOtp: (payload: EmailOtpRequest & VerifyOtp) => Promise<ApiResponse>;
   resendOtp: (payload: EmailOtpRequest) => Promise<ApiResponse>;
   onVerified: () => void;
@@ -33,6 +36,9 @@ interface VerifyOtpFormProps {
 export function VerifyOtpForm({
   email,
   changeEmailHref,
+  title = "Verify your email address",
+  description,
+  submitLabel = "Verify Email",
   verifyOtp,
   resendOtp,
   onVerified,
@@ -89,11 +95,15 @@ export function VerifyOtpForm({
           <MailCheck size={24} />
         </span>
         <CardTitle size="lg" className="font-bold">
-          Verify your email address
+          {title}
         </CardTitle>
         <p className="text-body-md font-normal text-muted-foreground">
-          We sent a {OTP_LENGTH}-digit code to{" "}
-          <span className="font-semibold text-foreground">{email}</span>
+          {description ?? (
+            <>
+              We sent a {OTP_LENGTH}-digit code to{" "}
+              <span className="font-semibold text-foreground">{email}</span>
+            </>
+          )}
         </p>
       </CardHeader>
 
@@ -114,13 +124,15 @@ export function VerifyOtpForm({
                 disabled={isSubmitting}
                 invalid={fieldState.invalid}
               />
-              {otpErrorMessage && <FieldError>{otpErrorMessage}</FieldError>}
+              {isNonEmptyString(otpErrorMessage) && (
+                <FieldError>{otpErrorMessage}</FieldError>
+              )}
             </div>
           )}
         />
 
         <Button type="submit" fullWidth loading={isSubmitting}>
-          Verify Email
+          {submitLabel}
         </Button>
 
         <p className="flex items-center gap-1 text-body-sm">
@@ -145,12 +157,14 @@ export function VerifyOtpForm({
         </p>
       </form>
 
-      <Link
-        href={changeEmailHref}
-        className="self-center text-body-sm font-semibold text-primary hover:underline"
-      >
-        Use a different email address
-      </Link>
+      {isNonEmptyString(changeEmailHref) && (
+        <Link
+          href={changeEmailHref}
+          className="self-center text-body-sm font-semibold text-primary hover:underline"
+        >
+          Use a different email address
+        </Link>
+      )}
     </>
   );
 }
