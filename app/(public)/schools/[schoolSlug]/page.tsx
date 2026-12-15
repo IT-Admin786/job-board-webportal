@@ -11,6 +11,7 @@ import {
   getSchoolDetailLink,
   getSchoolJsonLd,
   getSchoolMetaDescription,
+  hasText,
   renderHtml,
 } from "@/lib/utils";
 import { SchoolContact } from "./school-contact";
@@ -47,10 +48,7 @@ export async function generateMetadata({
       title,
       description,
       url: getSchoolDetailLink(school.slug),
-      images:
-        image !== null && image !== undefined
-          ? [{ url: image, alt: school.name }]
-          : undefined,
+      images: hasText(image) ? [{ url: image, alt: school.name }] : undefined,
     },
     twitter: {
       card:
@@ -96,8 +94,7 @@ export default async function SchoolDetailPage({
               </Suspense>
             }
             about={
-              school.description !== undefined &&
-              school.description !== null && (
+              hasText(school.description) && (
                 <Card as="section" aria-labelledby="school-about-heading">
                   <CardHeader className="mb-3">
                     <CardTitle id="school-about-heading" as="h2" size="md">

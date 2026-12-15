@@ -44,6 +44,11 @@ export const customTwMerge = extendTailwindMerge({
   },
 });
 
+/** True when the value is a non-empty string, so `null`, `undefined` and `""` all count as missing. */
+export function hasText(value?: string | null): value is string {
+  return value !== undefined && value !== null && value !== "";
+}
+
 export function cn(...inputs: ClassValue[]) {
   return customTwMerge(clsx(inputs));
 }
@@ -86,12 +91,12 @@ export function createQueryParams<T extends Record<string, unknown>>(
 
     if (isValueArray) {
       query.delete(key);
-      if (value.length) {
+      if (value.length > 0) {
         value.forEach((v) => {
           query.append(key, String(v));
         });
       }
-    } else if (value) {
+    } else if (Boolean(value)) {
       query.set(key, String(value));
     } else {
       query.delete(key);
@@ -106,7 +111,7 @@ export function removeDelimiters(
   replaceWith = " ",
   fallback = FALLBACK_VALUE,
 ): string {
-  return value ? value.replaceAll(delimiter, replaceWith) : fallback;
+  return hasText(value) ? value.replaceAll(delimiter, replaceWith) : fallback;
 }
 
 export function slugify(value: string): string {
@@ -122,6 +127,7 @@ function isDev() {
 }
 
 export const debugLog = {
+  // eslint-disable-next-line no-console -- dev-only logger; isDev() keeps it out of production
   info: (...args: unknown[]) => isDev() && console.log(...args),
   warn: (...args: unknown[]) => isDev() && console.warn(...args),
   error: (...args: unknown[]) => isDev() && console.error(...args),
@@ -143,7 +149,8 @@ export function handleApiError(e: unknown) {
 
 export function getApiMessage(response: Pick<ApiResponse, "message">): string {
   if (Array.isArray(response.message)) {
-    return response.message?.[0] || DEFAULT_API_ERROR_MESSAGE;
+    const [firstMessage] = response.message;
+    return hasText(firstMessage) ? firstMessage : DEFAULT_API_ERROR_MESSAGE;
   }
 
   return response.message;
@@ -195,7 +202,7 @@ export function safeDateFormat(
 
 /** Formats an ISO date-only string as "Jan 2024", or returns null when it's missing or invalid. */
 export function formatMonthYear(date?: string | null) {
-  return date
+  return hasText(date)
     ? safeDateFormat(parseISO(date), DateFormat.MONTH_YEAR, null)
     : null;
 }
@@ -209,16 +216,20 @@ export function formatMonthYear(date?: string | null) {
  * @example pluralize({ length: 0, singular: "Open Role", plural: "Open Roles", empty: "No open roles", showCount: true }) // "No open roles"
  */
 export const pluralize = (options: PluralizeOptions): string => {
-  if (options.length === 0) return options.empty;
+  if (options.length === 0) {
+    return options.empty;
+  }
 
   const noun = options.length === 1 ? options.singular : options.plural;
 
-  return options.showCount ? `${options.length} ${noun}` : noun;
+  return options.showCount === true ? `${options.length} ${noun}` : noun;
 };
 
 /** "Yes", "No", or the fallback when the answer is missing. */
 export function getYesNoLabel(value?: boolean | null) {
-  if (value === null || value === undefined) return FALLBACK_VALUE;
+  if (value === null || value === undefined) {
+    return FALLBACK_VALUE;
+  }
 
   return value ? "Yes" : "No";
 }
@@ -231,7 +242,7 @@ export function safeDateParse(
   dateString: string | null | undefined,
   dateFormat: DateFormat = DateFormat.DATE,
 ): Date | null {
-  if (!dateString) {
+  if (!hasText(dateString)) {
     return null;
   }
   try {
@@ -350,7 +361,7 @@ export function getFormArrayError({
   const message = error?.root?.message;
 
   return {
-    hasErrors: Boolean(message || error?.length),
+    hasErrors: hasText(message) || (error?.length ?? 0) > 0,
     errorMessage: message ?? fallback,
   };
 }
@@ -363,7 +374,9 @@ export function getGmailComposeUrl(email: string) {
 /** A user-entered link as an absolute http(s) URL ("linkedin.com/in/jane" gets https://); undefined when it can't be one. */
 export function getExternalUrl(value?: string | null) {
   const trimmed = value?.trim();
-  if (!trimmed) return undefined;
+  if (!hasText(trimmed)) {
+    return undefined;
+  }
 
   try {
     const url = new URL(

@@ -46,6 +46,7 @@ export function SchoolProfileHeader({ school }: SchoolProfileHeaderProps) {
               name={school.name}
               imageUrl={school.logoUrl ?? undefined}
               size={96}
+              imageFit="contain"
               className="bg-primary-subtle text-primary ring-4 ring-card"
             />
             <div className="flex min-w-0 flex-col gap-1">
