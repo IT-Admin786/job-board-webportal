@@ -1,4 +1,4 @@
-import { cn, initialsFromName } from "@/lib/utils";
+import { cn, hasText, initialsFromName } from "@/lib/utils";
 import { avatarVariants } from "./avatar-variants";
 
 interface AvatarProps {
@@ -12,6 +12,8 @@ interface AvatarProps {
   imageUrl?: string;
   size?: number;
   shape?: "rounded" | "circle";
+  /** `cover` fills the box and may crop; `contain` keeps the whole image visible (e.g. logos). */
+  imageFit?: "cover" | "contain";
   className?: string;
 }
 
@@ -20,6 +22,7 @@ export function Avatar({
   imageUrl,
   size = 40,
   shape = "rounded",
+  imageFit = "cover",
   className,
 }: AvatarProps) {
   const dimension = { width: size, height: size };
@@ -31,11 +34,18 @@ export function Avatar({
       role="img"
       aria-label={name}
     >
-      {imageUrl ? (
+      {hasText(imageUrl) ? (
         // Plain img: logos are provided as already-hosted local assets by the
         // consuming app. next/image is reserved for known local dimensions.
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="h-full w-full object-cover" src={imageUrl} alt="" />
+        <img
+          className={cn(
+            "h-full w-full",
+            imageFit === "contain" ? "object-contain" : "object-cover",
+          )}
+          src={imageUrl}
+          alt=""
+        />
       ) : (
         <span
           className="inline-flex h-full w-full items-center justify-center"
