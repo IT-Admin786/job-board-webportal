@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui";
 
 import {
-  APPLICANT_REVIEW_MOBILE_LIST_COUNT,
   APPLICANT_REVIEW_PARAMS,
   APPLICATION_STATUS_LABELS,
   DEFAULT_API_ERROR_MESSAGE,
@@ -20,21 +19,15 @@ import {
   RejectionDetails,
   StatusChangeResult,
 } from "@/lib/types";
-import {
-  getApplicantName,
-  getEmployerJobDetailLink,
-  pluralize,
-} from "@/lib/utils";
+import { getApplicantName, getEmployerJobDetailLink } from "@/lib/utils";
 import { useApplicantReview } from "@/hooks";
-import { CandidateRecord } from "./candidate-record";
-import { CandidateRecordHeader } from "./candidate-record-header";
 import { RejectApplicantDialog } from "./reject-applicant-dialog";
-import { ReviewDispositionBar } from "./review-disposition-bar";
+import { ReviewCandidatePanel } from "./review-candidate-panel";
 import { ReviewEmptyState } from "./review-empty-state";
 import { ReviewJobContext } from "./review-job-context";
 import { ReviewListDrawer } from "./review-list-drawer";
-import { ReviewListItem } from "./review-list-item";
 import { ReviewLoadingState } from "./review-loading-state";
+import { ReviewMobileApplicantList } from "./review-mobile-applicant-list";
 import { ReviewNavigator } from "./review-navigator";
 import { ReviewStageTabs } from "./review-stage-tabs";
 import { ReviewToolbar } from "./review-toolbar";
@@ -43,17 +36,11 @@ interface ApplicantReviewProps {
   jobApplicationId: string;
 }
 
-const scrollToSection = (headingId: string) =>
-  document
-    .getElementById(headingId)
-    ?.scrollIntoView({ behavior: "smooth", block: "center" });
-
 export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
   const router = useRouter();
   const review = useApplicantReview(jobApplicationId);
   const [isListOpen, setIsListOpen] = useState(false);
   const [isRejectOpen, setIsRejectOpen] = useState(false);
-  const [isMobileListExpanded, setIsMobileListExpanded] = useState(false);
 
   const { application, applicants, stage } = review;
 
@@ -61,7 +48,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     return <ReviewLoadingState label="Loading application…" isFullPage />;
   }
 
-  if (!application || review.isApplicationError) {
+  if (application === undefined || review.isApplicationError) {
     return (
       <ReviewEmptyState
         icon={FileX}
@@ -99,9 +86,10 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
 
     if (!change.isSuccess) {
       toast.error("The stage couldn't be updated", {
-        description: change.currentStatus
-          ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[change.currentStatus]}.`
-          : `${applicantName}'s current stage couldn't be confirmed.`,
+        description:
+          change.currentStatus !== undefined
+            ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[change.currentStatus]}.`
+            : `${applicantName}'s current stage couldn't be confirmed.`,
         action: {
           label: "Retry",
           onClick: () => void decide(change.to, change.rejection),
@@ -110,7 +98,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
       return;
     }
 
-    if (change.isNoteSaveFailed) {
+    if (change.isNoteSaveFailed === true) {
       toast.warning(
         `${applicantName} was rejected, but the team note couldn't be saved. Add it again under Team Notes.`,
       );
@@ -118,17 +106,21 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
 
     const undo = async () => {
       const { outcome, currentStatus } = await review.undoStatusChange(change);
-      if (outcome === "undone") return;
+      if (outcome === "undone") {
+        return;
+      }
       if (outcome === "busy") {
         toast.info(STATUS_CHANGE_IN_PROGRESS_MESSAGE);
         return;
       }
 
-      const canRetry = !currentStatus || currentStatus === change.to;
+      const canRetry =
+        currentStatus === undefined || currentStatus === change.to;
       toast.error("Undo failed", {
-        description: currentStatus
-          ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[currentStatus]}.`
-          : `${applicantName}'s current stage couldn't be confirmed.`,
+        description:
+          currentStatus !== undefined
+            ? `${applicantName} is in ${APPLICATION_STATUS_LABELS[currentStatus]}.`
+            : `${applicantName}'s current stage couldn't be confirmed.`,
         action: canRetry
           ? { label: "Retry", onClick: () => void undo() }
           : undefined,
@@ -136,9 +128,10 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     };
 
     toast.success(`${applicantName} was moved to ${targetLabel}.`, {
-      description: change.rejection
-        ? "Undo restores the stage. The rejection reason stays on the application."
-        : undefined,
+      description:
+        change.rejection !== undefined
+          ? "Undo restores the stage. The rejection reason stays on the application."
+          : undefined,
       action: { label: "Undo", onClick: () => void undo() },
       cancel: {
         label: `View ${targetLabel}`,
@@ -256,12 +249,6 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
     );
   };
 
-  const mobileApplicants = isMobileListExpanded
-    ? applicants
-    : applicants.slice(0, APPLICANT_REVIEW_MOBILE_LIST_COUNT);
-  const hiddenMobileCount =
-    applicants.length - APPLICANT_REVIEW_MOBILE_LIST_COUNT;
-
   return (
     <div className="flex flex-col gap-5 md:gap-6">
       <ReviewJobContext
@@ -276,7 +263,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         applicantCount={review.jobApplicantCount}
         isLoading={review.isJobContextPending}
         onJobChange={(jobId) => {
-          if (jobId !== application.job.jobId) void switchJob(jobId);
+          if (jobId !== application.job.jobId) {
+            void switchJob(jobId);
+          }
         }}
       />
 
@@ -310,6 +299,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
           filters={review.filters}
           activeFilterCount={review.activeFilterCount}
           onFiltersChange={review.changeFilters}
+          onFiltersClear={review.clearFilters}
           resultCount={applicants.length}
           isDisabled={review.isDeciding}
         />
@@ -349,82 +339,26 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
         )}
 
         {!review.isListPending && isRecordVisible && (
-          <div
-            aria-label={`Candidate record: ${name}`}
-            className="flex flex-col gap-5 md:gap-6"
-          >
-            {application.status && application.status !== stage && (
-              <p
-                role="status"
-                className="rounded-lg border border-border bg-muted p-3 text-body-sm text-foreground"
-              >
-                {name} is now in {APPLICATION_STATUS_LABELS[application.status]}
-                .
-                {review.hasNext && ` Use Next to keep reviewing ${stageLabel}.`}
-              </p>
-            )}
-            <CandidateRecordHeader
-              application={application}
-              pendingStatus={review.pendingStatus}
-              onAction={handleAction}
-              onAddNote={() => scrollToSection("team-notes-heading")}
-              onViewActivity={() => scrollToSection("activity-history-heading")}
-            />
-            <CandidateRecord application={application} />
-            {application.status && (
-              <ReviewDispositionBar
-                applicantName={name}
-                status={application.status}
-                pendingStatus={review.pendingStatus}
-                isAutoAdvance={review.isAutoAdvance}
-                isAutoAdvanceDisabled={review.isDeciding}
-                onAutoAdvanceChange={review.setAutoAdvance}
-                onAction={handleAction}
-              />
-            )}
-          </div>
+          <ReviewCandidatePanel
+            application={application}
+            applicantName={name}
+            stage={stage}
+            hasNext={review.hasNext}
+            pendingStatus={review.pendingStatus}
+            isAutoAdvance={review.isAutoAdvance}
+            isAutoAdvanceDisabled={review.isDeciding}
+            onAutoAdvanceChange={review.setAutoAdvance}
+            onAction={handleAction}
+          />
         )}
 
-        {applicants.length > 0 && (
-          <section
-            aria-label="Applicants in this view"
-            className="rounded-xl border border-border bg-card md:hidden"
-          >
-            <h3 className="border-b border-border-subtle p-4 text-body-md font-semibold">
-              {stageLabel} applicants
-            </h3>
-            <ul className="flex flex-col gap-2.5 p-4">
-              {mobileApplicants.map((applicant) => (
-                <li key={applicant.jobApplicationId}>
-                  <ReviewListItem
-                    applicant={applicant}
-                    isSelected={applicant.jobApplicationId === jobApplicationId}
-                    isDisabled={review.isDeciding}
-                    onSelect={(id) => review.openApplicant(id)}
-                  />
-                </li>
-              ))}
-            </ul>
-            {hiddenMobileCount > 0 && (
-              <Button
-                variant="tertiary"
-                fullWidth
-                aria-expanded={isMobileListExpanded}
-                onClick={() => setIsMobileListExpanded((value) => !value)}
-                className="rounded-t-none border-t border-border-subtle"
-              >
-                {isMobileListExpanded
-                  ? "Show fewer applicants"
-                  : pluralize({
-                      length: hiddenMobileCount,
-                      singular: "Show 1 more applicant",
-                      plural: `Show ${hiddenMobileCount} more applicants`,
-                      empty: "Show all applicants",
-                    })}
-              </Button>
-            )}
-          </section>
-        )}
+        <ReviewMobileApplicantList
+          applicants={applicants}
+          selectedId={jobApplicationId}
+          stageLabel={stageLabel}
+          isDisabled={review.isDeciding}
+          onSelect={(id) => review.openApplicant(id)}
+        />
       </div>
 
       <ReviewListDrawer

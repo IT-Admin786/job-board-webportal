@@ -86,11 +86,19 @@ export enum SortOrderEnum {
   DESC = "DESC",
 }
 
+/** Query values are strings, and a falsy value is dropped, so `false` is sent as "false". */
+export type BooleanQueryParam = "true" | "false";
+
 /** `search` matches the candidate's name or email; dates are "yyyy-MM-dd". */
 export type ApplicantsQueryParams = BaseApiQueryParams & {
   jobId?: string;
   stage?: JobApplicationStatusEnum;
   location?: string;
+  isAuthorizedToWork?: BooleanQueryParam;
+  willingToRelocate?: BooleanQueryParam;
+  minYearsOfExperience?: string;
+  maxYearsOfExperience?: string;
+  currentRole?: string;
   dateFrom?: string;
   dateTo?: string;
   sortBy?: ApplicantSortByEnum;

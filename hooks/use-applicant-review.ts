@@ -1,6 +1,11 @@
 "use client";
 
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 import { isAfter, isValid, parseISO } from "date-fns";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,17 +20,22 @@ import {
   updateEmployerApplicantStatus,
 } from "@/lib/api";
 import {
+  APPLICANT_EXPERIENCE_BOUNDS,
+  APPLICANT_FILTER_PARAMS,
   APPLICANT_REVIEW_LIST_LIMIT,
   APPLICANT_REVIEW_PARAMS,
   APPLICANT_REVIEW_STAGES,
   APPLICANT_REVIEW_STALE_TIME_MS,
   APPLICANT_SORT_OPTIONS,
   APPLICATIONS_JOB_FILTER_LIMIT,
-  DateFormat,
   DEFAULT_API_ERROR_MESSAGE,
   DEFAULT_APPLICATION_FILTERS,
 } from "@/lib/constants";
-import { ApiApplicant, ApiApplicantDetails } from "@/lib/schemas";
+import {
+  ApiApplicant,
+  ApiApplicantDetails,
+  ApiJobPerformance,
+} from "@/lib/schemas";
 import {
   ApplicantsQueryParams,
   ApplicationFilters,
@@ -35,9 +45,13 @@ import {
   UndoStatusChangeResult,
 } from "@/lib/types";
 import {
+  getApplicantFilterCount,
+  getApplicantFilterQuery,
   getEmployerApplicationDetailLink,
+  getExperienceFilter,
   getRejectionRemark,
-  safeDateFormat,
+  parseBooleanFilter,
+  trimToUndefined,
 } from "@/lib/utils";
 
 type ReviewParamChanges = Partial<
@@ -55,13 +69,15 @@ function applyParamChanges(
 ) {
   const params = new URLSearchParams(current);
 
-  Object.entries(changes).forEach(([key, value]) => {
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-  });
+  Object.entries(changes).forEach(
+    ([key, value]: [string, string | undefined]) => {
+      if (value !== undefined && value !== "") {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
+    },
+  );
 
   return params;
 }
@@ -80,7 +96,7 @@ function getStageParam(params: URLSearchParams) {
 function getDateParam(params: URLSearchParams, key: string) {
   const value = params.get(key);
 
-  return value && isValid(parseISO(value)) ? value : undefined;
+  return value !== null && isValid(parseISO(value)) ? value : undefined;
 }
 
 /** Drops malformed dates and swaps a reversed range, which the backend rejects. */
@@ -88,9 +104,56 @@ function getDateRangeParams(params: URLSearchParams) {
   const dateFrom = getDateParam(params, APPLICANT_REVIEW_PARAMS.DATE_FROM);
   const dateTo = getDateParam(params, APPLICANT_REVIEW_PARAMS.DATE_TO);
 
-  return dateFrom && dateTo && isAfter(parseISO(dateFrom), parseISO(dateTo))
+  return dateFrom !== undefined &&
+    dateTo !== undefined &&
+    isAfter(parseISO(dateFrom), parseISO(dateTo))
     ? { dateFrom: dateTo, dateTo: dateFrom }
     : { dateFrom, dateTo };
+}
+
+function getYearsParam(params: URLSearchParams, key: string) {
+  const value = trimToUndefined(params.get(key));
+  const years = Number(value);
+  const [lowest, highest] = APPLICANT_EXPERIENCE_BOUNDS;
+
+  return value !== undefined &&
+    Number.isInteger(years) &&
+    years >= lowest &&
+    years <= highest
+    ? years
+    : undefined;
+}
+
+/** Drops values outside the slider, swaps a reversed range the backend rejects, and treats the slider's ends as no limit, as the drawer does. */
+function getExperienceRangeParams(params: URLSearchParams) {
+  const [lowest, highest] = APPLICANT_EXPERIENCE_BOUNDS;
+  const min =
+    getYearsParam(params, APPLICANT_REVIEW_PARAMS.MIN_EXPERIENCE) ?? lowest;
+  const max =
+    getYearsParam(params, APPLICANT_REVIEW_PARAMS.MAX_EXPERIENCE) ?? highest;
+
+  return getExperienceFilter(min > max ? [max, min] : [min, max]);
+}
+
+function getFilters(params: URLSearchParams): ApplicationFilters {
+  const { dateFrom, dateTo } = getDateRangeParams(params);
+
+  return {
+    ...DEFAULT_APPLICATION_FILTERS,
+    location: params.get(APPLICANT_REVIEW_PARAMS.LOCATION)?.trim() ?? "",
+    isAuthorizedToWork: parseBooleanFilter(
+      params.get(APPLICANT_REVIEW_PARAMS.WORK_AUTHORIZATION),
+    ),
+    willingToRelocate: parseBooleanFilter(
+      params.get(APPLICANT_REVIEW_PARAMS.RELOCATION),
+    ),
+    ...getExperienceRangeParams(params),
+    currentRole: trimToUndefined(
+      params.get(APPLICANT_REVIEW_PARAMS.CURRENT_ROLE),
+    ),
+    dateFrom: dateFrom !== undefined ? parseISO(dateFrom) : undefined,
+    dateTo: dateTo !== undefined ? parseISO(dateTo) : undefined,
+  };
 }
 
 function getSortOption(value: string | null) {
@@ -110,8 +173,7 @@ function getListQuery(
   return {
     jobId,
     stage: getStageParam(params) ?? defaultStage,
-    location: params.get(APPLICANT_REVIEW_PARAMS.LOCATION) || undefined,
-    ...getDateRangeParams(params),
+    ...getApplicantFilterQuery(getFilters(params)),
     sortBy: sort.sortBy,
     sortOrder: sort.sortOrder,
     limit: String(APPLICANT_REVIEW_LIST_LIMIT),
@@ -125,7 +187,9 @@ async function getAllPages<T>(
 ): Promise<ApiPaginationResponse<T[]>> {
   const firstPage = await getPage("1");
   const isOnlyPage = (firstPage.data?.length ?? 0) < limit;
-  if (!firstPage.success || isOnlyPage) return firstPage;
+  if (!firstPage.success || isOnlyPage) {
+    return firstPage;
+  }
   if (firstPage.total === undefined) {
     return { success: false, message: DEFAULT_API_ERROR_MESSAGE, data: [] };
   }
@@ -137,7 +201,9 @@ async function getAllPages<T>(
     ),
   );
   const failedPage = remainingPages.find((page) => !page.success);
-  if (failedPage) return failedPage;
+  if (failedPage !== undefined) {
+    return failedPage;
+  }
 
   return {
     ...firstPage,
@@ -186,13 +252,107 @@ function getApplicantDetailsQuery(jobApplicationId: string) {
     queryKey: getApplicantDetailsKey(jobApplicationId),
     queryFn: async () => {
       const response = await getEmployerApplicantDetails(jobApplicationId);
-      if (!response.success || !response.data) {
+      if (!response.success || response.data == null) {
         throw new Error(String(response.message));
       }
 
       return response.data;
     },
     retry: false,
+  };
+}
+
+interface ReviewNavigationInput {
+  applicants: ApiApplicant[];
+  jobApplicationId: string;
+  /** Where the applicant sat in the list before a decision moved them out of it. */
+  anchorIndex: number | null;
+  isReviewComplete: boolean;
+  /** Moving is paused while a decision saves or the list failed to load. */
+  isPaused: boolean;
+}
+
+/** Where Previous and Next lead, and the neighbours worth prefetching. */
+function getReviewNavigation({
+  applicants,
+  jobApplicationId,
+  anchorIndex,
+  isReviewComplete,
+  isPaused,
+}: ReviewNavigationInput) {
+  const selectedIndex = applicants.findIndex(
+    (applicant) => applicant.jobApplicationId === jobApplicationId,
+  );
+  const isSelected = selectedIndex >= 0;
+  const baseIndex = anchorIndex ?? 0;
+  const nextIndex = isSelected ? selectedIndex + 1 : baseIndex;
+  const previousIndex = (isSelected ? selectedIndex : baseIndex) - 1;
+  const getIdAt = (index: number) =>
+    index >= 0 && index < applicants.length
+      ? applicants[index].jobApplicationId
+      : undefined;
+
+  const canGoPrevious = isReviewComplete
+    ? applicants.length > 0
+    : isSelected
+      ? selectedIndex > 0
+      : anchorIndex !== null && baseIndex > 0;
+  const canGoNext =
+    !isReviewComplete &&
+    (isSelected
+      ? selectedIndex < applicants.length - 1
+      : baseIndex < applicants.length);
+
+  return {
+    selectedIndex,
+    nextIndex,
+    previousIndex,
+    hasPrevious: !isPaused && canGoPrevious,
+    hasNext: !isPaused && canGoNext,
+    neighborIds: [getIdAt(previousIndex), getIdAt(nextIndex)]
+      .filter((id) => id !== undefined)
+      .join(","),
+  };
+}
+
+/** Per-stage counts for the tabs and their total, once every count has loaded. */
+function getJobContext(
+  stageCountQueries: Pick<
+    UseQueryResult<ApiPaginationResponse<ApiApplicant[]>>,
+    "data" | "isPending"
+  >[],
+  isJobPending: boolean,
+) {
+  const totals = stageCountQueries.map(({ data }) => data?.total);
+  const stageCounts = Object.fromEntries(
+    APPLICANT_REVIEW_STAGES.map((reviewStage, index) => [
+      reviewStage,
+      totals[index],
+    ]),
+  ) as Partial<Record<JobApplicationStatusEnum, number>>;
+  const isEveryCountLoaded = totals.every((total) => total !== undefined);
+
+  return {
+    stageCounts,
+    jobApplicantCount: isEveryCountLoaded
+      ? totals.reduce((sum, total) => sum + total, 0)
+      : undefined,
+    isJobContextPending:
+      isJobPending || stageCountQueries.some(({ isPending }) => isPending),
+  };
+}
+
+/** The job list in the "Viewing applications for" switcher. */
+function getJobsState(
+  jobsResponse: ApiPaginationResponse<ApiJobPerformance[]> | undefined,
+  isJobsFetching: boolean,
+) {
+  const isJobsError = jobsResponse?.success === false;
+
+  return {
+    jobs: jobsResponse?.data ?? [],
+    isJobsError,
+    isJobsRetrying: isJobsError && isJobsFetching,
   };
 }
 
@@ -231,11 +391,13 @@ export function useApplicantReview(jobApplicationId: string) {
     refetch: refetchApplication,
   } = useQuery(getApplicantDetailsQuery(jobApplicationId));
 
-  const isApplicationError = isApplicationRequestError && !application;
+  const isApplicationError =
+    isApplicationRequestError && application === undefined;
   const jobId = application?.job.jobId;
   const defaultStage = application?.status ?? JobApplicationStatusEnum.APPLIED;
   const listQuery = getListQuery(searchParams, jobId, defaultStage);
   const stage = listQuery.stage ?? defaultStage;
+  const hasJob = jobId !== undefined;
   const sort = getSortOption(searchParams.get(APPLICANT_REVIEW_PARAMS.SORT));
   const isAutoAdvance =
     searchParams.get(APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE) !== "false";
@@ -248,7 +410,7 @@ export function useApplicantReview(jobApplicationId: string) {
   } = useQuery({
     queryKey: getListQueryKey(listQuery),
     queryFn: () => getAllApplicants(listQuery),
-    enabled: Boolean(jobId),
+    enabled: hasJob,
     staleTime: getResponseStaleTime,
   });
 
@@ -257,7 +419,7 @@ export function useApplicantReview(jobApplicationId: string) {
       queryKey: ["employer-applications", "review-count", jobId, reviewStage],
       queryFn: () =>
         getEmployerApplicants({ jobId, stage: reviewStage, limit: "1" }),
-      enabled: Boolean(jobId),
+      enabled: hasJob,
       staleTime: getResponseStaleTime,
     })),
   });
@@ -265,7 +427,7 @@ export function useApplicantReview(jobApplicationId: string) {
   const { data: jobResponse, isPending: isJobPending } = useQuery({
     queryKey: ["employer-job", jobId, "applicant-review"],
     queryFn: () => getEmployerJob(jobId ?? ""),
-    enabled: Boolean(jobId),
+    enabled: hasJob,
     staleTime: getResponseStaleTime,
   });
 
@@ -289,49 +451,25 @@ export function useApplicantReview(jobApplicationId: string) {
 
   const applicants = listResponse?.data ?? [];
   const isListError = listResponse?.success === false;
-  const stageCounts = Object.fromEntries(
-    APPLICANT_REVIEW_STAGES.map((reviewStage, index) => [
-      reviewStage,
-      stageCountQueries[index].data?.total,
-    ]),
-  ) as Partial<Record<JobApplicationStatusEnum, number>>;
-  const jobApplicantCount = stageCountQueries.every(
-    ({ data }) => data?.total !== undefined,
-  )
-    ? stageCountQueries.reduce((sum, { data }) => sum + (data?.total ?? 0), 0)
-    : undefined;
-  const isJobContextPending =
-    isJobPending || stageCountQueries.some(({ isPending }) => isPending);
-
-  const selectedIndex = applicants.findIndex(
-    (applicant) => applicant.jobApplicationId === jobApplicationId,
+  const { stageCounts, jobApplicantCount, isJobContextPending } = getJobContext(
+    stageCountQueries,
+    isJobPending,
   );
-  const baseIndex = anchorIndex ?? 0;
-  const nextIndex = selectedIndex >= 0 ? selectedIndex + 1 : baseIndex;
-  const previousIndex = (selectedIndex >= 0 ? selectedIndex : baseIndex) - 1;
-  const isDeciding = Boolean(pendingStatus);
-  const hasPrevious =
-    !isDeciding &&
-    !isListError &&
-    (isReviewComplete
-      ? applicants.length > 0
-      : selectedIndex >= 0
-        ? selectedIndex > 0
-        : anchorIndex !== null && baseIndex > 0);
-  const hasNext =
-    !isDeciding &&
-    !isListError &&
-    !isReviewComplete &&
-    (selectedIndex >= 0
-      ? selectedIndex < applicants.length - 1
-      : baseIndex < applicants.length);
-
-  const neighborIds = [
-    applicants[previousIndex]?.jobApplicationId,
-    applicants[nextIndex]?.jobApplicationId,
-  ]
-    .filter(Boolean)
-    .join(",");
+  const isDeciding = pendingStatus !== undefined;
+  const {
+    selectedIndex,
+    nextIndex,
+    previousIndex,
+    hasPrevious,
+    hasNext,
+    neighborIds,
+  } = getReviewNavigation({
+    applicants,
+    jobApplicationId,
+    anchorIndex,
+    isReviewComplete,
+    isPaused: isDeciding || isListError,
+  });
 
   useEffect(() => {
     neighborIds
@@ -347,23 +485,14 @@ export function useApplicantReview(jobApplicationId: string) {
       });
   }, [neighborIds, queryClient]);
 
-  const dateRange = getDateRangeParams(searchParams);
-  const filters: ApplicationFilters = {
-    ...DEFAULT_APPLICATION_FILTERS,
-    location: searchParams.get(APPLICANT_REVIEW_PARAMS.LOCATION) ?? "",
-    dateFrom: dateRange.dateFrom ? parseISO(dateRange.dateFrom) : undefined,
-    dateTo: dateRange.dateTo ? parseISO(dateRange.dateTo) : undefined,
-  };
-  const activeFilterCount = [
-    Boolean(filters.location),
-    Boolean(filters.dateFrom || filters.dateTo),
-  ].filter(Boolean).length;
+  const filters = getFilters(searchParams);
+  const activeFilterCount = getApplicantFilterCount(filters);
 
   const getHref = useCallback((targetId: string, params: URLSearchParams) => {
     const query = params.toString();
 
     return `${getEmployerApplicationDetailLink(targetId)}${
-      query ? `?${query}` : ""
+      query !== "" ? `?${query}` : ""
     }` as Route;
   }, []);
 
@@ -415,7 +544,9 @@ export function useApplicantReview(jobApplicationId: string) {
           }
         });
       const isLatestRequest = requestId === latestViewRequestRef.current;
-      if (!isLatestRequest || !isMountedRef.current) return;
+      if (!isLatestRequest || !isMountedRef.current) {
+        return;
+      }
 
       pendingViewChangesRef.current = {};
       /** A decision made while this view loaded belongs to the old view, so it mustn't navigate. */
@@ -438,8 +569,9 @@ export function useApplicantReview(jobApplicationId: string) {
   );
 
   const goToIndex = (index: number) => {
-    const target = applicants[index];
-    if (target) openApplicant(target.jobApplicationId);
+    if (index >= 0 && index < applicants.length) {
+      openApplicant(applicants[index].jobApplicationId);
+    }
   };
 
   const goNext = () => {
@@ -460,7 +592,9 @@ export function useApplicantReview(jobApplicationId: string) {
 
   const restartReview = () => {
     setIsReviewComplete(false);
-    if (applicants[0]) openApplicant(applicants[0].jobApplicationId);
+    if (applicants.length > 0) {
+      openApplicant(applicants[0].jobApplicationId);
+    }
   };
 
   /** Opens the newest applicant still to review, or the newest in any stage. */
@@ -477,16 +611,20 @@ export function useApplicantReview(jobApplicationId: string) {
       stage: JobApplicationStatusEnum.APPLIED,
     });
     const response =
-      toReview.success && !toReview.data?.length
+      toReview.success && (toReview.data?.length ?? 0) === 0
         ? await getEmployerApplicants(newestQuery)
         : toReview;
     if (requestId !== latestJobSwitchRef.current || !isMountedRef.current) {
       return "superseded";
     }
-    if (!response.success) return "failed";
+    if (!response.success) {
+      return "failed";
+    }
 
     const applicant = response.data?.[0];
-    if (!applicant) return "empty";
+    if (applicant === undefined) {
+      return "empty";
+    }
 
     const params = applyParamChanges(new URLSearchParams(), {
       [APPLICANT_REVIEW_PARAMS.STAGE]:
@@ -517,10 +655,76 @@ export function useApplicantReview(jobApplicationId: string) {
   /** Confirms the saved stage after a failed save; the screen keeps its data if this fails too. */
   const readCurrentStatus = async (targetId: string) => {
     const response = await getEmployerApplicantDetails(targetId);
-    if (!response.success || !response.data) return undefined;
+    if (!response.success || response.data == null) {
+      return undefined;
+    }
 
     queryClient.setQueryData(getApplicantDetailsKey(targetId), response.data);
     return response.data.status ?? undefined;
+  };
+
+  /** Saves the stage, reading it back if the save fails; refreshes when it changed to something else. */
+  const saveStatus = async (
+    from: JobApplicationStatusEnum,
+    to: JobApplicationStatusEnum,
+    rejection?: RejectionDetails,
+  ) => {
+    const response = await updateEmployerApplicantStatus(jobApplicationId, {
+      status: to,
+      remark:
+        rejection !== undefined ? getRejectionRemark(rejection) : undefined,
+    });
+    const currentStatus = response.success
+      ? to
+      : await readCurrentStatus(jobApplicationId);
+    const isChangedElsewhere =
+      currentStatus !== to &&
+      currentStatus !== undefined &&
+      currentStatus !== from;
+
+    if (isChangedElsewhere) {
+      await refreshApplicant(jobApplicationId);
+    }
+    return currentStatus;
+  };
+
+  /** Returns whether a rejection's team note failed to save. */
+  const saveRejectionNote = async (rejection?: RejectionDetails) => {
+    const internalNote = trimToUndefined(rejection?.internalNote);
+    if (internalNote === undefined) {
+      return false;
+    }
+
+    const response = await createEmployerApplicantNote(jobApplicationId, {
+      note: internalNote,
+    });
+    return !response.success;
+  };
+
+  /** Opens the next applicant once a decision moves this one out of the view, or marks where they were. */
+  const advanceAfterDecision = (to: JobApplicationStatusEnum) => {
+    const isLeavingView = to !== stage && selectedIndex >= 0;
+    if (!isLeavingView) {
+      return;
+    }
+
+    const refreshedList = queryClient.getQueryData<
+      ApiPaginationResponse<ApiApplicant[]>
+    >(getListQueryKey(listQuery));
+    const isRefreshed = refreshedList?.success === true;
+    const remaining = (
+      isRefreshed ? (refreshedList.data ?? []) : applicants
+    ).filter((applicant) => applicant.jobApplicationId !== jobApplicationId);
+    const nextApplicant = remaining.at(selectedIndex) ?? remaining.at(0);
+    const isAutoAdvanceNow =
+      getLiveParams().get(APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE) !== "false";
+
+    if (isAutoAdvanceNow && nextApplicant !== undefined) {
+      openApplicant(nextApplicant.jobApplicationId);
+      return;
+    }
+    setAnchorIndex(selectedIndex);
+    setIsReviewComplete(isAutoAdvanceNow && isRefreshed);
   };
 
   const changeStatus = async (
@@ -530,8 +734,12 @@ export function useApplicantReview(jobApplicationId: string) {
     const from = queryClient.getQueryData<ApiApplicantDetails>(
       getApplicantDetailsKey(jobApplicationId),
     )?.status;
-    if (!from) return "unavailable";
-    if (isSavingStatusRef.current) return "busy";
+    if (from == null) {
+      return "unavailable";
+    }
+    if (isSavingStatusRef.current) {
+      return "busy";
+    }
 
     isSavingStatusRef.current = true;
     setPendingStatus(to);
@@ -542,19 +750,9 @@ export function useApplicantReview(jobApplicationId: string) {
       viewRequestId === latestViewRequestRef.current;
 
     try {
-      const response = await updateEmployerApplicantStatus(jobApplicationId, {
-        status: to,
-        remark: rejection ? getRejectionRemark(rejection) : undefined,
-      });
       const change = { jobApplicationId, from, to, rejection };
-      const currentStatus = response.success
-        ? to
-        : await readCurrentStatus(jobApplicationId);
-
+      const currentStatus = await saveStatus(from, to, rejection);
       if (currentStatus !== to) {
-        if (currentStatus && currentStatus !== from) {
-          await refreshApplicant(jobApplicationId);
-        }
         return { ...change, isSuccess: false, currentStatus };
       }
 
@@ -570,49 +768,18 @@ export function useApplicantReview(jobApplicationId: string) {
         );
       }
 
-      const noteResponse = rejection?.internalNote
-        ? await createEmployerApplicantNote(jobApplicationId, {
-            note: rejection.internalNote,
-          })
-        : undefined;
-      const result: StatusChangeResult = {
-        ...change,
-        isSuccess: true,
-        isNoteSaveFailed: noteResponse?.success === false,
-      };
-
+      const isNoteSaveFailed = await saveRejectionNote(rejection);
       await refreshApplicant(jobApplicationId);
-      if (!isSameView()) return result;
-
-      const isLeavingView = to !== stage && selectedIndex >= 0;
-      const refreshedList = queryClient.getQueryData<
-        ApiPaginationResponse<ApiApplicant[]>
-      >(getListQueryKey(listQuery));
-      const refreshedApplicants = refreshedList?.success
-        ? (refreshedList.data ?? [])
-        : applicants;
-      const remaining = refreshedApplicants.filter(
-        (applicant) => applicant.jobApplicationId !== jobApplicationId,
-      );
-      const nextApplicant = isLeavingView
-        ? (remaining[selectedIndex] ?? remaining[0])
-        : undefined;
-
-      const isAutoAdvanceNow =
-        getLiveParams().get(APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE) !== "false";
-      if (isAutoAdvanceNow && nextApplicant) {
-        openApplicant(nextApplicant.jobApplicationId);
-      } else if (isLeavingView) {
-        setAnchorIndex(selectedIndex);
-        setIsReviewComplete(
-          isAutoAdvanceNow && Boolean(refreshedList?.success),
-        );
+      if (isSameView()) {
+        advanceAfterDecision(to);
       }
 
-      return result;
+      return { ...change, isSuccess: true, isNoteSaveFailed };
     } finally {
       isSavingStatusRef.current = false;
-      if (isMountedRef.current) setPendingStatus(undefined);
+      if (isMountedRef.current) {
+        setPendingStatus(undefined);
+      }
     }
   };
 
@@ -621,11 +788,15 @@ export function useApplicantReview(jobApplicationId: string) {
     from,
     to,
   }: StatusChangeResult): Promise<UndoStatusChangeResult> => {
-    if (isSavingStatusRef.current) return { outcome: "busy" };
+    if (isSavingStatusRef.current) {
+      return { outcome: "busy" };
+    }
 
     isSavingStatusRef.current = true;
     const isCurrentApplicant = targetId === jobApplicationId;
-    if (isCurrentApplicant) setPendingStatus(from);
+    if (isCurrentApplicant) {
+      setPendingStatus(from);
+    }
     /** Undo reopens the applicant only if the reviewer is still where they clicked it. */
     const startUrl = window.location.href;
 
@@ -643,7 +814,7 @@ export function useApplicantReview(jobApplicationId: string) {
         ? from
         : await readCurrentStatus(targetId);
       if (restoredStatus !== from) {
-        if (restoredStatus && restoredStatus !== to) {
+        if (restoredStatus !== undefined && restoredStatus !== to) {
           await refreshApplicant(targetId);
         }
         return { outcome: "failed", currentStatus: restoredStatus };
@@ -664,24 +835,17 @@ export function useApplicantReview(jobApplicationId: string) {
 
   /** Only the filters that changed are sent, so a filter change still loading isn't overwritten. */
   const changeFilters = (changes: Partial<ApplicationFilters>) => {
-    const toDateParam = (date?: Date) =>
-      safeDateFormat(date, DateFormat.DATE_IN_Y_M_D, null) ?? undefined;
+    const query = getApplicantFilterQuery({
+      ...DEFAULT_APPLICATION_FILTERS,
+      ...changes,
+    });
     const viewChanges: ReviewParamChanges = {};
 
-    if ("location" in changes) {
-      viewChanges[APPLICANT_REVIEW_PARAMS.LOCATION] =
-        changes.location?.trim() || undefined;
-    }
-    if ("dateFrom" in changes) {
-      viewChanges[APPLICANT_REVIEW_PARAMS.DATE_FROM] = toDateParam(
-        changes.dateFrom,
-      );
-    }
-    if ("dateTo" in changes) {
-      viewChanges[APPLICANT_REVIEW_PARAMS.DATE_TO] = toDateParam(
-        changes.dateTo,
-      );
-    }
+    APPLICANT_FILTER_PARAMS.forEach((param) => {
+      if (param in changes) {
+        viewChanges[param] = query[param];
+      }
+    });
 
     changeView(viewChanges);
   };
@@ -693,9 +857,7 @@ export function useApplicantReview(jobApplicationId: string) {
     isApplicationRetrying: isApplicationError && isApplicationFetching,
     retryApplication: () => refetchApplication(),
     job: jobResponse?.data?.job,
-    jobs: jobsResponse?.data ?? [],
-    isJobsError: jobsResponse?.success === false,
-    isJobsRetrying: jobsResponse?.success === false && isJobsFetching,
+    ...getJobsState(jobsResponse, isJobsFetching),
     retryJobs: () => refetchJobs(),
     jobApplicantCount,
     isJobContextPending,
@@ -711,13 +873,13 @@ export function useApplicantReview(jobApplicationId: string) {
     activeFilterCount,
     changeFilters,
     clearFilters: () =>
-      changeView({
-        [APPLICANT_REVIEW_PARAMS.LOCATION]: undefined,
-        [APPLICANT_REVIEW_PARAMS.DATE_FROM]: undefined,
-        [APPLICANT_REVIEW_PARAMS.DATE_TO]: undefined,
-      }),
+      changeView(
+        Object.fromEntries(
+          APPLICANT_FILTER_PARAMS.map((param) => [param, undefined]),
+        ),
+      ),
     applicants,
-    isListPending: Boolean(jobId) && isListPending,
+    isListPending: hasJob && isListPending,
     isListError,
     isListRetrying: isListError && isListFetching,
     retryList: () => refetchList(),

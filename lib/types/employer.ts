@@ -85,6 +85,11 @@ export interface ApplicationFilters {
   jobId: string;
   stage: string;
   location: string;
+  isAuthorizedToWork?: boolean;
+  willingToRelocate?: boolean;
+  minYearsOfExperience?: number;
+  maxYearsOfExperience?: number;
+  currentRole?: string;
   dateFrom?: Date;
   dateTo?: Date;
 }
@@ -164,14 +169,11 @@ export interface UndoStatusChangeResult {
 /** What has been picked in the applicant filter drawer but not applied yet. */
 export interface ApplicantFilterDraft {
   location: string;
+  workAuthorization: string;
+  relocation: string;
+  experience: [number, number];
+  currentRole: string;
   appliedWithin: string;
-}
-
-/** An applied filter shown as a removable chip above the applicant list. */
-export interface ApplicantFilterChip {
-  id: string;
-  label: string;
-  onRemove: () => void;
 }
 
 /** The stages an applicant can be moved between; drafts aren't submitted yet. */
@@ -185,33 +187,42 @@ export interface ReviewAction {
   onClick: () => void;
 }
 
-/** How an applicant's answer to a screening question compares with the ideal answer. */
-export enum ScreeningEvaluationEnum {
-  MEETS = "meets",
-  NEEDS_REVIEW = "needs_review",
-  DOES_NOT_MEET = "does_not_meet",
-  NOT_EVALUATED = "not_evaluated",
-}
-
 export enum ApplicantFilterFieldKindEnum {
   TEXT = "text",
   SELECT = "select",
   RANGE = "range",
-  SKILLS = "skills",
 }
 
-/** A field of the applicant filter drawer; only `isSupported` ones filter the list. */
-export interface ApplicantFilterField {
-  key: string;
+export interface ApplicantTextFilterField {
+  kind: ApplicantFilterFieldKindEnum.TEXT;
+  key: "location" | "currentRole";
   label: string;
-  kind: ApplicantFilterFieldKindEnum;
-  isSupported?: boolean;
-  options?: SelectOption[];
-  /** For ranges: the slider bounds and their label, e.g. "0 years — 20+ years". */
-  bounds?: [number, number];
-  boundsLabel?: string;
+  placeholder: string;
   helperText?: string;
 }
+
+export interface ApplicantSelectFilterField {
+  kind: ApplicantFilterFieldKindEnum.SELECT;
+  key: "workAuthorization" | "relocation" | "appliedWithin";
+  label: string;
+  options: SelectOption[];
+}
+
+export interface ApplicantRangeFilterField {
+  kind: ApplicantFilterFieldKindEnum.RANGE;
+  key: "experience";
+  label: string;
+  /** The slider bounds and their label, e.g. "0 years — 20+ years". */
+  bounds: [number, number];
+  boundsLabel: string;
+  helperText?: string;
+}
+
+/** A field of the applicant filter drawer; `key` is the `ApplicantFilterDraft` value it edits. */
+export type ApplicantFilterField =
+  | ApplicantTextFilterField
+  | ApplicantSelectFilterField
+  | ApplicantRangeFilterField;
 
 export interface ApplicantFilterSection {
   key: string;
