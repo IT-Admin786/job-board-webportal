@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import type { Route } from "next";
 
 import type { FilterOptionEnum } from "./common";
 import type { BadgeTone } from "./common-components";
@@ -64,10 +63,9 @@ export interface ContactDocumentSection {
   allowsMultiple: boolean;
 }
 
-export interface CandidateProfileNavItem {
-  id: string;
+export interface CandidateProfileFact {
   label: string;
-  href?: Route;
+  value: string;
 }
 
 export interface WorkExperience {

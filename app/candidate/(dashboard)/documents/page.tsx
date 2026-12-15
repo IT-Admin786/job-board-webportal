@@ -8,13 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function CandidateDocumentsPage() {
-  return (
-    <>
-      <h1 className="text-heading-lg font-bold text-foreground">
-        Resume &amp; Documents
-      </h1>
-
-      <CandidateDocuments />
-    </>
-  );
+  return <CandidateDocuments />;
 }

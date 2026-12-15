@@ -1,4 +1,16 @@
-import { Ban, CircleCheck, FileText, Search } from "lucide-react";
+import {
+  Ban,
+  Bell,
+  Briefcase,
+  CircleCheck,
+  FileText,
+  GraduationCap,
+  IdCard,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  UserRound,
+} from "lucide-react";
 
 import {
   ContactDocumentTypeEnum,
@@ -8,8 +20,8 @@ import {
   type CandidateApplicationStatusDisplay,
   type CandidateApplicationTab,
   type CandidateApplicationTimelineContent,
-  type CandidateProfileNavItem,
   type ContactDocumentSection,
+  type DashboardNavItem,
   type PasswordRule,
 } from "@/lib/types";
 import { PATHS } from "./common";
@@ -40,24 +52,33 @@ export const PASSWORD_RULES: PasswordRule[] = [
   },
 ];
 
-export const CANDIDATE_PROFILE_NAV_ITEMS: CandidateProfileNavItem[] = [
-  { id: "overview", label: "Profile Overview" },
-  { id: "personal", label: "Personal Information" },
+export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
   {
-    id: "documents",
+    label: "Profile Overview",
+    href: PATHS.CANDIDATE.PROFILE_OVERVIEW,
+    icon: UserRound,
+  },
+  { label: "Personal Information", icon: IdCard },
+  {
     label: "Resume & Documents",
     href: PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
+    icon: FileText,
   },
-  { id: "experience", label: "Work Experience" },
-  { id: "education", label: "Education & Skills" },
-  { id: "preferences", label: "Job Preferences" },
-  { id: "notifications", label: "Notifications" },
-  { id: "settings", label: "Account Settings" },
+  { label: "Work Experience", icon: Briefcase },
+  { label: "Education & Skills", icon: GraduationCap },
+  { label: "Job Preferences", icon: SlidersHorizontal },
+  { label: "Notifications", icon: Bell },
+  { label: "Account Settings", icon: Settings },
 ];
+
+export const PROFILE_SECTION_NOT_AVAILABLE_MESSAGE = "Not available yet.";
 
 export const CONTACT_DOCUMENTS_QUERY_KEY = ["contact-documents"];
 
 export const CONTACT_DOCUMENTS_LIMIT = 100;
+
+/** Lets a server-loaded documents list be used without an immediate refetch; changes invalidate it. */
+export const CONTACT_DOCUMENTS_STALE_TIME_MS = 60 * 1000;
 
 export const CONTACT_DOCUMENT_MAX_FILES = 5;
 

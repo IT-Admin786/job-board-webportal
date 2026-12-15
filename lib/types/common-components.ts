@@ -242,6 +242,18 @@ export interface ActionOption {
   disabled?: boolean;
 }
 
+export enum DashboardScopeEnum {
+  EMPLOYER = "employer",
+  CANDIDATE = "candidate",
+}
+
+/** A dashboard sidebar link; without an href it shows as disabled. */
+export interface DashboardNavItem {
+  label: string;
+  href?: Route;
+  icon: LucideIcon;
+}
+
 export interface BreadcrumbItem {
   label: string;
   href?: Route;
