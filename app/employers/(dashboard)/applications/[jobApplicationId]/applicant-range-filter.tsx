@@ -53,6 +53,7 @@ export function ApplicantRangeFilter({
           setDragValue(undefined);
           onValueCommit(toRange(next));
         }}
+        onLostPointerCapture={() => setDragValue(undefined)}
         className="py-3"
       />
       {field.helperText !== undefined && (

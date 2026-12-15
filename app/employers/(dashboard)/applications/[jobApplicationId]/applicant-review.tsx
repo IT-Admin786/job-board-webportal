@@ -212,7 +212,9 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
           icon={SearchX}
           title="No applicants match your filters"
           description="Try removing a filter."
-          actions={[{ label: "Clear filters", onClick: review.clearFilters }]}
+          actions={[
+            { label: "Clear filters", onClick: () => review.clearFilters() },
+          ]}
         />
       );
     }
@@ -299,7 +301,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
           filters={review.filters}
           activeFilterCount={review.activeFilterCount}
           onFiltersChange={review.changeFilters}
-          onFiltersClear={review.clearFilters}
+          onFiltersClear={() => review.clearFilters({ keepsApplicant: true })}
           resultCount={applicants.length}
           isDisabled={review.isDeciding}
         />

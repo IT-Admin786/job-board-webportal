@@ -262,6 +262,10 @@ function getApplicantDetailsQuery(jobApplicationId: string) {
   };
 }
 
+interface ViewChangeOptions {
+  keepsApplicant?: boolean;
+}
+
 interface ReviewNavigationInput {
   applicants: ApiApplicant[];
   jobApplicationId: string;
@@ -516,9 +520,12 @@ export function useApplicantReview(jobApplicationId: string) {
     [getHref, jobApplicationId, router, stage],
   );
 
-  /** Applies a new view, and opens its first applicant if this one isn't in it. */
+  /** Applies a new view, and opens its first applicant if this one isn't in it, unless asked to keep it. */
   const changeView = useCallback(
-    async (changes: ReviewParamChanges) => {
+    async (
+      changes: ReviewParamChanges,
+      { keepsApplicant = false }: ViewChangeOptions = {},
+    ) => {
       const requestId = latestViewRequestRef.current + 1;
       latestViewRequestRef.current = requestId;
       const viewChanges = { ...pendingViewChangesRef.current, ...changes };
@@ -556,7 +563,7 @@ export function useApplicantReview(jobApplicationId: string) {
         (applicant) => applicant.jobApplicationId === jobApplicationId,
       );
       const targetId =
-        isInView || list.length === 0
+        keepsApplicant || isInView || list.length === 0
           ? jobApplicationId
           : list[0].jobApplicationId;
 
@@ -872,11 +879,12 @@ export function useApplicantReview(jobApplicationId: string) {
     filters,
     activeFilterCount,
     changeFilters,
-    clearFilters: () =>
+    clearFilters: (options?: ViewChangeOptions) =>
       changeView(
         Object.fromEntries(
           APPLICANT_FILTER_PARAMS.map((param) => [param, undefined]),
         ),
+        options,
       ),
     applicants,
     isListPending: hasJob && isListPending,
