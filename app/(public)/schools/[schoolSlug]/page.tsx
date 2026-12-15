@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { JsonLd } from "@/components/common";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
 import { getSchoolBySlug } from "@/lib/api";
@@ -29,7 +30,9 @@ export async function generateMetadata({
 }: SchoolDetailPageProps): Promise<Metadata> {
   const { schoolSlug } = await params;
   const { data: school } = await getSchoolBySlug(schoolSlug);
-  if (!school) return {};
+  if (school === undefined) {
+    return {};
+  }
 
   const title = `${school.name} Jobs & School Profile`;
   const description = getSchoolMetaDescription(school);
@@ -44,10 +47,16 @@ export async function generateMetadata({
       title,
       description,
       url: getSchoolDetailLink(school.slug),
-      images: image ? [{ url: image, alt: school.name }] : undefined,
+      images:
+        image !== null && image !== undefined
+          ? [{ url: image, alt: school.name }]
+          : undefined,
     },
     twitter: {
-      card: school.coverImageUrl ? "summary_large_image" : "summary",
+      card:
+        school.coverImageUrl !== undefined && school.coverImageUrl !== null
+          ? "summary_large_image"
+          : "summary",
       title,
       description,
     },
@@ -64,20 +73,16 @@ export default async function SchoolDetailPage({
     isNotFound,
     message,
   } = await getSchoolBySlug(schoolSlug);
-  if (isNotFound) notFound();
-  if (!school) throw new Error(getApiMessage({ message }));
+  if (isNotFound) {
+    notFound();
+  }
+  if (school === undefined) {
+    throw new Error(getApiMessage({ message }));
+  }
 
   return (
     <main className="flex min-h-screen flex-1 flex-col bg-background">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(getSchoolJsonLd(school)).replace(
-            /</g,
-            "\\u003c",
-          ),
-        }}
-      />
+      <JsonLd data={getSchoolJsonLd(school)} />
 
       <SchoolProfileHeader school={school} />
 
@@ -91,7 +96,8 @@ export default async function SchoolDetailPage({
               </Suspense>
             }
             about={
-              school.description && (
+              school.description !== undefined &&
+              school.description !== null && (
                 <Card as="section" aria-labelledby="school-about-heading">
                   <CardHeader className="mb-3">
                     <CardTitle id="school-about-heading" as="h2" size="md">
