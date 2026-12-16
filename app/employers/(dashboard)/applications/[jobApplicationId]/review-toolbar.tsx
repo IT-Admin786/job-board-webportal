@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowUpDown, List, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpDown, List, SlidersHorizontal } from "lucide-react";
 import { ReactNode, useState } from "react";
 
 import {
+  Badge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -14,15 +15,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 
-import { APPLICANT_SORT_OPTIONS, DateFormat } from "@/lib/constants";
+import { APPLICANT_SORT_OPTIONS } from "@/lib/constants";
 import {
-  ApplicantFilterChip,
   ApplicantSortOption,
   ApplicantsQueryParams,
   ApplicationFilters,
   JobApplicationStatusEnum,
 } from "@/lib/types";
-import { safeDateFormat } from "@/lib/utils";
 import { ApplicantFilterDrawer } from "./applicant-filter-drawer";
 
 interface ReviewToolbarProps {
@@ -35,6 +34,7 @@ interface ReviewToolbarProps {
   filters: ApplicationFilters;
   activeFilterCount: number;
   onFiltersChange: (changes: Partial<ApplicationFilters>) => void;
+  onFiltersClear: () => void;
   resultCount: number;
   /** Changing the view while a decision saves would race it. */
   isDisabled: boolean;
@@ -50,28 +50,11 @@ export function ReviewToolbar({
   filters,
   activeFilterCount,
   onFiltersChange,
+  onFiltersClear,
   resultCount,
   isDisabled,
 }: ReviewToolbarProps) {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-
-  const dateRange = [
-    safeDateFormat(filters.dateFrom, DateFormat.DATE, null),
-    safeDateFormat(filters.dateTo, DateFormat.DATE, null),
-  ];
-  const chips = [
-    filters.location && {
-      id: "location",
-      label: `Location: ${filters.location}`,
-      onRemove: () => onFiltersChange({ location: "" }),
-    },
-    (filters.dateFrom || filters.dateTo) && {
-      id: "applied",
-      label: `Applied: ${dateRange[0] ?? "Any"} – ${dateRange[1] ?? "Today"}`,
-      onRemove: () =>
-        onFiltersChange({ dateFrom: undefined, dateTo: undefined }),
-    },
-  ].filter((chip): chip is ApplicantFilterChip => Boolean(chip));
 
   return (
     <section
@@ -89,7 +72,16 @@ export function ReviewToolbar({
             disabled={isDisabled}
             onClick={() => setIsFilterOpen(true)}
           >
-            Filters{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
+            Filters
+            {activeFilterCount > 0 && (
+              <Badge
+                tone="primary"
+                className="flex items-center justify-center rounded-full bg-primary text-primary-foreground"
+              >
+                {activeFilterCount}
+                <span className="sr-only"> applied</span>
+              </Badge>
+            )}
           </Button>
         </div>
         <div className="flex items-center gap-2">
@@ -134,25 +126,6 @@ export function ReviewToolbar({
         </div>
       </div>
 
-      {chips.length > 0 && (
-        <ul aria-label="Active filters" className="flex flex-wrap gap-2">
-          {chips.map((chip) => (
-            <li key={chip.id}>
-              <button
-                type="button"
-                disabled={isDisabled}
-                onClick={chip.onRemove}
-                aria-label={`Remove filter ${chip.label}`}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-caption font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {chip.label}
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
       <ApplicantFilterDrawer
         open={isFilterOpen}
         onOpenChange={setIsFilterOpen}
@@ -160,6 +133,7 @@ export function ReviewToolbar({
         stage={stage}
         filters={filters}
         onApply={onFiltersChange}
+        onClear={onFiltersClear}
       />
     </section>
   );
