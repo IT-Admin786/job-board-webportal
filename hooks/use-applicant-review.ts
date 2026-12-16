@@ -710,10 +710,11 @@ export function useApplicantReview(jobApplicationId: string) {
 
   /** Opens the next applicant once a decision moves this one out of the view, or marks where they were. */
   const advanceAfterDecision = (to: JobApplicationStatusEnum) => {
-    const isLeavingView = to !== stage && selectedIndex >= 0;
-    if (!isLeavingView) {
+    if (to === stage) {
       return;
     }
+
+    const position = selectedIndex >= 0 ? selectedIndex : (anchorIndex ?? 0);
 
     const refreshedList = queryClient.getQueryData<
       ApiPaginationResponse<ApiApplicant[]>
@@ -722,7 +723,7 @@ export function useApplicantReview(jobApplicationId: string) {
     const remaining = (
       isRefreshed ? (refreshedList.data ?? []) : applicants
     ).filter((applicant) => applicant.jobApplicationId !== jobApplicationId);
-    const nextApplicant = remaining.at(selectedIndex) ?? remaining.at(0);
+    const nextApplicant = remaining.at(position) ?? remaining.at(0);
     const isAutoAdvanceNow =
       getLiveParams().get(APPLICANT_REVIEW_PARAMS.AUTO_ADVANCE) !== "false";
 
@@ -730,7 +731,7 @@ export function useApplicantReview(jobApplicationId: string) {
       openApplicant(nextApplicant.jobApplicationId);
       return;
     }
-    setAnchorIndex(selectedIndex);
+    setAnchorIndex(position);
     setIsReviewComplete(isAutoAdvanceNow && isRefreshed);
   };
 
