@@ -377,9 +377,13 @@ export function getOptionWithCount(
   option: SelectOption,
   counts?: Record<string, number>,
 ): SelectOption {
-  return counts === undefined
-    ? option
-    : { ...option, count: counts[String(option.value).toLowerCase()] ?? 0 };
+  if (counts === undefined) {
+    return option;
+  }
+
+  const key = String(option.value).toLowerCase();
+
+  return { ...option, count: Object.hasOwn(counts, key) ? counts[key] : 0 };
 }
 
 /** Counts the filters that are sent; a range counts as one. */
