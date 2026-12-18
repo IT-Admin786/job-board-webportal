@@ -50,6 +50,7 @@ import {
   getEmployerApplicationDetailLink,
   getExperienceFilter,
   getRejectionRemark,
+  parseApplicationDateFilter,
   parseBooleanFilter,
   trimToUndefined,
 } from "@/lib/utils";
@@ -150,6 +151,9 @@ function getFilters(params: URLSearchParams): ApplicationFilters {
     ...getExperienceRangeParams(params),
     currentRole: trimToUndefined(
       params.get(APPLICANT_REVIEW_PARAMS.CURRENT_ROLE),
+    ),
+    applicationDate: parseApplicationDateFilter(
+      params.get(APPLICANT_REVIEW_PARAMS.APPLICATION_DATE),
     ),
     dateFrom: dateFrom !== undefined ? parseISO(dateFrom) : undefined,
     dateTo: dateTo !== undefined ? parseISO(dateTo) : undefined,

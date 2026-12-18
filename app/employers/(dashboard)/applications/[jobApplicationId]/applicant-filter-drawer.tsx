@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Minus, Plus, X } from "lucide-react";
 import { useState } from "react";
 
@@ -15,13 +14,13 @@ import {
   DrawerTitle,
 } from "@/components/ui";
 
-import { getEmployerApplicants } from "@/lib/api";
 import {
   APPLICANT_FILTER_SECTIONS,
   CUSTOM_DATE_RANGE_OPTION,
   EMPTY_APPLICANT_FILTER_DRAFT,
 } from "@/lib/constants";
 import {
+  ApplicantFilterCountsQueryParams,
   ApplicantFilterDraft,
   ApplicantsQueryParams,
   ApplicationFilters,
@@ -35,9 +34,12 @@ import {
   getDraftFilters,
   pluralize,
 } from "@/lib/utils";
-import { useDebounce } from "@/hooks";
+import {
+  useApplicantFilterCounts,
+  useApplicantLocations,
+  useDebounce,
+} from "@/hooks";
 import { ApplicantFilterFieldInput } from "./applicant-filter-field-input";
-import { ApplicantFilterMatchStatus } from "./applicant-filter-match-status";
 
 interface ApplicantFilterDrawerProps {
   open: boolean;
@@ -92,54 +94,37 @@ const FilterDrawerBody = ({
   onClear,
 }: Omit<ApplicantFilterDrawerProps, "open">) => {
   const [draft, setDraft] = useState(() => getApplicantFilterDraft(filters));
-  const [openSections, setOpenSections] = useState<string[]>(() =>
-    APPLICANT_FILTER_SECTIONS.map(({ key }) => key),
+  /** One section is open at a time, starting with the first. */
+  const [openSection, setOpenSection] = useState(
+    APPLICANT_FILTER_SECTIONS.at(0)?.key,
   );
-  const location = useDebounce({ value: draft.location });
   const currentRole = useDebounce({ value: draft.currentRole });
   const hasCustomRange =
-    getAppliedWithinValue(filters.dateFrom, filters.dateTo) ===
-    String(CUSTOM_DATE_RANGE_OPTION.value);
-  const countFilters = getDraftFilters(
-    { ...draft, location, currentRole },
-    filters,
-  );
+    getAppliedWithinValue(filters) === String(CUSTOM_DATE_RANGE_OPTION.value);
+  const countFilters = getDraftFilters({ ...draft, currentRole }, filters);
+  const { locationOptions, isLocationsLoading, isLocationsError } =
+    useApplicantLocations(listQuery.jobId, filters.location);
 
-  const countQuery: ApplicantsQueryParams = {
-    ...listQuery,
+  const countQuery: ApplicantFilterCountsQueryParams = {
+    jobId: listQuery.jobId,
+    stage,
     ...getApplicantFilterQuery(countFilters),
-    limit: "1",
   };
-  const {
-    data: countResponse,
-    isFetching,
-    isError: isCountRequestError,
-    refetch,
-  } = useQuery({
-    queryKey: ["employer-applications", "filter-count", countQuery],
-    queryFn: () => getEmployerApplicants(countQuery),
-  });
-
-  const isTyping =
-    location !== draft.location.trim() ||
-    currentRole !== draft.currentRole.trim();
-  const isCalculating = isFetching || isTyping;
-  const isError =
-    !isCalculating && (isCountRequestError || countResponse?.success === false);
-  const matchCount = countResponse?.total ?? 0;
+  const { isCountsLoading, isCalculating, isError, matchCount, optionCounts } =
+    useApplicantFilterCounts(
+      countQuery,
+      currentRole !== draft.currentRole.trim(),
+    );
   const appliedCount = getApplicantFilterCount(countFilters);
   const hasAppliedFilters = getApplicantFilterCount(filters) > 0;
   const isDraftEmpty =
     getApplicantFilterCount(getDraftFilters(draft, filters)) === 0;
+  /** A failed count doesn't block applying; the list shows its own error. */
   const canApply =
-    !isCalculating && !isError && (matchCount > 0 || appliedCount === 0);
+    !isCalculating && (isError || matchCount > 0 || appliedCount === 0);
 
   const toggleSection = (section: string) =>
-    setOpenSections((current) =>
-      current.includes(section)
-        ? current.filter((item) => item !== section)
-        : [...current, section],
-    );
+    setOpenSection((current) => (current === section ? undefined : section));
 
   const updateDraft = <Key extends keyof ApplicantFilterDraft>(
     key: Key,
@@ -162,17 +147,8 @@ const FilterDrawerBody = ({
   return (
     <>
       <div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain">
-        <ApplicantFilterMatchStatus
-          isCalculating={isCalculating}
-          isError={isError}
-          matchCount={matchCount}
-          appliedCount={appliedCount}
-          stage={stage}
-          onRetry={() => void refetch()}
-        />
-
         {APPLICANT_FILTER_SECTIONS.map((section) => {
-          const isOpen = openSections.includes(section.key);
+          const isOpen = openSection === section.key;
           const sectionId = `filter-section-${section.key}`;
 
           return (
@@ -199,7 +175,7 @@ const FilterDrawerBody = ({
               {isOpen && (
                 <div
                   id={sectionId}
-                  className="grid gap-5 px-4 pb-5 sm:grid-cols-2"
+                  className="grid gap-5 px-4 pt-2 pb-6 sm:grid-cols-2"
                 >
                   {section.fields.map((field) => (
                     <ApplicantFilterFieldInput
@@ -207,6 +183,11 @@ const FilterDrawerBody = ({
                       field={field}
                       draft={draft}
                       hasCustomRange={hasCustomRange}
+                      locationOptions={locationOptions}
+                      isLocationsLoading={isLocationsLoading}
+                      isLocationsError={isLocationsError}
+                      optionCounts={optionCounts}
+                      isCountsLoading={isCountsLoading}
                       onChange={updateDraft}
                     />
                   ))}
@@ -229,12 +210,14 @@ const FilterDrawerBody = ({
         <Button className="flex-1" disabled={!canApply} onClick={apply}>
           {isCalculating
             ? "Calculating…"
-            : pluralize({
-                length: matchCount,
-                singular: "Show 1 Applicant",
-                plural: `Show ${matchCount} Applicants`,
-                empty: appliedCount === 0 ? "Clear Filters" : "No Applicants",
-              })}
+            : isError
+              ? "Apply Filters"
+              : pluralize({
+                  length: matchCount,
+                  singular: "Show 1 Applicant",
+                  plural: `Show ${matchCount} Applicants`,
+                  empty: appliedCount === 0 ? "Clear Filters" : "No Applicants",
+                })}
         </Button>
       </DrawerFooter>
     </>

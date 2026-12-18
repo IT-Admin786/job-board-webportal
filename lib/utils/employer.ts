@@ -1,4 +1,3 @@
-import { differenceInCalendarDays, startOfDay, subDays } from "date-fns";
 import type { Route } from "next";
 
 import {
@@ -6,7 +5,6 @@ import {
   ANY_FILTER_OPTION,
   APPLICANT_EXPERIENCE_BOUNDS,
   APPLICANT_NAME_FALLBACK,
-  APPLIED_WITHIN_OPTIONS,
   CUSTOM_DATE_RANGE_OPTION,
   DateFormat,
   DEFAULT_EMPLOYER_JOB_FILTERS,
@@ -19,13 +17,17 @@ import {
 import {
   ApiApplicant,
   ApiApplicantCertification,
+  ApiApplicantFilterCounts,
+  ApiApplicantLocation,
   ApiJobPerformance,
   ApiScreeningQuestion,
   jobStatusSchema,
 } from "@/lib/schemas";
 import {
   ApplicantFilterDraft,
+  ApplicantFilterOptionCounts,
   ApplicantsQueryParams,
+  ApplicationDateFilterEnum,
   ApplicationFilters,
   BooleanQueryParam,
   EmployerJobsSearchState,
@@ -33,6 +35,7 @@ import {
   JobScreeningResponseTypeEnum,
   JobStatusEnum,
   RejectionDetails,
+  SelectOption,
 } from "@/lib/types";
 import {
   formatMonthYear,
@@ -178,26 +181,26 @@ export function getApplicantName({
   );
 }
 
-/** The "Applied within" option for a date range: Any, a preset, or Custom range when no preset matches. */
-export function getAppliedWithinValue(dateFrom?: Date, dateTo?: Date) {
-  if (dateFrom === undefined && dateTo === undefined) {
-    return String(ANY_FILTER_OPTION.value);
-  }
-  if (dateFrom === undefined || dateTo !== undefined) {
-    return String(CUSTOM_DATE_RANGE_OPTION.value);
+/** The "Applied within" option: a window, Custom range for dates from the URL, or Any. */
+export function getAppliedWithinValue({
+  applicationDate,
+  dateFrom,
+  dateTo,
+}: Pick<ApplicationFilters, "applicationDate" | "dateFrom" | "dateTo">) {
+  if (applicationDate !== undefined) {
+    return applicationDate;
   }
 
-  const days = String(differenceInCalendarDays(new Date(), dateFrom));
-
-  return APPLIED_WITHIN_OPTIONS.some(({ value }) => String(value) === days)
-    ? days
+  return dateFrom === undefined && dateTo === undefined
+    ? String(ANY_FILTER_OPTION.value)
     : String(CUSTOM_DATE_RANGE_OPTION.value);
 }
 
-function getAppliedWithinStartDate(value: string) {
-  const days = Number(value);
-
-  return Number.isNaN(days) ? undefined : startOfDay(subDays(new Date(), days));
+/** Reads an "Applied within" window from the URL or the drawer; "any" or anything else means no filter. */
+export function parseApplicationDateFilter(value: string | null) {
+  return Object.values(ApplicationDateFilterEnum).find(
+    (option) => option === value && option !== ApplicationDateFilterEnum.ANY,
+  );
 }
 
 function toBooleanQueryParam(value?: boolean): BooleanQueryParam | undefined {
@@ -284,6 +287,7 @@ export function getApplicantFilterQuery(
     minYearsOfExperience: filters.minYearsOfExperience?.toString(),
     maxYearsOfExperience: filters.maxYearsOfExperience?.toString(),
     currentRole: trimToUndefined(filters.currentRole),
+    applicationDate: filters.applicationDate,
     dateFrom: toDay(filters.dateFrom),
     dateTo: toDay(filters.dateTo),
   };
@@ -297,7 +301,7 @@ export function getApplicantFilterDraft(
   const [lowest, highest] = APPLICANT_EXPERIENCE_BOUNDS;
 
   return {
-    location: filters.location,
+    location: filters.location === "" ? anyValue : filters.location,
     workAuthorization:
       toBooleanQueryParam(filters.isAuthorizedToWork) ?? anyValue,
     relocation: toBooleanQueryParam(filters.willingToRelocate) ?? anyValue,
@@ -306,7 +310,7 @@ export function getApplicantFilterDraft(
       filters.maxYearsOfExperience ?? highest,
     ],
     currentRole: filters.currentRole ?? "",
-    appliedWithin: getAppliedWithinValue(filters.dateFrom, filters.dateTo),
+    appliedWithin: getAppliedWithinValue(filters),
   };
 }
 
@@ -320,16 +324,62 @@ export function getDraftFilters(
 
   return {
     ...appliedFilters,
-    location: draft.location,
+    location:
+      draft.location === String(ANY_FILTER_OPTION.value) ? "" : draft.location,
     isAuthorizedToWork: parseBooleanFilter(draft.workAuthorization),
     willingToRelocate: parseBooleanFilter(draft.relocation),
     ...getExperienceFilter(draft.experience),
     currentRole: draft.currentRole,
-    dateFrom: isCustomRange
-      ? appliedFilters.dateFrom
-      : getAppliedWithinStartDate(draft.appliedWithin),
+    applicationDate: parseApplicationDateFilter(draft.appliedWithin),
+    dateFrom: isCustomRange ? appliedFilters.dateFrom : undefined,
     dateTo: isCustomRange ? appliedFilters.dateTo : undefined,
   };
+}
+
+/** The location dropdown's options; an applied location no applicant has anymore stays selectable. */
+export function getLocationFilterOptions(
+  locations: ApiApplicantLocation[],
+  appliedLocation: string,
+): SelectOption[] {
+  const appliedKey = appliedLocation.toLowerCase();
+  const options = locations.map(({ city }) => ({
+    value: city.toLowerCase() === appliedKey ? appliedLocation : city,
+    label: city,
+  }));
+  const isAppliedListed = options.some(
+    ({ value }) => value === appliedLocation,
+  );
+
+  return appliedLocation === "" || isAppliedListed
+    ? options
+    : [{ value: appliedLocation, label: appliedLocation }, ...options];
+}
+
+/** Applicants per dropdown option, for the filters the counts API covers. */
+export function getApplicantFilterOptionCounts(
+  counts: ApiApplicantFilterCounts,
+): ApplicantFilterOptionCounts {
+  const byValue = (rows: { value: string | boolean; count: number }[]) =>
+    Object.fromEntries(
+      rows.map(({ value, count }) => [String(value).toLowerCase(), count]),
+    );
+
+  return {
+    workAuthorization: byValue(counts.isAuthorizedToWork),
+    relocation: byValue(counts.willingToRelocate),
+    location: byValue(counts.location),
+    appliedWithin: byValue(counts.applicationDate),
+  };
+}
+
+/** Adds the option's applicant count once counts have loaded; the counts API leaves out options no applicant matches. */
+export function getOptionWithCount(
+  option: SelectOption,
+  counts?: Record<string, number>,
+): SelectOption {
+  return counts === undefined
+    ? option
+    : { ...option, count: counts[String(option.value).toLowerCase()] ?? 0 };
 }
 
 /** Counts the filters that are sent; a range counts as one. */
@@ -342,7 +392,7 @@ export function getApplicantFilterCount(filters: ApplicationFilters) {
     query.willingToRelocate,
     query.minYearsOfExperience ?? query.maxYearsOfExperience,
     query.currentRole,
-    query.dateFrom ?? query.dateTo,
+    query.applicationDate ?? query.dateFrom ?? query.dateTo,
   ].filter((value) => value !== undefined).length;
 }
 

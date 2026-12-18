@@ -7,6 +7,7 @@ import type {
 import type { SelectOption } from "./common-components";
 import type {
   ApplicantSortByEnum,
+  ApplicationDateFilterEnum,
   JobApplicationStatusEnum,
   JobPerformanceSortByEnum,
   JobStatusEnum,
@@ -90,6 +91,8 @@ export interface ApplicationFilters {
   minYearsOfExperience?: number;
   maxYearsOfExperience?: number;
   currentRole?: string;
+  applicationDate?: ApplicationDateFilterEnum;
+  /** A custom range from the URL; the drawer only offers `applicationDate` windows. */
   dateFrom?: Date;
   dateTo?: Date;
 }
@@ -195,7 +198,7 @@ export enum ApplicantFilterFieldKindEnum {
 
 export interface ApplicantTextFilterField {
   kind: ApplicantFilterFieldKindEnum.TEXT;
-  key: "location" | "currentRole";
+  key: "currentRole";
   label: string;
   placeholder: string;
   helperText?: string;
@@ -203,10 +206,16 @@ export interface ApplicantTextFilterField {
 
 export interface ApplicantSelectFilterField {
   kind: ApplicantFilterFieldKindEnum.SELECT;
-  key: "workAuthorization" | "relocation" | "appliedWithin";
+  key: "location" | "workAuthorization" | "relocation" | "appliedWithin";
   label: string;
+  /** Empty for options loaded from the API, such as locations. */
   options: SelectOption[];
 }
+
+/** Applicants per dropdown option, keyed by the option's lowercase value. */
+export type ApplicantFilterOptionCounts = Partial<
+  Record<ApplicantSelectFilterField["key"], Record<string, number>>
+>;
 
 export interface ApplicantRangeFilterField {
   kind: ApplicantFilterFieldKindEnum.RANGE;
