@@ -1,18 +1,7 @@
-import {
-  Bell,
-  Bookmark,
-  Briefcase,
-  Eye,
-  FileText,
-  User,
-  type LucideIcon,
-} from "lucide-react";
+import { Bell, Bookmark, Briefcase, FileText, User } from "lucide-react";
 
 import { PATHS } from "@/lib/constants/common";
-import {
-  NavNotificationIconEnum,
-  type ProfileMenuItem,
-} from "@/lib/types/site-header";
+import type { ProfileMenuItem } from "@/lib/types/site-header";
 
 export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   {
@@ -37,14 +26,5 @@ export const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   },
   // { id: "settings", label: "Account Settings", icon: Settings },
 ];
-
-export const NAV_NOTIFICATION_ICONS: Record<
-  NavNotificationIconEnum,
-  LucideIcon
-> = {
-  [NavNotificationIconEnum.APPLICATION]: Briefcase,
-  [NavNotificationIconEnum.VIEWED]: Eye,
-  [NavNotificationIconEnum.ALERT]: Bell,
-};
 
 export const MAX_VISIBLE_UNREAD_COUNT = 9;

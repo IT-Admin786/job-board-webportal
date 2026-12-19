@@ -5,6 +5,7 @@ import "./globals.css";
 import "@/styles/global.scss";
 
 import { AppProvider } from "@/components/context/app-provider";
+import { DesktopNotificationPromptBanner } from "@/components/notifications";
 import { Toaster } from "@/components/ui/sonner";
 
 const interSans = Inter({
@@ -25,7 +26,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <AppProvider>{children}</AppProvider>
+        <AppProvider>
+          {children}
+          <DesktopNotificationPromptBanner />
+        </AppProvider>
         <Toaster closeButton />
       </body>
     </html>

@@ -1,4 +1,7 @@
+"use client";
+
 import { Bell, BellOff } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import {
   Badge,
@@ -13,29 +16,48 @@ import {
 
 import {
   MAX_VISIBLE_UNREAD_COUNT,
-  NAV_NOTIFICATION_ICONS,
-} from "@/lib/constants/site-header";
-import type { NavNotification } from "@/lib/types/site-header";
+  NOTIFICATION_TYPE_ICONS,
+  NOTIFICATIONS_MENU_LIMIT,
+} from "@/lib/constants";
+import type { ApiNotification } from "@/lib/schemas";
+import { DesktopNotificationStatusEnum } from "@/lib/types";
+import {
+  formatNotificationTime,
+  getNotificationLink,
+  getNotificationSettingsLink,
+  getNotificationsPageLink,
+  isNotificationUnread,
+} from "@/lib/utils";
+import {
+  useDesktopNotifications,
+  useIsEmployerDashboard,
+  useNotificationActions,
+  useNotifications,
+  useUnreadNotificationCount,
+} from "@/hooks";
 
-interface NotificationsMenuProps {
-  notifications?: NavNotification[];
-  unreadCount?: number;
-  onMarkAllRead?: () => void;
-  onSelectNotification?: (id: string) => void;
-  onViewAll?: () => void;
-  onOpenSettings?: () => void;
-}
+/** Bell with the unread badge and the newest notifications, for a signed-in account. */
+export function NotificationsMenu() {
+  const router = useRouter();
+  const isEmployer = useIsEmployerDashboard();
+  const unreadCount = useUnreadNotificationCount();
+  const { notifications } = useNotifications({
+    limit: NOTIFICATIONS_MENU_LIMIT,
+  });
+  const { markAsRead, markAllAsRead } = useNotificationActions();
+  const desktopNotifications = useDesktopNotifications();
 
-export function NotificationsMenu({
-  notifications = [],
-  unreadCount = 0,
-  onMarkAllRead,
-  onSelectNotification,
-  onViewAll,
-  onOpenSettings,
-}: NotificationsMenuProps) {
   const hasUnread = unreadCount > 0;
   const hasNotifications = notifications.length > 0;
+  const notificationsPageLink = getNotificationsPageLink(isEmployer);
+
+  const openNotification = (notification: ApiNotification) => {
+    if (isNotificationUnread(notification)) {
+      markAsRead.mutate(notification.notificationId);
+    }
+
+    router.push(getNotificationLink({ ...notification, isEmployer }));
+  };
 
   return (
     <DropdownMenu>
@@ -69,40 +91,71 @@ export function NotificationsMenu({
           <h2 className="text-heading-sm font-semibold text-foreground">
             Notifications
           </h2>
-          {hasNotifications && (
-            <Button variant="link" size="sm" onClick={onMarkAllRead}>
+          {hasUnread && (
+            <Button
+              variant="link"
+              size="sm"
+              disabled={markAllAsRead.isPending}
+              onClick={() => markAllAsRead.mutate()}
+            >
               Mark all as read
             </Button>
           )}
         </header>
         <DropdownMenuSeparator className="mx-0 my-0" />
 
+        {desktopNotifications.status ===
+          DesktopNotificationStatusEnum.PROMPT && (
+          <>
+            <div className="flex items-center justify-between gap-3 bg-primary-subtle px-4 py-3">
+              <p className="text-body-sm text-foreground">
+                Get desktop alerts while you work in other tabs.
+              </p>
+              <Button
+                size="sm"
+                loading={desktopNotifications.isPending}
+                onClick={() => void desktopNotifications.enable()}
+              >
+                Turn on
+              </Button>
+            </div>
+            <DropdownMenuSeparator className="mx-0 my-0" />
+          </>
+        )}
+
         {hasNotifications ? (
           <DropdownMenuGroup className="max-h-80 overflow-y-auto">
             {notifications.map((notification) => {
-              const Icon = NAV_NOTIFICATION_ICONS[notification.icon];
+              const Icon = NOTIFICATION_TYPE_ICONS[notification.type];
+              const isUnread = isNotificationUnread(notification);
 
               return (
                 <DropdownMenuItem
-                  key={notification.id}
+                  key={notification.notificationId}
                   className="items-start gap-3 rounded-none border-b border-border px-4 py-3 last:border-b-0"
-                  onSelect={() => onSelectNotification?.(notification.id)}
+                  onSelect={() => openNotification(notification)}
                 >
                   <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-sm">
                     <Icon />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-body-sm text-foreground">
-                      {notification.message}
-                      {notification.isUnread && (
-                        <span className="sr-only"> (unread)</span>
-                      )}
+                    <span className="text-body-sm font-semibold text-foreground">
+                      {notification.title}
+                      {isUnread && <span className="sr-only"> (unread)</span>}
                     </span>
+                    {notification.body != null && (
+                      <span className="line-clamp-2 text-body-sm text-muted-foreground">
+                        {notification.body}
+                      </span>
+                    )}
                     <span className="flex items-center gap-2">
-                      <time className="text-caption text-muted-foreground">
-                        {notification.timeLabel}
+                      <time
+                        dateTime={notification.createdAt.toISOString()}
+                        className="text-caption text-muted-foreground"
+                      >
+                        {formatNotificationTime(notification.createdAt)}
                       </time>
-                      {notification.isUnread && (
+                      {isUnread && (
                         <span className="size-1.5 rounded-full bg-primary" />
                       )}
                     </span>
@@ -127,11 +180,15 @@ export function NotificationsMenu({
         <DropdownMenuSeparator className="mx-0 my-0" />
         <footer className="flex items-center justify-between gap-3 px-4 py-3">
           {hasNotifications && (
-            <Button variant="link" size="sm" onClick={onViewAll}>
+            <Button variant="link" size="sm" href={notificationsPageLink}>
               View all notifications
             </Button>
           )}
-          <Button variant="link" size="sm" onClick={onOpenSettings}>
+          <Button
+            variant="link"
+            size="sm"
+            href={getNotificationSettingsLink(isEmployer)}
+          >
             {hasNotifications ? "Settings" : "Notification settings"}
           </Button>
         </footer>

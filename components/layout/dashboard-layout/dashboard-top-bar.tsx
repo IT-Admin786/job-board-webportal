@@ -4,7 +4,10 @@ import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 
 import { Logo } from "@/components/layout/logo";
-import { ProfileMenu } from "@/components/layout/site-header";
+import {
+  NotificationsMenu,
+  ProfileMenu,
+} from "@/components/layout/site-header";
 import {
   SidebarTrigger,
   Tooltip,
@@ -68,7 +71,10 @@ export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
 
       <div className="flex items-center gap-3">
         {contact != null && (
-          <ProfileMenu contact={contact} onSignOut={signOut} />
+          <>
+            <NotificationsMenu />
+            <ProfileMenu contact={contact} onSignOut={signOut} />
+          </>
         )}
         {actions}
       </div>
