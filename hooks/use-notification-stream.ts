@@ -81,6 +81,13 @@ export function useNotificationStream({
 
       latestVersion = version;
 
+      // A GET /notifications/unread-count still in flight was read earlier;
+      // cancelling it now (it rolls back at once) stops it overwriting this.
+      void queryClient.cancelQueries({
+        queryKey: unreadCountQueryKey,
+        exact: true,
+      });
+
       const previous =
         queryClient.getQueryData<ApiResponse<ApiNotificationUnreadCount>>(
           unreadCountQueryKey,
