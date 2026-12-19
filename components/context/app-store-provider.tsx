@@ -2,6 +2,7 @@
 
 import { createContext, useState } from "react";
 
+import { notificationPreferencesInitialState } from "@/lib/constants";
 import { Contact } from "@/lib/schemas";
 import { ApiConfig } from "@/lib/schemas/system-config";
 import { AppStore, createAppStore } from "@/stores/app-store";
@@ -26,6 +27,7 @@ export function AppStoreProvider({
     return createAppStore({
       systemConfig: configData,
       auth: { contact: userResponse.data },
+      notificationPreferences: notificationPreferencesInitialState,
     });
   });
 
