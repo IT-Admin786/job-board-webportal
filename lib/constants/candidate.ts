@@ -72,7 +72,11 @@ export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
     href: PATHS.CANDIDATE.NOTIFICATIONS,
     icon: Bell,
   },
-  { label: "Account Settings", icon: Settings },
+  {
+    label: "Settings",
+    href: PATHS.CANDIDATE.SETTINGS,
+    icon: Settings,
+  },
 ];
 
 export const PROFILE_SECTION_NOT_AVAILABLE_MESSAGE = "Not available yet.";

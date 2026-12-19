@@ -19,6 +19,12 @@ export function getNotificationsPageLink(isEmployer: boolean): Route {
     : PATHS.CANDIDATE.NOTIFICATIONS;
 }
 
+export function getNotificationSettingsLink(isEmployer: boolean): Route {
+  return isEmployer
+    ? PATHS.EMPLOYER.NOTIFICATION_SETTINGS
+    : PATHS.CANDIDATE.NOTIFICATION_SETTINGS;
+}
+
 /** The page a notification opens. */
 export function getNotificationLink({
   type,
