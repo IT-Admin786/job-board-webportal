@@ -61,3 +61,7 @@ export const DETAIL_ROW_VALUE_VARIANTS = cva("text-right", {
     variant: "normal",
   },
 });
+
+/** Look of a tab; the selected one has data-state="active". Shared by TabsTrigger and link tabs. */
+export const TAB_TRIGGER_CLASSES =
+  "group inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent pb-3 text-body-md font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-primary data-[state=active]:text-primary";

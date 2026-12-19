@@ -8,6 +8,7 @@ export * from "./contact";
 export * from "./employer";
 export * from "./jobs";
 export * from "./location";
+export * from "./notification";
 export * from "./post-job";
 export * from "./school";
 export * from "./regex";
