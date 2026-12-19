@@ -2,6 +2,8 @@
 
 import { Switch as RadixSwitch } from "radix-ui";
 
+import { cn } from "@/lib/utils";
+
 export function Switch({
   checked,
   onCheckedChange,
@@ -10,7 +12,7 @@ export function Switch({
 }: RadixSwitch.SwitchProps) {
   return (
     <RadixSwitch.Root
-      className={`SwitchRoot ${className}`}
+      className={cn("SwitchRoot", className)}
       checked={checked}
       onCheckedChange={onCheckedChange}
       {...props}

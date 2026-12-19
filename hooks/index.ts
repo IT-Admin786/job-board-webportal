@@ -19,3 +19,5 @@ export * from "./use-mobile";
 export * from "./use-schools";
 export * from "./use-applicant-review";
 export * from "./use-location-hash";
+export * from "./use-notifications";
+export * from "./use-notification-stream";

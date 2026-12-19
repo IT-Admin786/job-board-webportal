@@ -7,6 +7,7 @@ export * from "./contact-us";
 export * from "./employer";
 export * from "./home";
 export * from "./jobs";
+export * from "./notification";
 export * from "./role";
 export * from "./schools";
 export * from "./slices";
