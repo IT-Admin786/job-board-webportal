@@ -32,6 +32,8 @@ export type PaginationRangeItem = number | typeof PAGINATION_ELLIPSIS;
 export interface SelectOption {
   value: SelectOptionValue;
   label: SelectOptionLabel;
+  /** Shown as a chip after the label, e.g. how many results the option matches. */
+  count?: number;
 }
 
 export type BadgeTone = NonNullable<BadgeVariantsProps["tone"]>;

@@ -2,12 +2,16 @@ import {
   ApiApplicant,
   ApiApplicantActivity,
   ApiApplicantDetails,
+  ApiApplicantFilterCounts,
+  ApiApplicantLocation,
   ApiApplicantNote,
   ApiApplicantWithDocuments,
   ApiScreeningAnswer,
   applicantActivityListApiSchema,
   applicantDetailsApiSchema,
+  applicantFilterCountsApiSchema,
   applicantListApiSchema,
+  applicantLocationListApiSchema,
   applicantNoteListApiSchema,
   applicantWithDocumentsListApiSchema,
   screeningAnswerApiSchema,
@@ -15,6 +19,7 @@ import {
 import {
   ApplicantActivitiesQueryParams,
   ApplicantDocumentsQueryParams,
+  ApplicantFilterCountsQueryParams,
   ApplicantNotePayload,
   ApplicantNotesQueryParams,
   ApplicantsQueryParams,
@@ -36,7 +41,54 @@ export async function getEmployerApplicants(
 
     return {
       ...response,
-      data: response?.data ? applicantListApiSchema.parse(response.data) : [],
+      data:
+        response?.data != null
+          ? applicantListApiSchema.parse(response.data)
+          : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** Applicants per filter option; each list counts with every filter but its own. */
+export async function getEmployerApplicantFilterCounts(
+  query: ApplicantFilterCountsQueryParams,
+): Promise<ApiResponse<ApiApplicantFilterCounts>> {
+  try {
+    const response = await api({
+      path: "/employer/jobs/applicants/filter-counts",
+      query,
+    });
+
+    return {
+      ...response,
+      data:
+        response?.data != null
+          ? applicantFilterCountsApiSchema.parse(response.data)
+          : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** The location filter's options: the cities of a job's applicants. */
+export async function getEmployerApplicantLocations(
+  jobId: string,
+): Promise<ApiResponse<ApiApplicantLocation[]>> {
+  try {
+    const response = await api({
+      path: "/employer/jobs/applicants/locations",
+      query: { jobId },
+    });
+
+    return {
+      ...response,
+      data:
+        response?.data != null
+          ? applicantLocationListApiSchema.parse(response.data)
+          : [],
     };
   } catch (e) {
     return handleApiError(e);
@@ -54,9 +106,10 @@ export async function getEmployerApplicantDetails(
 
     return {
       ...response,
-      data: response?.data
-        ? applicantDetailsApiSchema.parse(response.data)
-        : undefined,
+      data:
+        response?.data != null
+          ? applicantDetailsApiSchema.parse(response.data)
+          : undefined,
     };
   } catch (e) {
     return handleApiError(e);
@@ -72,9 +125,10 @@ export async function getEmployerApplicantScreeningAnswers(
     });
     return {
       ...response,
-      data: response?.data
-        ? screeningAnswerApiSchema.parse(response.data)
-        : undefined,
+      data:
+        response?.data != null
+          ? screeningAnswerApiSchema.parse(response.data)
+          : undefined,
     };
   } catch (e) {
     return handleApiError(e);
@@ -94,9 +148,10 @@ export async function getEmployerApplicantActivities(
 
     return {
       ...response,
-      data: response?.data
-        ? applicantActivityListApiSchema.parse(response.data)
-        : [],
+      data:
+        response?.data != null
+          ? applicantActivityListApiSchema.parse(response.data)
+          : [],
     };
   } catch (e) {
     return handleApiError(e);
@@ -116,9 +171,10 @@ export async function getEmployerApplicantNotes(
 
     return {
       ...response,
-      data: response?.data
-        ? applicantNoteListApiSchema.parse(response.data)
-        : [],
+      data:
+        response?.data != null
+          ? applicantNoteListApiSchema.parse(response.data)
+          : [],
     };
   } catch (e) {
     return handleApiError(e);
@@ -200,9 +256,10 @@ export async function getEmployerApplicantDocuments(
 
     return {
       ...response,
-      data: response?.data
-        ? applicantWithDocumentsListApiSchema.parse(response.data)
-        : [],
+      data:
+        response?.data != null
+          ? applicantWithDocumentsListApiSchema.parse(response.data)
+          : [],
     };
   } catch (e) {
     return handleApiError(e);

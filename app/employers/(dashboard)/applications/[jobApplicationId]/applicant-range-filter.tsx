@@ -30,7 +30,11 @@ export function ApplicantRangeFilter({
   ];
 
   return (
-    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-3">
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex flex-col gap-3 sm:col-span-2"
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <p id={labelId} className="text-body-sm font-medium text-foreground">

@@ -21,3 +21,5 @@ export * from "./use-applicant-review";
 export * from "./use-location-hash";
 export * from "./use-notifications";
 export * from "./use-notification-stream";
+export * from "./use-applicant-locations";
+export * from "./use-applicant-filter-counts";

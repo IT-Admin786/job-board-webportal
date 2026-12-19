@@ -81,6 +81,15 @@ export enum ApplicantSortByEnum {
   CURRENT_STAGE = "current_stage",
 }
 
+/** The applicants API's rolling "Applied within" windows, ending now. */
+export enum ApplicationDateFilterEnum {
+  ANY = "any",
+  LAST_3_DAYS = "last_3_days",
+  LAST_7_DAYS = "last_7_days",
+  LAST_14_DAYS = "last_14_days",
+  LAST_30_DAYS = "last_30_days",
+}
+
 export enum SortOrderEnum {
   ASC = "ASC",
   DESC = "DESC",
@@ -99,11 +108,18 @@ export type ApplicantsQueryParams = BaseApiQueryParams & {
   minYearsOfExperience?: string;
   maxYearsOfExperience?: string;
   currentRole?: string;
+  applicationDate?: ApplicationDateFilterEnum;
   dateFrom?: string;
   dateTo?: string;
   sortBy?: ApplicantSortByEnum;
   sortOrder?: SortOrderEnum;
 };
+
+/** The applicants list filters, without sorting or paging. */
+export type ApplicantFilterCountsQueryParams = Omit<
+  ApplicantsQueryParams,
+  "sortBy" | "sortOrder" | "page" | "limit"
+>;
 
 export interface SalaryRange {
   min: number;
