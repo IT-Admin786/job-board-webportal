@@ -1,6 +1,7 @@
 import { getContactDetails } from "@/lib/api/contact";
 import { getConfig } from "@/lib/api/system-config";
 import { AppStoreProvider } from "./app-store-provider";
+import { NotificationProvider } from "./notification-provider";
 import { AppQueryProvider } from "./query-provider";
 
 type AppProviderProps = {
@@ -18,7 +19,7 @@ export async function AppProvider({ children }: AppProviderProps) {
         userResponse={userResponse}
         configResponse={configResponse}
       >
-        {children}
+        <NotificationProvider>{children}</NotificationProvider>
       </AppStoreProvider>
     </AppQueryProvider>
   );

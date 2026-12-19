@@ -67,7 +67,11 @@ export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Work Experience", icon: Briefcase },
   { label: "Education & Skills", icon: GraduationCap },
   { label: "Job Preferences", icon: SlidersHorizontal },
-  { label: "Notifications", icon: Bell },
+  {
+    label: "Notifications",
+    href: PATHS.CANDIDATE.NOTIFICATIONS,
+    icon: Bell,
+  },
   { label: "Account Settings", icon: Settings },
 ];
 
