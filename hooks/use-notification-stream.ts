@@ -62,6 +62,17 @@ export function useNotificationStream({
     let failedAttempts = 0;
     let latestVersion = -1;
 
+    // invalidateQueries reuses a first request still in flight, which was
+    // read before this change; cancel it so the refetch reads fresh data.
+    const refreshLists = async () => {
+      await queryClient.cancelQueries({
+        queryKey: NOTIFICATIONS_LIST_QUERY_KEY,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: NOTIFICATIONS_LIST_QUERY_KEY,
+      });
+    };
+
     const handleUnreadCount = (event: MessageEvent<string>) => {
       const result = notificationUnreadCountEventSchema.safeParse(
         parseEventData(event),
@@ -101,9 +112,7 @@ export function useNotificationStream({
       // Covers notifications created, read or deleted in another tab, and
       // anything missed while the stream was closed.
       if (previous?.data?.count !== count) {
-        void queryClient.invalidateQueries({
-          queryKey: NOTIFICATIONS_LIST_QUERY_KEY,
-        });
+        void refreshLists();
       }
     };
 

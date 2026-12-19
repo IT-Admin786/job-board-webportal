@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
@@ -64,7 +59,12 @@ export function useNotifications({
         read,
       }),
     enabled: contactId != null,
-    placeholderData: keepPreviousData,
+    // Keep the last page while the next loads, never another account's.
+    placeholderData: (previousData, previousQuery) =>
+      contactId != null &&
+      previousQuery?.queryKey[NOTIFICATIONS_LIST_QUERY_KEY.length] === contactId
+        ? previousData
+        : undefined,
   });
 
   return {
@@ -92,8 +92,10 @@ export function useUnreadNotificationCount() {
 export function useNotificationActions() {
   const queryClient = useQueryClient();
 
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
+  const refresh = async () => {
+    await queryClient.cancelQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
+    await queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
+  };
 
   const handleError = (error: Error) => toast.error(error.message);
 
