@@ -25,6 +25,7 @@ import {
   ApplicantReviewStage,
   ApplicantSortByEnum,
   ApplicantSortOption,
+  ApplicationDateFilterEnum,
   ApplicationFilters,
   BadgeTone,
   DashboardNavItem,
@@ -332,6 +333,7 @@ export const APPLICANT_REVIEW_PARAMS = {
   MIN_EXPERIENCE: "minYearsOfExperience",
   MAX_EXPERIENCE: "maxYearsOfExperience",
   CURRENT_ROLE: "currentRole",
+  APPLICATION_DATE: "applicationDate",
   DATE_FROM: "dateFrom",
   DATE_TO: "dateTo",
   AUTO_ADVANCE: "autoAdvance",
@@ -345,11 +347,12 @@ export const APPLICANT_FILTER_PARAMS = [
   APPLICANT_REVIEW_PARAMS.MIN_EXPERIENCE,
   APPLICANT_REVIEW_PARAMS.MAX_EXPERIENCE,
   APPLICANT_REVIEW_PARAMS.CURRENT_ROLE,
+  APPLICANT_REVIEW_PARAMS.APPLICATION_DATE,
   APPLICANT_REVIEW_PARAMS.DATE_FROM,
   APPLICANT_REVIEW_PARAMS.DATE_TO,
 ] as const;
 
-/** The one-click decisions offered for an applicant in each stage. */
+/** The one-click decisions offered for an applicant in each stage; hired is final, so it has none. */
 export const APPLICANT_STAGE_ACTIONS: Partial<
   Record<JobApplicationStatusEnum, ApplicantReviewStage[]>
 > = {
@@ -361,7 +364,6 @@ export const APPLICANT_STAGE_ACTIONS: Partial<
     JobApplicationStatusEnum.HIRED,
     JobApplicationStatusEnum.REJECTED,
   ],
-  [JobApplicationStatusEnum.HIRED]: [JobApplicationStatusEnum.SHORTLISTED],
   [JobApplicationStatusEnum.REJECTED]: [
     JobApplicationStatusEnum.APPLIED,
     JobApplicationStatusEnum.SHORTLISTED,
@@ -420,10 +422,10 @@ export const UPCOMING_APPLICANT_ACTIONS = [
 export const NOT_PROVIDED_LABEL = "Not provided";
 
 export const APPLIED_WITHIN_OPTIONS: SelectOption[] = [
-  { value: "3", label: "Last 3 days" },
-  { value: "7", label: "Last 7 days" },
-  { value: "14", label: "Last 14 days" },
-  { value: "30", label: "Last 30 days" },
+  { value: ApplicationDateFilterEnum.LAST_3_DAYS, label: "Last 3 days" },
+  { value: ApplicationDateFilterEnum.LAST_7_DAYS, label: "Last 7 days" },
+  { value: ApplicationDateFilterEnum.LAST_14_DAYS, label: "Last 14 days" },
+  { value: ApplicationDateFilterEnum.LAST_30_DAYS, label: "Last 30 days" },
 ];
 
 export const ANY_FILTER_LABEL = "Any";
@@ -437,7 +439,7 @@ export const ANY_FILTER_OPTION: SelectOption = {
 export const APPLICANT_EXPERIENCE_BOUNDS: [number, number] = [0, 20];
 
 export const EMPTY_APPLICANT_FILTER_DRAFT: ApplicantFilterDraft = {
-  location: "",
+  location: String(ANY_FILTER_OPTION.value),
   workAuthorization: String(ANY_FILTER_OPTION.value),
   relocation: String(ANY_FILTER_OPTION.value),
   experience: APPLICANT_EXPERIENCE_BOUNDS,
@@ -474,8 +476,8 @@ export const APPLICANT_FILTER_SECTIONS: ApplicantFilterSection[] = [
       {
         key: APPLICANT_FILTER_KEYS.LOCATION,
         label: "Candidate location",
-        kind: ApplicantFilterFieldKindEnum.TEXT,
-        placeholder: "City, state or country",
+        kind: ApplicantFilterFieldKindEnum.SELECT,
+        options: [],
       },
       {
         key: APPLICANT_FILTER_KEYS.WORK_AUTHORIZATION,

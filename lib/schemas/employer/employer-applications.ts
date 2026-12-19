@@ -10,6 +10,7 @@ import {
 } from "@/lib/schemas/common";
 import { contactSchema } from "@/lib/schemas/contact/contact";
 import {
+  ApplicationDateFilterEnum,
   JobApplicationActivityTypeEnum,
   PreferredContactMethodEnum,
 } from "@/lib/types/job";
@@ -235,4 +236,47 @@ export type ApiApplicantWithDocuments = z.infer<
 
 export const applicantWithDocumentsListApiSchema = z.array(
   applicantWithDocumentsApiSchema,
+);
+
+const optionCountSchema = numberSchema({ name: "Count" });
+
+/** GET /employer/jobs/applicants/filter-counts; each list counts with every filter but its own. */
+export const applicantFilterCountsApiSchema = z.object({
+  stage: z.array(
+    z.object({ value: jobApplicationStatusSchema, count: optionCountSchema }),
+  ),
+  isAuthorizedToWork: z.array(
+    z.object({ value: z.boolean(), count: optionCountSchema }),
+  ),
+  willingToRelocate: z.array(
+    z.object({ value: z.boolean(), count: optionCountSchema }),
+  ),
+  applicationDate: z.array(
+    z.object({
+      value: z.enum(ApplicationDateFilterEnum),
+      count: optionCountSchema,
+    }),
+  ),
+  location: z.array(
+    z.object({
+      value: stringSchema({ name: "Location" }),
+      count: optionCountSchema,
+    }),
+  ),
+});
+
+export type ApiApplicantFilterCounts = z.infer<
+  typeof applicantFilterCountsApiSchema
+>;
+
+/** A row of GET /employer/jobs/applicants/locations. */
+export const applicantLocationApiSchema = z.object({
+  city: stringSchema({ name: "City" }),
+  count: optionCountSchema,
+});
+
+export type ApiApplicantLocation = z.infer<typeof applicantLocationApiSchema>;
+
+export const applicantLocationListApiSchema = z.array(
+  applicantLocationApiSchema,
 );

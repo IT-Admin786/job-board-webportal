@@ -2,8 +2,7 @@
 
 import { useId } from "react";
 
-import { CommonSelect, InputWithLabel } from "@/components/common";
-import { Label } from "@/components/ui";
+import { InputWithLabel, SelectWithLabel } from "@/components/common";
 
 import {
   ANY_FILTER_OPTION,
@@ -14,8 +13,15 @@ import {
   ApplicantFilterDraft,
   ApplicantFilterField,
   ApplicantFilterFieldKindEnum,
+  ApplicantFilterOptionCounts,
+  SelectOption,
 } from "@/lib/types";
-import { cn, getExperienceFilter, getExperienceRangeLabel } from "@/lib/utils";
+import {
+  cn,
+  getExperienceFilter,
+  getExperienceRangeLabel,
+  getOptionWithCount,
+} from "@/lib/utils";
 import { ApplicantRangeFilter } from "./applicant-range-filter";
 
 interface ApplicantFilterFieldInputProps {
@@ -23,6 +29,12 @@ interface ApplicantFilterFieldInputProps {
   draft: ApplicantFilterDraft;
   /** Offers "Custom range" for a date range from the URL that no preset matches. */
   hasCustomRange: boolean;
+  /** The location dropdown's options, loaded from the API. */
+  locationOptions: SelectOption[];
+  isLocationsLoading: boolean;
+  isLocationsError: boolean;
+  optionCounts: ApplicantFilterOptionCounts;
+  isCountsLoading: boolean;
   onChange: <Key extends keyof ApplicantFilterDraft>(
     key: Key,
     value: ApplicantFilterDraft[Key],
@@ -33,6 +45,11 @@ export function ApplicantFilterFieldInput({
   field,
   draft,
   hasCustomRange,
+  locationOptions,
+  isLocationsLoading,
+  isLocationsError,
+  optionCounts,
+  isCountsLoading,
   onChange,
 }: ApplicantFilterFieldInputProps) {
   const selectId = useId();
@@ -59,9 +76,7 @@ export function ApplicantFilterFieldInput({
       <InputWithLabel
         label={field.label}
         description={field.helperText}
-        containerClassName={cn(
-          textKey === APPLICANT_FILTER_KEYS.LOCATION && "sm:col-span-2",
-        )}
+        containerClassName="sm:col-span-2"
         inputProps={{
           type: "text",
           value: draft[textKey],
@@ -73,24 +88,41 @@ export function ApplicantFilterFieldInput({
   }
 
   const selectKey = field.key;
+  const isLocation = selectKey === APPLICANT_FILTER_KEYS.LOCATION;
+  /** Options wait for their counts, so options and counts appear together. */
+  const isLoading = (isLocation && isLocationsLoading) || isCountsLoading;
   const options = [
-    ANY_FILTER_OPTION,
     ...(selectKey === APPLICANT_FILTER_KEYS.APPLIED_WITHIN && hasCustomRange
       ? [CUSTOM_DATE_RANGE_OPTION]
       : []),
-    ...field.options,
+    ...(isLocation ? locationOptions : field.options).map((option) =>
+      getOptionWithCount(option, optionCounts[selectKey]),
+    ),
   ];
+  /** "Any" is no selection: the placeholder shows it, and clearing returns to it. */
+  const selectedOption =
+    options.find(({ value }) => String(value) === draft[selectKey]) ?? null;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={selectId}>{field.label}</Label>
-      <CommonSelect
-        id={selectId}
-        options={options}
-        value={draft[selectKey]}
-        onValueChange={(value) => onChange(selectKey, value)}
-        className="w-full"
-      />
-    </div>
+    <SelectWithLabel
+      label={field.label}
+      containerClassName={cn(isLocation && "sm:col-span-2")}
+      labelProps={{ htmlFor: selectId }}
+      comboboxProps={{
+        items: options,
+        value: selectedOption,
+        onValueChange: (option) =>
+          onChange(selectKey, String(option?.value ?? ANY_FILTER_OPTION.value)),
+      }}
+      comboInputProps={{ id: selectId }}
+      isLoading={isLoading}
+      loadingText="Loading options…"
+      placeholder={ANY_FILTER_OPTION.label}
+      error={
+        isLocation && isLocationsError
+          ? "Locations couldn't be loaded."
+          : undefined
+      }
+    />
   );
 }
