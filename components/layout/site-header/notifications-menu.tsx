@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellOff } from "lucide-react";
+import { Bell, BellOff, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Skeleton,
 } from "@/components/ui";
 
 import {
@@ -36,12 +37,67 @@ import {
   useUnreadNotificationCount,
 } from "@/hooks";
 
+interface NotificationsMenuStatusProps {
+  isLoading: boolean;
+  isError: boolean;
+}
+
+/** Shown in place of the list: placeholder rows while loading, the load error, or the empty state. */
+function NotificationsMenuStatus({
+  isLoading,
+  isError,
+}: NotificationsMenuStatusProps) {
+  if (isLoading) {
+    return (
+      <section
+        aria-busy="true"
+        aria-label="Loading notifications"
+        className="flex flex-col gap-2 p-4"
+      >
+        {Array.from({ length: 3 }, (_, index) => (
+          <Skeleton key={index} className="h-14 w-full rounded-lg" />
+        ))}
+      </section>
+    );
+  }
+
+  if (isError) {
+    return (
+      <section
+        role="alert"
+        className="flex flex-col items-center gap-2 px-4 py-8 text-center"
+      >
+        <TriangleAlert className="size-6 text-destructive" />
+        <h3 className="text-body-md font-semibold text-foreground">
+          Notifications couldn&apos;t be loaded
+        </h3>
+        <p className="text-body-sm text-muted-foreground">
+          Refresh the page to try again.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+      <BellOff className="size-6 text-muted-foreground" />
+      <h3 className="text-body-md font-semibold text-foreground">
+        No new notifications
+      </h3>
+      <p className="text-body-sm text-muted-foreground">
+        You&apos;re all caught up! We&apos;ll notify you when there&apos;s
+        something new.
+      </p>
+    </section>
+  );
+}
+
 /** Bell with the unread badge and the newest notifications, for a signed-in account. */
 export function NotificationsMenu() {
   const router = useRouter();
   const isEmployer = useIsEmployerDashboard();
   const unreadCount = useUnreadNotificationCount();
-  const { notifications } = useNotifications({
+  const { notifications, isLoading, isError } = useNotifications({
     limit: NOTIFICATIONS_MENU_LIMIT,
   });
   const { markAsRead, markAllAsRead } = useNotificationActions();
@@ -165,16 +221,7 @@ export function NotificationsMenu() {
             })}
           </DropdownMenuGroup>
         ) : (
-          <section className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-            <BellOff className="size-6 text-muted-foreground" />
-            <h3 className="text-body-md font-semibold text-foreground">
-              No new notifications
-            </h3>
-            <p className="text-body-sm text-muted-foreground">
-              You&apos;re all caught up! We&apos;ll notify you when there&apos;s
-              something new.
-            </p>
-          </section>
+          <NotificationsMenuStatus isLoading={isLoading} isError={isError} />
         )}
 
         <DropdownMenuSeparator className="mx-0 my-0" />
