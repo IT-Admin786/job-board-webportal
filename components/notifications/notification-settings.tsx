@@ -26,6 +26,15 @@ import {
   useNotificationToasts,
 } from "@/hooks";
 
+/** A list can be cleared once it has loaded without an error and isn't empty. */
+function hasNotificationsToDelete({
+  isLoading,
+  isError,
+  total,
+}: ReturnType<typeof useNotifications>): boolean {
+  return !isLoading && !isError && total > 0;
+}
+
 /** The notification settings page body, shared by the candidate and employer dashboards. */
 export function NotificationSettings() {
   const isEmployer = useIsEmployerDashboard();
@@ -177,6 +186,13 @@ export function NotificationSettings() {
           </p>
         </hgroup>
 
+        {(all.isError || read.isError) && (
+          <p role="alert" className="text-body-sm text-destructive">
+            Your notifications couldn&apos;t be loaded, so they can&apos;t be
+            deleted right now. Refresh the page to try again.
+          </p>
+        )}
+
         <ul className="flex flex-col divide-y divide-border">
           <li className="flex flex-wrap items-center gap-4 py-4 first:pt-0">
             <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
@@ -193,7 +209,7 @@ export function NotificationSettings() {
             <Button
               variant="secondary"
               size="sm"
-              disabled={read.isLoading || read.total === 0}
+              disabled={!hasNotificationsToDelete(read)}
               onClick={() => openClear("read")}
             >
               Delete read
@@ -215,7 +231,7 @@ export function NotificationSettings() {
             <Button
               variant="danger-outline"
               size="sm"
-              disabled={all.isLoading || all.total === 0}
+              disabled={!hasNotificationsToDelete(all)}
               onClick={() => openClear("all")}
             >
               Clear all
