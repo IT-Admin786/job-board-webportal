@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { getContactDocumentsOnServer } from "@/lib/api";
+import { getCandidateProfileOnServer } from "@/lib/api";
 import { CandidateProfileOverview } from "./candidate-profile-overview";
+import { CandidateProfileOverviewSkeleton } from "./candidate-profile-overview-skeleton";
 
 export const metadata: Metadata = {
   title: "Profile Overview",
-  description: "See your profile, contact details, and active resume.",
+  description:
+    "See your profile, contact details, work experience, education, and active resume.",
 };
 
 export default function CandidateProfileOverviewPage() {
-  const documentsPromise = getContactDocumentsOnServer();
+  const profilePromise = getCandidateProfileOnServer();
 
-  return <CandidateProfileOverview documentsPromise={documentsPromise} />;
+  return (
+    <Suspense fallback={<CandidateProfileOverviewSkeleton />}>
+      <CandidateProfileOverview profilePromise={profilePromise} />
+    </Suspense>
+  );
 }

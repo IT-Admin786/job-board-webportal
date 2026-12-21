@@ -19,6 +19,8 @@ export type RequestOptions<T extends Record<string, unknown> | FormData> = {
   customHeaders?: Record<string, string>;
   unwrapResponse?: boolean;
   body?: T;
+  /** Sends `null` values in a JSON body, so the API clears those fields; by default they are dropped. */
+  keepNullValues?: boolean;
   query?: Record<string, unknown>;
   fetchOptions?: FetchCacheOptions;
 };

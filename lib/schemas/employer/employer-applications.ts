@@ -44,7 +44,7 @@ export type ApiApplicantAttachment = z.infer<
   typeof applicantAttachmentApiSchema
 >;
 
-const applicantEducationApiSchema = z.object({
+export const applicantEducationApiSchema = z.object({
   contactEducationId: uuidSchema({ name: "Education ID" }),
   educationLevel: stringSchema({ name: "Education Level" }),
   nameOfSchool: stringSchema({ name: "School Name" }),
@@ -57,7 +57,7 @@ const applicantEducationApiSchema = z.object({
 
 export type ApiApplicantEducation = z.infer<typeof applicantEducationApiSchema>;
 
-const applicantEmploymentHistoryApiSchema = z.object({
+export const applicantEmploymentHistoryApiSchema = z.object({
   contactEmploymentHistoryId: uuidSchema({ name: "Employment ID" }),
   title: stringSchema({ name: "Title" }),
   schoolName: stringSchema({ name: "School Name" }),

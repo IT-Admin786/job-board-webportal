@@ -6,5 +6,8 @@ export * from "./candidate-application-status-tabs";
 export * from "./candidate-application-timeline";
 export * from "./candidate-document-row";
 export * from "./candidate-documents-section";
+export * from "./candidate-education-list";
 export * from "./candidate-layout";
 export * from "./candidate-similar-job-item";
+export * from "./candidate-work-experience-details";
+export * from "./candidate-work-experience-list";
