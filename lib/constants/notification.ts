@@ -87,8 +87,5 @@ export const DESKTOP_NOTIFICATION_BANNER_DISMISSED_AT_STORAGE_KEY =
 /** How long "Not now" hides the banner before asking again. */
 export const DESKTOP_NOTIFICATION_BANNER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** BroadcastChannel the open tabs use to tell each other a notification was already shown. */
+/** BroadcastChannel the open tabs use to tell each other which tab has focus. */
 export const NOTIFICATION_TABS_CHANNEL_NAME = "notifications";
-
-/** How long a background tab waits for a focused tab to claim a notification before showing a desktop alert. */
-export const DESKTOP_NOTIFICATION_DELAY_MS = 1000;

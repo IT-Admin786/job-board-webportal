@@ -37,3 +37,17 @@ export enum DesktopNotificationStatusEnum {
   PROMPT = "prompt",
   ENABLED = "enabled",
 }
+
+/** Which open tab of the site has focus, as far as this tab knows. */
+export enum FocusedTabEnum {
+  THIS = "this",
+  OTHER = "other",
+  NONE = "none",
+}
+
+/** Messages the open tabs send each other so each knows which tab has focus. */
+export enum TabFocusMessageEnum {
+  FOCUSED = "focused",
+  BLURRED = "blurred",
+  WHO_IS_FOCUSED = "who-is-focused",
+}

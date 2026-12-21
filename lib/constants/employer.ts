@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Bell,
   Briefcase,
   Check,
   CirclePause,
@@ -82,6 +83,11 @@ export const EMPLOYER_NAV_ITEMS: DashboardNavItem[] = [
     label: "Applications",
     href: PATHS.EMPLOYER.APPLICATIONS,
     icon: FileUser,
+  },
+  {
+    label: "Notifications",
+    href: PATHS.EMPLOYER.NOTIFICATIONS,
+    icon: Bell,
   },
 ];
 

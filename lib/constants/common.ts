@@ -74,6 +74,7 @@ export const PATH_LABELS = {
   POST_JOB: "Post a Job",
   PROFILE_OVERVIEW: "Profile Overview",
   RESUME_AND_DOCUMENTS: "Resume & Documents",
+  NOTIFICATIONS: "Notifications",
 } as const;
 
 export const PATHS = {
@@ -105,6 +106,7 @@ export const PATHS = {
     CHECK_EMAIL: "/candidates/check-email",
     PROFILE_OVERVIEW: "/candidate/profile/overview",
     RESUME_AND_DOCUMENTS: "/candidate/documents",
+    NOTIFICATIONS: "/candidate/notifications",
     APPLICATIONS: "/jobs/applications",
     APPLICATION_DETAIL: "/jobs/applications/:id",
   },
@@ -119,6 +121,7 @@ export const PATHS = {
     APPLICATIONS: "/employers/applications",
     APPLICATION_DETAIL: "/employers/applications/:id",
     POST_JOB: "/employers/post-job",
+    NOTIFICATIONS: "/employers/notifications",
   },
 } satisfies PathTree;
 

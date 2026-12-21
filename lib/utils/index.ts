@@ -10,4 +10,5 @@ export * from "./post-job";
 export * from "./enum";
 export * from "./candidate-application";
 export * from "./school";
+export * from "./notification";
 export * from "./dashboard";
