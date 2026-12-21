@@ -9,6 +9,7 @@ export * from "./employer";
 export * from "./jobs";
 export * from "./location";
 export * from "./notification";
+export * from "./settings";
 export * from "./post-job";
 export * from "./school";
 export * from "./regex";

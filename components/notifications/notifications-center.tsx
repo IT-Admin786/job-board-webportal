@@ -1,5 +1,6 @@
 "use client";
 
+import { Settings } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmModal } from "@/components/common";
@@ -18,7 +19,7 @@ import {
   NOTIFICATION_READ_FILTER_TABS,
 } from "@/lib/constants";
 import { NotificationReadFilterEnum } from "@/lib/types";
-import { pluralize } from "@/lib/utils";
+import { getNotificationSettingsLink, pluralize } from "@/lib/utils";
 import {
   useIsEmployerDashboard,
   useNotificationActions,
@@ -93,6 +94,14 @@ export function NotificationsCenter() {
             onClick={() => markAllAsRead.mutate()}
           >
             Mark all as read
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            href={getNotificationSettingsLink(isEmployer)}
+          >
+            <Settings className="size-4" />
+            Settings
           </Button>
         </div>
       </header>

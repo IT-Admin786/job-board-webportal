@@ -12,6 +12,7 @@ import {
   LucideIcon,
   RotateCcw,
   Send,
+  Settings,
   StickyNote,
   TriangleAlert,
   Undo2,
@@ -88,6 +89,11 @@ export const EMPLOYER_NAV_ITEMS: DashboardNavItem[] = [
     label: "Notifications",
     href: PATHS.EMPLOYER.NOTIFICATIONS,
     icon: Bell,
+  },
+  {
+    label: "Settings",
+    href: PATHS.EMPLOYER.SETTINGS,
+    icon: Settings,
   },
 ];
 
