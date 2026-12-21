@@ -98,8 +98,8 @@ function NotificationsMenuStatus({
 /** Bell with the unread badge and the newest notifications, for a signed-in account. */
 export function NotificationsMenu() {
   const router = useRouter();
-  const isEmployer =
-    useNotificationAudience() === NotificationAudienceEnum.EMPLOYER;
+  const audience = useNotificationAudience();
+  const isEmployer = audience === NotificationAudienceEnum.EMPLOYER;
   const unreadCount = useUnreadNotificationCount();
   const { notifications, isLoading, isError } = useNotifications({
     limit: NOTIFICATIONS_MENU_LIMIT,
@@ -113,7 +113,10 @@ export function NotificationsMenu() {
 
   const openNotification = (notification: ApiNotification) => {
     if (isNotificationUnread(notification)) {
-      markAsRead.mutate(notification.notificationId);
+      markAsRead.mutate({
+        notificationId: notification.notificationId,
+        audience,
+      });
     }
 
     router.push(getNotificationLink({ ...notification, isEmployer }));

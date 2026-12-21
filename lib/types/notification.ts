@@ -57,3 +57,9 @@ export enum NotificationAudienceEnum {
   CANDIDATE = "candidate",
   EMPLOYER = "employer",
 }
+
+/** A notification and the inbox it belongs to, so an action reaches that inbox's endpoints. */
+export interface NotificationInboxRef {
+  notificationId: string;
+  audience: NotificationAudienceEnum;
+}

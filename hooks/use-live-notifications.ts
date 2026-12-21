@@ -21,8 +21,7 @@ import { useNotificationActions } from "@/hooks/use-notifications";
  */
 export function useLiveNotifications() {
   const router = useRouter();
-  const isEmployer =
-    useNotificationAudience() === NotificationAudienceEnum.EMPLOYER;
+  const audience = useNotificationAudience();
   const { markAsRead } = useNotificationActions();
   const desktop = useDesktopNotifications();
   const { isEnabled: areToastsEnabled } = useNotificationToasts();
@@ -32,11 +31,11 @@ export function useLiveNotifications() {
     onCreated: (notification: ApiNotification) => {
       const { notificationId, title, body } = notification;
       const open = () => {
-        markAsRead.mutate(notificationId);
+        markAsRead.mutate({ notificationId, audience });
         router.push(
           getNotificationLink({
             ...notification,
-            isEmployer,
+            isEmployer: audience === NotificationAudienceEnum.EMPLOYER,
           }),
         );
       };

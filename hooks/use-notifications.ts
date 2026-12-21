@@ -19,7 +19,7 @@ import {
   NOTIFICATIONS_QUERY_KEY,
   NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY,
 } from "@/lib/constants";
-import { NotificationReadFilterEnum } from "@/lib/types";
+import { NotificationInboxRef, NotificationReadFilterEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useNotificationAudience } from "@/hooks/use-notification-audience";
@@ -112,9 +112,16 @@ export function useNotificationActions() {
 
   const handleError = (error: Error) => toast.error(error.message);
 
+  // Takes the notification's own inbox: a toast can be clicked after the
+  // page (and so the current inbox) has changed.
   const markAsRead = useMutation({
-    mutationFn: (notificationId: string) =>
-      assertSuccess(markNotificationAsRead(audience, notificationId)),
+    mutationFn: ({
+      notificationId,
+      audience: notificationAudience,
+    }: NotificationInboxRef) =>
+      assertSuccess(
+        markNotificationAsRead(notificationAudience, notificationId),
+      ),
     onSuccess: refresh,
     onError: handleError,
   });
