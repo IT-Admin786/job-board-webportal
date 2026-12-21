@@ -26,6 +26,11 @@ export const NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY = [
   "unread-count",
 ];
 
+export const NOTIFICATIONS_COUNTS_QUERY_KEY = [
+  ...NOTIFICATIONS_QUERY_KEY,
+  "counts",
+];
+
 /** How many of the newest notifications the header dropdown shows. */
 export const NOTIFICATIONS_MENU_LIMIT = 5;
 

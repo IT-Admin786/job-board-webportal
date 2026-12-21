@@ -16,24 +16,22 @@ import { DESKTOP_NOTIFICATION_STATUS_DESCRIPTIONS } from "@/lib/constants";
 import {
   DesktopNotificationStatusEnum,
   NotificationAudienceEnum,
-  NotificationReadFilterEnum,
 } from "@/lib/types";
 import { getNotificationsPageLink, pluralize } from "@/lib/utils";
 import {
   useDesktopNotifications,
   useNotificationActions,
   useNotificationAudience,
-  useNotifications,
+  useNotificationCounts,
   useNotificationToasts,
 } from "@/hooks";
 
-/** A list can be cleared once it has loaded without an error and isn't empty. */
-function hasNotificationsToDelete({
-  isLoading,
-  isError,
-  total,
-}: ReturnType<typeof useNotifications>): boolean {
-  return !isLoading && !isError && total > 0;
+/** Notifications can be cleared once the counts loaded without an error and there are some. */
+function hasNotificationsToDelete(
+  { isLoading, isError }: ReturnType<typeof useNotificationCounts>,
+  count: number,
+): boolean {
+  return !isLoading && !isError && count > 0;
 }
 
 /** The notification settings page body, shared by the candidate and employer dashboards. */
@@ -42,16 +40,12 @@ export function NotificationSettings() {
     useNotificationAudience() === NotificationAudienceEnum.EMPLOYER;
   const desktop = useDesktopNotifications();
   const toasts = useNotificationToasts();
-  const all = useNotifications({ limit: 1 });
-  const read = useNotifications({
-    limit: 1,
-    read: NotificationReadFilterEnum.READ,
-  });
+  const counts = useNotificationCounts();
   const { clearAll, clearRead } = useNotificationActions();
   const [clearScope, setClearScope] = useState<"all" | "read">("all");
   const [isClearOpen, setIsClearOpen] = useState(false);
   const clear = clearScope === "read" ? clearRead : clearAll;
-  const clearCount = clearScope === "read" ? read.total : all.total;
+  const clearCount = clearScope === "read" ? counts.read : counts.total;
 
   const canToggleDesktop =
     desktop.status !== null &&
@@ -188,7 +182,7 @@ export function NotificationSettings() {
           </p>
         </hgroup>
 
-        {(all.isError || read.isError) && (
+        {counts.isError && (
           <p role="alert" className="text-body-sm text-destructive">
             Your notifications couldn&apos;t be loaded, so they can&apos;t be
             deleted right now. Refresh the page to try again.
@@ -211,7 +205,7 @@ export function NotificationSettings() {
             <Button
               variant="secondary"
               size="sm"
-              disabled={!hasNotificationsToDelete(read)}
+              disabled={!hasNotificationsToDelete(counts, counts.read)}
               onClick={() => openClear("read")}
             >
               Delete read
@@ -233,7 +227,7 @@ export function NotificationSettings() {
             <Button
               variant="danger-outline"
               size="sm"
-              disabled={!hasNotificationsToDelete(all)}
+              disabled={!hasNotificationsToDelete(counts, counts.total)}
               onClick={() => openClear("all")}
             >
               Clear all

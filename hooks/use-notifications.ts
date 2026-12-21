@@ -7,6 +7,7 @@ import {
   deleteAllNotifications,
   deleteNotification,
   deleteReadNotifications,
+  getNotificationCounts,
   getNotifications,
   getUnreadNotificationCount,
   markAllNotificationsAsRead,
@@ -15,6 +16,7 @@ import {
 import {
   DEFAULT_API_ERROR_MESSAGE,
   DEFAULT_PAGE_LIMIT,
+  NOTIFICATIONS_COUNTS_QUERY_KEY,
   NOTIFICATIONS_LIST_QUERY_KEY,
   NOTIFICATIONS_QUERY_KEY,
   NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY,
@@ -98,6 +100,29 @@ export function useUnreadNotificationCount() {
   });
 
   return response?.data?.count ?? 0;
+}
+
+/** How many notifications the current inbox holds (all, read and unread), from GET /counts. */
+export function useNotificationCounts() {
+  const contactId = useAuth({ key: "contact" })?.contactId;
+  const audience = useNotificationAudience();
+
+  const { data: response, isPending } = useQuery({
+    queryKey: [...NOTIFICATIONS_COUNTS_QUERY_KEY, contactId, audience],
+    queryFn: () => getNotificationCounts(audience),
+    enabled: contactId != null,
+  });
+
+  const total = response?.data?.total ?? 0;
+  const unread = response?.data?.unread ?? 0;
+
+  return {
+    total,
+    unread,
+    read: total - unread,
+    isLoading: isPending,
+    isError: response?.success === false,
+  };
 }
 
 /** Mark as read, mark all as read, delete, clear read and clear all, each refreshing every notification query. */
