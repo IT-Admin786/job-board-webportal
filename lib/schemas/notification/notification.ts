@@ -6,7 +6,7 @@ import {
   stringSchema,
   uuidSchema,
 } from "@/lib/schemas/common";
-import { NotificationTypeEnum } from "@/lib/types";
+import { NotificationTypeEnum, TabFocusMessageEnum } from "@/lib/types";
 
 const notificationDataSchema = z.record(
   z.string(),
@@ -46,3 +46,11 @@ export const notificationUnreadCountEventSchema =
   notificationUnreadCountApiSchema.extend({
     version: numberSchema({ name: "Unread Count Version" }),
   });
+
+/** What the open tabs send each other on the tabs BroadcastChannel. */
+export const tabFocusMessageSchema = z.object({
+  type: z.enum(TabFocusMessageEnum),
+  tabId: z.string(),
+});
+
+export type TabFocusMessage = z.infer<typeof tabFocusMessageSchema>;
