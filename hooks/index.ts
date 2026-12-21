@@ -28,6 +28,5 @@ export * from "./use-notification-preferences";
 export * from "./use-notification-preferences-sync";
 export * from "./use-applicant-locations";
 export * from "./use-applicant-filter-counts";
-export * from "./use-is-employer-dashboard";
 export * from "./use-notification-audience";
 export * from "./use-focused-tab";
