@@ -16,10 +16,7 @@ import {
 import { handleApiError, toFormData } from "@/lib/utils";
 import { api } from "./common/request";
 
-export type SaveJobApplicationPayload = Omit<
-  JobApplication,
-  "screeningAnswers"
-> & {
+export type SaveJobApplicationPayload = JobApplication & {
   jobId: string;
 };
 
@@ -76,6 +73,24 @@ export async function updateJobApplication(
     });
 
     return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/**
+ * Submits one of the logged-in candidate's drafts, such as one saved as a
+ * guest. A job with screening questions is submitted by saving its answers
+ * instead.
+ */
+export async function submitCandidateJobApplication(
+  jobApplicationId: string,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `${CANDIDATE_JOB_APPLICATIONS_API_PATH}/${jobApplicationId}/submit`,
+      method: RequestMethod.POST,
+    });
   } catch (e) {
     return handleApiError(e);
   }

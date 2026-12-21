@@ -34,8 +34,9 @@ import {
 } from "@/lib/types/job-application";
 import { isNonEmptyString } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation";
+import { useAuth } from "@/hooks";
 
-interface JobApplicationFormContactDetailsProps {
+export interface JobApplicationFormContactDetailsProps {
   setLocation: (value: LocationSelectOption | null) => void;
   location: LocationSelectOption | null;
   onLocationChange: OnLocationChangeFunction;
@@ -56,6 +57,7 @@ export function JobApplicationFormContactDetails({
     formState: { isSubmitting, dirtyFields },
   } = useFormContext<JobApplicationInput, unknown, JobApplication>();
   const [pendingResume, setPendingResume] = useState<File | null>(null);
+  const isAuthenticated = useAuth({ key: "isAuthenticated" });
   const resume = useWatch({ control, name: "resume" });
   const hasScannableDetails = Object.keys(dirtyFields).some(
     (field) => !RESUME_SCAN_KEPT_FIELDS.includes(field),
@@ -86,7 +88,7 @@ export function JobApplicationFormContactDetails({
           <Form size={20} /> Apply with resume
         </CardHeader>
         <h3 className="text-muted-foreground">
-          Upload your resume or apply with LinkedIn to auto fill.
+          Upload {isAuthenticated() && "or select"} your resume to auto fill.
         </h3>
       </div>
 

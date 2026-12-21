@@ -7,6 +7,9 @@ export const GUEST_JOB_APPLICATIONS_API_PATH = "/job-applications";
 export const CANDIDATE_JOB_APPLICATIONS_API_PATH =
   "/candidate/job-applications";
 
+export const JOB_APPLICATION_SUBMITTED_MESSAGE =
+  "Your application has been submitted.";
+
 export const MAX_JOB_APPLICATION_EDUCATION_COUNT = 10;
 export const MAX_JOB_APPLICATION_EMPLOYMENT_COUNT = 10;
 
@@ -24,4 +27,4 @@ export const SCREENING_BOOLEAN_ANSWER_OPTIONS: RadioOption[] = [
 ];
 
 /** Form fields a resume scan never overwrites, so editing them alone doesn't call for the rescan warning. */
-export const RESUME_SCAN_KEPT_FIELDS: string[] = ["resume", "screeningAnswers"];
+export const RESUME_SCAN_KEPT_FIELDS: string[] = ["resume"];

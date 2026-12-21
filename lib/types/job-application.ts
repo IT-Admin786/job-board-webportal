@@ -1,9 +1,11 @@
 import { Address } from "@/lib/schemas";
 import { LocationSelectOption } from "./common-components";
+import { JobApplicationStatusEnum } from "./job";
 
 export enum JobApplicationStepEnum {
   DETAILS = 1,
   SCREENING = 2,
+  SUBMITTED = 3,
 }
 
 export enum PreferredContactMethodEnum {
@@ -26,6 +28,12 @@ export enum ResumeParseStatusEnum {
   PARSE_FAILED = "parse_failed",
 }
 
+export enum VerificationOtpStatusEnum {
+  SENDING = "sending",
+  SENT = "sent",
+  FAILED = "failed",
+}
+
 export type OnLocationChangeFunction = (
   onChange: (value: Address | undefined) => void,
   location: LocationSelectOption | null,
@@ -34,6 +42,8 @@ export type OnLocationChangeFunction = (
 export interface SavedJobApplication {
   jobApplicationId: string;
   appliedAt?: string | null;
+  /** A guest's application stays a draft until it is submitted after OTP login. */
+  status?: JobApplicationStatusEnum | null;
   /** Only for guests: required to update the application, valid for 20 minutes. */
   token?: string;
 }

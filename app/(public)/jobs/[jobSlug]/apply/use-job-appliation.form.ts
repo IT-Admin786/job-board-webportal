@@ -1,8 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notFound } from "next/navigation";
-import { use, useMemo, useRef, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+
+import { useStepper } from "@/components/context";
 
 import {
   getSimilarJobs,
@@ -15,6 +17,7 @@ import {
   updateJobApplication,
   uploadResume,
 } from "@/lib/api/job-applications";
+import { JOB_APPLICATION_SUBMITTED_MESSAGE } from "@/lib/constants/job-applications";
 import {
   Address,
   AddressInput,
@@ -31,7 +34,9 @@ import {
   JobApplicationEmploymentInput,
   JobApplicationInput,
   jobApplicationSchema,
-  JobApplicationScreeningAnswer,
+  JobApplicationScreeningAnswers,
+  JobApplicationScreeningAnswersInput,
+  jobApplicationScreeningAnswersSchema,
 } from "@/lib/schemas";
 import {
   ResumeCertification,
@@ -39,11 +44,12 @@ import {
   ResumeEducation,
   ResumeWorkExperience,
 } from "@/lib/schemas/jobs/contact";
-import { LocationSelectOption } from "@/lib/types";
+import { JobApplicationStatusEnum, LocationSelectOption } from "@/lib/types";
 import {
-  JobApplicationQuestionAnswerPayload,
+  JobApplicationStepEnum,
   OnLocationChangeFunction,
   SavedJobApplication,
+  VerificationOtpStatusEnum,
 } from "@/lib/types/job-application";
 import {
   getAddressLabel,
@@ -61,19 +67,24 @@ export function useJobApplicationForm(
 ) {
   const response = use(jobResponsePromise);
   const screeningQuestionsResponse = use(screeningQuestionsPromise);
+  const { step, setStep } = useStepper();
   const [location, setLocation] = useState<LocationSelectOption | null>(null);
   const [submittedApplication, setSubmittedApplication] =
     useState<SavedJobApplication | null>(null);
   const [similarJobs, setSimilarJobs] = useState<ApiJob[]>([]);
-  const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
-  const [guestApplicationToken, setGuestApplicationToken] = useState<
-    string | null
-  >(null);
+  /**
+   * The application the details are saved to: the resume upload's draft, or
+   * the one created by the first details save. Guests also keep its token.
+   */
+  const [savedApplication, setSavedApplication] =
+    useState<SavedJobApplication | null>(null);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(
     null,
   );
+  const [verificationOtpStatus, setVerificationOtpStatus] = useState(
+    VerificationOtpStatusEnum.SENDING,
+  );
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
-  const savedScreeningAnswerKeys = useRef(new Set<string>());
   const { isAuthenticated, isEmployer } = useAuth();
   const isCandidate = isAuthenticated() && !isEmployer();
 
@@ -85,161 +96,158 @@ export function useJobApplicationForm(
   const { success, message } = response.success
     ? screeningQuestionsResponse
     : response;
-  const form = useForm<JobApplicationInput, unknown, JobApplication>({
+  const detailsForm = useForm<JobApplicationInput, unknown, JobApplication>({
     resolver: zodResolver(jobApplicationSchema),
+    defaultValues: jobApplicationDefaultValues,
+  });
+  const screeningForm = useForm<
+    JobApplicationScreeningAnswersInput,
+    unknown,
+    JobApplicationScreeningAnswers
+  >({
+    resolver: zodResolver(jobApplicationScreeningAnswersSchema),
     defaultValues: {
-      ...jobApplicationDefaultValues,
       screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
     },
   });
-  const { reset, trigger, getValues } = form;
+  const { reset, trigger, getValues } = detailsForm;
+  const hasScreeningStep = screeningQuestions.length > 0;
+  const applicationSteps = getApplicationSteps(hasScreeningStep);
+  const isStepAvailable = getIsStepAvailable(applicationSteps[step - 1], {
+    hasSavedApplication: savedApplication !== null,
+    hasSubmittedApplication: submittedApplication !== null,
+  });
+
+  // The stepper outlives this form, so it can point at a step whose data is
+  // gone, such as the screening step without a saved application.
+  useEffect(() => {
+    if (!isStepAvailable) {
+      setStep(1);
+    }
+  }, [isStepAvailable, setStep]);
 
   if (job === undefined) {
     return notFound();
   }
 
-  // The answers API has no update, so answers already saved on an earlier
-  // attempt are skipped instead of being sent again and rejected.
-  const saveScreeningAnswers = async (
-    applicationId: string,
-    answers: JobApplicationScreeningAnswer[] | null | undefined,
-  ) => {
-    const payloads = getScreeningAnswerPayloads(
-      applicationId,
-      screeningQuestions,
-      answers ?? [],
-    ).filter(
-      (payload) =>
-        !savedScreeningAnswerKeys.current.has(getScreeningAnswerKey(payload)),
-    );
-
-    if (payloads.length === 0) {
-      return true;
-    }
-
-    const answersResponse = await saveJobApplicationQuestionAnswers({
-      jobApplicationId: applicationId,
-      answers: payloads.map(
-        ({ jobScreeningQuestionId, answerLabel, answerValue }) => ({
-          jobScreeningQuestionId,
-          answerLabel,
-          answerValue,
-        }),
-      ),
-    });
-
-    if (!answersResponse.success) {
-      toast.error(answersResponse.message);
-      return false;
-    }
-
-    payloads.forEach((payload) =>
-      savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload)),
-    );
-
-    return true;
+  const goToStep = (nextStep: JobApplicationStepEnum) => {
+    setStep(applicationSteps.indexOf(nextStep) + 1);
+    window.scrollTo({ top: 0 });
   };
 
-  const createApplication = async (
-    data: Omit<JobApplication, "screeningAnswers">,
-    screeningAnswers: JobApplication["screeningAnswers"],
-  ): Promise<ApiResponse<SavedJobApplication> | null> => {
-    const createResponse = await saveJobApplication(
-      {
-        ...data,
-        jobId: job.jobId,
-      },
-      isCandidate,
-    );
-    const createdApplication = createResponse.data;
-
-    if (!createResponse.success || createdApplication === undefined) {
-      return createResponse;
-    }
-
-    const areScreeningAnswersSaved = await saveScreeningAnswers(
-      createdApplication.jobApplicationId,
-      screeningAnswers,
-    );
-
-    // Kept so the next submit updates this application instead of
-    // creating a duplicate.
-    if (!areScreeningAnswersSaved) {
-      setJobApplicationId(createdApplication.jobApplicationId);
-      setGuestApplicationToken(createdApplication.token ?? null);
-      return null;
-    }
-
-    return createResponse;
-  };
-
-  const updateApplication = async (
-    applicationId: string,
-    data: Omit<JobApplication, "screeningAnswers">,
-    screeningAnswers: JobApplication["screeningAnswers"],
-  ): Promise<ApiResponse<SavedJobApplication> | null> => {
-    const areScreeningAnswersSaved = await saveScreeningAnswers(
-      applicationId,
-      screeningAnswers,
-    );
-
-    if (!areScreeningAnswersSaved) {
-      return null;
-    }
-
-    return updateJobApplication(
-      applicationId,
-      data,
-      isCandidate,
-      guestApplicationToken ?? undefined,
-    );
-  };
-
+  // Only sends the code, so a retry after a failed send never resubmits
+  // the application.
   const sendVerificationOtp = async (email: string) => {
     const otpResponse = await sendCandidateOtp({ email });
 
     if (otpResponse.success) {
-      setVerificationEmail(email);
-    } else {
-      toast.error(otpResponse.message);
+      setVerificationOtpStatus(VerificationOtpStatusEnum.SENT);
+      return;
     }
+
+    setVerificationOtpStatus(VerificationOtpStatusEnum.FAILED);
+    toast.error(otpResponse.message);
   };
 
-  const onSubmit = async ({ screeningAnswers, ...data }: JobApplication) => {
-    const submitResponse =
-      jobApplicationId === null
-        ? await createApplication(data, screeningAnswers)
-        : await updateApplication(jobApplicationId, data, screeningAnswers);
-
-    if (submitResponse === null) {
-      return;
-    }
-
-    if (!submitResponse.success) {
-      toast.error(submitResponse.message);
-      return;
-    }
-
-    toast.success(submitResponse.message);
+  const completeApplication = (
+    { jobApplicationId, appliedAt, status }: SavedJobApplication,
+    email: string,
+  ) => {
+    toast.success(JOB_APPLICATION_SUBMITTED_MESSAGE);
+    reset(jobApplicationDefaultValues);
+    screeningForm.reset({
+      screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
+    });
+    setLocation(null);
+    setSavedApplication(null);
+    setSubmittedApplication({
+      jobApplicationId,
+      appliedAt: appliedAt ?? new Date().toISOString(),
+      status,
+    });
+    goToStep(JobApplicationStepEnum.SUBMITTED);
 
     if (!isCandidate) {
-      await sendVerificationOtp(data.email);
+      setVerificationEmail(email);
+      setVerificationOtpStatus(VerificationOtpStatusEnum.SENDING);
+      void sendVerificationOtp(email);
     }
 
-    const savedApplication = submitResponse.data;
-
-    reset(jobApplicationDefaultValues);
-    setLocation(null);
-    setJobApplicationId(null);
-    setGuestApplicationToken(null);
-    setSubmittedApplication({
-      jobApplicationId:
-        savedApplication?.jobApplicationId ?? jobApplicationId ?? "",
-      appliedAt: savedApplication?.appliedAt ?? new Date().toISOString(),
-    });
-    window.scrollTo({ top: 0 });
     void getSimilarJobs(job.slug).then((similarJobsResponse) =>
       setSimilarJobs(similarJobsResponse.data ?? []),
+    );
+  };
+
+  // Creates the application, or updates the draft it already has, so going
+  // back and continuing again never creates a duplicate.
+  const saveDetails = async (data: JobApplication) => {
+    const saveResponse =
+      savedApplication === null
+        ? await saveJobApplication({ ...data, jobId: job.jobId }, isCandidate)
+        : await updateJobApplication(
+            savedApplication.jobApplicationId,
+            data,
+            isCandidate,
+            savedApplication.token,
+          );
+    const jobApplicationId =
+      saveResponse.data?.jobApplicationId ?? savedApplication?.jobApplicationId;
+
+    if (!saveResponse.success || jobApplicationId === undefined) {
+      toast.error(saveResponse.message);
+      return;
+    }
+
+    const application: SavedJobApplication = {
+      jobApplicationId,
+      appliedAt: saveResponse.data?.appliedAt,
+      status: saveResponse.data?.status,
+      token: saveResponse.data?.token ?? savedApplication?.token,
+    };
+
+    setSavedApplication(application);
+
+    if (hasScreeningStep) {
+      goToStep(JobApplicationStepEnum.SCREENING);
+      return;
+    }
+
+    completeApplication(application, data.email);
+  };
+
+  const submitScreeningAnswers = async ({
+    screeningAnswers,
+  }: JobApplicationScreeningAnswers) => {
+    if (savedApplication === null) {
+      goToStep(JobApplicationStepEnum.DETAILS);
+      return;
+    }
+
+    const answers = getScreeningAnswerPayloads(
+      savedApplication.jobApplicationId,
+      screeningQuestions,
+      screeningAnswers,
+    ).map(({ jobScreeningQuestionId, answerLabel, answerValue }) => ({
+      jobScreeningQuestionId,
+      answerLabel,
+      answerValue,
+    }));
+
+    // Sent even with no answers, as skipped optional questions still need
+    // this call: saving the answers is what submits the application.
+    const answersResponse = await saveJobApplicationQuestionAnswers({
+      jobApplicationId: savedApplication.jobApplicationId,
+      answers,
+    });
+
+    if (!answersResponse.success) {
+      toast.error(answersResponse.message);
+      return;
+    }
+
+    completeApplication(
+      { ...savedApplication, status: JobApplicationStatusEnum.APPLIED },
+      getValues("email"),
     );
   };
 
@@ -316,8 +324,10 @@ export function useJobApplicationForm(
         isNonEmptyString(uploadedApplicationId) &&
         (isCandidate || isNonEmptyString(uploadToken))
       ) {
-        setJobApplicationId(uploadedApplicationId);
-        setGuestApplicationToken(uploadToken ?? null);
+        setSavedApplication({
+          jobApplicationId: uploadedApplicationId,
+          token: uploadToken ?? undefined,
+        });
       }
 
       if (responseData != null) {
@@ -330,12 +340,16 @@ export function useJobApplicationForm(
 
   return {
     handleResumeUpload,
-    onSubmit,
+    saveDetails,
+    submitScreeningAnswers,
+    goToStep,
     onLocationChange,
     location,
-    jobApplicationId,
     isResumeUploading,
-    form,
+    detailsForm,
+    screeningForm,
+    hasScreeningStep,
+    applicationSteps,
     message,
     success,
     job,
@@ -344,8 +358,40 @@ export function useJobApplicationForm(
     similarJobs,
     screeningQuestions,
     verificationEmail,
-    skipEmailVerification: () => setVerificationEmail(null),
+    verificationOtpStatus,
+    sendVerificationOtp,
   };
+}
+
+function getApplicationSteps(hasScreeningStep: boolean) {
+  return hasScreeningStep
+    ? [
+        JobApplicationStepEnum.DETAILS,
+        JobApplicationStepEnum.SCREENING,
+        JobApplicationStepEnum.SUBMITTED,
+      ]
+    : [JobApplicationStepEnum.DETAILS, JobApplicationStepEnum.SUBMITTED];
+}
+
+interface StepAvailability {
+  hasSavedApplication: boolean;
+  hasSubmittedApplication: boolean;
+}
+
+function getIsStepAvailable(
+  applicationStep: JobApplicationStepEnum | undefined,
+  { hasSavedApplication, hasSubmittedApplication }: StepAvailability,
+) {
+  switch (applicationStep) {
+    case JobApplicationStepEnum.DETAILS:
+      return true;
+    case JobApplicationStepEnum.SCREENING:
+      return hasSavedApplication;
+    case JobApplicationStepEnum.SUBMITTED:
+      return hasSubmittedApplication;
+    case undefined:
+      return false;
+  }
 }
 
 function getAddressFromLocation(
@@ -468,13 +514,6 @@ async function getCandidateAddress({
   }
 
   return generatedAddress;
-}
-
-function getScreeningAnswerKey({
-  jobScreeningQuestionId,
-  answerValue,
-}: JobApplicationQuestionAnswerPayload) {
-  return `${jobScreeningQuestionId}:${answerValue}`;
 }
 
 function toJobApplicationEducation(

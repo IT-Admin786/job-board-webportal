@@ -145,7 +145,10 @@ export const jobApplicationSchema = z.object({
     .max(10)
     .nullish(),
   certifications: z.array(jobApplicationCertificationSchema).max(10).nullish(),
-  screeningAnswers: z.array(jobApplicationScreeningAnswerSchema).nullish(),
+});
+
+export const jobApplicationScreeningAnswersSchema = z.object({
+  screeningAnswers: z.array(jobApplicationScreeningAnswerSchema),
 });
 
 export type JobApplicationEducation = z.infer<
@@ -171,6 +174,13 @@ export type JobApplicationCertificationInput = z.input<
 
 export type JobApplicationInput = z.input<typeof jobApplicationSchema>;
 export type JobApplication = z.infer<typeof jobApplicationSchema>;
+
+export type JobApplicationScreeningAnswersInput = z.input<
+  typeof jobApplicationScreeningAnswersSchema
+>;
+export type JobApplicationScreeningAnswers = z.infer<
+  typeof jobApplicationScreeningAnswersSchema
+>;
 
 export const jobApplicationDefaultValues: DefaultValues<JobApplicationInput> = {
   firstName: "",

@@ -1,8 +1,10 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
-import { FieldErrors, FormProvider, useFormContext } from "react-hook-form";
+import { ReactNode } from "react";
+import { FormProvider, useFormContext, UseFormReturn } from "react-hook-form";
 
+import { StepperSteps } from "@/components/common";
 import { useStepper } from "@/components/context";
 import { Avatar, Button, Card, CardHeader } from "@/components/ui";
 
@@ -11,16 +13,25 @@ import {
   ApiApplicantScreeningQuestion,
   ApiJob,
   ApiJobDetail,
+  JobApplication,
   JobApplicationInput,
+  JobApplicationScreeningAnswers,
+  JobApplicationScreeningAnswersInput,
 } from "@/lib/schemas";
+import { JobApplicationStatusEnum } from "@/lib/types";
 import {
   JobApplicationStepEnum,
   SavedJobApplication,
+  VerificationOtpStatusEnum,
 } from "@/lib/types/job-application";
 import { getFormArrayError, getJobSubtitle } from "@/lib/utils";
 import { ApplicationConfirmation } from "./application-confirmation";
 import { ApplicationEmailVerification } from "./application-email-verification";
-import { JobApplicationFormContactDetails } from "./job-application-form-contact-details";
+import { ApplicationEmailVerificationSkeleton } from "./application-email-verification-skeleton";
+import {
+  JobApplicationFormContactDetails,
+  JobApplicationFormContactDetailsProps,
+} from "./job-application-form-contact-details";
 import { JobApplicationOtherDetails } from "./job-application-form-other-details";
 import { JobApplicationScreeningQuestions } from "./job-application-form-screening-questions";
 import { useJobApplicationForm } from "./use-job-appliation.form";
@@ -53,8 +64,13 @@ export function JobApplicationForm({
 }: JobApplicationFormProps) {
   const {
     handleResumeUpload,
-    onSubmit,
-    form,
+    saveDetails,
+    submitScreeningAnswers,
+    goToStep,
+    detailsForm,
+    screeningForm,
+    hasScreeningStep,
+    applicationSteps,
     isResumeUploading,
     message,
     success,
@@ -66,125 +82,167 @@ export function JobApplicationForm({
     similarJobs,
     screeningQuestions,
     verificationEmail,
-    skipEmailVerification,
+    verificationOtpStatus,
+    sendVerificationOtp,
   } = useJobApplicationForm(jobResponsePromise, screeningQuestionsPromise);
-  const { step, setStep } = useStepper();
 
   if (!success) {
     return <JobApplicationErrorState message={message} />;
   }
 
-  if (submittedApplication !== null) {
-    return (
+  const stepNodes: Record<JobApplicationStepEnum, ReactNode> = {
+    [JobApplicationStepEnum.DETAILS]: (
+      <JobApplicationDetailsStep
+        form={detailsForm}
+        onSave={saveDetails}
+        hasScreeningStep={hasScreeningStep}
+        onLocationChange={onLocationChange}
+        setLocation={setLocation}
+        location={location}
+        isResumeUploading={isResumeUploading}
+        handleResumeUpload={handleResumeUpload}
+      />
+    ),
+    [JobApplicationStepEnum.SCREENING]: (
+      <JobApplicationScreeningStep
+        form={screeningForm}
+        questions={screeningQuestions}
+        onSubmit={submitScreeningAnswers}
+        onBack={() => goToStep(JobApplicationStepEnum.DETAILS)}
+      />
+    ),
+    [JobApplicationStepEnum.SUBMITTED]: submittedApplication !== null && (
       <JobApplicationSubmittedState
         job={job}
         submittedApplication={submittedApplication}
         verificationEmail={verificationEmail}
+        verificationOtpStatus={verificationOtpStatus}
+        onSendVerificationOtp={sendVerificationOtp}
         similarJobs={similarJobs}
-        onSkipEmailVerification={skipEmailVerification}
       />
-    );
-  }
-
-  const hasScreeningStep = screeningQuestions.length > 0;
-  const isScreeningStep =
-    hasScreeningStep && step === JobApplicationStepEnum.SCREENING;
-
-  const goToStep = (nextStep: JobApplicationStepEnum) => {
-    setStep(nextStep);
-    window.scrollTo({ top: 0 });
+    ),
   };
 
-  // Only the details fields are checked here; the answers are checked on submit.
-  const handleContinue = async () => {
-    const detailFields = (
-      Object.keys(form.getValues()) as (keyof JobApplicationInput)[]
-    ).filter((field) => field !== "screeningAnswers");
-    const areDetailsValid = await form.trigger(detailFields, {
-      shouldFocus: true,
-    });
+  return (
+    <>
+      <JobApplicationFormHeader job={job} />
+      <JobApplicationStepCount stepCount={applicationSteps.length} />
+      <StepperSteps
+        steps={applicationSteps.map(
+          (applicationStep) => stepNodes[applicationStep],
+        )}
+        stepLength={applicationSteps.length}
+      />
+    </>
+  );
+}
 
-    if (areDetailsValid) {
-      goToStep(JobApplicationStepEnum.SCREENING);
-    }
-  };
+interface JobApplicationStepCountProps {
+  stepCount: number;
+}
 
-  // A details error found on submit sends the applicant back to fix it.
-  const handleInvalid = (fieldErrors: FieldErrors<JobApplicationInput>) => {
-    const hasDetailErrors = Object.keys(fieldErrors).some(
-      (field) => field !== "screeningAnswers",
-    );
+function JobApplicationStepCount({ stepCount }: JobApplicationStepCountProps) {
+  const { step } = useStepper();
 
-    if (isScreeningStep && hasDetailErrors) {
-      goToStep(JobApplicationStepEnum.DETAILS);
-    }
-  };
+  return (
+    <p className="w-full max-w-xl px-6 text-body-sm font-medium text-primary">
+      Step {step} of {stepCount}
+    </p>
+  );
+}
 
+interface JobApplicationDetailsStepProps extends JobApplicationFormContactDetailsProps {
+  form: UseFormReturn<JobApplicationInput, unknown, JobApplication>;
+  onSave: (data: JobApplication) => Promise<void>;
+  hasScreeningStep: boolean;
+}
+
+function JobApplicationDetailsStep({
+  form,
+  onSave,
+  hasScreeningStep,
+  isResumeUploading,
+  ...contactDetailsProps
+}: JobApplicationDetailsStepProps) {
   const { isSubmitting } = form.formState;
 
   return (
     <FormProvider {...form}>
-      <JobApplicationFormHeader job={job} />
       <form
-        onSubmit={form.handleSubmit(onSubmit, handleInvalid)}
+        onSubmit={form.handleSubmit(onSave)}
         encType="multipart/form-data"
         className="w-full"
       >
         <div className="flex w-full px-6 justify-between flex-wrap max-w-xl mx-auto gap-2">
-          {isScreeningStep ? (
-            <JobApplicationScreeningQuestions questions={screeningQuestions} />
-          ) : (
-            <>
-              <JobApplicationFormContactDetails
-                onLocationChange={onLocationChange}
-                setLocation={setLocation}
-                location={location}
-                isResumeUploading={isResumeUploading}
-                handleResumeUpload={handleResumeUpload}
-              />
+          <JobApplicationFormContactDetails
+            {...contactDetailsProps}
+            isResumeUploading={isResumeUploading}
+          />
 
-              {!isResumeUploading && <JobApplicationOtherDetails />}
-            </>
-          )}
+          {!isResumeUploading && <JobApplicationOtherDetails />}
 
-          <JobApplicationRootErrors isScreeningStep={isScreeningStep} />
+          <JobApplicationDetailsErrors />
 
           <div className="flex justify-end gap-2 grow-1 mx-auto w-full my-5">
-            {isScreeningStep && (
-              <Button
-                type="button"
-                variant="secondary"
-                className="mr-auto"
-                disabled={isSubmitting}
-                leadingIcon={<ArrowLeft className="size-4" />}
-                onClick={() => goToStep(JobApplicationStepEnum.DETAILS)}
-              >
-                Back
-              </Button>
-            )}
+            <Button
+              type="submit"
+              disabled={isResumeUploading}
+              loading={isSubmitting}
+              trailingIcon={
+                hasScreeningStep ? <ArrowRight className="size-4" /> : undefined
+              }
+            >
+              {hasScreeningStep ? "Continue" : "Submit Application"}
+            </Button>
+          </div>
+        </div>
+      </form>
+    </FormProvider>
+  );
+}
 
-            {/* Distinct keys so React doesn't reuse the Continue <button> as the
-                submit one mid-click, which would submit the form on Continue. */}
-            {hasScreeningStep && !isScreeningStep ? (
-              <Button
-                key="continue"
-                type="button"
-                disabled={isResumeUploading}
-                trailingIcon={<ArrowRight className="size-4" />}
-                onClick={handleContinue}
-              >
-                Continue
-              </Button>
-            ) : (
-              <Button
-                key="submit"
-                type="submit"
-                disabled={isResumeUploading}
-                loading={isSubmitting}
-              >
-                Submit Application
-              </Button>
-            )}
+interface JobApplicationScreeningStepProps {
+  form: UseFormReturn<
+    JobApplicationScreeningAnswersInput,
+    unknown,
+    JobApplicationScreeningAnswers
+  >;
+  questions: ApiApplicantScreeningQuestion[];
+  onSubmit: (data: JobApplicationScreeningAnswers) => Promise<void>;
+  onBack: () => void;
+}
+
+function JobApplicationScreeningStep({
+  form,
+  questions,
+  onSubmit,
+  onBack,
+}: JobApplicationScreeningStepProps) {
+  const { isSubmitting } = form.formState;
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
+        <div className="flex w-full px-6 justify-between flex-wrap max-w-xl mx-auto gap-2">
+          <JobApplicationScreeningQuestions questions={questions} />
+
+          <JobApplicationScreeningErrors />
+
+          <div className="flex justify-end gap-2 grow-1 mx-auto w-full my-5">
+            <Button
+              type="button"
+              variant="secondary"
+              className="mr-auto"
+              disabled={isSubmitting}
+              leadingIcon={<ArrowLeft className="size-4" />}
+              onClick={onBack}
+            >
+              Back
+            </Button>
+
+            <Button type="submit" loading={isSubmitting}>
+              Submit Application
+            </Button>
           </div>
         </div>
       </form>
@@ -223,25 +281,37 @@ interface JobApplicationSubmittedStateProps {
   job: ApiJobDetail;
   submittedApplication: SavedJobApplication;
   verificationEmail: string | null;
+  verificationOtpStatus: VerificationOtpStatusEnum;
+  onSendVerificationOtp: (email: string) => Promise<void>;
   similarJobs: ApiJob[];
-  onSkipEmailVerification: () => void;
 }
 
 function JobApplicationSubmittedState({
   job,
   submittedApplication,
   verificationEmail,
+  verificationOtpStatus,
+  onSendVerificationOtp,
   similarJobs,
-  onSkipEmailVerification,
 }: JobApplicationSubmittedStateProps) {
+  // Guests always have an email to verify, so they never reach the
+  // confirmation without verifying.
   if (verificationEmail !== null) {
+    if (verificationOtpStatus === VerificationOtpStatusEnum.SENDING) {
+      return <ApplicationEmailVerificationSkeleton />;
+    }
+
     return (
       <ApplicationEmailVerification
         email={verificationEmail}
         applicationId={submittedApplication.jobApplicationId}
         jobTitle={job.title}
         company={job.school?.name}
-        onSkip={onSkipEmailVerification}
+        isCodeSent={verificationOtpStatus === VerificationOtpStatusEnum.SENT}
+        onSendCode={() => onSendVerificationOtp(verificationEmail)}
+        isSubmitPending={
+          submittedApplication.status === JobApplicationStatusEnum.DRAFT
+        }
       />
     );
   }
@@ -257,37 +327,56 @@ function JobApplicationSubmittedState({
   );
 }
 
-interface JobApplicationRootErrorsProps {
-  isScreeningStep: boolean;
-}
-
-function JobApplicationRootErrors({
-  isScreeningStep,
-}: JobApplicationRootErrorsProps) {
+function JobApplicationDetailsErrors() {
   const {
     formState: { errors },
   } = useFormContext<JobApplicationInput>();
-  const { hasErrors: educationHasErrors, errorMessage: educationError } =
-    getFormArrayError({ error: errors.educations, fallback: "Education" });
-  const { hasErrors: employmentHasErrors, errorMessage: employmentError } =
-    getFormArrayError({
-      error: errors.employmentHistories,
-      fallback: "Experience",
-    });
-  const {
-    hasErrors: certificationHasErrors,
-    errorMessage: certificationError,
-  } = getFormArrayError({
+  const educationError = getFormArrayError({
+    error: errors.educations,
+    fallback: "Education",
+  });
+  const employmentError = getFormArrayError({
+    error: errors.employmentHistories,
+    fallback: "Experience",
+  });
+  const certificationError = getFormArrayError({
     error: errors.certifications,
     fallback: "Certification",
   });
-  const screeningHasErrors =
-    isScreeningStep && errors.screeningAnswers !== undefined;
-  const detailsHaveErrors =
-    !isScreeningStep &&
-    (educationHasErrors || employmentHasErrors || certificationHasErrors);
 
-  if (!detailsHaveErrors && !screeningHasErrors) {
+  return (
+    <JobApplicationErrorSummary
+      messages={[educationError, employmentError, certificationError]
+        .filter(({ hasErrors }) => hasErrors)
+        .map(({ errorMessage }) => errorMessage)}
+    />
+  );
+}
+
+function JobApplicationScreeningErrors() {
+  const {
+    formState: { errors },
+  } = useFormContext<JobApplicationScreeningAnswersInput>();
+
+  return (
+    <JobApplicationErrorSummary
+      messages={
+        errors.screeningAnswers === undefined
+          ? []
+          : ["Answer the required screening questions"]
+      }
+    />
+  );
+}
+
+interface JobApplicationErrorSummaryProps {
+  messages: string[];
+}
+
+function JobApplicationErrorSummary({
+  messages,
+}: JobApplicationErrorSummaryProps) {
+  if (messages.length === 0) {
     return null;
   }
 
@@ -305,16 +394,9 @@ function JobApplicationRootErrors({
         </CardHeader>
 
         <ol className="list-disc text-body-sm pl-4">
-          {detailsHaveErrors && educationHasErrors && <li>{educationError}</li>}
-          {detailsHaveErrors && employmentHasErrors && (
-            <li>{employmentError}</li>
-          )}
-          {detailsHaveErrors && certificationHasErrors && (
-            <li>{certificationError}</li>
-          )}
-          {screeningHasErrors && (
-            <li>Answer the required screening questions</li>
-          )}
+          {messages.map((errorMessage) => (
+            <li key={errorMessage}>{errorMessage}</li>
+          ))}
         </ol>
       </div>
     </Card>
