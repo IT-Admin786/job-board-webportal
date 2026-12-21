@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import type { ApiNotification } from "@/lib/schemas";
-import { FocusedTabEnum } from "@/lib/types";
+import { FocusedTabEnum, NotificationAudienceEnum } from "@/lib/types";
 import { getNotificationLink } from "@/lib/utils";
 import { useDesktopNotifications } from "@/hooks/use-desktop-notifications";
 import { useFocusedTab } from "@/hooks/use-focused-tab";
-import { useIsEmployerDashboard } from "@/hooks/use-is-employer-dashboard";
+import { useNotificationAudience } from "@/hooks/use-notification-audience";
 import { useNotificationStream } from "@/hooks/use-notification-stream";
 import { useNotificationToasts } from "@/hooks/use-notification-toasts";
 import { useNotificationActions } from "@/hooks/use-notifications";
@@ -21,7 +21,8 @@ import { useNotificationActions } from "@/hooks/use-notifications";
  */
 export function useLiveNotifications() {
   const router = useRouter();
-  const isEmployerDashboard = useIsEmployerDashboard();
+  const isEmployer =
+    useNotificationAudience() === NotificationAudienceEnum.EMPLOYER;
   const { markAsRead } = useNotificationActions();
   const desktop = useDesktopNotifications();
   const { isEnabled: areToastsEnabled } = useNotificationToasts();
@@ -35,7 +36,7 @@ export function useLiveNotifications() {
         router.push(
           getNotificationLink({
             ...notification,
-            isEmployer: isEmployerDashboard,
+            isEmployer,
           }),
         );
       };

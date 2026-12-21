@@ -2,11 +2,19 @@ import { Bell, Briefcase, FileCheck, type LucideIcon } from "lucide-react";
 
 import {
   DesktopNotificationStatusEnum,
+  NotificationAudienceEnum,
   NotificationReadFilterEnum,
   NotificationTypeEnum,
 } from "@/lib/types";
 
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"];
+
+/** Where each inbox's endpoints live: /notifications takes a candidate sign-in, /employer/notifications an employer one. */
+export const NOTIFICATION_API_PATHS: Record<NotificationAudienceEnum, string> =
+  {
+    [NotificationAudienceEnum.CANDIDATE]: "/notifications",
+    [NotificationAudienceEnum.EMPLOYER]: "/employer/notifications",
+  };
 
 export const NOTIFICATIONS_LIST_QUERY_KEY = [
   ...NOTIFICATIONS_QUERY_KEY,

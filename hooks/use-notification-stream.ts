@@ -19,6 +19,7 @@ import {
 import { NotificationStreamEventEnum } from "@/lib/types";
 import { debugLog } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useNotificationAudience } from "@/hooks/use-notification-audience";
 
 interface UseNotificationStreamOptions {
   onCreated: (notification: ApiNotification) => void;
@@ -33,7 +34,8 @@ function parseEventData(event: MessageEvent<string>): unknown {
 }
 
 /**
- * Listens to GET /notifications/stream (Server-Sent Events) while someone is
+ * Listens to the current inbox's stream (GET /notifications/stream or
+ * /employer/notifications/stream, Server-Sent Events) while someone is
  * signed in: keeps the unread badge current, refreshes the inbox lists when
  * the count changes, and hands each new notification to onCreated.
  */
@@ -41,6 +43,7 @@ export function useNotificationStream({
   onCreated,
 }: UseNotificationStreamOptions) {
   const contactId = useAuth({ key: "contact" })?.contactId;
+  const audience = useNotificationAudience();
   const queryClient = useQueryClient();
   const onCreatedRef = useRef(onCreated);
 
@@ -56,6 +59,7 @@ export function useNotificationStream({
     const unreadCountQueryKey = [
       ...NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY,
       contactId,
+      audience,
     ];
     let source: EventSource | undefined;
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -128,7 +132,7 @@ export function useNotificationStream({
     };
 
     const connect = () => {
-      const stream = new EventSource(getNotificationStreamUrl(), {
+      const stream = new EventSource(getNotificationStreamUrl(audience), {
         withCredentials: true,
       });
       source = stream;
@@ -165,5 +169,5 @@ export function useNotificationStream({
       clearTimeout(reconnectTimer);
       source?.close();
     };
-  }, [contactId, queryClient]);
+  }, [audience, contactId, queryClient]);
 }

@@ -1,3 +1,4 @@
+import { NOTIFICATION_API_PATHS } from "@/lib/constants";
 import {
   ApiNotification,
   ApiNotificationUnreadCount,
@@ -5,17 +6,25 @@ import {
   notificationListApiSchema,
   notificationUnreadCountApiSchema,
 } from "@/lib/schemas";
-import { NotificationsQueryParams, RequestMethod } from "@/lib/types";
+import {
+  NotificationAudienceEnum,
+  NotificationsQueryParams,
+  RequestMethod,
+} from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { env } from "@/env";
 import { api } from "./common/request";
 
-/** The signed-in contact's or employer's notifications, newest first. */
+/** The signed-in account's notifications in the given inbox, newest first. */
 export async function getNotifications(
+  audience: NotificationAudienceEnum,
   query?: NotificationsQueryParams,
 ): Promise<ApiPaginationResponse<ApiNotification[]>> {
   try {
-    const response = await api({ path: "/notifications", query });
+    const response = await api({
+      path: NOTIFICATION_API_PATHS[audience],
+      query,
+    });
 
     return {
       ...response,
@@ -29,11 +38,13 @@ export async function getNotifications(
   }
 }
 
-export async function getUnreadNotificationCount(): Promise<
-  ApiResponse<ApiNotificationUnreadCount>
-> {
+export async function getUnreadNotificationCount(
+  audience: NotificationAudienceEnum,
+): Promise<ApiResponse<ApiNotificationUnreadCount>> {
   try {
-    const response = await api({ path: "/notifications/unread-count" });
+    const response = await api({
+      path: `${NOTIFICATION_API_PATHS[audience]}/unread-count`,
+    });
 
     return {
       ...response,
@@ -48,11 +59,12 @@ export async function getUnreadNotificationCount(): Promise<
 }
 
 export async function markNotificationAsRead(
+  audience: NotificationAudienceEnum,
   notificationId: string,
 ): Promise<ApiResponse<ApiNotification>> {
   try {
     const response = await api({
-      path: `/notifications/${notificationId}/read`,
+      path: `${NOTIFICATION_API_PATHS[audience]}/${notificationId}/read`,
       method: RequestMethod.PATCH,
     });
 
@@ -68,10 +80,12 @@ export async function markNotificationAsRead(
   }
 }
 
-export async function markAllNotificationsAsRead(): Promise<ApiResponse> {
+export async function markAllNotificationsAsRead(
+  audience: NotificationAudienceEnum,
+): Promise<ApiResponse> {
   try {
     return await api({
-      path: "/notifications/read-all",
+      path: `${NOTIFICATION_API_PATHS[audience]}/read-all`,
       method: RequestMethod.PATCH,
     });
   } catch (e) {
@@ -80,11 +94,12 @@ export async function markAllNotificationsAsRead(): Promise<ApiResponse> {
 }
 
 export async function deleteNotification(
+  audience: NotificationAudienceEnum,
   notificationId: string,
 ): Promise<ApiResponse> {
   try {
     return await api({
-      path: `/notifications/${notificationId}`,
+      path: `${NOTIFICATION_API_PATHS[audience]}/${notificationId}`,
       method: RequestMethod.DELETE,
     });
   } catch (e) {
@@ -92,11 +107,13 @@ export async function deleteNotification(
   }
 }
 
-/** Deletes every notification of the signed-in contact or employer. */
-export async function deleteAllNotifications(): Promise<ApiResponse> {
+/** Deletes every notification in the given inbox. */
+export async function deleteAllNotifications(
+  audience: NotificationAudienceEnum,
+): Promise<ApiResponse> {
   try {
     return await api({
-      path: "/notifications",
+      path: NOTIFICATION_API_PATHS[audience],
       method: RequestMethod.DELETE,
     });
   } catch (e) {
@@ -104,11 +121,13 @@ export async function deleteAllNotifications(): Promise<ApiResponse> {
   }
 }
 
-/** Deletes the signed-in contact's or employer's read notifications. */
-export async function deleteReadNotifications(): Promise<ApiResponse> {
+/** Deletes the read notifications in the given inbox. */
+export async function deleteReadNotifications(
+  audience: NotificationAudienceEnum,
+): Promise<ApiResponse> {
   try {
     return await api({
-      path: "/notifications/read",
+      path: `${NOTIFICATION_API_PATHS[audience]}/read`,
       method: RequestMethod.DELETE,
     });
   } catch (e) {
@@ -117,8 +136,10 @@ export async function deleteReadNotifications(): Promise<ApiResponse> {
 }
 
 /** URL of the live notification stream (Server-Sent Events), opened with the auth cookies. */
-export function getNotificationStreamUrl(): string {
+export function getNotificationStreamUrl(
+  audience: NotificationAudienceEnum,
+): string {
   const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
 
-  return `${NEXT_PUBLIC_API_URL}/${NEXT_PUBLIC_API_VER}/notifications/stream`;
+  return `${NEXT_PUBLIC_API_URL}/${NEXT_PUBLIC_API_VER}${NOTIFICATION_API_PATHS[audience]}/stream`;
 }
