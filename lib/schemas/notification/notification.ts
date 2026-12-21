@@ -37,6 +37,14 @@ export type ApiNotificationUnreadCount = z.infer<
   typeof notificationUnreadCountApiSchema
 >;
 
+/** Data of GET /notifications/counts: every notification and the unread ones. */
+export const notificationCountsApiSchema = z.object({
+  total: numberSchema({ name: "Total Count" }),
+  unread: numberSchema({ name: "Unread Count" }),
+});
+
+export type ApiNotificationCounts = z.infer<typeof notificationCountsApiSchema>;
+
 /**
  * Data of the stream's notification.unread_count event. version is the
  * database time the count was read at; counts can arrive out of order, so

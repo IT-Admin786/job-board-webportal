@@ -7,6 +7,7 @@ import { getNotificationStreamUrl } from "@/lib/api";
 import {
   NOTIFICATION_STREAM_RECONNECT_BASE_MS,
   NOTIFICATION_STREAM_RECONNECT_MAX_MS,
+  NOTIFICATIONS_COUNTS_QUERY_KEY,
   NOTIFICATIONS_LIST_QUERY_KEY,
   NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY,
 } from "@/lib/constants";
@@ -68,14 +69,15 @@ export function useNotificationStream({
 
     // invalidateQueries reuses a first request still in flight, which was
     // read before this change; cancel it so the refetch reads fresh data.
-    const refreshLists = async () => {
-      await queryClient.cancelQueries({
-        queryKey: NOTIFICATIONS_LIST_QUERY_KEY,
-      });
-      await queryClient.invalidateQueries({
-        queryKey: NOTIFICATIONS_LIST_QUERY_KEY,
-      });
+    const refresh = async (queryKey: string[]) => {
+      await queryClient.cancelQueries({ queryKey });
+      await queryClient.invalidateQueries({ queryKey });
     };
+    const refreshListsAndCounts = () =>
+      Promise.all([
+        refresh(NOTIFICATIONS_LIST_QUERY_KEY),
+        refresh(NOTIFICATIONS_COUNTS_QUERY_KEY),
+      ]);
 
     const handleUnreadCount = (event: MessageEvent<string>) => {
       const result = notificationUnreadCountEventSchema.safeParse(
@@ -116,7 +118,7 @@ export function useNotificationStream({
       // Covers notifications created, read or deleted in another tab, and
       // anything missed while the stream was closed.
       if (previous?.data?.count !== count) {
-        void refreshLists();
+        void refreshListsAndCounts();
       }
     };
 

@@ -1,8 +1,10 @@
 import { NOTIFICATION_API_PATHS } from "@/lib/constants";
 import {
   ApiNotification,
+  ApiNotificationCounts,
   ApiNotificationUnreadCount,
   notificationApiSchema,
+  notificationCountsApiSchema,
   notificationListApiSchema,
   notificationUnreadCountApiSchema,
 } from "@/lib/schemas";
@@ -51,6 +53,27 @@ export async function getUnreadNotificationCount(
       data:
         response?.data != null
           ? notificationUnreadCountApiSchema.parse(response.data)
+          : undefined,
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+/** How many notifications the given inbox holds, all and unread. */
+export async function getNotificationCounts(
+  audience: NotificationAudienceEnum,
+): Promise<ApiResponse<ApiNotificationCounts>> {
+  try {
+    const response = await api({
+      path: `${NOTIFICATION_API_PATHS[audience]}/counts`,
+    });
+
+    return {
+      ...response,
+      data:
+        response?.data != null
+          ? notificationCountsApiSchema.parse(response.data)
           : undefined,
     };
   } catch (e) {
