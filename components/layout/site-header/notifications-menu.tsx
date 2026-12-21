@@ -21,7 +21,10 @@ import {
   NOTIFICATIONS_MENU_LIMIT,
 } from "@/lib/constants";
 import type { ApiNotification } from "@/lib/schemas";
-import { DesktopNotificationStatusEnum } from "@/lib/types";
+import {
+  DesktopNotificationStatusEnum,
+  NotificationAudienceEnum,
+} from "@/lib/types";
 import {
   formatNotificationTime,
   getNotificationLink,
@@ -31,8 +34,8 @@ import {
 } from "@/lib/utils";
 import {
   useDesktopNotifications,
-  useIsEmployerDashboard,
   useNotificationActions,
+  useNotificationAudience,
   useNotifications,
   useUnreadNotificationCount,
 } from "@/hooks";
@@ -95,7 +98,8 @@ function NotificationsMenuStatus({
 /** Bell with the unread badge and the newest notifications, for a signed-in account. */
 export function NotificationsMenu() {
   const router = useRouter();
-  const isEmployer = useIsEmployerDashboard();
+  const audience = useNotificationAudience();
+  const isEmployer = audience === NotificationAudienceEnum.EMPLOYER;
   const unreadCount = useUnreadNotificationCount();
   const { notifications, isLoading, isError } = useNotifications({
     limit: NOTIFICATIONS_MENU_LIMIT,
@@ -109,7 +113,10 @@ export function NotificationsMenu() {
 
   const openNotification = (notification: ApiNotification) => {
     if (isNotificationUnread(notification)) {
-      markAsRead.mutate(notification.notificationId);
+      markAsRead.mutate({
+        notificationId: notification.notificationId,
+        audience,
+      });
     }
 
     router.push(getNotificationLink({ ...notification, isEmployer }));

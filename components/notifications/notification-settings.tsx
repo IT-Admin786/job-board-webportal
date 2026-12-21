@@ -15,13 +15,14 @@ import { Button, Card, Label, Switch } from "@/components/ui";
 import { DESKTOP_NOTIFICATION_STATUS_DESCRIPTIONS } from "@/lib/constants";
 import {
   DesktopNotificationStatusEnum,
+  NotificationAudienceEnum,
   NotificationReadFilterEnum,
 } from "@/lib/types";
 import { getNotificationsPageLink, pluralize } from "@/lib/utils";
 import {
   useDesktopNotifications,
-  useIsEmployerDashboard,
   useNotificationActions,
+  useNotificationAudience,
   useNotifications,
   useNotificationToasts,
 } from "@/hooks";
@@ -37,7 +38,8 @@ function hasNotificationsToDelete({
 
 /** The notification settings page body, shared by the candidate and employer dashboards. */
 export function NotificationSettings() {
-  const isEmployer = useIsEmployerDashboard();
+  const isEmployer =
+    useNotificationAudience() === NotificationAudienceEnum.EMPLOYER;
   const desktop = useDesktopNotifications();
   const toasts = useNotificationToasts();
   const all = useNotifications({ limit: 1 });

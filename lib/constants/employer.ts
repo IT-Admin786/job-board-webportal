@@ -320,6 +320,9 @@ export const APPLICANT_ACTIVITY_ICONS: Record<
 /** Employer-only API routes; a 401 from these means the employer's session has ended. */
 export const EMPLOYER_API_PATH_PREFIX = "/employer/";
 
+/** Every employer page lives under this path; proxy.ts requires the employer sign-in for them. */
+export const EMPLOYER_ROUTE_PREFIX = "/employers";
+
 /** The applicant review screen loads one job's applicants in a stage at once. */
 export const APPLICANT_REVIEW_LIST_LIMIT = 100;
 

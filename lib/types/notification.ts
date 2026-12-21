@@ -51,3 +51,15 @@ export enum TabFocusMessageEnum {
   BLURRED = "blurred",
   WHO_IS_FOCUSED = "who-is-focused",
 }
+
+/** Which inbox the notifications come from; the backend keeps candidate and employer notifications apart. */
+export enum NotificationAudienceEnum {
+  CANDIDATE = "candidate",
+  EMPLOYER = "employer",
+}
+
+/** A notification and the inbox it belongs to, so an action reaches that inbox's endpoints. */
+export interface NotificationInboxRef {
+  notificationId: string;
+  audience: NotificationAudienceEnum;
+}

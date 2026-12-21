@@ -18,11 +18,14 @@ import {
   DEFAULT_PAGE_LIMIT,
   NOTIFICATION_READ_FILTER_TABS,
 } from "@/lib/constants";
-import { NotificationReadFilterEnum } from "@/lib/types";
+import {
+  NotificationAudienceEnum,
+  NotificationReadFilterEnum,
+} from "@/lib/types";
 import { getNotificationSettingsLink, pluralize } from "@/lib/utils";
 import {
-  useIsEmployerDashboard,
   useNotificationActions,
+  useNotificationAudience,
   useNotifications,
   useUnreadNotificationCount,
 } from "@/hooks";
@@ -34,7 +37,8 @@ function isReadFilter(value: string): value is NotificationReadFilterEnum {
 
 /** The notifications page body, shared by the candidate and employer dashboards. */
 export function NotificationsCenter() {
-  const isEmployer = useIsEmployerDashboard();
+  const audience = useNotificationAudience();
+  const isEmployer = audience === NotificationAudienceEnum.EMPLOYER;
   const [read, setRead] = useState(NotificationReadFilterEnum.ALL);
   const [page, setPage] = useState(1);
   const [pendingDeleteId, setPendingDeleteId] = useState<string>();
@@ -155,10 +159,11 @@ export function NotificationsCenter() {
                   isEmployer={isEmployer}
                   isUpdating={
                     markAsRead.isPending &&
-                    markAsRead.variables === notification.notificationId
+                    markAsRead.variables.notificationId ===
+                      notification.notificationId
                   }
                   onMarkAsRead={(notificationId) =>
-                    markAsRead.mutate(notificationId)
+                    markAsRead.mutate({ notificationId, audience })
                   }
                   onDelete={setPendingDeleteId}
                 />

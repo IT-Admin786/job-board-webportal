@@ -19,9 +19,10 @@ import {
   NOTIFICATIONS_QUERY_KEY,
   NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY,
 } from "@/lib/constants";
-import { NotificationReadFilterEnum } from "@/lib/types";
+import { NotificationInboxRef, NotificationReadFilterEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useNotificationAudience } from "@/hooks/use-notification-audience";
 
 interface UseNotificationsOptions {
   page?: number;
@@ -42,27 +43,37 @@ async function assertSuccess<TData>(
   return response;
 }
 
-/** One page of the signed-in account's notifications, newest first. */
+/** One page of the signed-in account's notifications in the current inbox, newest first. */
 export function useNotifications({
   page = 1,
   limit = DEFAULT_PAGE_LIMIT,
   read = NotificationReadFilterEnum.ALL,
 }: UseNotificationsOptions = {}) {
   const contactId = useAuth({ key: "contact" })?.contactId;
+  const audience = useNotificationAudience();
+  const inboxKeyIndex = NOTIFICATIONS_LIST_QUERY_KEY.length;
 
   const { data: response, isPending } = useQuery({
-    queryKey: [...NOTIFICATIONS_LIST_QUERY_KEY, contactId, read, page, limit],
+    queryKey: [
+      ...NOTIFICATIONS_LIST_QUERY_KEY,
+      contactId,
+      audience,
+      read,
+      page,
+      limit,
+    ],
     queryFn: () =>
-      getNotifications({
+      getNotifications(audience, {
         page: String(page),
         limit: String(limit),
         read,
       }),
     enabled: contactId != null,
-    // Keep the last page while the next loads, never another account's.
+    // Keep the last page while the next loads, never another account's or inbox's.
     placeholderData: (previousData, previousQuery) =>
       contactId != null &&
-      previousQuery?.queryKey[NOTIFICATIONS_LIST_QUERY_KEY.length] === contactId
+      previousQuery?.queryKey[inboxKeyIndex] === contactId &&
+      previousQuery.queryKey[inboxKeyIndex + 1] === audience
         ? previousData
         : undefined,
   });
@@ -78,10 +89,11 @@ export function useNotifications({
 /** The unread badge count; the notification stream keeps it current. */
 export function useUnreadNotificationCount() {
   const contactId = useAuth({ key: "contact" })?.contactId;
+  const audience = useNotificationAudience();
 
   const { data: response } = useQuery({
-    queryKey: [...NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY, contactId],
-    queryFn: () => getUnreadNotificationCount(),
+    queryKey: [...NOTIFICATIONS_UNREAD_COUNT_QUERY_KEY, contactId, audience],
+    queryFn: () => getUnreadNotificationCount(audience),
     enabled: contactId != null,
   });
 
@@ -91,6 +103,7 @@ export function useUnreadNotificationCount() {
 /** Mark as read, mark all as read, delete, clear read and clear all, each refreshing every notification query. */
 export function useNotificationActions() {
   const queryClient = useQueryClient();
+  const audience = useNotificationAudience();
 
   const refresh = async () => {
     await queryClient.cancelQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
@@ -99,22 +112,29 @@ export function useNotificationActions() {
 
   const handleError = (error: Error) => toast.error(error.message);
 
+  // Takes the notification's own inbox: a toast can be clicked after the
+  // page (and so the current inbox) has changed.
   const markAsRead = useMutation({
-    mutationFn: (notificationId: string) =>
-      assertSuccess(markNotificationAsRead(notificationId)),
+    mutationFn: ({
+      notificationId,
+      audience: notificationAudience,
+    }: NotificationInboxRef) =>
+      assertSuccess(
+        markNotificationAsRead(notificationAudience, notificationId),
+      ),
     onSuccess: refresh,
     onError: handleError,
   });
 
   const markAllAsRead = useMutation({
-    mutationFn: () => assertSuccess(markAllNotificationsAsRead()),
+    mutationFn: () => assertSuccess(markAllNotificationsAsRead(audience)),
     onSuccess: refresh,
     onError: handleError,
   });
 
   const remove = useMutation({
     mutationFn: (notificationId: string) =>
-      assertSuccess(deleteNotification(notificationId)),
+      assertSuccess(deleteNotification(audience, notificationId)),
     onSuccess: (response) => {
       toast.success(getApiMessage(response));
       return refresh();
@@ -128,13 +148,13 @@ export function useNotificationActions() {
   };
 
   const clearAll = useMutation({
-    mutationFn: () => assertSuccess(deleteAllNotifications()),
+    mutationFn: () => assertSuccess(deleteAllNotifications(audience)),
     onSuccess: showMessageAndRefresh,
     onError: handleError,
   });
 
   const clearRead = useMutation({
-    mutationFn: () => assertSuccess(deleteReadNotifications()),
+    mutationFn: () => assertSuccess(deleteReadNotifications(audience)),
     onSuccess: showMessageAndRefresh,
     onError: handleError,
   });
