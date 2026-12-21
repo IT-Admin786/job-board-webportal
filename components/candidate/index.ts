@@ -6,5 +6,5 @@ export * from "./candidate-application-status-tabs";
 export * from "./candidate-application-timeline";
 export * from "./candidate-document-row";
 export * from "./candidate-documents-section";
-export * from "./candidate-profile-sidebar";
+export * from "./candidate-layout";
 export * from "./candidate-similar-job-item";

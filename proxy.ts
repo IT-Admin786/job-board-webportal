@@ -19,13 +19,18 @@ export function proxy(req: NextRequest) {
     PATHS.EMPLOYER.JOBS,
     PATHS.EMPLOYER.APPLICATIONS,
     PATHS.EMPLOYER.POST_JOB,
+    PATHS.EMPLOYER.NOTIFICATIONS,
+    PATHS.EMPLOYER.SETTINGS,
   ] satisfies Route[];
 
   const isCandidateAuthenticated = req.cookies.has("contact_access_token");
 
   const CANDIDATE_PROTECTED_ROUTES: string[] = [
+    PATHS.CANDIDATE.PROFILE_OVERVIEW,
     PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
     PATHS.CANDIDATE.APPLICATIONS,
+    PATHS.CANDIDATE.NOTIFICATIONS,
+    PATHS.CANDIDATE.SETTINGS,
   ] satisfies Route[];
 
   const isCandidateProtectedRoute = CANDIDATE_PROTECTED_ROUTES.some(

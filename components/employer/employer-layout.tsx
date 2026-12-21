@@ -1,9 +1,13 @@
+"use client";
+
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { SidebarInset, SidebarProvider } from "@/components/ui";
+import { DashboardLayout } from "@/components/layout";
+import { Button } from "@/components/ui";
 
-import { EmployerSidebar } from "./employer-sidebar";
-import { EmployerTopBar } from "./employer-top-bar";
+import { EMPLOYER_NAV_ITEMS, PATHS } from "@/lib/constants";
+import { DashboardScopeEnum } from "@/lib/types";
 
 interface EmployerLayoutProps {
   children: ReactNode;
@@ -12,16 +16,26 @@ interface EmployerLayoutProps {
 
 export function EmployerLayout({
   children,
-  defaultSidebarOpen = false,
+  defaultSidebarOpen,
 }: EmployerLayoutProps) {
   return (
-    <SidebarProvider defaultOpen={defaultSidebarOpen} className="bg-background">
-      <EmployerSidebar />
-
-      <SidebarInset>
-        <EmployerTopBar />
-        <main className="flex-1 bg-background">{children}</main>
-      </SidebarInset>
-    </SidebarProvider>
+    <DashboardLayout
+      scope={DashboardScopeEnum.EMPLOYER}
+      navItems={EMPLOYER_NAV_ITEMS}
+      navLabel="Employer sections"
+      defaultSidebarOpen={defaultSidebarOpen}
+      actions={
+        <Button
+          href={PATHS.EMPLOYER.POST_JOB}
+          size="sm"
+          leadingIcon={<Plus className="size-4" />}
+          className="hidden sm:inline-flex"
+        >
+          Post a Job
+        </Button>
+      }
+    >
+      {children}
+    </DashboardLayout>
   );
 }

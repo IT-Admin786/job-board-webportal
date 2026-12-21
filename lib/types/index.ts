@@ -9,6 +9,8 @@ export * from "./company";
 export * from "./employer";
 export * from "./home";
 export * from "./job";
+export * from "./notification";
+export * from "./settings";
 export * from "./post-job";
 export * from "./school";
 export * from "./site-header";

@@ -12,10 +12,13 @@ import {
 } from "@/lib/api";
 import {
   CONTACT_DOCUMENTS_QUERY_KEY,
+  CONTACT_DOCUMENTS_STALE_TIME_MS,
   DEFAULT_API_ERROR_MESSAGE,
 } from "@/lib/constants";
+import type { ApiContactDocument } from "@/lib/schemas";
 import { ContactDocumentSection, ContactDocumentTypeEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 interface UploadVariables {
   section: ContactDocumentSection;
@@ -26,19 +29,27 @@ function assertSuccess<TData>(
   response: ApiResponse<TData>,
 ): ApiResponse<TData> {
   if (!response.success) {
-    throw new Error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
+    const message = getApiMessage(response);
+    throw new Error(message === "" ? DEFAULT_API_ERROR_MESSAGE : message);
   }
 
   return response;
 }
 
 /** The signed-in candidate's documents and the actions on them. */
-export function useContactDocuments() {
+export function useContactDocuments(
+  initialResponse?: ApiPaginationResponse<ApiContactDocument[]>,
+) {
   const queryClient = useQueryClient();
+  const contactId = useAuth({ key: "contact" })?.contactId;
 
   const { data: response, isPending } = useQuery({
-    queryKey: CONTACT_DOCUMENTS_QUERY_KEY,
+    queryKey: [...CONTACT_DOCUMENTS_QUERY_KEY, contactId],
     queryFn: () => getContactDocuments(),
+    initialData:
+      initialResponse?.success === true ? initialResponse : undefined,
+    staleTime: (query) =>
+      query.state.data?.success === true ? CONTACT_DOCUMENTS_STALE_TIME_MS : 0,
   });
 
   const handleSuccess = (result: Pick<ApiResponse, "message">) => {

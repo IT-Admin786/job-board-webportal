@@ -39,7 +39,7 @@ export function Select<SOpt extends SelectOption>({
   onInputValueChange,
   ...props
 }: SelectProps<SOpt>) {
-  const inputPlaceholder = isLoading ? loadingText : placeholder;
+  const inputPlaceholder = isLoading === true ? loadingText : placeholder;
   const sizeClassName = SIZE_HEIGHT_VARIANTS({ size });
 
   return (
@@ -48,12 +48,13 @@ export function Select<SOpt extends SelectOption>({
       disabled={isLoading}
       isItemEqualToValue={(item, value) => item.value === value.value}
       onInputValueChange={
-        onInputValueChange &&
-        ((value, eventDetails) =>
-          onInputValueChange(
-            TYPED_INPUT_REASONS.has(eventDetails.reason) ? value : "",
-            eventDetails,
-          ))
+        onInputValueChange === undefined
+          ? undefined
+          : (value, eventDetails) =>
+              onInputValueChange(
+                TYPED_INPUT_REASONS.has(eventDetails.reason) ? value : "",
+                eventDetails,
+              )
       }
       {...props}
     >
@@ -76,7 +77,9 @@ export function Select<SOpt extends SelectOption>({
         {...comboboxContentProps}
         className={cn("flex flex-col", comboboxContentProps?.className)}
       >
-        <ComboboxEmpty>{emptyText || "No Items Found"}</ComboboxEmpty>
+        <ComboboxEmpty>
+          {(emptyText ?? "") === "" ? "No Items Found" : emptyText}
+        </ComboboxEmpty>
         <ComboboxList
           {...comboboxListProps}
           className={cn(
@@ -87,10 +90,15 @@ export function Select<SOpt extends SelectOption>({
           {(option: SOpt) => (
             <ComboboxItem key={option.value} value={option}>
               {option.label}
+              {option.count !== undefined && (
+                <span className="min-w-6 rounded-full bg-muted px-2 text-center text-caption font-medium text-foreground tabular-nums">
+                  {option.count}
+                </span>
+              )}
             </ComboboxItem>
           )}
         </ComboboxList>
-        {onAddNew && (
+        {onAddNew !== undefined && (
           <footer className="flex shrink-0 flex-col">
             <ComboboxSeparator className="mx-0 my-0" />
             <div className="flex justify-start p-1.5">

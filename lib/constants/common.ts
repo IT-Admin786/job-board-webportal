@@ -72,7 +72,11 @@ export const PATH_LABELS = {
   APPLICATIONS: "Applications",
   APPLICATION_DETAIL: "Application",
   POST_JOB: "Post a Job",
+  PROFILE_OVERVIEW: "Profile Overview",
   RESUME_AND_DOCUMENTS: "Resume & Documents",
+  NOTIFICATIONS: "Notifications",
+  SETTINGS: "Settings",
+  NOTIFICATION_SETTINGS: "Notification Settings",
 } as const;
 
 export const PATHS = {
@@ -102,7 +106,11 @@ export const PATHS = {
     VERIFY_OTP: "/candidates/verify-otp",
     VERIFY_EMAIL: "/candidates/verify-email",
     CHECK_EMAIL: "/candidates/check-email",
+    PROFILE_OVERVIEW: "/candidate/profile/overview",
     RESUME_AND_DOCUMENTS: "/candidate/documents",
+    NOTIFICATIONS: "/candidate/notifications",
+    SETTINGS: "/candidate/settings",
+    NOTIFICATION_SETTINGS: "/candidate/settings/notifications",
     APPLICATIONS: "/jobs/applications",
     APPLICATION_DETAIL: "/jobs/applications/:id",
   },
@@ -117,6 +125,9 @@ export const PATHS = {
     APPLICATIONS: "/employers/applications",
     APPLICATION_DETAIL: "/employers/applications/:id",
     POST_JOB: "/employers/post-job",
+    NOTIFICATIONS: "/employers/notifications",
+    SETTINGS: "/employers/settings",
+    NOTIFICATION_SETTINGS: "/employers/settings/notifications",
   },
 } satisfies PathTree;
 
@@ -163,6 +174,9 @@ export const DESCRIPTION_MAX_LENGTH = 1000;
 export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1";
 
 export const SIDEBAR_COOKIE_NAME = "sidebar_state";
+
+/** The dashboard that last toggled the sidebar; another dashboard starts collapsed. */
+export const SIDEBAR_SCOPE_COOKIE_NAME = "sidebar_scope";
 
 export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 

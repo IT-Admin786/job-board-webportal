@@ -3,6 +3,7 @@
 import { Tabs as RadixTabs } from "radix-ui";
 import type { ComponentProps } from "react";
 
+import { TAB_TRIGGER_CLASSES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export function Tabs(props: ComponentProps<typeof RadixTabs.Root>) {
@@ -27,10 +28,7 @@ export function TabsTrigger({
 }: ComponentProps<typeof RadixTabs.Trigger>) {
   return (
     <RadixTabs.Trigger
-      className={cn(
-        "group inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent pb-3 text-body-md font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-primary data-[state=active]:text-primary",
-        className,
-      )}
+      className={cn(TAB_TRIGGER_CLASSES, className)}
       {...props}
     />
   );
