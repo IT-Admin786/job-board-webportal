@@ -28,6 +28,7 @@ export async function CandidateProfileOverview({
 
   return (
     <CandidateProfileView
+      documents={profile.documents ?? []}
       fullName={getFullName(profile.firstName, profile.lastName).trim()}
       profileUrl={profile.profileUrl ?? undefined}
       email={profile.emails?.at(0)?.email}

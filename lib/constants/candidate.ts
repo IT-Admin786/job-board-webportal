@@ -170,14 +170,12 @@ export const CANDIDATE_PREFERRED_CONTACT_METHOD_OPTIONS: RadioOption[] = [
   { value: PreferredContactMethodEnum.BOTH, label: "Email and Phone" },
 ];
 
-export const CONTACT_DOCUMENTS_QUERY_KEY = ["contact-documents"];
-
 export const CONTACT_DOCUMENTS_LIMIT = 100;
 
-/** Lets a loaded documents list be reused without an immediate refetch; changes invalidate it. */
-export const CONTACT_DOCUMENTS_STALE_TIME_MS = 60 * 1000;
-
 export const CONTACT_DOCUMENT_MAX_FILES = 5;
+
+/** Stops paging the documents list if the API never returns a short page. */
+export const CONTACT_DOCUMENTS_MAX_PAGES = 20;
 
 const RESUME_ACCEPT = ".pdf,.doc,.docx";
 

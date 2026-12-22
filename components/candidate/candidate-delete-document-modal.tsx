@@ -2,7 +2,7 @@ import { ConfirmModal } from "@/components/common";
 
 import type { ApiContactDocument } from "@/lib/schemas";
 
-interface CandidateProfileDeleteDocumentModalProps {
+interface CandidateDeleteDocumentModalProps {
   title: string;
   document?: ApiContactDocument;
   isLoading: boolean;
@@ -10,28 +10,30 @@ interface CandidateProfileDeleteDocumentModalProps {
   onConfirm: (document: ApiContactDocument) => void;
 }
 
-export function CandidateProfileDeleteDocumentModal({
+export function CandidateDeleteDocumentModal({
   title,
   document,
   isLoading,
   onClose,
   onConfirm,
-}: CandidateProfileDeleteDocumentModalProps) {
+}: CandidateDeleteDocumentModalProps) {
+  const isOpen = document !== undefined;
+
   return (
     <ConfirmModal
-      isOpen={document !== undefined}
+      isOpen={isOpen}
       onClose={onClose}
       variant="destructive"
       title={title}
       description={
-        document === undefined
-          ? undefined
-          : `"${document.fileName}" will be removed from your profile. Applications you already submitted keep their own copy.`
+        isOpen
+          ? `"${document.fileName}" will be removed from your profile. Applications you already submitted keep their own copy.`
+          : undefined
       }
       confirmLabel="Delete"
       isLoading={isLoading}
       onConfirm={() => {
-        if (document !== undefined) {
+        if (isOpen) {
           onConfirm(document);
         }
       }}

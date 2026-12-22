@@ -13,7 +13,7 @@ export * from "./use-employer-job-actions";
 export * from "./use-job-templates";
 export * from "./use-candidate-application-details";
 export * from "./use-candidate-applications";
-export * from "./use-contact-documents";
+export * from "./use-contact-document-actions";
 export * from "./use-update-candidate-profile";
 export * from "./use-save-candidate-profile-record";
 export * from "./use-candidate-profile-editing";

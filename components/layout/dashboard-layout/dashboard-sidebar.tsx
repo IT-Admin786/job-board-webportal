@@ -20,7 +20,7 @@ import { PATHS } from "@/lib/constants";
 import { DashboardScopeEnum, type DashboardNavItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useAuth, useSignOut } from "@/hooks";
-import { DashboardNavLinks, NAV_BUTTON_CLASSES } from "./dashboard-nav-links";
+import { DashboardNavLinks } from "./dashboard-nav-links";
 
 interface DashboardSidebarProps {
   scope: DashboardScopeEnum;
@@ -71,7 +71,7 @@ export function DashboardSidebar({
                   onClick={signOut}
                   disabled={isSigningOut}
                   tooltip="Sign Out"
-                  className={NAV_BUTTON_CLASSES}
+                  className="h-auto gap-3 px-3 py-2.5 text-body-md font-medium"
                 >
                   <LogOut aria-hidden="true" />
                   <span>Sign Out</span>

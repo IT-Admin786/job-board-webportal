@@ -1,64 +1,41 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 
-import { CandidateDocumentsSection } from "@/components/candidate";
-import { ConfirmModal } from "@/components/common";
-import { Button, Card } from "@/components/ui";
+import {
+  CandidateDeleteDocumentModal,
+  CandidateDocumentsSection,
+} from "@/components/candidate";
 
 import { CONTACT_DOCUMENT_SECTIONS } from "@/lib/constants";
 import type { ApiContactDocument } from "@/lib/schemas";
-import { useContactDocuments } from "@/hooks";
+import { useContactDocumentActions } from "@/hooks";
 
-export function CandidateDocuments() {
+interface CandidateDocumentsProps {
+  documents: ApiContactDocument[];
+}
+
+export function CandidateDocuments({ documents }: CandidateDocumentsProps) {
   const [pendingDelete, setPendingDelete] = useState<ApiContactDocument>();
-  const { documents, isLoading, isError, refetch, upload, setPrimary, remove } =
-    useContactDocuments();
+  const { upload, setPrimary, remove, isRefreshing } =
+    useContactDocumentActions();
 
   const uploadingType = upload.isPending
     ? upload.variables.section.type
     : undefined;
+  const isBusy =
+    upload.isPending ||
+    setPrimary.isPending ||
+    remove.isPending ||
+    isRefreshing;
   const settingPrimaryId = setPrimary.isPending
     ? setPrimary.variables
     : undefined;
 
-  const handleConfirmDelete = () => {
-    if (pendingDelete === undefined) {
-      return;
-    }
-
-    remove.mutate(pendingDelete.contactDocumentId, {
+  const deleteDocument = ({ contactDocumentId }: ApiContactDocument) =>
+    remove.mutate(contactDocumentId, {
       onSuccess: () => setPendingDelete(undefined),
     });
-  };
-
-  if (isError) {
-    return (
-      <Card
-        as="section"
-        className="flex flex-col items-center gap-3 px-4 py-12 text-center"
-      >
-        <span
-          aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-full bg-destructive-subtle text-destructive"
-        >
-          <CircleAlert className="size-6" />
-        </span>
-        <div className="flex flex-col gap-1">
-          <h2 className="text-heading-sm font-semibold text-foreground">
-            Your documents couldn&apos;t be loaded
-          </h2>
-          <p className="text-body-sm text-muted-foreground">
-            Check your connection and try again.
-          </p>
-        </div>
-        <Button size="sm" onClick={() => void refetch()}>
-          Try again
-        </Button>
-      </Card>
-    );
-  }
 
   return (
     <>
@@ -67,8 +44,8 @@ export function CandidateDocuments() {
           key={section.type}
           section={section}
           documents={documents.filter(({ type }) => type === section.type)}
-          isLoading={isLoading}
           isUploading={uploadingType === section.type}
+          isBusy={isBusy}
           settingPrimaryId={settingPrimaryId}
           onUpload={(uploadSection, files) =>
             upload.mutate({ section: uploadSection, files })
@@ -80,15 +57,12 @@ export function CandidateDocuments() {
         />
       ))}
 
-      <ConfirmModal
-        isOpen={Boolean(pendingDelete)}
-        onClose={() => setPendingDelete(undefined)}
-        variant="destructive"
+      <CandidateDeleteDocumentModal
         title="Delete document?"
-        description={`"${pendingDelete?.fileName}" will be removed from your profile. Applications you already submitted keep their own copy.`}
-        confirmLabel="Delete"
+        document={pendingDelete}
         isLoading={remove.isPending}
-        onConfirm={handleConfirmDelete}
+        onClose={() => setPendingDelete(undefined)}
+        onConfirm={deleteDocument}
       />
     </>
   );

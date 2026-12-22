@@ -21,6 +21,7 @@ interface CandidateDocumentRowProps {
   downloadUrl: string;
   canSetPrimary?: boolean;
   isSettingPrimary?: boolean;
+  isDisabled?: boolean;
   onSetPrimary?: (contactDocumentId: string) => void;
   onDelete: (document: ApiContactDocument) => void;
 }
@@ -30,6 +31,7 @@ export function CandidateDocumentRow({
   downloadUrl,
   canSetPrimary = false,
   isSettingPrimary = false,
+  isDisabled = false,
   onSetPrimary,
   onDelete,
 }: CandidateDocumentRowProps) {
@@ -63,6 +65,7 @@ export function CandidateDocumentRow({
             variant="tertiary"
             size="sm"
             loading={isSettingPrimary}
+            disabled={isDisabled}
             onClick={() => onSetPrimary?.(document.contactDocumentId)}
           >
             Set as Active
@@ -89,6 +92,7 @@ export function CandidateDocumentRow({
               variant="ghost"
               size="icon-sm"
               aria-label={`Delete ${document.fileName}`}
+              disabled={isDisabled}
               className="text-destructive hover:bg-destructive-subtle hover:text-destructive"
               onClick={() => onDelete(document)}
             >

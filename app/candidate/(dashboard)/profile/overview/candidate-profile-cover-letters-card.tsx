@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { CandidateDeleteDocumentModal } from "@/components/candidate";
 import { FileUploadInput } from "@/components/common";
 import { Button } from "@/components/ui";
 
@@ -15,19 +16,19 @@ import {
   PROFILE_SECTION_VISIBLE_ITEM_COUNT,
 } from "@/lib/constants";
 import type { ApiContactDocument } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
-import { useContactDocuments } from "@/hooks";
-import { CandidateProfileDeleteDocumentModal } from "./candidate-profile-delete-document-modal";
+import { useContactDocumentActions } from "@/hooks";
 import { CandidateProfileDocumentItem } from "./candidate-profile-document-item";
-import {
-  CandidateProfileDocumentsCard,
-  DOCUMENTS_CARD_ACTION_CLASSES,
-} from "./candidate-profile-documents-card";
+import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
 
-export function CandidateProfileCoverLettersCard() {
+interface CandidateProfileCoverLettersCardProps {
+  documents: ApiContactDocument[];
+}
+
+export function CandidateProfileCoverLettersCard({
+  documents,
+}: CandidateProfileCoverLettersCardProps) {
   const [pendingDelete, setPendingDelete] = useState<ApiContactDocument>();
-  const { documents, isLoading, isError, refetch, upload, remove } =
-    useContactDocuments();
+  const { upload, remove, isRefreshing } = useContactDocumentActions();
 
   const coverLetters = documents.filter(
     ({ type }) => type === COVER_LETTER_DOCUMENT_SECTION.type,
@@ -37,7 +38,7 @@ export function CandidateProfileCoverLettersCard() {
     PROFILE_SECTION_VISIBLE_ITEM_COUNT,
   );
   const hiddenCount = coverLetters.length - visibleCoverLetters.length;
-  const isMutating = upload.isPending || remove.isPending;
+  const isMutating = upload.isPending || remove.isPending || isRefreshing;
   const deletingId = remove.isPending ? remove.variables : undefined;
 
   const deleteCoverLetter = ({ contactDocumentId }: ApiContactDocument) =>
@@ -46,7 +47,7 @@ export function CandidateProfileCoverLettersCard() {
     });
 
   return (
-    <CandidateProfileDocumentsCard
+    <CandidateProfileSectionCard
       title={COVER_LETTER_DOCUMENT_SECTION.title}
       action={
         <FileUploadInput
@@ -59,16 +60,13 @@ export function CandidateProfileCoverLettersCard() {
           leadingIcon={null}
           loading={upload.isPending}
           disabled={isMutating}
-          className={DOCUMENTS_CARD_ACTION_CLASSES}
+          className="px-0 text-body-md font-semibold"
           onFilesSelect={(files) =>
             upload.mutate({ section: COVER_LETTER_DOCUMENT_SECTION, files })
           }
           onValidationError={toast.error}
         />
       }
-      isLoading={isLoading}
-      isError={isError}
-      onRetry={() => void refetch()}
     >
       {coverLetters.length === 0 ? (
         <p className="text-body-sm text-muted-foreground">
@@ -105,19 +103,19 @@ export function CandidateProfileCoverLettersCard() {
         <Button
           href={PATHS.CANDIDATE.RESUME_AND_DOCUMENTS}
           variant="link"
-          className={cn(DOCUMENTS_CARD_ACTION_CLASSES, "self-start")}
+          className="self-start px-0 text-body-md font-semibold"
         >
           {`See ${hiddenCount} more`}
         </Button>
       )}
 
-      <CandidateProfileDeleteDocumentModal
+      <CandidateDeleteDocumentModal
         title="Delete cover letter?"
         document={pendingDelete}
         isLoading={remove.isPending}
         onClose={() => setPendingDelete(undefined)}
         onConfirm={deleteCoverLetter}
       />
-    </CandidateProfileDocumentsCard>
+    </CandidateProfileSectionCard>
   );
 }

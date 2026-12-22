@@ -1,10 +1,10 @@
 "use client";
 
 import { Upload } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { CandidateDeleteDocumentModal } from "@/components/candidate";
 import { FileUploadInput } from "@/components/common";
 import { Button } from "@/components/ui";
 
@@ -13,39 +13,33 @@ import {
   RESUME_DOCUMENT_SECTION,
 } from "@/lib/constants";
 import type { ApiContactDocument } from "@/lib/schemas";
-import { useContactDocuments } from "@/hooks";
-import { CandidateProfileDeleteDocumentModal } from "./candidate-profile-delete-document-modal";
+import { useContactDocumentActions } from "@/hooks";
 import { CandidateProfileDocumentItem } from "./candidate-profile-document-item";
-import {
-  CandidateProfileDocumentsCard,
-  DOCUMENTS_CARD_ACTION_CLASSES,
-} from "./candidate-profile-documents-card";
 import { CandidateProfileEmptyState } from "./candidate-profile-empty-state";
+import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
 
-export function CandidateProfileResumeCard() {
-  const router = useRouter();
+interface CandidateProfileResumeCardProps {
+  documents: ApiContactDocument[];
+}
+
+export function CandidateProfileResumeCard({
+  documents,
+}: CandidateProfileResumeCardProps) {
   const [pendingDelete, setPendingDelete] = useState<ApiContactDocument>();
-  const { documents, isLoading, isError, refetch, upload, remove } =
-    useContactDocuments();
+  const { upload, remove, isRefreshing } = useContactDocumentActions();
 
   const resumes = documents.filter(
     ({ type }) => type === RESUME_DOCUMENT_SECTION.type,
   );
   const resume = resumes.find(({ isPrimary }) => isPrimary) ?? resumes.at(0);
-  const isMutating = upload.isPending || remove.isPending;
+  const isMutating = upload.isPending || remove.isPending || isRefreshing;
 
   const uploadResume = (files: File[]) =>
-    upload.mutate(
-      { section: RESUME_DOCUMENT_SECTION, files },
-      { onSuccess: () => router.refresh() },
-    );
+    upload.mutate({ section: RESUME_DOCUMENT_SECTION, files });
 
   const deleteResume = ({ contactDocumentId }: ApiContactDocument) =>
     remove.mutate(contactDocumentId, {
-      onSuccess: () => {
-        setPendingDelete(undefined);
-        router.refresh();
-      },
+      onSuccess: () => setPendingDelete(undefined),
     });
 
   const uploadInputProps = {
@@ -60,7 +54,7 @@ export function CandidateProfileResumeCard() {
   };
 
   return (
-    <CandidateProfileDocumentsCard
+    <CandidateProfileSectionCard
       title={RESUME_DOCUMENT_SECTION.title}
       action={
         resume !== undefined && (
@@ -69,13 +63,13 @@ export function CandidateProfileResumeCard() {
               {...uploadInputProps}
               label="Update"
               variant="link"
-              className={DOCUMENTS_CARD_ACTION_CLASSES}
+              className="px-0 text-body-md font-semibold"
             />
             <Button
               variant="link"
               loading={remove.isPending}
               disabled={isMutating}
-              className={DOCUMENTS_CARD_ACTION_CLASSES}
+              className="px-0 text-body-md font-semibold"
               onClick={() => setPendingDelete(resume)}
             >
               Delete
@@ -83,9 +77,6 @@ export function CandidateProfileResumeCard() {
           </div>
         )
       }
-      isLoading={isLoading}
-      isError={isError}
-      onRetry={() => void refetch()}
     >
       {resume === undefined ? (
         <CandidateProfileEmptyState
@@ -105,13 +96,13 @@ export function CandidateProfileResumeCard() {
         <CandidateProfileDocumentItem document={resume} />
       )}
 
-      <CandidateProfileDeleteDocumentModal
+      <CandidateDeleteDocumentModal
         title="Delete resume?"
         document={pendingDelete}
         isLoading={remove.isPending}
         onClose={() => setPendingDelete(undefined)}
         onConfirm={deleteResume}
       />
-    </CandidateProfileDocumentsCard>
+    </CandidateProfileSectionCard>
   );
 }

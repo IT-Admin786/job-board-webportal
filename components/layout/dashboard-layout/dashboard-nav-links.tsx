@@ -12,9 +12,6 @@ import {
 
 import type { DashboardNavItem } from "@/lib/types";
 
-export const NAV_BUTTON_CLASSES =
-  "h-auto gap-3 px-3 py-2.5 text-body-md font-medium";
-
 interface DashboardNavLinksProps {
   navItems: DashboardNavItem[];
 }
@@ -35,7 +32,7 @@ export function DashboardNavLinks({ navItems }: DashboardNavLinksProps) {
               asChild
               isActive={isActive}
               tooltip={label}
-              className={NAV_BUTTON_CLASSES}
+              className="h-auto gap-3 px-3 py-2.5 text-body-md font-medium"
             >
               <Link
                 href={href}

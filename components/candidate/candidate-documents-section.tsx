@@ -5,7 +5,7 @@ import { useId } from "react";
 import { toast } from "sonner";
 
 import { FileUploadInput } from "@/components/common";
-import { Card, Skeleton } from "@/components/ui";
+import { Card } from "@/components/ui";
 
 import { getContactDocumentDownloadUrl } from "@/lib/api";
 import {
@@ -23,8 +23,9 @@ import { CandidateDocumentRow } from "./candidate-document-row";
 interface CandidateDocumentsSectionProps {
   section: ContactDocumentSection;
   documents: ApiContactDocument[];
-  isLoading?: boolean;
   isUploading?: boolean;
+  /** Disables every action while another one is saving or the list is refreshing. */
+  isBusy?: boolean;
   settingPrimaryId?: string;
   onUpload: (section: ContactDocumentSection, files: File[]) => void;
   onSetPrimary: (contactDocumentId: string) => void;
@@ -34,8 +35,8 @@ interface CandidateDocumentsSectionProps {
 export function CandidateDocumentsSection({
   section,
   documents,
-  isLoading = false,
   isUploading = false,
+  isBusy = false,
   settingPrimaryId,
   onUpload,
   onSetPrimary,
@@ -56,21 +57,13 @@ export function CandidateDocumentsSection({
       variant={variant}
       leadingIcon={<Upload className="size-4" />}
       loading={isUploading}
+      disabled={isBusy}
       onFilesSelect={(files) => onUpload(section, files)}
       onValidationError={toast.error}
     />
   );
 
   const renderContent = () => {
-    if (isLoading) {
-      return (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-18 w-full" />
-          <Skeleton className="h-18 w-full" />
-        </div>
-      );
-    }
-
     if (!hasDocuments) {
       return (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted px-4 py-8 text-center">
@@ -105,6 +98,7 @@ export function CandidateDocumentsSection({
             )}
             canSetPrimary={isResume}
             isSettingPrimary={settingPrimaryId === document.contactDocumentId}
+            isDisabled={isBusy}
             onSetPrimary={onSetPrimary}
             onDelete={onDelete}
           />
@@ -118,7 +112,7 @@ export function CandidateDocumentsSection({
       as="section"
       padded="none"
       aria-labelledby={headingId}
-      aria-busy={isLoading || isUploading}
+      aria-busy={isUploading}
       className="flex flex-col gap-5 p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -141,7 +135,7 @@ export function CandidateDocumentsSection({
             </p>
           </div>
         </div>
-        {!isLoading && hasDocuments && renderUploadInput("secondary")}
+        {hasDocuments && renderUploadInput("secondary")}
       </div>
 
       {renderContent()}

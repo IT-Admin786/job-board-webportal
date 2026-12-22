@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui";
 
-import type { CandidateProfileFormValues } from "@/lib/schemas";
+import type {
+  ApiContactDocument,
+  CandidateProfileFormValues,
+} from "@/lib/schemas";
 import {
   CandidateProfileEditSectionEnum,
   type CandidateProfileFact,
@@ -31,6 +34,7 @@ interface CandidateProfileViewProps {
   completionPercent: number;
   formValues: CandidateProfileFormValues;
   basicInformationFacts: CandidateProfileFact[];
+  documents: ApiContactDocument[];
   /** Sections shown under Basic Information. */
   children: ReactNode;
 }
@@ -43,6 +47,7 @@ export function CandidateProfileView({
   completionPercent,
   formValues,
   basicInformationFacts,
+  documents,
   children,
 }: CandidateProfileViewProps) {
   const {
@@ -110,8 +115,8 @@ export function CandidateProfileView({
             )}
           </CandidateProfileSummarySection>
         </CandidateProfileSummaryCard>
-        <CandidateProfileResumeCard />
-        <CandidateProfileCoverLettersCard />
+        <CandidateProfileResumeCard documents={documents} />
+        <CandidateProfileCoverLettersCard documents={documents} />
       </div>
 
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
