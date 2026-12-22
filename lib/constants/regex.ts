@@ -27,3 +27,9 @@ export const URL_PROTOCOL_AND_WWW_REGEX = /^https?:\/\/(www\.)?/i;
 
 /** The US "+1" in front of a 10-digit number. */
 export const US_COUNTRY_CODE_REGEX = /^\+1(?=\d{10}$)/;
+
+/** Up to 2 digits, optionally followed by up to 2 decimals, such as 3.75. */
+export const GPA_REGEX = /^\d{1,2}(\.\d{1,2})?$/;
+
+/** A US ZIP code: 5 digits, or ZIP+4. */
+export const ZIP_CODE_REGEX = /^\d{5}(-\d{4})?$/;

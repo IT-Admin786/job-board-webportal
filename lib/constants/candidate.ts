@@ -12,17 +12,21 @@ import {
   UserRound,
 } from "lucide-react";
 
+import type { CandidateProfileFormValues } from "@/lib/schemas";
 import {
   ContactDocumentTypeEnum,
   FilterOptionEnum,
   JobApplicationStatusEnum,
+  PreferredContactMethodEnum,
   type CandidateApplicationStatus,
   type CandidateApplicationStatusDisplay,
   type CandidateApplicationTab,
   type CandidateApplicationTimelineContent,
+  type CandidateProfileFieldConfig,
   type ContactDocumentSection,
   type DashboardNavItem,
   type PasswordRule,
+  type RadioOption,
 } from "@/lib/types";
 import { PATHS } from "./common";
 import { DIGIT_REGEX, SPECIAL_CHARACTER_REGEX, UPPERCASE_REGEX } from "./regex";
@@ -79,13 +83,103 @@ export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
   },
 ];
 
-export const PROFILE_SECTION_NOT_AVAILABLE_MESSAGE = "Not available yet.";
+export const CANDIDATE_PROFILE_API_PATH = "/candidate/profile";
+export const CANDIDATE_EDUCATIONS_API_PATH = `${CANDIDATE_PROFILE_API_PATH}/education`;
+export const CANDIDATE_CERTIFICATIONS_API_PATH = `${CANDIDATE_PROFILE_API_PATH}/certifications`;
+export const CANDIDATE_EXPERIENCES_API_PATH = `${CANDIDATE_PROFILE_API_PATH}/experience`;
+
+export const CANDIDATE_PROFILE_PHOTO_FIELD_NAME = "profileImage";
+
+export const PROFILE_PHOTO_MIME_TYPES = ["image/jpeg", "image/png"];
+
+export const PROFILE_PHOTO_ACCEPT = ".jpg,.jpeg,.png";
+
+/** Colours of the profile completion ring, from the lowest tier up; a tier starts at its percent. */
+export const PROFILE_COMPLETION_TONES = [
+  {
+    minPercent: 0,
+    strokeClassName: "stroke-destructive",
+    badgeClassName: "bg-destructive text-destructive-foreground",
+  },
+  {
+    minPercent: 40,
+    strokeClassName: "stroke-warning",
+    badgeClassName: "bg-warning text-warning-foreground",
+  },
+  {
+    minPercent: 80,
+    strokeClassName: "stroke-success",
+    badgeClassName: "bg-success text-success-foreground",
+  },
+];
+
+export const CANDIDATE_CERTIFICATION_DATE_FIELDS: CandidateProfileFieldConfig<
+  "issueDate" | "expirationDate"
+>[] = [
+  { name: "issueDate", label: "Issue Date" },
+  { name: "expirationDate", label: "Expiration Date" },
+];
+
+export const CANDIDATE_EXPERIENCE_TEXT_FIELDS: CandidateProfileFieldConfig<
+  "title" | "schoolName" | "employerName" | "employerCity" | "employerState"
+>[] = [
+  {
+    name: "title",
+    label: "Job Title",
+    placeholder: "Science Teacher",
+    required: true,
+  },
+  {
+    name: "schoolName",
+    label: "School Name",
+    placeholder: "Campbell Elementary School",
+    required: true,
+  },
+  {
+    name: "employerName",
+    label: "Employer",
+    placeholder: "Campbell School District",
+  },
+  { name: "employerCity", label: "City" },
+  { name: "employerState", label: "State" },
+];
+
+export const CANDIDATE_EXPERIENCE_DATE_FIELDS: CandidateProfileFieldConfig<
+  "fromDate" | "toDate"
+>[] = [
+  { name: "fromDate", label: "Start Date" },
+  { name: "toDate", label: "End Date" },
+];
+
+/** How many items a profile section lists before its "+X more" toggle. */
+export const PROFILE_SECTION_VISIBLE_ITEM_COUNT = 2;
+
+/** The editing target of a profile list while a new entry is being added. */
+export const NEW_CANDIDATE_PROFILE_ENTRY = "new";
+
+/** The candidate's location is the address the API saves under this label. */
+export const CANDIDATE_HOME_ADDRESS_LABEL = "Home";
+
+export const CONTACT_NAME_MIN_LENGTH = 2;
+
+/** The API saves these together, so a change to one sends all three. */
+export const CANDIDATE_LOCATION_FIELDS = [
+  "city",
+  "state",
+  "zipCode",
+] satisfies (keyof CandidateProfileFormValues)[];
+
+export const CANDIDATE_PREFERRED_CONTACT_METHOD_OPTIONS: RadioOption[] = [
+  { value: PreferredContactMethodEnum.EMAIL, label: "Email" },
+  { value: PreferredContactMethodEnum.MOBILE, label: "Phone" },
+  { value: PreferredContactMethodEnum.BOTH, label: "Email and Phone" },
+];
 
 export const CONTACT_DOCUMENTS_QUERY_KEY = ["contact-documents"];
 
 export const CONTACT_DOCUMENTS_LIMIT = 100;
 
-/** Lets a server-loaded documents list be used without an immediate refetch; changes invalidate it. */
+/** Lets a loaded documents list be reused without an immediate refetch; changes invalidate it. */
 export const CONTACT_DOCUMENTS_STALE_TIME_MS = 60 * 1000;
 
 export const CONTACT_DOCUMENT_MAX_FILES = 5;
