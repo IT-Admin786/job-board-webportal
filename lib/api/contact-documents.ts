@@ -1,4 +1,3 @@
-import { CONTACT_DOCUMENTS_LIMIT } from "@/lib/constants";
 import {
   ApiContactDocument,
   contactDocumentApiDataSchema,
@@ -8,26 +7,6 @@ import { ContactDocumentSection, RequestMethod } from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 import { env } from "@/env";
 import { api } from "./common/request";
-
-export async function getContactDocuments(): Promise<
-  ApiPaginationResponse<ApiContactDocument[]>
-> {
-  try {
-    const response = await api({
-      path: "/contact-documents",
-      query: { limit: CONTACT_DOCUMENTS_LIMIT },
-    });
-
-    return {
-      ...response,
-      data: response?.data
-        ? contactDocumentApiDataSchema.parse(response.data)
-        : [],
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
 
 export async function uploadResume(
   { uploadPath, uploadFieldName }: ContactDocumentSection,
@@ -45,9 +24,10 @@ export async function uploadResume(
 
     return {
       ...response,
-      data: response?.data
-        ? contactDocumentApiSchema.parse(response.data)
-        : undefined,
+      data:
+        response?.data != null
+          ? contactDocumentApiSchema.parse(response.data)
+          : undefined,
     };
   } catch (e) {
     return handleApiError(e);
@@ -70,9 +50,10 @@ export async function uploadContactDocuments(
 
     return {
       ...response,
-      data: response?.data
-        ? contactDocumentApiDataSchema.parse(response.data)
-        : [],
+      data:
+        response?.data != null
+          ? contactDocumentApiDataSchema.parse(response.data)
+          : [],
     };
   } catch (e) {
     return handleApiError(e);
@@ -90,9 +71,10 @@ export async function setPrimaryContactDocument(
 
     return {
       ...response,
-      data: response?.data
-        ? contactDocumentApiSchema.parse(response.data)
-        : undefined,
+      data:
+        response?.data != null
+          ? contactDocumentApiSchema.parse(response.data)
+          : undefined,
     };
   } catch (e) {
     return handleApiError(e);

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { CandidateDocuments } from "./candidate-documents";
+import { getContactDocumentsOnServer } from "@/lib/api";
+import { CandidateDocumentsList } from "./candidate-documents-list";
+import { CandidateDocumentsSkeleton } from "./candidate-documents-skeleton";
 
 export const metadata: Metadata = {
   title: "Resume & Documents",
@@ -8,5 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function CandidateDocumentsPage() {
-  return <CandidateDocuments />;
+  const documentsPromise = getContactDocumentsOnServer();
+
+  return (
+    <Suspense fallback={<CandidateDocumentsSkeleton />}>
+      <CandidateDocumentsList documentsPromise={documentsPromise} />
+    </Suspense>
+  );
 }

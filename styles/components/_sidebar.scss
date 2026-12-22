@@ -88,7 +88,8 @@ $sidebar-desktop-breakpoint: 64rem;
   }
 
   [data-slot="sidebar-content"] {
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   [data-slot="sidebar-group-label"] {
@@ -105,12 +106,16 @@ $sidebar-desktop-breakpoint: 64rem;
   }
 
   [data-slot="sidebar-menu-button"] {
-    width: calc(var(--spacing) * 8);
-    height: calc(var(--spacing) * 8);
-    padding: calc(var(--spacing) * 2);
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+    padding: calc(var(--spacing) * 2.5);
 
     &[data-size="lg"] {
       padding: 0;
+    }
+
+    svg {
+      @include sidebar-icon-size(5);
     }
   }
 }

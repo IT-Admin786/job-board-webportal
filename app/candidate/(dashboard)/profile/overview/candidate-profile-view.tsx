@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui";
 
-import type { CandidateProfileFormValues } from "@/lib/schemas";
+import type {
+  ApiContactDocument,
+  CandidateProfileFormValues,
+} from "@/lib/schemas";
 import {
   CandidateProfileEditSectionEnum,
   type CandidateProfileFact,
@@ -14,8 +17,10 @@ import { hasText } from "@/lib/utils";
 import { useCandidateProfileEditing } from "@/hooks";
 import { CandidateAboutForm } from "./candidate-about-form";
 import { CandidateBasicInformationForm } from "./candidate-basic-information-form";
+import { CandidateProfileCoverLettersCard } from "./candidate-profile-cover-letters-card";
 import { CandidateProfileEmptyState } from "./candidate-profile-empty-state";
 import { CandidateProfileFactList } from "./candidate-profile-fact-list";
+import { CandidateProfileResumeCard } from "./candidate-profile-resume-card";
 import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
 import { CandidateProfileSectionEditButton } from "./candidate-profile-section-edit-button";
 import { CandidateProfileSummaryCard } from "./candidate-profile-summary-card";
@@ -29,8 +34,7 @@ interface CandidateProfileViewProps {
   completionPercent: number;
   formValues: CandidateProfileFormValues;
   basicInformationFacts: CandidateProfileFact[];
-  /** Shown under the profile summary in the left column. */
-  resumeCard: ReactNode;
+  documents: ApiContactDocument[];
   /** Sections shown under Basic Information. */
   children: ReactNode;
 }
@@ -43,7 +47,7 @@ export function CandidateProfileView({
   completionPercent,
   formValues,
   basicInformationFacts,
-  resumeCard,
+  documents,
   children,
 }: CandidateProfileViewProps) {
   const {
@@ -111,7 +115,8 @@ export function CandidateProfileView({
             )}
           </CandidateProfileSummarySection>
         </CandidateProfileSummaryCard>
-        {resumeCard}
+        <CandidateProfileResumeCard documents={documents} />
+        <CandidateProfileCoverLettersCard documents={documents} />
       </div>
 
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">

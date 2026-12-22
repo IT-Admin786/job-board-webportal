@@ -44,7 +44,7 @@ const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 export function useSidebar() {
   const context = React.useContext(SidebarContext);
 
-  if (!context) {
+  if (context === null) {
     throw new Error("useSidebar must be used within a SidebarProvider.");
   }
 
@@ -55,12 +55,15 @@ interface SidebarProviderProps extends React.ComponentProps<"div"> {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Whether toggling is saved to the cookie that sets the next page load's state. */
+  persistOpenState?: boolean;
 }
 
 export function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  persistOpenState = true,
   className,
   children,
   ...props
@@ -73,15 +76,17 @@ export function SidebarProvider({
 
   const setOpen = React.useCallback(
     (nextOpen: boolean) => {
-      if (setOpenProp) {
+      if (setOpenProp !== undefined) {
         setOpenProp(nextOpen);
       } else {
         setInternalOpen(nextOpen);
       }
 
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${nextOpen}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
+      if (persistOpenState) {
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${nextOpen}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
+      }
     },
-    [setOpenProp],
+    [setOpenProp, persistOpenState],
   );
 
   const toggleSidebar = React.useCallback(() => {
@@ -522,7 +527,7 @@ export function SidebarMenuButton({
     />
   );
 
-  if (!tooltip) {
+  if (tooltip === undefined || tooltip === "") {
     return button;
   }
 

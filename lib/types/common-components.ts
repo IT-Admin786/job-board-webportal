@@ -249,10 +249,9 @@ export enum DashboardScopeEnum {
   CANDIDATE = "candidate",
 }
 
-/** A dashboard sidebar link; without an href it shows as disabled. */
 export interface DashboardNavItem {
   label: string;
-  href?: Route;
+  href: Route;
   icon: LucideIcon;
 }
 

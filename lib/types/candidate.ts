@@ -62,7 +62,10 @@ export enum ContactDocumentTypeEnum {
 export interface ContactDocumentSection {
   type: ContactDocumentTypeEnum;
   title: string;
+  description: string;
+  icon: LucideIcon;
   emptyText: string;
+  emptyDescription: string;
   uploadLabel: string;
   uploadPath: string;
   uploadFieldName: string;

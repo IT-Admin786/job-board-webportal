@@ -1,23 +1,19 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { toast } from "sonner";
 
 import {
   deleteContactDocument,
-  getContactDocuments,
   setPrimaryContactDocument,
   uploadContactDocuments,
   uploadResume,
 } from "@/lib/api";
-import {
-  CONTACT_DOCUMENTS_QUERY_KEY,
-  CONTACT_DOCUMENTS_STALE_TIME_MS,
-  DEFAULT_API_ERROR_MESSAGE,
-} from "@/lib/constants";
+import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import { ContactDocumentSection, ContactDocumentTypeEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
-import { useAuth } from "@/hooks/use-auth";
 
 interface UploadVariables {
   section: ContactDocumentSection;
@@ -35,21 +31,17 @@ function assertSuccess<TData>(
   return response;
 }
 
-/** The signed-in candidate's documents and the actions on them. */
-export function useContactDocuments() {
-  const queryClient = useQueryClient();
-  const contactId = useAuth({ key: "contact" })?.contactId;
-
-  const { data: response, isPending } = useQuery({
-    queryKey: [...CONTACT_DOCUMENTS_QUERY_KEY, contactId],
-    queryFn: () => getContactDocuments(),
-    staleTime: (query) =>
-      query.state.data?.success === true ? CONTACT_DOCUMENTS_STALE_TIME_MS : 0,
-  });
+/**
+ * Upload, set-primary and delete for the signed-in candidate's documents.
+ * Pages read documents on the server, so each success refreshes them.
+ */
+export function useContactDocumentActions() {
+  const router = useRouter();
+  const [isRefreshing, startRefresh] = useTransition();
 
   const handleSuccess = (result: Pick<ApiResponse, "message">) => {
     toast.success(getApiMessage(result));
-    queryClient.invalidateQueries({ queryKey: CONTACT_DOCUMENTS_QUERY_KEY });
+    startRefresh(() => router.refresh());
   };
 
   const handleError = (error: Error) => toast.error(error.message);
@@ -77,12 +69,5 @@ export function useContactDocuments() {
     onError: handleError,
   });
 
-  return {
-    documents: response?.data ?? [],
-    isLoading: isPending,
-    isError: response?.success === false,
-    upload,
-    setPrimary,
-    remove,
-  };
+  return { upload, setPrimary, remove, isRefreshing };
 }

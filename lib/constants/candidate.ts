@@ -1,14 +1,13 @@
 import {
+  Award,
   Ban,
   Bell,
-  Briefcase,
   CircleCheck,
   FileText,
-  GraduationCap,
-  IdCard,
+  FolderOpen,
+  Mail,
   Search,
   Settings,
-  SlidersHorizontal,
   UserRound,
 } from "lucide-react";
 
@@ -62,15 +61,11 @@ export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
     href: PATHS.CANDIDATE.PROFILE_OVERVIEW,
     icon: UserRound,
   },
-  { label: "Personal Information", icon: IdCard },
   {
     label: "Resume & Documents",
     href: PATHS.CANDIDATE.RESUME_AND_DOCUMENTS,
     icon: FileText,
   },
-  { label: "Work Experience", icon: Briefcase },
-  { label: "Education & Skills", icon: GraduationCap },
-  { label: "Job Preferences", icon: SlidersHorizontal },
   {
     label: "Notifications",
     href: PATHS.CANDIDATE.NOTIFICATIONS,
@@ -175,44 +170,58 @@ export const CANDIDATE_PREFERRED_CONTACT_METHOD_OPTIONS: RadioOption[] = [
   { value: PreferredContactMethodEnum.BOTH, label: "Email and Phone" },
 ];
 
-export const CONTACT_DOCUMENTS_QUERY_KEY = ["contact-documents"];
-
 export const CONTACT_DOCUMENTS_LIMIT = 100;
 
-/** Lets a loaded documents list be reused without an immediate refetch; changes invalidate it. */
-export const CONTACT_DOCUMENTS_STALE_TIME_MS = 60 * 1000;
-
 export const CONTACT_DOCUMENT_MAX_FILES = 5;
+
+/** Stops paging the documents list if the API never returns a short page. */
+export const CONTACT_DOCUMENTS_MAX_PAGES = 20;
 
 const RESUME_ACCEPT = ".pdf,.doc,.docx";
 
 const DOCUMENT_AND_IMAGE_ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png";
 
+export const RESUME_DOCUMENT_SECTION: ContactDocumentSection = {
+  type: ContactDocumentTypeEnum.RESUME,
+  title: "Resume",
+  description: "Your active resume is sent with every application.",
+  icon: FileText,
+  emptyText: "No resume uploaded yet.",
+  emptyDescription:
+    "Upload a PDF, DOC or DOCX file so employers can review your experience.",
+  uploadLabel: "Upload Resume",
+  uploadPath: "/contact-documents/resume",
+  uploadFieldName: "resume",
+  accept: RESUME_ACCEPT,
+  allowsMultiple: false,
+};
+
+export const COVER_LETTER_DOCUMENT_SECTION: ContactDocumentSection = {
+  type: ContactDocumentTypeEnum.COVER_LETTER,
+  title: "Cover Letters",
+  description: "Letters you can attach when you apply for a job.",
+  icon: Mail,
+  emptyText: "No cover letters added yet.",
+  emptyDescription:
+    "Add PDF, DOC or DOCX cover letters to personalise your applications.",
+  uploadLabel: "Add Cover Letter",
+  uploadPath: "/contact-documents/cover-letters",
+  uploadFieldName: "coverLetters",
+  accept: RESUME_ACCEPT,
+  allowsMultiple: true,
+};
+
 export const CONTACT_DOCUMENT_SECTIONS: ContactDocumentSection[] = [
-  {
-    type: ContactDocumentTypeEnum.RESUME,
-    title: "Resume",
-    emptyText: "No resume uploaded yet.",
-    uploadLabel: "Upload Resume",
-    uploadPath: "/contact-documents/resume",
-    uploadFieldName: "resume",
-    accept: RESUME_ACCEPT,
-    allowsMultiple: false,
-  },
-  {
-    type: ContactDocumentTypeEnum.COVER_LETTER,
-    title: "Cover Letters",
-    emptyText: "No cover letters added yet.",
-    uploadLabel: "Add Cover Letter",
-    uploadPath: "/contact-documents/cover-letters",
-    uploadFieldName: "coverLetters",
-    accept: RESUME_ACCEPT,
-    allowsMultiple: true,
-  },
+  RESUME_DOCUMENT_SECTION,
+  COVER_LETTER_DOCUMENT_SECTION,
   {
     type: ContactDocumentTypeEnum.CERTIFICATE,
     title: "Certificates",
+    description: "Licences and certifications that back up your profile.",
+    icon: Award,
     emptyText: "No certificates uploaded yet.",
+    emptyDescription:
+      "Upload PDF, Word or image copies of your licences and certifications.",
     uploadLabel: "Add Certificate",
     uploadPath: "/contact-documents/certificates",
     uploadFieldName: "certificates",
@@ -222,7 +231,11 @@ export const CONTACT_DOCUMENT_SECTIONS: ContactDocumentSection[] = [
   {
     type: ContactDocumentTypeEnum.OTHER,
     title: "Additional Documents",
+    description: "Transcripts, references and other supporting files.",
+    icon: FolderOpen,
     emptyText: "No additional documents uploaded.",
+    emptyDescription:
+      "Upload transcripts, references or other PDF, Word or image files.",
     uploadLabel: "Upload Document",
     uploadPath: "/contact-documents/documents",
     uploadFieldName: "documents",
