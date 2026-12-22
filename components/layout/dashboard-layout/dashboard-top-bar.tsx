@@ -17,15 +17,20 @@ import {
 } from "@/components/ui";
 
 import { PATHS, SIDEBAR_HOVER_OPEN_DELAY_MS } from "@/lib/constants";
-import type { DashboardNavItem } from "@/lib/types";
+import { DashboardScopeEnum, type DashboardNavItem } from "@/lib/types";
 import { useAuth, useSignOut } from "@/hooks";
 
 interface DashboardTopBarProps {
+  scope: DashboardScopeEnum;
   navItems: DashboardNavItem[];
   actions?: ReactNode;
 }
 
-export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
+export function DashboardTopBar({
+  scope,
+  navItems,
+  actions,
+}: DashboardTopBarProps) {
   const pathname = usePathname();
   const contact = useAuth({ key: "contact" });
   const { signOut } = useSignOut();
@@ -44,8 +49,8 @@ export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
     );
   };
 
-  const pageTitle = navItems.find(
-    ({ href }) => href !== undefined && pathname.startsWith(href),
+  const pageTitle = navItems.find(({ href }) =>
+    pathname.startsWith(href),
   )?.label;
 
   return (
@@ -73,7 +78,9 @@ export function DashboardTopBar({ navItems, actions }: DashboardTopBarProps) {
         {contact != null && (
           <>
             <NotificationsMenu />
-            <ProfileMenu contact={contact} onSignOut={signOut} />
+            {scope !== DashboardScopeEnum.EMPLOYER && (
+              <ProfileMenu contact={contact} onSignOut={signOut} />
+            )}
           </>
         )}
         {actions}

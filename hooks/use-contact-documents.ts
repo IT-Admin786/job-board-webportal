@@ -40,7 +40,11 @@ export function useContactDocuments() {
   const queryClient = useQueryClient();
   const contactId = useAuth({ key: "contact" })?.contactId;
 
-  const { data: response, isPending } = useQuery({
+  const {
+    data: response,
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: [...CONTACT_DOCUMENTS_QUERY_KEY, contactId],
     queryFn: () => getContactDocuments(),
     staleTime: (query) =>
@@ -81,6 +85,7 @@ export function useContactDocuments() {
     documents: response?.data ?? [],
     isLoading: isPending,
     isError: response?.success === false,
+    refetch,
     upload,
     setPrimary,
     remove,

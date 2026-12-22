@@ -8,6 +8,7 @@ import { Button } from "@/components/ui";
 
 import { EMPLOYER_NAV_ITEMS, PATHS } from "@/lib/constants";
 import { DashboardScopeEnum } from "@/lib/types";
+import { isEmployerApplicantReviewPath } from "@/lib/utils";
 
 interface EmployerLayoutProps {
   children: ReactNode;
@@ -24,6 +25,7 @@ export function EmployerLayout({
       navItems={EMPLOYER_NAV_ITEMS}
       navLabel="Employer sections"
       defaultSidebarOpen={defaultSidebarOpen}
+      isSidebarCollapsedOn={isEmployerApplicantReviewPath}
       actions={
         <Button
           href={PATHS.EMPLOYER.POST_JOB}

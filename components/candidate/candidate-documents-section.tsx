@@ -1,5 +1,6 @@
 "use client";
 
+import { Upload } from "lucide-react";
 import { useId } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +17,7 @@ import {
   ContactDocumentTypeEnum,
   type ContactDocumentSection,
 } from "@/lib/types";
+import { formatFileSize } from "@/lib/utils";
 import { CandidateDocumentRow } from "./candidate-document-row";
 
 interface CandidateDocumentsSectionProps {
@@ -41,6 +43,75 @@ export function CandidateDocumentsSection({
 }: CandidateDocumentsSectionProps) {
   const headingId = useId();
   const isResume = section.type === ContactDocumentTypeEnum.RESUME;
+  const hasDocuments = documents.length > 0;
+  const SectionIcon = section.icon;
+
+  const renderUploadInput = (variant: "primary" | "secondary") => (
+    <FileUploadInput
+      label={section.uploadLabel}
+      accept={section.accept}
+      multiple={section.allowsMultiple}
+      maxFiles={section.allowsMultiple ? CONTACT_DOCUMENT_MAX_FILES : 1}
+      maxSizeInBytes={DOCUMENT_MAX_SIZE_IN_BYTES}
+      variant={variant}
+      leadingIcon={<Upload className="size-4" />}
+      loading={isUploading}
+      onFilesSelect={(files) => onUpload(section, files)}
+      onValidationError={toast.error}
+    />
+  );
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-18 w-full" />
+          <Skeleton className="h-18 w-full" />
+        </div>
+      );
+    }
+
+    if (!hasDocuments) {
+      return (
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-muted px-4 py-8 text-center">
+          <span
+            aria-hidden="true"
+            className="flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary"
+          >
+            <SectionIcon className="size-6" />
+          </span>
+          <div className="flex max-w-md flex-col gap-1">
+            <p className="text-body-md font-semibold text-foreground">
+              {section.emptyText}
+            </p>
+            <p className="text-body-sm text-muted-foreground">
+              {section.emptyDescription} Max{" "}
+              {formatFileSize(DOCUMENT_MAX_SIZE_IN_BYTES)} per file.
+            </p>
+          </div>
+          {renderUploadInput("primary")}
+        </div>
+      );
+    }
+
+    return (
+      <ul className="flex flex-col gap-3" role="list">
+        {documents.map((document) => (
+          <CandidateDocumentRow
+            key={document.contactDocumentId}
+            document={document}
+            downloadUrl={getContactDocumentDownloadUrl(
+              document.contactDocumentId,
+            )}
+            canSetPrimary={isResume}
+            isSettingPrimary={settingPrimaryId === document.contactDocumentId}
+            onSetPrimary={onSetPrimary}
+            onDelete={onDelete}
+          />
+        ))}
+      </ul>
+    );
+  };
 
   return (
     <Card
@@ -48,50 +119,32 @@ export function CandidateDocumentsSection({
       padded="none"
       aria-labelledby={headingId}
       aria-busy={isLoading || isUploading}
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-5 p-6"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2
-          id={headingId}
-          className="text-heading-sm font-semibold text-foreground"
-        >
-          {section.title}
-        </h2>
-        <FileUploadInput
-          label={section.uploadLabel}
-          accept={section.accept}
-          multiple={section.allowsMultiple}
-          maxFiles={section.allowsMultiple ? CONTACT_DOCUMENT_MAX_FILES : 1}
-          maxSizeInBytes={DOCUMENT_MAX_SIZE_IN_BYTES}
-          loading={isUploading}
-          onFilesSelect={(files) => onUpload(section, files)}
-          onValidationError={toast.error}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary"
+          >
+            <SectionIcon className="size-5" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2
+              id={headingId}
+              className="text-heading-sm font-semibold text-foreground"
+            >
+              {section.title}
+            </h2>
+            <p className="text-body-sm text-muted-foreground">
+              {section.description}
+            </p>
+          </div>
+        </div>
+        {!isLoading && hasDocuments && renderUploadInput("secondary")}
       </div>
 
-      {isLoading ? (
-        <Skeleton className="h-20 w-full" />
-      ) : documents.length > 0 ? (
-        <ul className="flex flex-col gap-3" role="list">
-          {documents.map((document) => (
-            <CandidateDocumentRow
-              key={document.contactDocumentId}
-              document={document}
-              downloadUrl={getContactDocumentDownloadUrl(
-                document.contactDocumentId,
-              )}
-              canSetPrimary={isResume}
-              isSettingPrimary={settingPrimaryId === document.contactDocumentId}
-              onSetPrimary={onSetPrimary}
-              onDelete={onDelete}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-body-sm text-muted-foreground">
-          {section.emptyText}
-        </p>
-      )}
+      {renderContent()}
     </Card>
   );
 }

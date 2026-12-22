@@ -12,7 +12,8 @@ import {
 
 import type { DashboardNavItem } from "@/lib/types";
 
-const NAV_BUTTON_CLASSES = "h-auto gap-3 px-3 py-2.5 text-body-md font-medium";
+export const NAV_BUTTON_CLASSES =
+  "h-auto gap-3 px-3 py-2.5 text-body-md font-medium";
 
 interface DashboardNavLinksProps {
   navItems: DashboardNavItem[];
@@ -25,17 +26,6 @@ export function DashboardNavLinks({ navItems }: DashboardNavLinksProps) {
   return (
     <SidebarMenu>
       {navItems.map(({ label, href, icon: Icon }) => {
-        if (href === undefined) {
-          return (
-            <SidebarMenuItem key={label}>
-              <SidebarMenuButton disabled className={NAV_BUTTON_CLASSES}>
-                <Icon aria-hidden="true" />
-                <span>{label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          );
-        }
-
         const isActive = pathname.startsWith(href);
         const isCurrentPage = pathname === href;
 
@@ -44,6 +34,7 @@ export function DashboardNavLinks({ navItems }: DashboardNavLinksProps) {
             <SidebarMenuButton
               asChild
               isActive={isActive}
+              tooltip={label}
               className={NAV_BUTTON_CLASSES}
             >
               <Link
