@@ -18,9 +18,9 @@ export function CandidateDocumentsSkeleton() {
         >
           <div className="flex items-center gap-3">
             <Skeleton className="size-10 rounded-lg" />
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-5 w-40" />
-              <Skeleton className="h-4 w-64" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className="h-5 w-full max-w-40" />
+              <Skeleton className="h-4 w-full max-w-64" />
             </div>
           </div>
           <Skeleton className="h-18 w-full" />
