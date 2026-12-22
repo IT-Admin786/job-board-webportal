@@ -1,6 +1,7 @@
 "use client";
 
 import { addYears, format, parseISO, subYears } from "date-fns";
+import { useId } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import {
@@ -32,6 +33,7 @@ export function CandidateEducationFields() {
     name: ["educationLevel", "isCurrentlyPersuing"],
   });
   const canPursue = PURSUABLE_EDUCATION_LEVELS.includes(educationLevel);
+  const educationLevelId = useId();
   const today = new Date();
 
   return (
@@ -44,6 +46,8 @@ export function CandidateEducationFields() {
             <SelectWithLabel
               ref={field.ref}
               label="Education Level"
+              labelProps={{ htmlFor: educationLevelId }}
+              comboInputProps={{ id: educationLevelId }}
               required
               placeholder="Select a level"
               error={fieldState.error?.message}
@@ -175,6 +179,7 @@ export function CandidateEducationFields() {
               <Checkbox
                 {...field}
                 label="Currently pursuing"
+                aria-label="Currently pursuing"
                 checked={value}
                 disabled={isSubmitting}
                 className="@lg:col-span-2"

@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { updateCandidateProfile } from "@/lib/api";
@@ -28,9 +27,6 @@ export function CandidateAboutForm({
     defaultValues,
   });
   const updateProfile = useUpdateCandidateProfile(updateCandidateProfile);
-  const { setFocus } = form;
-
-  useEffect(() => setFocus("firstName"), [setFocus]);
 
   return (
     <CandidateProfileSectionForm

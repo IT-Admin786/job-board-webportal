@@ -95,6 +95,7 @@ export function CandidateExperienceFields() {
             <Checkbox
               {...field}
               label="I currently work here"
+              aria-label="I currently work here"
               checked={value}
               disabled={isSubmitting}
               className="@lg:col-span-2"

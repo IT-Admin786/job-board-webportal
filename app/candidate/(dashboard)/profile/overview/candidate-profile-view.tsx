@@ -1,11 +1,10 @@
 "use client";
 
-import { FileText, MonitorCog, Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui";
 
-import { PROFILE_SECTION_NOT_AVAILABLE_MESSAGE } from "@/lib/constants";
 import type { CandidateProfileFormValues } from "@/lib/schemas";
 import {
   CandidateProfileEditSectionEnum,
@@ -67,7 +66,7 @@ export function CandidateProfileView({
       isBoxed
       icon={FileText}
       title="No bio added yet"
-      description="Tell employers about your background, skills, and what you're looking for."
+      description="Tell employers about your background, experience, and what you're looking for."
       action={
         <Button
           variant="tertiary"
@@ -110,14 +109,6 @@ export function CandidateProfileView({
             ) : (
               bioContent
             )}
-          </CandidateProfileSummarySection>
-          <CandidateProfileSummarySection title="Skills">
-            <CandidateProfileEmptyState
-              isBoxed
-              icon={MonitorCog}
-              title="No skills added yet"
-              description={PROFILE_SECTION_NOT_AVAILABLE_MESSAGE}
-            />
           </CandidateProfileSummarySection>
         </CandidateProfileSummaryCard>
         {resumeCard}

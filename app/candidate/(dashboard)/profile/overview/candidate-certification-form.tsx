@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -50,9 +49,6 @@ export function CandidateCertificationForm({
             payload,
           ),
   );
-  const { setFocus } = form;
-
-  useEffect(() => setFocus("certificationArea"), [setFocus]);
 
   return (
     <CandidateProfileSectionForm

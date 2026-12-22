@@ -96,6 +96,7 @@ export function CandidateProfileRecordsSection<TRecord>({
           <CandidateProfileExpandableList
             isExpanded={isExpanded}
             onExpandedChange={setIsExpanded}
+            isToggleDisabled={isEditing}
             items={records.map((record) => {
               const recordId = getRecordId(record);
               const recordTitle = getRecordTitle(record);

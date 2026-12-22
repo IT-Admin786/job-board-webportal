@@ -12,12 +12,15 @@ interface CandidateProfileExpandableListProps {
   /** Controls whether every item shows; the list manages that itself when omitted. */
   isExpanded?: boolean;
   onExpandedChange?: (isExpanded: boolean) => void;
+  /** Locks the toggle, such as while an item is being edited, so its open form isn't hidden. */
+  isToggleDisabled?: boolean;
 }
 
 export function CandidateProfileExpandableList({
   items,
   isExpanded,
   onExpandedChange,
+  isToggleDisabled = false,
 }: CandidateProfileExpandableListProps) {
   const listId = useId();
   const [isExpandedState, setIsExpandedState] = useState(false);
@@ -47,6 +50,7 @@ export function CandidateProfileExpandableList({
           className="px-0"
           aria-expanded={showsAll}
           aria-controls={listId}
+          disabled={isToggleDisabled}
           onClick={toggle}
         >
           {showsAll ? "Show less" : `+${hiddenCount} more`}

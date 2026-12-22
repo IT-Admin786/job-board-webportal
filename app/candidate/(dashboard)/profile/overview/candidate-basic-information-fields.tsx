@@ -1,6 +1,7 @@
 "use client";
 
 import { format, parseISO, subYears } from "date-fns";
+import { useId } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
 import {
@@ -29,6 +30,7 @@ export function CandidateBasicInformationFields() {
     formState: { isSubmitting },
   } = useFormContext<BasicInformationFormValues>();
   const genderOptions = getGenderOptions();
+  const genderId = useId();
   const today = new Date();
 
   return (
@@ -41,6 +43,8 @@ export function CandidateBasicInformationFields() {
             <SelectWithLabel
               ref={field.ref}
               label="Gender"
+              labelProps={{ htmlFor: genderId }}
+              comboInputProps={{ id: genderId }}
               placeholder="Select a gender"
               error={fieldState.error?.message}
               comboboxProps={{

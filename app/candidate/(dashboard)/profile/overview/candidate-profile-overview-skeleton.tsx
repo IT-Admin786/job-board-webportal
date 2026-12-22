@@ -42,7 +42,7 @@ export function CandidateProfileOverviewSkeleton() {
               ))}
             </div>
           </Card>
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 3 }, (_, index) => (
             <SectionSkeleton key={index} />
           ))}
         </div>

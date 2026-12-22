@@ -1,6 +1,3 @@
-import { Target } from "lucide-react";
-
-import { PROFILE_SECTION_NOT_AVAILABLE_MESSAGE } from "@/lib/constants";
 import type { ApiCandidateProfile } from "@/lib/schemas";
 import { ContactDocumentTypeEnum } from "@/lib/types";
 import {
@@ -12,11 +9,9 @@ import {
 } from "@/lib/utils";
 import { CandidateProfileCertificationsSection } from "./candidate-profile-certifications-section";
 import { CandidateProfileEducationSection } from "./candidate-profile-education-section";
-import { CandidateProfileEmptyState } from "./candidate-profile-empty-state";
 import { CandidateProfileExperienceSection } from "./candidate-profile-experience-section";
 import { CandidateProfileLoadError } from "./candidate-profile-load-error";
 import { CandidateProfileResumeCard } from "./candidate-profile-resume-card";
-import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
 import { CandidateProfileView } from "./candidate-profile-view";
 
 interface CandidateProfileOverviewProps {
@@ -56,13 +51,6 @@ export async function CandidateProfileOverview({
       <CandidateProfileCertificationsSection
         certifications={profile.certifications ?? []}
       />
-      <CandidateProfileSectionCard title="Job Preferences">
-        <CandidateProfileEmptyState
-          icon={Target}
-          title="No job preferences set yet"
-          description={PROFILE_SECTION_NOT_AVAILABLE_MESSAGE}
-        />
-      </CandidateProfileSectionCard>
     </CandidateProfileView>
   );
 }

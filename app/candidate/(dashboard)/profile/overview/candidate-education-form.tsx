@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { createCandidateEducation, updateCandidateEducation } from "@/lib/api";
@@ -44,9 +43,6 @@ export function CandidateEducationForm({
         ? createCandidateEducation(payload)
         : updateCandidateEducation(education.contactEducationId, payload),
   );
-  const { setFocus } = form;
-
-  useEffect(() => setFocus("educationLevel"), [setFocus]);
 
   return (
     <CandidateProfileSectionForm

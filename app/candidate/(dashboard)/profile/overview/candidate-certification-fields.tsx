@@ -102,6 +102,7 @@ export function CandidateCertificationFields() {
             <Checkbox
               {...field}
               label="Does not expire"
+              aria-label="Does not expire"
               checked={value}
               disabled={isSubmitting}
               className="@lg:col-span-2"

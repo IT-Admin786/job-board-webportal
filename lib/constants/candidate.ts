@@ -83,8 +83,6 @@ export const CANDIDATE_PROFILE_NAV_ITEMS: DashboardNavItem[] = [
   },
 ];
 
-export const PROFILE_SECTION_NOT_AVAILABLE_MESSAGE = "Not available yet.";
-
 export const CANDIDATE_PROFILE_API_PATH = "/candidate/profile";
 export const CANDIDATE_EDUCATIONS_API_PATH = `${CANDIDATE_PROFILE_API_PATH}/education`;
 export const CANDIDATE_CERTIFICATIONS_API_PATH = `${CANDIDATE_PROFILE_API_PATH}/certifications`;
