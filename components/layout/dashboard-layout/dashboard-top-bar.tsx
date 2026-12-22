@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { Logo } from "@/components/layout/logo";
 import {
@@ -38,6 +38,8 @@ export function DashboardTopBar({
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const cancelHoverOpen = () => clearTimeout(hoverTimeoutRef.current);
+
+  useEffect(() => () => clearTimeout(hoverTimeoutRef.current), [pathname]);
 
   const openSidebarOnHover = () => {
     if (open || isMobile) {

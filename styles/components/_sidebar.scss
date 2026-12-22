@@ -88,7 +88,8 @@ $sidebar-desktop-breakpoint: 64rem;
   }
 
   [data-slot="sidebar-content"] {
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   [data-slot="sidebar-group-label"] {
