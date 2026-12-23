@@ -7,6 +7,10 @@ import { Button, Card, CardHeader } from "@/components/ui";
 
 import { DateFormat, FALLBACK_VALUE, PATHS } from "@/lib/constants";
 import { ApiJob } from "@/lib/schemas";
+import {
+  getCandidateApplicationDetailLink,
+  isNonEmptyString,
+} from "@/lib/utils";
 
 interface ApplicationConfirmationProps {
   applicationId: string;
@@ -23,7 +27,7 @@ export function ApplicationConfirmation({
   company,
   similarJobs,
 }: ApplicationConfirmationProps) {
-  const appliedDate = appliedAt ? parseISO(appliedAt) : null;
+  const appliedDate = isNonEmptyString(appliedAt) ? parseISO(appliedAt) : null;
 
   return (
     <main className="flex flex-col lg:flex-row lg:items-stretch justify-center items-center w-full max-w-content mx-auto gap-8 py-8 px-2">
@@ -43,29 +47,36 @@ export function ApplicationConfirmation({
         </h1>
         <p className="text-center text-sm">
           Your application for {jobTitle}
-          {company && ` at ${company}`} has been received
+          {isNonEmptyString(company) && ` at ${company}`} has been received
         </p>
         <Card className="w-full">
           <dl>
             <DetailRow label="Position" value={jobTitle} variant="bold" />
-            {company && <DetailRow label="Company" value={company} />}
+            {isNonEmptyString(company) && (
+              <DetailRow label="Company" value={company} />
+            )}
             <DetailRow
               label="Submitted"
               value={
-                appliedDate && isValid(appliedDate)
+                appliedDate !== null && isValid(appliedDate)
                   ? format(appliedDate, DateFormat.LONG_DATE)
                   : FALLBACK_VALUE
               }
             />
             <DetailRow
               label="Reference"
-              value={applicationId || FALLBACK_VALUE}
+              value={
+                isNonEmptyString(applicationId) ? applicationId : FALLBACK_VALUE
+              }
               variant="link"
             />
           </dl>
         </Card>
         <div className="flex flex-col gap-3 w-full">
-          <Button variant="primary" href={"/"}>
+          <Button
+            variant="primary"
+            href={getCandidateApplicationDetailLink(applicationId)}
+          >
             View Application Status
           </Button>
           <Button variant="ghost" href={PATHS.JOBS.LIST}>

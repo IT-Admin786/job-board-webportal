@@ -30,7 +30,7 @@ interface VerifyOtpFormProps {
   submitLabel?: string;
   verifyOtp: (payload: EmailOtpRequest & VerifyOtp) => Promise<ApiResponse>;
   resendOtp: (payload: EmailOtpRequest) => Promise<ApiResponse>;
-  onVerified: () => void;
+  onVerified: () => void | Promise<void>;
 }
 
 export function VerifyOtpForm({
@@ -61,7 +61,7 @@ export function VerifyOtpForm({
 
     if (response.success) {
       toast.success(getApiMessage(response));
-      onVerified();
+      await onVerified();
     } else {
       toast.error(getApiMessage(response));
       reset(verifyOtpDefaultValues);

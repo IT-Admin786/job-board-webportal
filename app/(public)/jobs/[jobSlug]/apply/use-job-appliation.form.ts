@@ -17,7 +17,6 @@ import {
   updateJobApplication,
   uploadResume,
 } from "@/lib/api/job-applications";
-import { JOB_APPLICATION_SUBMITTED_MESSAGE } from "@/lib/constants/job-applications";
 import {
   Address,
   AddressInput,
@@ -53,6 +52,7 @@ import {
 } from "@/lib/types/job-application";
 import {
   getAddressLabel,
+  getApiMessage,
   getScreeningAnswerDefaultValues,
   getScreeningAnswerPayloads,
   isNonEmptyString,
@@ -152,8 +152,9 @@ export function useJobApplicationForm(
   const completeApplication = (
     { jobApplicationId, appliedAt, status }: SavedJobApplication,
     email: string,
+    successMessage: string,
   ) => {
-    toast.success(JOB_APPLICATION_SUBMITTED_MESSAGE);
+    toast.success(successMessage);
     reset(jobApplicationDefaultValues);
     screeningForm.reset({
       screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
@@ -212,7 +213,7 @@ export function useJobApplicationForm(
       return;
     }
 
-    completeApplication(application, data.email);
+    completeApplication(application, data.email, getApiMessage(saveResponse));
   };
 
   const submitScreeningAnswers = async ({
@@ -234,7 +235,8 @@ export function useJobApplicationForm(
     }));
 
     // Sent even with no answers, as skipped optional questions still need
-    // this call: saving the answers is what submits the application.
+    // this call: saving the answers submits a candidate's application, while
+    // a guest's stays a draft until their email is verified.
     const answersResponse = await saveJobApplicationQuestionAnswers({
       jobApplicationId: savedApplication.jobApplicationId,
       answers,
@@ -246,8 +248,14 @@ export function useJobApplicationForm(
     }
 
     completeApplication(
-      { ...savedApplication, status: JobApplicationStatusEnum.APPLIED },
+      {
+        ...savedApplication,
+        status: isCandidate
+          ? JobApplicationStatusEnum.APPLIED
+          : JobApplicationStatusEnum.DRAFT,
+      },
       getValues("email"),
+      getApiMessage(answersResponse),
     );
   };
 

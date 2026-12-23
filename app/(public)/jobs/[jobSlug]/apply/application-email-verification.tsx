@@ -1,4 +1,4 @@
-import { BadgeCheck, CircleCheck, MailWarning } from "lucide-react";
+import { CircleCheck, MailWarning } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -36,9 +36,6 @@ export function ApplicationEmailVerification({
   isSubmitPending,
 }: ApplicationEmailVerificationProps) {
   const router = useRouter();
-  const [isVerified, setIsVerified] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitFailed, setHasSubmitFailed] = useState(false);
   const action = isSubmitPending ? "submit" : "track";
 
   const goToApplication = () => {
@@ -48,43 +45,22 @@ export function ApplicationEmailVerification({
 
   // Called only after the OTP login, as the submit endpoint needs the
   // candidate's session.
-  const submitApplication = async () => {
-    setIsSubmitting(true);
-    const submitResponse = await submitCandidateJobApplication(applicationId);
-    setIsSubmitting(false);
+  const onVerified = async () => {
+    if (isSubmitPending) {
+      const submitResponse = await submitCandidateJobApplication(applicationId);
+      const message = getApiMessage(submitResponse);
 
-    if (submitResponse.success) {
-      toast.success(getApiMessage(submitResponse));
-      goToApplication();
-      return;
+      if (submitResponse.success) {
+        toast.success(message);
+      } else {
+        toast.error(message);
+      }
     }
 
-    setHasSubmitFailed(true);
-    toast.error(getApiMessage(submitResponse));
-  };
-
-  const onVerified = () => {
-    if (!isSubmitPending) {
-      goToApplication();
-      return;
-    }
-
-    setIsVerified(true);
-    void submitApplication();
+    goToApplication();
   };
 
   const renderContent = () => {
-    if (isVerified) {
-      return (
-        <ApplicationEmailVerificationSubmit
-          isSubmitting={isSubmitting}
-          hasSubmitFailed={hasSubmitFailed}
-          onSubmit={submitApplication}
-          onViewApplication={goToApplication}
-        />
-      );
-    }
-
     if (!isCodeSent) {
       return (
         <ApplicationEmailVerificationSendCode
@@ -133,7 +109,7 @@ export function ApplicationEmailVerification({
             Your application for{" "}
             <span className="font-semibold">{jobTitle}</span>
             {isNonEmptyString(company) && ` at ${company}`} has been{" "}
-            {isSubmitPending ? "saved" : "submitted"}.
+            {isSubmitPending ? "saved as a draft" : "submitted"}.
           </p>
         </Card>
 
@@ -184,61 +160,6 @@ function ApplicationEmailVerificationSendCode({
       <Button fullWidth loading={isSending} onClick={handleSendCode}>
         Send code
       </Button>
-    </>
-  );
-}
-
-interface ApplicationEmailVerificationSubmitProps {
-  isSubmitting: boolean;
-  hasSubmitFailed: boolean;
-  onSubmit: () => Promise<void>;
-  onViewApplication: () => void;
-}
-
-function ApplicationEmailVerificationSubmit({
-  isSubmitting,
-  hasSubmitFailed,
-  onSubmit,
-  onViewApplication,
-}: ApplicationEmailVerificationSubmitProps) {
-  return (
-    <>
-      <CardHeader className="flex flex-col items-center gap-2 text-center">
-        <span
-          className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-600"
-          aria-hidden="true"
-        >
-          <BadgeCheck size={24} />
-        </span>
-        <CardTitle size="lg" className="font-bold">
-          Your email is verified
-        </CardTitle>
-        <p
-          className="text-body-md font-normal text-muted-foreground"
-          aria-live="polite"
-        >
-          {hasSubmitFailed
-            ? "We couldn't submit your application. Try again, or open it to submit it later."
-            : "Submitting your application…"}
-        </p>
-      </CardHeader>
-
-      <div className="flex flex-col gap-3">
-        <Button fullWidth loading={isSubmitting} onClick={onSubmit}>
-          Submit application
-        </Button>
-
-        {hasSubmitFailed && (
-          <Button
-            variant="ghost"
-            fullWidth
-            disabled={isSubmitting}
-            onClick={onViewApplication}
-          >
-            View application
-          </Button>
-        )}
-      </div>
     </>
   );
 }

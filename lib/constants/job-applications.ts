@@ -7,9 +7,6 @@ export const GUEST_JOB_APPLICATIONS_API_PATH = "/job-applications";
 export const CANDIDATE_JOB_APPLICATIONS_API_PATH =
   "/candidate/job-applications";
 
-export const JOB_APPLICATION_SUBMITTED_MESSAGE =
-  "Your application has been submitted.";
-
 export const MAX_JOB_APPLICATION_EDUCATION_COUNT = 10;
 export const MAX_JOB_APPLICATION_EMPLOYMENT_COUNT = 10;
 
