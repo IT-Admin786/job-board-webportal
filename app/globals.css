@@ -357,7 +357,7 @@
 
   /* Structural dimensions (new semantic names; some alias existing tokens) */
   --sidebar-width: 260px;
-  --sidebar-width-icon: 3rem;
+  --sidebar-width-icon: 3.5rem;
   --control-height-sm: 36px;
   --control-height-md: var(--tap-target-min); /* 44px */
   --control-height-lg: 48px;

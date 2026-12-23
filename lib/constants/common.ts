@@ -175,7 +175,7 @@ export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1";
 
 export const SIDEBAR_COOKIE_NAME = "sidebar_state";
 
-/** The dashboard that last toggled the sidebar; another dashboard starts collapsed. */
+/** The dashboard that last toggled the sidebar; another dashboard starts expanded. */
 export const SIDEBAR_SCOPE_COOKIE_NAME = "sidebar_scope";
 
 export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;

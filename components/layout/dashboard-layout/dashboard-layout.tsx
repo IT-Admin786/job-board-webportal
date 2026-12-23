@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui";
@@ -19,6 +20,8 @@ interface DashboardLayoutProps {
   navLabel: string;
   actions?: ReactNode;
   defaultSidebarOpen?: boolean;
+  /** Pages that start with the sidebar collapsed; leaving them restores the user's choice. */
+  isSidebarCollapsedOn?: (pathname: string) => boolean;
 }
 
 /** Collapsible sidebar, top bar and content area shared by the employer and candidate dashboards. */
@@ -28,28 +31,45 @@ export function DashboardLayout({
   navItems,
   navLabel,
   actions,
-  defaultSidebarOpen = false,
+  defaultSidebarOpen = true,
+  isSidebarCollapsedOn,
 }: DashboardLayoutProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(defaultSidebarOpen);
+  const pathname = usePathname();
+  const isCollapsedPage = isSidebarCollapsedOn?.(pathname) ?? false;
+  const [preferredSidebarOpen, setPreferredSidebarOpen] =
+    useState(defaultSidebarOpen);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(
+    defaultSidebarOpen && !isCollapsedPage,
+  );
+  const [wasCollapsedPage, setWasCollapsedPage] = useState(isCollapsedPage);
+
+  if (wasCollapsedPage !== isCollapsedPage) {
+    setWasCollapsedPage(isCollapsedPage);
+    setIsSidebarOpen(preferredSidebarOpen && !isCollapsedPage);
+  }
 
   const handleSidebarOpenChange = useCallback(
     (open: boolean) => {
       setIsSidebarOpen(open);
-      document.cookie = `${SIDEBAR_SCOPE_COOKIE_NAME}=${scope}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
+      if (!isCollapsedPage) {
+        setPreferredSidebarOpen(open);
+        document.cookie = `${SIDEBAR_SCOPE_COOKIE_NAME}=${scope}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
+      }
     },
-    [scope],
+    [scope, isCollapsedPage],
   );
 
   return (
     <SidebarProvider
       open={isSidebarOpen}
       onOpenChange={handleSidebarOpenChange}
+      persistOpenState={!isCollapsedPage}
       className="bg-background"
     >
-      <DashboardSidebar navItems={navItems} navLabel={navLabel} />
+      <DashboardSidebar scope={scope} navItems={navItems} navLabel={navLabel} />
 
       <SidebarInset>
-        <DashboardTopBar navItems={navItems} actions={actions} />
+        <DashboardTopBar scope={scope} navItems={navItems} actions={actions} />
         <main className="flex-1 bg-background">{children}</main>
       </SidebarInset>
     </SidebarProvider>

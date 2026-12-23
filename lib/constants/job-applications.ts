@@ -17,6 +17,20 @@ export const EDUCATION_LEVEL_OPTIONS: SelectOption[] = Object.values(
   value,
 }));
 
+/** The name field's label for each level, since "school" reads oddly for a university. */
+export const EDUCATION_INSTITUTION_LABELS: Record<EducationLevel, string> = {
+  [EducationLevel.HIGH_SCHOOL]: "School Name",
+  [EducationLevel.GED]: "School Name",
+  [EducationLevel.UNDERGRADUATE]: "College / University Name",
+  [EducationLevel.GRADUATE]: "College / University Name",
+};
+
+/** Levels a candidate can list as still in progress; school levels must be finished. */
+export const PURSUABLE_EDUCATION_LEVELS: EducationLevel[] = [
+  EducationLevel.UNDERGRADUATE,
+  EducationLevel.GRADUATE,
+];
+
 /** The answers API stores yes/no answers as "true" and "false". */
 export const SCREENING_BOOLEAN_ANSWER_OPTIONS: RadioOption[] = [
   { value: "true", label: "Yes" },

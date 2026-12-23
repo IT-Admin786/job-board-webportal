@@ -1,44 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
-import { CandidateDocumentsSection } from "@/components/candidate";
-import { ConfirmModal } from "@/components/common";
+import {
+  CandidateDeleteDocumentModal,
+  CandidateDocumentsSection,
+} from "@/components/candidate";
 
 import { CONTACT_DOCUMENT_SECTIONS } from "@/lib/constants";
 import type { ApiContactDocument } from "@/lib/schemas";
-import { useContactDocuments } from "@/hooks";
+import { useContactDocumentActions } from "@/hooks";
 
-export function CandidateDocuments() {
+interface CandidateDocumentsProps {
+  documents: ApiContactDocument[];
+}
+
+export function CandidateDocuments({ documents }: CandidateDocumentsProps) {
   const [pendingDelete, setPendingDelete] = useState<ApiContactDocument>();
-  const { documents, isLoading, isError, upload, setPrimary, remove } =
-    useContactDocuments();
-
-  useEffect(() => {
-    if (isError) {
-      toast.error(
-        "Your documents couldn't be loaded. Refresh the page to try again.",
-      );
-    }
-  }, [isError]);
+  const { upload, setPrimary, remove, isRefreshing } =
+    useContactDocumentActions();
 
   const uploadingType = upload.isPending
     ? upload.variables.section.type
     : undefined;
+  const isBusy =
+    upload.isPending ||
+    setPrimary.isPending ||
+    remove.isPending ||
+    isRefreshing;
   const settingPrimaryId = setPrimary.isPending
     ? setPrimary.variables
     : undefined;
 
-  const handleConfirmDelete = () => {
-    if (pendingDelete === undefined) {
-      return;
-    }
-
-    remove.mutate(pendingDelete.contactDocumentId, {
+  const deleteDocument = ({ contactDocumentId }: ApiContactDocument) =>
+    remove.mutate(contactDocumentId, {
       onSuccess: () => setPendingDelete(undefined),
     });
-  };
 
   return (
     <>
@@ -47,8 +44,8 @@ export function CandidateDocuments() {
           key={section.type}
           section={section}
           documents={documents.filter(({ type }) => type === section.type)}
-          isLoading={isLoading}
           isUploading={uploadingType === section.type}
+          isBusy={isBusy}
           settingPrimaryId={settingPrimaryId}
           onUpload={(uploadSection, files) =>
             upload.mutate({ section: uploadSection, files })
@@ -60,15 +57,12 @@ export function CandidateDocuments() {
         />
       ))}
 
-      <ConfirmModal
-        isOpen={Boolean(pendingDelete)}
-        onClose={() => setPendingDelete(undefined)}
-        variant="destructive"
+      <CandidateDeleteDocumentModal
         title="Delete document?"
-        description={`"${pendingDelete?.fileName}" will be removed from your profile. Applications you already submitted keep their own copy.`}
-        confirmLabel="Delete"
+        document={pendingDelete}
         isLoading={remove.isPending}
-        onConfirm={handleConfirmDelete}
+        onClose={() => setPendingDelete(undefined)}
+        onConfirm={deleteDocument}
       />
     </>
   );

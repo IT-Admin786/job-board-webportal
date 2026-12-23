@@ -23,7 +23,8 @@ export function proxy(req: NextRequest) {
     PATHS.EMPLOYER.SETTINGS,
   ] satisfies Route[];
 
-  const isCandidateAuthenticated = req.cookies.has("contact_access_token");
+  const isCandidateAuthenticated =
+    req.cookies.has("contact_access_token") || isEmployerAuthenticated;
 
   const CANDIDATE_PROTECTED_ROUTES: string[] = [
     PATHS.CANDIDATE.PROFILE_OVERVIEW,

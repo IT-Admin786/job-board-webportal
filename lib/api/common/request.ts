@@ -22,6 +22,7 @@ export async function customFetch(
   headers?: Header,
   query?: Record<string, unknown>,
   fetchOptions?: FetchCacheOptions,
+  keepNullValues = false,
 ) {
   const queryParams = createQueryParams(query);
 
@@ -33,11 +34,10 @@ export async function customFetch(
     ...headers,
     ...fetchOptions,
     credentials: "include",
-    body: isBodyFormData
-      ? body
-      : body
-        ? JSON.stringify(filterNullishFromRecord(body))
-        : undefined,
+    body:
+      isBodyFormData || body === undefined
+        ? body
+        : JSON.stringify(keepNullValues ? body : filterNullishFromRecord(body)),
   });
 
   if (
@@ -56,6 +56,7 @@ export async function api<TBody extends Record<string, unknown> | FormData>({
   method = RequestMethod.GET,
   unwrapResponse = true,
   body,
+  keepNullValues,
   query,
   customHeaders,
 }: RequestOptions<TBody>) {
@@ -80,6 +81,8 @@ export async function api<TBody extends Record<string, unknown> | FormData>({
       body,
       headers,
       query,
+      undefined,
+      keepNullValues,
     );
 
     if (unwrapResponse) {
