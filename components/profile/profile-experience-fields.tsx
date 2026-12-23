@@ -18,7 +18,7 @@ import {
 import type { CandidateExperienceFormValues } from "@/lib/schemas";
 import { hasText } from "@/lib/utils";
 
-export function CandidateExperienceFields() {
+export function ProfileExperienceFields() {
   const {
     control,
     setValue,

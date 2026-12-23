@@ -3,6 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import { ProfileExperienceFields } from "@/components/profile/profile-experience-fields";
+import { ProfileSectionForm } from "@/components/profile/profile-section-form";
+
 import {
   createCandidateExperience,
   updateCandidateExperience,
@@ -14,33 +17,31 @@ import {
 } from "@/lib/schemas";
 import type {
   CandidateExperiencePayload,
-  CandidateProfileEditFormProps,
+  ProfileEditFormProps,
 } from "@/lib/types";
 import {
   getCandidateExperienceFormValues,
   getChangedFieldsPayload,
 } from "@/lib/utils";
-import { useSaveCandidateProfileRecord } from "@/hooks";
-import { CandidateExperienceFields } from "./candidate-experience-fields";
-import { CandidateProfileSectionForm } from "./candidate-profile-section-form";
+import { useSaveProfileRecord } from "@/hooks";
 
-interface CandidateExperienceFormProps extends CandidateProfileEditFormProps {
+interface ProfileExperienceFormProps extends ProfileEditFormProps {
   /** The experience to edit; a new one is added when omitted. */
   experience?: ApiApplicantEmploymentHistory;
 }
 
-export function CandidateExperienceForm({
+export function ProfileExperienceForm({
   experience,
   isRefreshing,
   onCancel,
   onSaved,
-}: CandidateExperienceFormProps) {
+}: ProfileExperienceFormProps) {
   const form = useForm<CandidateExperienceFormValues>({
     resolver: zodResolver(candidateExperienceFormSchema),
     mode: "onTouched",
     defaultValues: getCandidateExperienceFormValues(experience),
   });
-  const saveExperience = useSaveCandidateProfileRecord(
+  const saveExperience = useSaveProfileRecord(
     (payload: CandidateExperiencePayload) =>
       experience === undefined
         ? createCandidateExperience(payload)
@@ -51,7 +52,7 @@ export function CandidateExperienceForm({
   );
 
   return (
-    <CandidateProfileSectionForm
+    <ProfileSectionForm
       form={form}
       isRefreshing={isRefreshing}
       onCancel={onCancel}
@@ -64,7 +65,7 @@ export function CandidateExperienceForm({
         )
       }
     >
-      <CandidateExperienceFields />
-    </CandidateProfileSectionForm>
+      <ProfileExperienceFields />
+    </ProfileSectionForm>
   );
 }

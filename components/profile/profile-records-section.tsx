@@ -3,25 +3,25 @@
 import { Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { ProfileEmptyState } from "@/components/profile/profile-empty-state";
+import { ProfileExpandableList } from "@/components/profile/profile-expandable-list";
+import { ProfileSectionCard } from "@/components/profile/profile-section-card";
+import { ProfileSectionEditButton } from "@/components/profile/profile-section-edit-button";
 import { Button } from "@/components/ui";
 
 import { NEW_CANDIDATE_PROFILE_ENTRY } from "@/lib/constants";
 import type {
-  CandidateProfileEditFormProps,
-  CandidateProfileRecordsEmptyState,
+  ProfileEditFormProps,
+  ProfileRecordsEmptyState,
 } from "@/lib/types";
-import { useCandidateProfileEditing } from "@/hooks";
-import { CandidateProfileEmptyState } from "./candidate-profile-empty-state";
-import { CandidateProfileExpandableList } from "./candidate-profile-expandable-list";
-import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
-import { CandidateProfileSectionEditButton } from "./candidate-profile-section-edit-button";
+import { useProfileEditing } from "@/hooks";
 
-interface CandidateProfileRecordsSectionProps<TRecord> {
+interface ProfileRecordsSectionProps<TRecord> {
   title: string;
   /** Singular name for the Add button and empty state, such as "education". */
   recordName: string;
   /** What the section shows before the first record is added. */
-  emptyState: CandidateProfileRecordsEmptyState;
+  emptyState: ProfileRecordsEmptyState;
   records: TRecord[];
   getRecordId: (record: TRecord) => string;
   getRecordTitle: (record: TRecord) => string;
@@ -30,11 +30,11 @@ interface CandidateProfileRecordsSectionProps<TRecord> {
   /** The inline form; `record` is undefined when a new one is being added. */
   renderForm: (
     record: TRecord | undefined,
-    formProps: CandidateProfileEditFormProps,
+    formProps: ProfileEditFormProps,
   ) => ReactNode;
 }
 
-export function CandidateProfileRecordsSection<TRecord>({
+export function ProfileRecordsSection<TRecord>({
   title,
   recordName,
   emptyState,
@@ -43,10 +43,10 @@ export function CandidateProfileRecordsSection<TRecord>({
   getRecordTitle,
   renderRecordDetails,
   renderForm,
-}: CandidateProfileRecordsSectionProps<TRecord>) {
+}: ProfileRecordsSectionProps<TRecord>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { editingTarget, setEditingTarget, formProps } =
-    useCandidateProfileEditing<string>();
+    useProfileEditing<string>();
   const isEditing = editingTarget !== null;
   const isAdding = editingTarget === NEW_CANDIDATE_PROFILE_ENTRY;
 
@@ -56,7 +56,7 @@ export function CandidateProfileRecordsSection<TRecord>({
   };
 
   return (
-    <CandidateProfileSectionCard
+    <ProfileSectionCard
       title={title}
       action={
         records.length > 0 && (
@@ -75,7 +75,7 @@ export function CandidateProfileRecordsSection<TRecord>({
     >
       <div className="flex flex-col gap-4">
         {records.length === 0 && !isAdding && (
-          <CandidateProfileEmptyState
+          <ProfileEmptyState
             icon={emptyState.icon}
             title={`No ${recordName} added yet`}
             description={emptyState.description}
@@ -93,7 +93,7 @@ export function CandidateProfileRecordsSection<TRecord>({
         )}
 
         {records.length > 0 && (
-          <CandidateProfileExpandableList
+          <ProfileExpandableList
             isExpanded={isExpanded}
             onExpandedChange={setIsExpanded}
             isToggleDisabled={isEditing}
@@ -114,7 +114,7 @@ export function CandidateProfileRecordsSection<TRecord>({
                         </p>
                         {renderRecordDetails(record)}
                       </div>
-                      <CandidateProfileSectionEditButton
+                      <ProfileSectionEditButton
                         label={`Edit ${recordTitle}`}
                         disabled={isEditing}
                         onEdit={() => setEditingTarget(recordId)}
@@ -132,6 +132,6 @@ export function CandidateProfileRecordsSection<TRecord>({
           </div>
         )}
       </div>
-    </CandidateProfileSectionCard>
+    </ProfileSectionCard>
   );
 }

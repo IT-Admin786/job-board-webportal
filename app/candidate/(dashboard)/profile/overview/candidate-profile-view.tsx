@@ -3,26 +3,27 @@
 import { FileText, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
+import {
+  ProfileEmptyState,
+  ProfileFactList,
+  ProfileIntroModal,
+  ProfileSectionCard,
+  ProfileSectionEditButton,
+} from "@/components/profile";
 import { Button } from "@/components/ui";
 
+import { updateCandidateProfile, updateCandidateProfilePhoto } from "@/lib/api";
 import type {
   ApiContactDocument,
   CandidateProfileFormValues,
 } from "@/lib/schemas";
-import {
-  CandidateProfileEditSectionEnum,
-  type CandidateProfileFact,
-} from "@/lib/types";
+import { CandidateProfileEditSectionEnum, type ProfileFact } from "@/lib/types";
 import { hasText } from "@/lib/utils";
-import { useCandidateProfileEditing } from "@/hooks";
+import { useProfileEditing } from "@/hooks";
 import { CandidateAboutForm } from "./candidate-about-form";
 import { CandidateBasicInformationForm } from "./candidate-basic-information-form";
 import { CandidateProfileCoverLettersCard } from "./candidate-profile-cover-letters-card";
-import { CandidateProfileEmptyState } from "./candidate-profile-empty-state";
-import { CandidateProfileFactList } from "./candidate-profile-fact-list";
 import { CandidateProfileResumeCard } from "./candidate-profile-resume-card";
-import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
-import { CandidateProfileSectionEditButton } from "./candidate-profile-section-edit-button";
 import { CandidateProfileSummaryCard } from "./candidate-profile-summary-card";
 import { CandidateProfileSummarySection } from "./candidate-profile-summary-section";
 
@@ -33,7 +34,7 @@ interface CandidateProfileViewProps {
   location?: string;
   completionPercent: number;
   formValues: CandidateProfileFormValues;
-  basicInformationFacts: CandidateProfileFact[];
+  basicInformationFacts: ProfileFact[];
   documents: ApiContactDocument[];
   /** Sections shown under Basic Information. */
   children: ReactNode;
@@ -54,9 +55,11 @@ export function CandidateProfileView({
     editingTarget: editingSection,
     setEditingTarget: setEditingSection,
     formProps,
-  } = useCandidateProfileEditing<CandidateProfileEditSectionEnum>();
+  } = useProfileEditing<CandidateProfileEditSectionEnum>();
   const isEditing = editingSection !== null;
   const { firstName, lastName, bio, ...basicInformation } = formValues;
+  const editIntro = () =>
+    setEditingSection(CandidateProfileEditSectionEnum.INTRO);
   const editAbout = () =>
     setEditingSection(CandidateProfileEditSectionEnum.ABOUT);
   const editBasicInformation = () =>
@@ -66,7 +69,7 @@ export function CandidateProfileView({
       {bio}
     </p>
   ) : (
-    <CandidateProfileEmptyState
+    <ProfileEmptyState
       isBoxed
       icon={FileText}
       title="No bio added yet"
@@ -94,36 +97,52 @@ export function CandidateProfileView({
           email={email}
           location={location}
           completionPercent={completionPercent}
+          action={
+            <ProfileSectionEditButton
+              label="Edit photo and name"
+              disabled={isEditing}
+              onEdit={editIntro}
+            />
+          }
         >
           <CandidateProfileSummarySection
             title="About"
             action={
-              <CandidateProfileSectionEditButton
-                label="Edit About"
-                disabled={isEditing}
-                onEdit={editAbout}
-              />
+              hasText(bio) && (
+                <ProfileSectionEditButton
+                  label="Edit About"
+                  disabled={isEditing}
+                  onEdit={editAbout}
+                />
+              )
             }
           >
             {editingSection === CandidateProfileEditSectionEnum.ABOUT ? (
-              <CandidateAboutForm
-                defaultValues={{ firstName, lastName, bio }}
-                {...formProps}
-              />
+              <CandidateAboutForm defaultValues={{ bio }} {...formProps} />
             ) : (
               bioContent
             )}
           </CandidateProfileSummarySection>
         </CandidateProfileSummaryCard>
+        {editingSection === CandidateProfileEditSectionEnum.INTRO && (
+          <ProfileIntroModal
+            defaultValues={{ firstName, lastName }}
+            fullName={fullName}
+            profileUrl={profileUrl}
+            saveNames={updateCandidateProfile}
+            savePhoto={updateCandidateProfilePhoto}
+            {...formProps}
+          />
+        )}
         <CandidateProfileResumeCard documents={documents} />
         <CandidateProfileCoverLettersCard documents={documents} />
       </div>
 
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-        <CandidateProfileSectionCard
+        <ProfileSectionCard
           title="Basic Information"
           action={
-            <CandidateProfileSectionEditButton
+            <ProfileSectionEditButton
               label="Edit Basic Information"
               disabled={isEditing}
               onEdit={editBasicInformation}
@@ -137,13 +156,13 @@ export function CandidateProfileView({
               {...formProps}
             />
           ) : (
-            <CandidateProfileFactList
+            <ProfileFactList
               facts={basicInformationFacts}
               isAddDisabled={isEditing}
               onAdd={editBasicInformation}
             />
           )}
-        </CandidateProfileSectionCard>
+        </ProfileSectionCard>
         {children}
       </div>
     </div>

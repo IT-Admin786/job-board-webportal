@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { CandidateDeleteDocumentModal } from "@/components/candidate";
 import { FileUploadInput } from "@/components/common";
+import { ProfileEmptyState, ProfileSectionCard } from "@/components/profile";
 import { Button } from "@/components/ui";
 
 import {
@@ -15,8 +16,6 @@ import {
 import type { ApiContactDocument } from "@/lib/schemas";
 import { useContactDocumentActions } from "@/hooks";
 import { CandidateProfileDocumentItem } from "./candidate-profile-document-item";
-import { CandidateProfileEmptyState } from "./candidate-profile-empty-state";
-import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
 
 interface CandidateProfileResumeCardProps {
   documents: ApiContactDocument[];
@@ -54,7 +53,7 @@ export function CandidateProfileResumeCard({
   };
 
   return (
-    <CandidateProfileSectionCard
+    <ProfileSectionCard
       title={RESUME_DOCUMENT_SECTION.title}
       action={
         resume !== undefined && (
@@ -79,7 +78,7 @@ export function CandidateProfileResumeCard({
       }
     >
       {resume === undefined ? (
-        <CandidateProfileEmptyState
+        <ProfileEmptyState
           isBoxed
           icon={Upload}
           title="No resume uploaded yet"
@@ -103,6 +102,6 @@ export function CandidateProfileResumeCard({
         onClose={() => setPendingDelete(undefined)}
         onConfirm={deleteResume}
       />
-    </CandidateProfileSectionCard>
+    </ProfileSectionCard>
   );
 }

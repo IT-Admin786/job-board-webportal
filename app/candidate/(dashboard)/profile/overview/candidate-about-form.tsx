@@ -3,15 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import { ProfileAboutFields, ProfileSectionForm } from "@/components/profile";
+
 import { updateCandidateProfile } from "@/lib/api";
 import { aboutFormSchema, type AboutFormValues } from "@/lib/schemas";
-import type { CandidateProfileEditFormProps } from "@/lib/types";
+import type { ProfileEditFormProps } from "@/lib/types";
 import { getCandidateProfilePayload } from "@/lib/utils";
-import { useUpdateCandidateProfile } from "@/hooks";
-import { CandidateAboutFields } from "./candidate-about-fields";
-import { CandidateProfileSectionForm } from "./candidate-profile-section-form";
+import { useUpdateProfile } from "@/hooks";
 
-interface CandidateAboutFormProps extends CandidateProfileEditFormProps {
+interface CandidateAboutFormProps extends ProfileEditFormProps {
   defaultValues: AboutFormValues;
 }
 
@@ -26,10 +26,10 @@ export function CandidateAboutForm({
     mode: "onTouched",
     defaultValues,
   });
-  const updateProfile = useUpdateCandidateProfile(updateCandidateProfile);
+  const updateProfile = useUpdateProfile(updateCandidateProfile);
 
   return (
-    <CandidateProfileSectionForm
+    <ProfileSectionForm
       form={form}
       isRefreshing={isRefreshing}
       onCancel={onCancel}
@@ -40,7 +40,7 @@ export function CandidateAboutForm({
         )
       }
     >
-      <CandidateAboutFields />
-    </CandidateProfileSectionForm>
+      <ProfileAboutFields bioPlaceholder="Tell employers a little about yourself" />
+    </ProfileSectionForm>
   );
 }

@@ -5,10 +5,10 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui";
 
 import { PROFILE_SECTION_VISIBLE_ITEM_COUNT } from "@/lib/constants";
-import type { CandidateProfileListItem } from "@/lib/types";
+import type { ProfileListItem } from "@/lib/types";
 
-interface CandidateProfileExpandableListProps {
-  items: CandidateProfileListItem[];
+interface ProfileExpandableListProps {
+  items: ProfileListItem[];
   /** Controls whether every item shows; the list manages that itself when omitted. */
   isExpanded?: boolean;
   onExpandedChange?: (isExpanded: boolean) => void;
@@ -16,12 +16,12 @@ interface CandidateProfileExpandableListProps {
   isToggleDisabled?: boolean;
 }
 
-export function CandidateProfileExpandableList({
+export function ProfileExpandableList({
   items,
   isExpanded,
   onExpandedChange,
   isToggleDisabled = false,
-}: CandidateProfileExpandableListProps) {
+}: ProfileExpandableListProps) {
   const listId = useId();
   const [isExpandedState, setIsExpandedState] = useState(false);
   const showsAll = isExpanded ?? isExpandedState;

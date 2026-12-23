@@ -3,13 +3,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import type { ApiCandidateProfile } from "@/lib/schemas";
+import type { SavedProfile } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 
-/** Saves the signed-in candidate's profile and keeps the signed-in contact's name, photo and mobiles in step. */
-export function useUpdateCandidateProfile<TPayload>(
-  save: (payload: TPayload) => Promise<ApiResponse<ApiCandidateProfile>>,
+/** Saves the signed-in contact's profile and keeps their name, photo and mobiles in step with whatever was saved. */
+export function useUpdateProfile<TPayload>(
+  save: (payload: TPayload) => Promise<ApiResponse<SavedProfile>>,
 ) {
   const contact = useAuth({ key: "contact" });
   const setAuth = useAuth({ key: "setAuth" });
@@ -17,12 +17,11 @@ export function useUpdateCandidateProfile<TPayload>(
   return useMutation({
     mutationFn: save,
     onSuccess: (response) => {
-      if (!response.success) {
+      if (response.success) {
+        toast.success(getApiMessage(response));
+      } else {
         toast.error(getApiMessage(response));
-        return;
       }
-
-      toast.success(getApiMessage(response));
 
       const profile = response.data;
       if (contact != null && profile !== undefined) {
