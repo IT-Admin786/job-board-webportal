@@ -34,7 +34,6 @@ export function EmployerBasicInformationFields({
               error={fieldState.error?.message}
               inputProps={{
                 ...field,
-                autoComplete: "organization-title",
                 placeholder: "Director of Talent Acquisition",
                 disabled: isSubmitting,
                 invalid: fieldState.invalid,
@@ -72,7 +71,6 @@ export function EmployerBasicInformationFields({
                 ...field,
                 type: "tel",
                 inputMode: "numeric",
-                autoComplete: "tel-national",
                 onKeyDown: onlyPositiveInteger,
                 onPaste: onlyPositiveIntegerPaste,
                 disabled: isSubmitting,

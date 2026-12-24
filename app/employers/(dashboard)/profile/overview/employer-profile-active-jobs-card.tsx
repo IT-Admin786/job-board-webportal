@@ -1,6 +1,7 @@
 import { Briefcase, Plus } from "lucide-react";
 import Link from "next/link";
 
+import { LoadError } from "@/components/common";
 import { ProfileSectionCard } from "@/components/profile";
 import { Button } from "@/components/ui";
 
@@ -12,7 +13,6 @@ import {
   getEmployerJobDetailLink,
   pluralize,
 } from "@/lib/utils";
-import { EmployerProfileLoadError } from "./employer-profile-load-error";
 
 interface EmployerProfileActiveJobsCardProps {
   response: ApiResponse<ApiEmployerRecruitingOverview>;
@@ -27,8 +27,9 @@ export function EmployerProfileActiveJobsCard({
   const renderContent = () => {
     if (!response.success || response.data === undefined) {
       return (
-        <EmployerProfileLoadError
-          title="Your active jobs couldn't be loaded."
+        <LoadError
+          variant="inline"
+          title="Your active jobs couldn't be loaded"
           message={getApiMessage(response)}
         />
       );

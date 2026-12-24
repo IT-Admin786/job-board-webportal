@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui";
+import { LoadError } from "@/components/common";
 
 import {
   getEmployerProfileOnServer,
@@ -6,7 +6,6 @@ import {
 } from "@/lib/api";
 import { getApiMessage } from "@/lib/utils";
 import { EmployerProfileActiveJobsCard } from "./employer-profile-active-jobs-card";
-import { EmployerProfileLoadError } from "./employer-profile-load-error";
 import { EmployerProfileStatsCard } from "./employer-profile-stats-card";
 import { EmployerProfileView } from "./employer-profile-view";
 
@@ -18,12 +17,10 @@ export async function EmployerProfileOverview() {
 
   if (!profileResponse.success || profileResponse.data === undefined) {
     return (
-      <Card padded="md">
-        <EmployerProfileLoadError
-          title="Your profile couldn't be loaded."
-          message={getApiMessage(profileResponse)}
-        />
-      </Card>
+      <LoadError
+        title="Your profile couldn't be loaded"
+        message={getApiMessage(profileResponse)}
+      />
     );
   }
 

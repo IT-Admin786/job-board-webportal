@@ -24,12 +24,13 @@ import { getExternalUrl } from "@/lib/utils";
 import { applicantEmploymentHistoryApiSchema } from "./employer-applications";
 
 /** Response of PUT /employer, only the fields kept in step after a save. */
-export const employerAccountApiSchema = contactSchema.pick({
-  firstName: true,
-  lastName: true,
-  profileUrl: true,
-  mobiles: true,
-});
+export const employerAccountApiSchema = contactSchema
+  .pick({
+    firstName: true,
+    lastName: true,
+    profileUrl: true,
+  })
+  .extend({ mobiles: z.array(contactMobileSchema).nullish() });
 
 export type ApiEmployerAccount = z.infer<typeof employerAccountApiSchema>;
 

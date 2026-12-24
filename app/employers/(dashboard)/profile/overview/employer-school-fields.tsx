@@ -121,7 +121,6 @@ export function EmployerSchoolFields() {
             inputProps={{
               ...field,
               type: "url",
-              autoComplete: "url",
               placeholder: "www.your-school.org",
               disabled: isSubmitting,
               invalid: fieldState.invalid,

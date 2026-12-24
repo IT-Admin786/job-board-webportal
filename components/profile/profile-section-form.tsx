@@ -48,6 +48,7 @@ export function ProfileSectionForm<TValues extends FieldValues>({
     <FormProvider {...form}>
       <form
         noValidate
+        autoComplete="off"
         className="flex flex-col gap-6"
         onSubmit={handleSubmit(saveForm)}
       >

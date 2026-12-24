@@ -1,8 +1,8 @@
+import { LoadError } from "@/components/common";
 import { ProfileSectionCard } from "@/components/profile";
 
 import type { ApiEmployerRecruitingOverview } from "@/lib/schemas";
 import { getApiMessage } from "@/lib/utils";
-import { EmployerProfileLoadError } from "./employer-profile-load-error";
 
 interface EmployerProfileStatsCardProps {
   response: ApiResponse<ApiEmployerRecruitingOverview>;
@@ -16,8 +16,9 @@ export function EmployerProfileStatsCard({
   const renderContent = () => {
     if (!response.success || stats === undefined) {
       return (
-        <EmployerProfileLoadError
-          title="Your recruiting stats couldn't be loaded."
+        <LoadError
+          variant="inline"
+          title="Your recruiting stats couldn't be loaded"
           message={getApiMessage(response)}
         />
       );
