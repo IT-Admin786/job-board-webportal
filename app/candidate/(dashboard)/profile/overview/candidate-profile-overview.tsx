@@ -34,6 +34,7 @@ export async function CandidateProfileOverview({
 
   return (
     <CandidateProfileView
+      contactId={profile.contactId}
       documents={profile.documents ?? []}
       fullName={getFullName(profile.firstName, profile.lastName).trim()}
       profileUrl={profile.profileUrl ?? undefined}
