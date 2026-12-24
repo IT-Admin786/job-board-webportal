@@ -44,7 +44,7 @@ export function useUpdateProfile<TPayload>(
             firstName: profile.firstName,
             lastName: profile.lastName,
             profileUrl: profile.profileUrl,
-            mobiles: profile.mobiles ?? [],
+            mobiles: profile.mobiles ?? liveContact.mobiles,
           },
         });
       }
