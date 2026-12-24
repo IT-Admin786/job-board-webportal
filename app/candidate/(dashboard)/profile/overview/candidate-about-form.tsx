@@ -7,15 +7,20 @@ import { ProfileAboutFields, ProfileSectionForm } from "@/components/profile";
 
 import { updateCandidateProfile } from "@/lib/api";
 import { aboutFormSchema, type AboutFormValues } from "@/lib/schemas";
-import type { ProfileEditFormProps } from "@/lib/types";
+import type {
+  ProfileEditFormProps,
+  UpdateCandidateProfilePayload,
+} from "@/lib/types";
 import { getCandidateProfilePayload } from "@/lib/utils";
 import { useUpdateProfile } from "@/hooks";
 
 interface CandidateAboutFormProps extends ProfileEditFormProps {
+  contactId: string;
   defaultValues: AboutFormValues;
 }
 
 export function CandidateAboutForm({
+  contactId,
   defaultValues,
   isRefreshing,
   onCancel,
@@ -26,7 +31,10 @@ export function CandidateAboutForm({
     mode: "onTouched",
     defaultValues,
   });
-  const updateProfile = useUpdateProfile(updateCandidateProfile);
+  const updateProfile = useUpdateProfile(
+    (payload: UpdateCandidateProfilePayload) =>
+      updateCandidateProfile(contactId, payload),
+  );
 
   return (
     <ProfileSectionForm

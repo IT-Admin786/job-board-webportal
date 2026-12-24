@@ -24,21 +24,25 @@ import {
 } from "@/lib/types";
 import { saveProfileRecord } from "./common/profile-record";
 
+/** `contactId` is the profile being edited; the API refuses the save when another account is signed in. */
 export function updateCandidateProfile(
+  contactId: string,
   payload: UpdateCandidateProfilePayload,
 ): Promise<ApiResponse<ApiCandidateProfile>> {
   return saveProfileRecord(
     CANDIDATE_PROFILE_API_PATH,
     RequestMethod.PUT,
-    payload,
+    { ...payload, contactId },
     candidateProfileApiSchema,
   );
 }
 
 export function updateCandidateProfilePhoto(
+  contactId: string,
   photo: File,
 ): Promise<ApiResponse<ApiCandidateProfile>> {
   const formData = new FormData();
+  formData.append("contactId", contactId);
   formData.append(CANDIDATE_PROFILE_PHOTO_FIELD_NAME, photo);
 
   return saveProfileRecord(

@@ -28,6 +28,7 @@ import { CandidateProfileSummaryCard } from "./candidate-profile-summary-card";
 import { CandidateProfileSummarySection } from "./candidate-profile-summary-section";
 
 interface CandidateProfileViewProps {
+  contactId: string;
   fullName: string;
   profileUrl?: string;
   email?: string;
@@ -41,6 +42,7 @@ interface CandidateProfileViewProps {
 }
 
 export function CandidateProfileView({
+  contactId,
   fullName,
   profileUrl,
   email,
@@ -118,7 +120,11 @@ export function CandidateProfileView({
             }
           >
             {editingSection === CandidateProfileEditSectionEnum.ABOUT ? (
-              <CandidateAboutForm defaultValues={{ bio }} {...formProps} />
+              <CandidateAboutForm
+                contactId={contactId}
+                defaultValues={{ bio }}
+                {...formProps}
+              />
             ) : (
               bioContent
             )}
@@ -129,8 +135,8 @@ export function CandidateProfileView({
             defaultValues={{ firstName, lastName }}
             fullName={fullName}
             profileUrl={profileUrl}
-            saveNames={updateCandidateProfile}
-            savePhoto={updateCandidateProfilePhoto}
+            saveNames={(names) => updateCandidateProfile(contactId, names)}
+            savePhoto={(photo) => updateCandidateProfilePhoto(contactId, photo)}
             {...formProps}
           />
         )}
@@ -152,6 +158,7 @@ export function CandidateProfileView({
           {editingSection ===
           CandidateProfileEditSectionEnum.BASIC_INFORMATION ? (
             <CandidateBasicInformationForm
+              contactId={contactId}
               defaultValues={basicInformation}
               {...formProps}
             />
