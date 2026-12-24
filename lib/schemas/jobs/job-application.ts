@@ -15,6 +15,7 @@ import {
   urlSchema,
   uuidSchema,
 } from "@/lib/schemas/";
+import { JobApplicationStatusEnum } from "@/lib/types/job";
 import {
   EducationLevel,
   ResumeParseStatusEnum,
@@ -36,7 +37,7 @@ export const jobApplicationEducationSchema = z
     isCurrentlyPersuing: z.boolean().nullish(),
   })
   .superRefine((data, ctx) => {
-    if (!data.isCurrentlyPersuing && !data.graduationDate) {
+    if (data.isCurrentlyPersuing !== true && data.graduationDate == null) {
       ctx.addIssue({
         code: "custom",
         message: "Graduation Date is required",
@@ -73,8 +74,8 @@ export const jobApplicationEmploymentSchema = z
   .superRefine((data, ctx) => {
     if (
       data.currentlyWorking !== undefined &&
-      !data.currentlyWorking &&
-      !data.toDate
+      data.currentlyWorking !== true &&
+      data.toDate == null
     ) {
       ctx.addIssue({
         code: "custom",
@@ -105,7 +106,7 @@ export const jobApplicationCertificationSchema = z
     doesNotExpire: z.boolean().nullish(),
   })
   .superRefine((data, ctx) => {
-    if (!data.doesNotExpire && !data.expirationDate) {
+    if (data.doesNotExpire !== true && data.expirationDate == null) {
       ctx.addIssue({
         code: "custom",
         message: "Expiration Date is required",
@@ -125,7 +126,10 @@ export const jobApplicationSchema = z.object({
   firstName: nameSchema({ name: "First name" }),
   lastName: nameSchema({ name: "Last name" }),
   email: emailSchema,
-  primaryMobile: mobileSchema({ name: "Primary mobile" }),
+  primaryMobile: mobileSchema({ name: "Primary mobile" }).min(
+    1,
+    "Primary mobile is required",
+  ),
   linkedinUrl: urlSchema({ name: "Linkedin URL" })
     .refine(
       (url) => LINKEDIN_URL_REGEX.test(url),
@@ -142,7 +146,10 @@ export const jobApplicationSchema = z.object({
     .max(10)
     .nullish(),
   certifications: z.array(jobApplicationCertificationSchema).max(10).nullish(),
-  screeningAnswers: z.array(jobApplicationScreeningAnswerSchema).nullish(),
+});
+
+export const jobApplicationScreeningAnswersSchema = z.object({
+  screeningAnswers: z.array(jobApplicationScreeningAnswerSchema),
 });
 
 export type JobApplicationEducation = z.infer<
@@ -168,6 +175,13 @@ export type JobApplicationCertificationInput = z.input<
 
 export type JobApplicationInput = z.input<typeof jobApplicationSchema>;
 export type JobApplication = z.infer<typeof jobApplicationSchema>;
+
+export type JobApplicationScreeningAnswersInput = z.input<
+  typeof jobApplicationScreeningAnswersSchema
+>;
+export type JobApplicationScreeningAnswers = z.infer<
+  typeof jobApplicationScreeningAnswersSchema
+>;
 
 export const jobApplicationDefaultValues: DefaultValues<JobApplicationInput> = {
   firstName: "",
@@ -195,6 +209,18 @@ export const uploadResumeDataSchema = z.object({
   contactId: uuidSchema({ name: "Contact ID" }).nullish(),
   resume: resumeSchema.nullish(),
   candidate: resumeContactSchema.nullish(),
+  /** Only for guests: required to update the application, valid for 20 minutes. */
+  token: stringSchema({ name: "Token" }).nullish(),
 });
 
 export type UploadResumeData = z.infer<typeof uploadResumeDataSchema>;
+
+/** Response data of the guest POST /job-applications. */
+export const guestSavedJobApplicationSchema = z.object({
+  application: z.object({
+    jobApplicationId: uuidSchema({ name: "Job Application ID" }),
+    appliedAt: dateStringSchema({ name: "Applied At" }).nullish(),
+    status: z.enum(JobApplicationStatusEnum).nullish(),
+  }),
+  token: stringSchema({ name: "Token" }),
+});

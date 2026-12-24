@@ -13,10 +13,11 @@ import {
 import { SCREENING_BOOLEAN_ANSWER_OPTIONS } from "@/lib/constants/job-applications";
 import {
   ApiApplicantScreeningQuestion,
-  JobApplication,
-  JobApplicationInput,
+  JobApplicationScreeningAnswers,
+  JobApplicationScreeningAnswersInput,
 } from "@/lib/schemas";
 import { JobScreeningResponseTypeEnum } from "@/lib/types";
+import { isNonEmptyString } from "@/lib/utils";
 import { onlyPositiveFloat } from "@/lib/utils/validation";
 
 interface JobApplicationScreeningQuestionsProps {
@@ -69,7 +70,11 @@ function JobApplicationScreeningQuestion({
   const {
     control,
     formState: { isSubmitting },
-  } = useFormContext<JobApplicationInput, unknown, JobApplication>();
+  } = useFormContext<
+    JobApplicationScreeningAnswersInput,
+    unknown,
+    JobApplicationScreeningAnswers
+  >();
   const questionId = `screening-question-${question.jobScreeningQuestionId}`;
   const questionLabel = `${index + 1}. ${question.question}`;
   const { questionInputType } = question;
@@ -91,7 +96,7 @@ function JobApplicationScreeningQuestion({
           control={control}
           name={`screeningAnswers.${index}.values`}
           render={({ field, fieldState }) => {
-            const selected = field.value ?? [];
+            const selected = field.value;
 
             return (
               <>
@@ -115,7 +120,7 @@ function JobApplicationScreeningQuestion({
                     </li>
                   ))}
                 </ul>
-                {fieldState.error?.message && (
+                {isNonEmptyString(fieldState.error?.message) && (
                   <FieldError>{fieldState.error.message}</FieldError>
                 )}
               </>
@@ -132,7 +137,7 @@ function JobApplicationScreeningQuestion({
                 <Input
                   ref={field.ref}
                   type="number"
-                  value={field.value ?? ""}
+                  value={field.value}
                   onChange={(event) => field.onChange(event.target.value)}
                   onBlur={field.onBlur}
                   onKeyDown={onlyPositiveFloat}
@@ -161,13 +166,13 @@ function JobApplicationScreeningQuestion({
                       ? SCREENING_BOOLEAN_ANSWER_OPTIONS
                       : question.options
                   }
-                  value={field.value ?? ""}
+                  value={field.value}
                   disabled={isSubmitting}
                   onValueChange={field.onChange}
                 />
               )}
 
-              {fieldState.error?.message && (
+              {isNonEmptyString(fieldState.error?.message) && (
                 <FieldError>{fieldState.error.message}</FieldError>
               )}
             </>

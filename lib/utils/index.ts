@@ -13,5 +13,6 @@ export * from "./enum";
 export * from "./candidate-application";
 export * from "./candidate-profile";
 export * from "./school";
+export * from "./string";
 export * from "./notification";
 export * from "./dashboard";
