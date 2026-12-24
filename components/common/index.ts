@@ -31,6 +31,7 @@ export * from "./html-editor";
 export * from "./icon-menu-item";
 export * from "./info-tooltip";
 export * from "./json-ld";
+export * from "./load-error";
 export * from "./location-map";
 export * from "./not-found-content";
 export * from "./oauth-buttons";

@@ -97,7 +97,6 @@ export function ProfileIntroModal({
                 error={fieldState.error?.message}
                 inputProps={{
                   ...field,
-                  autoComplete: "given-name",
                   invalid: fieldState.invalid,
                 }}
               />
@@ -113,7 +112,6 @@ export function ProfileIntroModal({
                 error={fieldState.error?.message}
                 inputProps={{
                   ...field,
-                  autoComplete: "family-name",
                   invalid: fieldState.invalid,
                 }}
               />

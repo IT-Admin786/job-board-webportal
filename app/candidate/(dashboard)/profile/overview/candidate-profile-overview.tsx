@@ -1,3 +1,5 @@
+import { LoadError } from "@/components/common";
+
 import type { ApiCandidateProfile } from "@/lib/schemas";
 import {
   getApiMessage,
@@ -9,7 +11,6 @@ import {
 import { CandidateProfileCertificationsSection } from "./candidate-profile-certifications-section";
 import { CandidateProfileEducationSection } from "./candidate-profile-education-section";
 import { CandidateProfileExperienceSection } from "./candidate-profile-experience-section";
-import { CandidateProfileLoadError } from "./candidate-profile-load-error";
 import { CandidateProfileView } from "./candidate-profile-view";
 
 interface CandidateProfileOverviewProps {
@@ -23,7 +24,12 @@ export async function CandidateProfileOverview({
   const profile = response.data;
 
   if (!response.success || profile === undefined) {
-    return <CandidateProfileLoadError message={getApiMessage(response)} />;
+    return (
+      <LoadError
+        title="Your profile couldn't be loaded"
+        message={getApiMessage(response)}
+      />
+    );
   }
 
   return (
