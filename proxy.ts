@@ -38,8 +38,10 @@ export function proxy(req: NextRequest) {
   const isCandidateProtectedRoute = CANDIDATE_PROTECTED_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
+  const areCandidateRoutesAllowed =
+    isCandidateAuthenticated || isEmployerAuthenticated;
 
-  if (!isCandidateAuthenticated && isCandidateProtectedRoute) {
+  if (isCandidateProtectedRoute && !areCandidateRoutesAllowed) {
     return NextResponse.redirect(new URL(PATHS.CANDIDATE.SIGN_IN, url));
   }
 
