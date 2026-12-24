@@ -4,18 +4,18 @@ import { Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui";
 
-interface CandidateProfileSectionEditButtonProps {
+interface ProfileSectionEditButtonProps {
   /** Accessible name, such as "Edit About". */
   label: string;
   disabled: boolean;
   onEdit: () => void;
 }
 
-export function CandidateProfileSectionEditButton({
+export function ProfileSectionEditButton({
   label,
   disabled,
   onEdit,
-}: CandidateProfileSectionEditButtonProps) {
+}: ProfileSectionEditButtonProps) {
   return (
     <Button
       variant="ghost"

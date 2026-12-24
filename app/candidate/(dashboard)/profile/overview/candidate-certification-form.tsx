@@ -3,6 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import { ProfileSectionForm } from "@/components/profile";
+
 import {
   createCandidateCertification,
   updateCandidateCertification,
@@ -14,17 +16,16 @@ import {
 } from "@/lib/schemas";
 import type {
   CandidateCertificationPayload,
-  CandidateProfileEditFormProps,
+  ProfileEditFormProps,
 } from "@/lib/types";
 import {
   getCandidateCertificationFormValues,
   getChangedFieldsPayload,
 } from "@/lib/utils";
-import { useSaveCandidateProfileRecord } from "@/hooks";
+import { useSaveProfileRecord } from "@/hooks";
 import { CandidateCertificationFields } from "./candidate-certification-fields";
-import { CandidateProfileSectionForm } from "./candidate-profile-section-form";
 
-interface CandidateCertificationFormProps extends CandidateProfileEditFormProps {
+interface CandidateCertificationFormProps extends ProfileEditFormProps {
   /** The certification to edit; a new one is added when omitted. */
   certification?: ApiCandidateCertification;
 }
@@ -40,7 +41,7 @@ export function CandidateCertificationForm({
     mode: "onTouched",
     defaultValues: getCandidateCertificationFormValues(certification),
   });
-  const saveCertification = useSaveCandidateProfileRecord(
+  const saveCertification = useSaveProfileRecord(
     (payload: CandidateCertificationPayload) =>
       certification === undefined
         ? createCandidateCertification(payload)
@@ -51,7 +52,7 @@ export function CandidateCertificationForm({
   );
 
   return (
-    <CandidateProfileSectionForm
+    <ProfileSectionForm
       form={form}
       isRefreshing={isRefreshing}
       onCancel={onCancel}
@@ -65,6 +66,6 @@ export function CandidateCertificationForm({
       }
     >
       <CandidateCertificationFields />
-    </CandidateProfileSectionForm>
+    </ProfileSectionForm>
   );
 }

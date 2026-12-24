@@ -5,8 +5,8 @@ import { toast } from "sonner";
 
 import { getApiMessage } from "@/lib/utils";
 
-/** Saves one record of the signed-in candidate's profile and reports the result in a toast. */
-export function useSaveCandidateProfileRecord<TPayload, TData>(
+/** Saves one record of the signed-in contact's profile and reports the result in a toast. */
+export function useSaveProfileRecord<TPayload, TData>(
   save: (payload: TPayload) => Promise<ApiResponse<TData>>,
 ) {
   return useMutation({

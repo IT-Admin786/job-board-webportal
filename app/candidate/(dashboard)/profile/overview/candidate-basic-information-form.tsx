@@ -3,18 +3,19 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import { ProfileSectionForm } from "@/components/profile";
+
 import { updateCandidateProfile } from "@/lib/api";
 import {
   basicInformationFormSchema,
   type BasicInformationFormValues,
 } from "@/lib/schemas";
-import type { CandidateProfileEditFormProps } from "@/lib/types";
+import type { ProfileEditFormProps } from "@/lib/types";
 import { getCandidateProfilePayload } from "@/lib/utils";
-import { useUpdateCandidateProfile } from "@/hooks";
+import { useUpdateProfile } from "@/hooks";
 import { CandidateBasicInformationFields } from "./candidate-basic-information-fields";
-import { CandidateProfileSectionForm } from "./candidate-profile-section-form";
 
-interface CandidateBasicInformationFormProps extends CandidateProfileEditFormProps {
+interface CandidateBasicInformationFormProps extends ProfileEditFormProps {
   defaultValues: BasicInformationFormValues;
 }
 
@@ -29,10 +30,10 @@ export function CandidateBasicInformationForm({
     mode: "onTouched",
     defaultValues,
   });
-  const updateProfile = useUpdateCandidateProfile(updateCandidateProfile);
+  const updateProfile = useUpdateProfile(updateCandidateProfile);
 
   return (
-    <CandidateProfileSectionForm
+    <ProfileSectionForm
       form={form}
       isRefreshing={isRefreshing}
       onCancel={onCancel}
@@ -44,6 +45,6 @@ export function CandidateBasicInformationForm({
       }
     >
       <CandidateBasicInformationFields />
-    </CandidateProfileSectionForm>
+    </ProfileSectionForm>
   );
 }

@@ -1,12 +1,26 @@
 import { redirectToOAuth } from "@/lib/api/common/oauth";
+import { saveProfileRecord } from "@/lib/api/common/profile-record";
 import { api } from "@/lib/api/common/request";
 import {
+  EMPLOYER_ACCOUNT_API_PATH,
+  EMPLOYER_PROFILE_PHOTO_FIELD_NAME,
+  EMPLOYER_SCHOOL_API_PATH,
+} from "@/lib/constants";
+import {
+  ApiEmployerAccount,
+  employerAccountApiSchema,
   EmployerSignIn,
   EmployerSignUp,
   VerifyEmailOtpPayload,
   VerifyOtp,
 } from "@/lib/schemas";
-import { OAuthProviderEnum, OAuthScopeEnum, RequestMethod } from "@/lib/types";
+import {
+  OAuthProviderEnum,
+  OAuthScopeEnum,
+  RequestMethod,
+  UpdateEmployerAccountPayload,
+  UpdateEmployerSchoolPayload,
+} from "@/lib/types";
 import { handleApiError } from "@/lib/utils";
 
 type SignUpEmployerPayload = Omit<EmployerSignUp, "agreedToTerms">;
@@ -95,4 +109,44 @@ export function employerGoogleLogIn() {
 
 export function employerLinkedInLogIn() {
   redirectToOAuth(OAuthScopeEnum.EMPLOYER, OAuthProviderEnum.LINKEDIN);
+}
+
+/** Saves the signed-in employer's account. A JSON PUT keeps its `null`s, which clear fields. */
+export function updateEmployerAccount(
+  payload: UpdateEmployerAccountPayload,
+): Promise<ApiResponse<ApiEmployerAccount>> {
+  return saveProfileRecord(
+    EMPLOYER_ACCOUNT_API_PATH,
+    RequestMethod.PUT,
+    payload,
+    employerAccountApiSchema,
+  );
+}
+
+export function updateEmployerProfilePhoto(
+  photo: File,
+): Promise<ApiResponse<ApiEmployerAccount>> {
+  const formData = new FormData();
+  formData.append(EMPLOYER_PROFILE_PHOTO_FIELD_NAME, photo);
+
+  return saveProfileRecord(
+    EMPLOYER_ACCOUNT_API_PATH,
+    RequestMethod.PUT,
+    formData,
+    employerAccountApiSchema,
+  );
+}
+
+export async function updateEmployerSchool(
+  payload: UpdateEmployerSchoolPayload,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: EMPLOYER_SCHOOL_API_PATH,
+      method: RequestMethod.PUT,
+      body: payload,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
 }
