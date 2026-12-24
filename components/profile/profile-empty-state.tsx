@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-interface CandidateProfileEmptyStateProps {
+interface ProfileEmptyStateProps {
   icon: LucideIcon;
   title: string;
   description: string;
@@ -13,13 +13,13 @@ interface CandidateProfileEmptyStateProps {
   isBoxed?: boolean;
 }
 
-export function CandidateProfileEmptyState({
+export function ProfileEmptyState({
   icon: Icon,
   title,
   description,
   action,
   isBoxed = false,
-}: CandidateProfileEmptyStateProps) {
+}: ProfileEmptyStateProps) {
   const hasAction = action !== undefined;
 
   return (

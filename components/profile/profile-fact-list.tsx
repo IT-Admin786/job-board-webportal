@@ -3,23 +3,24 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui";
 
 import { FALLBACK_VALUE } from "@/lib/constants";
-import type { CandidateProfileFact } from "@/lib/types";
+import type { ProfileFact } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-interface CandidateProfileFactAddProps {
-  /** Opens the form; a missing fact with an `addLabel` shows a button for it. */
-  onAdd: () => void;
-  isAddDisabled: boolean;
+interface ProfileFactAddProps {
+  /** Opens the form; a missing fact with an `addLabel` shows a button for it. Leave out for read-only facts. */
+  onAdd?: () => void;
+  isAddDisabled?: boolean;
 }
 
-interface CandidateProfileFactValueProps extends CandidateProfileFactAddProps {
-  fact: CandidateProfileFact;
+interface ProfileFactValueProps extends ProfileFactAddProps {
+  fact: ProfileFact;
 }
 
-function CandidateProfileFactValue({
+function ProfileFactValue({
   fact: { value, href, addLabel },
   onAdd,
   isAddDisabled,
-}: CandidateProfileFactValueProps) {
+}: ProfileFactValueProps) {
   if (value !== undefined) {
     return href === undefined ? (
       value
@@ -35,7 +36,7 @@ function CandidateProfileFactValue({
     );
   }
 
-  if (addLabel === undefined) {
+  if (addLabel === undefined || onAdd === undefined) {
     return FALLBACK_VALUE;
   }
 
@@ -53,23 +54,26 @@ function CandidateProfileFactValue({
   );
 }
 
-interface CandidateProfileFactListProps extends CandidateProfileFactAddProps {
-  facts: CandidateProfileFact[];
+interface ProfileFactListProps extends ProfileFactAddProps {
+  facts: ProfileFact[];
+  /** Overrides the columns, such as one column in a narrow card. */
+  className?: string;
 }
 
-export function CandidateProfileFactList({
+export function ProfileFactList({
   facts,
+  className,
   ...addProps
-}: CandidateProfileFactListProps) {
+}: ProfileFactListProps) {
   return (
-    <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <dl className={cn("grid gap-4 sm:grid-cols-2 xl:grid-cols-3", className)}>
       {facts.map((fact) => (
         <div key={fact.label} className="flex min-w-0 flex-col gap-1">
           <dt className="text-caption font-medium tracking-wide text-muted-foreground uppercase">
             {fact.label}
           </dt>
           <dd className="text-body-sm wrap-break-word text-foreground">
-            <CandidateProfileFactValue fact={fact} {...addProps} />
+            <ProfileFactValue fact={fact} {...addProps} />
           </dd>
         </div>
       ))}

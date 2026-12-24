@@ -3,10 +3,12 @@
 import { Briefcase } from "lucide-react";
 
 import { CandidateWorkExperienceDetails } from "@/components/candidate";
+import {
+  ProfileExperienceForm,
+  ProfileRecordsSection,
+} from "@/components/profile";
 
 import type { ApiApplicantEmploymentHistory } from "@/lib/schemas";
-import { CandidateExperienceForm } from "./candidate-experience-form";
-import { CandidateProfileRecordsSection } from "./candidate-profile-records-section";
 
 interface CandidateProfileExperienceSectionProps {
   experiences: ApiApplicantEmploymentHistory[];
@@ -16,7 +18,7 @@ export function CandidateProfileExperienceSection({
   experiences,
 }: CandidateProfileExperienceSectionProps) {
   return (
-    <CandidateProfileRecordsSection
+    <ProfileRecordsSection
       title="Work Experience"
       recordName="work experience"
       emptyState={{
@@ -34,7 +36,7 @@ export function CandidateProfileExperienceSection({
         <CandidateWorkExperienceDetails employment={experience} />
       )}
       renderForm={(experience, formProps) => (
-        <CandidateExperienceForm experience={experience} {...formProps} />
+        <ProfileExperienceForm experience={experience} {...formProps} />
       )}
     />
   );

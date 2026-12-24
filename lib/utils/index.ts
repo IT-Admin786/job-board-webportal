@@ -5,6 +5,7 @@ export * from "./html";
 export * from "./form-data";
 export * from "./blog";
 export * from "./employer";
+export * from "./employer-profile";
 export * from "./employment";
 export * from "./job-application";
 export * from "./post-job";

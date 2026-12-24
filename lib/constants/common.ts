@@ -125,6 +125,7 @@ export const PATHS = {
     APPLICATIONS: "/employers/applications",
     APPLICATION_DETAIL: "/employers/applications/:id",
     POST_JOB: "/employers/post-job",
+    PROFILE_OVERVIEW: "/employers/profile/overview",
     NOTIFICATIONS: "/employers/notifications",
     SETTINGS: "/employers/settings",
     NOTIFICATION_SETTINGS: "/employers/settings/notifications",

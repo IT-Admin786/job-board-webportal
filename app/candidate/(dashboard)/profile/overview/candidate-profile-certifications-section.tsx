@@ -2,10 +2,11 @@
 
 import { Award } from "lucide-react";
 
+import { ProfileRecordsSection } from "@/components/profile";
+
 import type { ApiCandidateCertification } from "@/lib/schemas";
 import { getCertificationSummary, hasText } from "@/lib/utils";
 import { CandidateCertificationForm } from "./candidate-certification-form";
-import { CandidateProfileRecordsSection } from "./candidate-profile-records-section";
 
 interface CandidateProfileCertificationsSectionProps {
   certifications: ApiCandidateCertification[];
@@ -15,7 +16,7 @@ export function CandidateProfileCertificationsSection({
   certifications,
 }: CandidateProfileCertificationsSectionProps) {
   return (
-    <CandidateProfileRecordsSection
+    <ProfileRecordsSection
       title="Certifications"
       recordName="certification"
       emptyState={{

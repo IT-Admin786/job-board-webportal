@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   Undo2,
   UserCheck,
+  UserRound,
   Users,
 } from "lucide-react";
 
@@ -84,6 +85,11 @@ export const EMPLOYER_NAV_ITEMS: DashboardNavItem[] = [
     label: "Applications",
     href: PATHS.EMPLOYER.APPLICATIONS,
     icon: FileUser,
+  },
+  {
+    label: "Profile Overview",
+    href: PATHS.EMPLOYER.PROFILE_OVERVIEW,
+    icon: UserRound,
   },
   {
     label: "Notifications",
@@ -543,3 +549,18 @@ export const APPLICANT_FILTER_SECTIONS: ApplicantFilterSection[] = [
     ],
   },
 ];
+
+/** Active jobs listed on the employer profile; the rest are on the Jobs page. */
+export const EMPLOYER_PROFILE_ACTIVE_JOBS_LIMIT = 2;
+
+export const EMPLOYER_ACCOUNT_API_PATH = "/employer";
+
+export const EMPLOYER_PROFILE_API_PATH = "/employer/profile";
+
+export const EMPLOYER_RECRUITING_OVERVIEW_API_PATH =
+  "/employer/jobs/recruiting-overview";
+
+export const EMPLOYER_SCHOOL_API_PATH = "/employer/schools/me";
+
+/** Form field of the photo in PUT /employer. */
+export const EMPLOYER_PROFILE_PHOTO_FIELD_NAME = "profileImage";

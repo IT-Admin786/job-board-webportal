@@ -99,7 +99,7 @@ const nameMinLengthMessage = (name: string) =>
 const nameMaxLengthMessage = (name: string) =>
   `${name} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`;
 
-export const aboutFormSchema = z.object({
+const profileNameFormSchema = z.object({
   firstName: nameSchema({ name: "First Name" }).min(
     CONTACT_NAME_MIN_LENGTH,
     nameMinLengthMessage("First Name"),
@@ -111,6 +111,11 @@ export const aboutFormSchema = z.object({
       (value) => value === "" || value.length >= CONTACT_NAME_MIN_LENGTH,
       nameMinLengthMessage("Last Name"),
     ),
+});
+
+export type ProfileNameFormValues = z.infer<typeof profileNameFormSchema>;
+
+export const aboutFormSchema = z.object({
   bio: stringSchema({ name: "Bio" }).max(
     DESCRIPTION_MAX_LENGTH,
     `Bio cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`,
@@ -144,7 +149,8 @@ export type BasicInformationFormValues = z.infer<
   typeof basicInformationFormSchema
 >;
 
-export type CandidateProfileFormValues = AboutFormValues &
+export type CandidateProfileFormValues = ProfileNameFormValues &
+  AboutFormValues &
   BasicInformationFormValues;
 
 /** Free text the backend checks only for length, such as a school name. */
@@ -262,3 +268,10 @@ export const profilePhotoSchema = z
     `Photo cannot exceed ${DOCUMENT_MAX_SIZE_IN_MB}MB.`,
   )
   .mime(PROFILE_PHOTO_MIME_TYPES, "Photo must be a JPG or PNG image.");
+
+/** The name and photo at the top of a profile; photo stays null until a new one is picked. */
+export const profileIntroFormSchema = profileNameFormSchema.extend({
+  photo: profilePhotoSchema.nullable(),
+});
+
+export type ProfileIntroFormValues = z.infer<typeof profileIntroFormSchema>;

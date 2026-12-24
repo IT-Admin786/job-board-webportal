@@ -3,6 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import { ProfileSectionForm } from "@/components/profile";
+
 import { createCandidateEducation, updateCandidateEducation } from "@/lib/api";
 import {
   candidateEducationFormSchema,
@@ -11,17 +13,16 @@ import {
 } from "@/lib/schemas";
 import type {
   CandidateEducationPayload,
-  CandidateProfileEditFormProps,
+  ProfileEditFormProps,
 } from "@/lib/types";
 import {
   getCandidateEducationFormValues,
   getCandidateEducationUpdatePayload,
 } from "@/lib/utils";
-import { useSaveCandidateProfileRecord } from "@/hooks";
+import { useSaveProfileRecord } from "@/hooks";
 import { CandidateEducationFields } from "./candidate-education-fields";
-import { CandidateProfileSectionForm } from "./candidate-profile-section-form";
 
-interface CandidateEducationFormProps extends CandidateProfileEditFormProps {
+interface CandidateEducationFormProps extends ProfileEditFormProps {
   /** The education to edit; a new one is added when omitted. */
   education?: ApiCandidateEducation;
 }
@@ -37,7 +38,7 @@ export function CandidateEducationForm({
     mode: "onTouched",
     defaultValues: getCandidateEducationFormValues(education),
   });
-  const saveEducation = useSaveCandidateProfileRecord(
+  const saveEducation = useSaveProfileRecord(
     (payload: CandidateEducationPayload) =>
       education === undefined
         ? createCandidateEducation(payload)
@@ -45,7 +46,7 @@ export function CandidateEducationForm({
   );
 
   return (
-    <CandidateProfileSectionForm
+    <ProfileSectionForm
       form={form}
       isRefreshing={isRefreshing}
       onCancel={onCancel}
@@ -63,6 +64,6 @@ export function CandidateEducationForm({
       }
     >
       <CandidateEducationFields />
-    </CandidateProfileSectionForm>
+    </ProfileSectionForm>
   );
 }

@@ -15,10 +15,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 
-import { PROFILE_MENU_ITEMS } from "@/lib/constants/site-header";
+import {
+  EMPLOYER_PROFILE_MENU_ITEMS,
+  PROFILE_MENU_ITEMS,
+} from "@/lib/constants/site-header";
 import { Contact } from "@/lib/schemas";
 import type { ProfileMenuItem } from "@/lib/types/site-header";
-import { getFullName } from "@/lib/utils";
+import { getFullName, hasText } from "@/lib/utils";
 
 interface ProfileMenuProps {
   contact: Contact;
@@ -30,7 +33,7 @@ interface ProfileMenuProps {
 
 export function ProfileMenu({
   contact,
-  items = PROFILE_MENU_ITEMS,
+  items,
   onNavigate,
   onSignOut,
 }: ProfileMenuProps) {
@@ -39,12 +42,15 @@ export function ProfileMenu({
   const fullName = getFullName(contact.firstName, contact.lastName);
   const email = contact.emails[0]?.email;
   const isEmployerPath = pathname.startsWith("/employers");
+  const menuItems =
+    items ??
+    (isEmployerPath ? EMPLOYER_PROFILE_MENU_ITEMS : PROFILE_MENU_ITEMS);
 
   function handleNavigation({
     href,
     id,
   }: Pick<ProfileMenuItem, "href" | "id">) {
-    if (href) {
+    if (href !== undefined) {
       router.push(href);
     }
     onNavigate?.(id);
@@ -78,7 +84,7 @@ export function ProfileMenu({
           <span className="text-body-md font-semibold text-foreground">
             {fullName}
           </span>
-          {email ? (
+          {hasText(email) ? (
             <span className="text-caption font-normal text-muted-foreground">
               {email}
             </span>
@@ -86,22 +92,18 @@ export function ProfileMenu({
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="mx-0 my-0" />
 
-        {!isEmployerPath && (
-          <>
-            <DropdownMenuGroup className="p-2">
-              {items.map(({ id, label, icon, href }) => (
-                <IconMenuItem
-                  key={id}
-                  icon={icon}
-                  onSelect={() => handleNavigation({ href, id })}
-                >
-                  {label}
-                </IconMenuItem>
-              ))}
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator className="mx-0 my-0" />
-          </>
-        )}
+        <DropdownMenuGroup className="p-2">
+          {menuItems.map(({ id, label, icon, href }) => (
+            <IconMenuItem
+              key={id}
+              icon={icon}
+              onSelect={() => handleNavigation({ href, id })}
+            >
+              {label}
+            </IconMenuItem>
+          ))}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator className="mx-0 my-0" />
 
         <DropdownMenuGroup className="p-2">
           <IconMenuItem icon={LogOut} onSelect={onSignOut}>

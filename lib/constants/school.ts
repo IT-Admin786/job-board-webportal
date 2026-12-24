@@ -52,6 +52,14 @@ export const SCHOOL_TYPE_LABELS: Record<SchoolTypeEnum, string> = {
   [SchoolTypeEnum.ONLINE]: "Online",
 };
 
+export const SCHOOL_SECTOR_OPTIONS: SelectOption[] = Object.values(
+  SchoolSectorEnum,
+).map((value) => ({ value, label: SCHOOL_SECTOR_LABELS[value] }));
+
+export const SCHOOL_TYPE_OPTIONS: SelectOption[] = Object.values(
+  SchoolTypeEnum,
+).map((value) => ({ value, label: SCHOOL_TYPE_LABELS[value] }));
+
 /** Short grade names, as in "Pre-K to 8". */
 export const SCHOOL_GRADE_LABELS: Record<SchoolGradeEnum, string> = {
   [SchoolGradeEnum.PRE_K]: "Pre-K",
