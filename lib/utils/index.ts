@@ -7,6 +7,7 @@ export * from "./blog";
 export * from "./employer";
 export * from "./employment";
 export * from "./job-application";
+export * from "./job-application-autofill";
 export * from "./post-job";
 export * from "./enum";
 export * from "./candidate-application";

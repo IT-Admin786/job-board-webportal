@@ -1,4 +1,4 @@
-import { Address } from "@/lib/schemas";
+import { JobApplicationAddress } from "@/lib/schemas";
 import { LocationSelectOption } from "./common-components";
 
 export enum JobApplicationStepEnum {
@@ -27,7 +27,7 @@ export enum ResumeParseStatusEnum {
 }
 
 export type OnLocationChangeFunction = (
-  onChange: (value: Address | undefined) => void,
+  onChange: (value: JobApplicationAddress | undefined) => void,
   location: LocationSelectOption | null,
 ) => void;
 

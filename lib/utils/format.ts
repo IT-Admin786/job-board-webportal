@@ -19,6 +19,7 @@ import type {
 } from "@/lib/types";
 import {
   capitalize,
+  hasText,
   removeDelimiters,
   safeDateFormat,
   safeDateParse,
@@ -29,7 +30,13 @@ import {
  */
 
 export function getAddressLabel(address: AddressLabelParams) {
-  return `${address.addressLine1 || ""}, ${address.city}, ${address.state}- ${address.zipCode}`;
+  return [
+    address.addressLine1,
+    address.city,
+    `${address.state}- ${address.zipCode}`,
+  ]
+    .filter(hasText)
+    .join(", ");
 }
 
 /** Builds a job's subtitle, e.g. "Northstar Labs · 12 Main St, Austin, TX- 73301 · On site". */
@@ -40,8 +47,8 @@ export function getJobSubtitle({
 }: Pick<ApiJobDetail, "school" | "address" | "locationType">): string {
   return [
     school?.name,
-    address && getAddressLabel(address),
-    locationType && capitalize(removeDelimiters(locationType)),
+    address != null ? getAddressLabel(address) : null,
+    locationType != null ? capitalize(removeDelimiters(locationType)) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -69,8 +76,12 @@ export function formatMoneyRange(
   if (min != null && max != null) {
     return `${formatMoney(min, isCompact)} – ${formatMoney(max, isCompact)}`;
   }
-  if (min != null) return formatMoney(min, isCompact);
-  if (max != null) return formatMoney(max, isCompact);
+  if (min != null) {
+    return formatMoney(min, isCompact);
+  }
+  if (max != null) {
+    return formatMoney(max, isCompact);
+  }
 
   return FALLBACK_VALUE;
 }
@@ -79,21 +90,21 @@ export function formatMoneyRange(
 export function formatPayCycleSuffix(
   cycle: JobPayCycleEnum | null | undefined,
 ): string {
-  return cycle ? PAY_CYCLE_SUFFIX[cycle] : "";
+  return cycle != null ? PAY_CYCLE_SUFFIX[cycle] : "";
 }
 
 /** Maps a job's contract type to a Badge tone for consistent color-coding. */
 export function getContractTypeTone(
   contractType: JobContractTypeEnum | null | undefined,
 ): BadgeTone {
-  return contractType ? CONTRACT_TYPE_TONE[contractType] : "neutral";
+  return contractType != null ? CONTRACT_TYPE_TONE[contractType] : "neutral";
 }
 
 /** Maps a job's location type to a Badge tone for consistent color-coding. */
 export function getLocationTypeTone(
   locationType: JobLocationTypeEnum | null | undefined,
 ): BadgeTone {
-  return locationType ? LOCATION_TYPE_TONE[locationType] : "neutral";
+  return locationType != null ? LOCATION_TYPE_TONE[locationType] : "neutral";
 }
 
 /** Formats a posted date as a relative label, e.g. "3 days ago". */
@@ -101,14 +112,18 @@ export function formatPostedLabel(
   dateString: string | null | undefined,
 ): string {
   const posted = safeDateParse(dateString, DateFormat.DATE_IN_Y_M_D);
-  if (!posted) return "Recently posted";
+  if (posted == null) {
+    return "Recently posted";
+  }
 
   return formatDistanceToNow(posted, { addSuffix: true });
 }
 
 /** Formats a change time relative to now, e.g. "today" or "2 days ago". */
 export function formatLastUpdatedLabel(date: Date): string {
-  if (isToday(date)) return "today";
+  if (isToday(date)) {
+    return "today";
+  }
 
   return formatDistanceToNow(date, { addSuffix: true });
 }
@@ -118,12 +133,19 @@ export function getApplicationLocationLabel({
   address,
   locationType,
 }: Pick<ApiCandidateApplication["job"], "address" | "locationType">): string {
-  const cityState = [address?.city, address?.stateCode || address?.state]
+  const cityState = [
+    address?.city,
+    hasText(address?.stateCode) ? address.stateCode : address?.state,
+  ]
     .filter(Boolean)
     .join(", ");
 
-  if (cityState) return cityState;
-  if (locationType) return capitalize(removeDelimiters(locationType));
+  if (cityState !== "") {
+    return cityState;
+  }
+  if (locationType != null) {
+    return capitalize(removeDelimiters(locationType));
+  }
 
   return FALLBACK_VALUE;
 }
@@ -131,8 +153,12 @@ export function getApplicationLocationLabel({
 /** Returns the initial letter(s) used for an avatar placeholder. */
 export function initialsFromName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  if (parts.length === 0) {
+    return "?";
+  }
+  if (parts.length === 1) {
+    return parts[0].charAt(0).toUpperCase();
+  }
   return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
 }
 
@@ -173,5 +199,7 @@ export function formatFileSize(bytes: number): string {
 export function getFileExtensionLabel(fileName: string): string {
   const extension = fileName.split(".").pop();
 
-  return extension && extension !== fileName ? extension.toUpperCase() : "FILE";
+  return hasText(extension) && extension !== fileName
+    ? extension.toUpperCase()
+    : "FILE";
 }

@@ -5,5 +5,6 @@ export * from "./job-detail-view";
 export * from "./address";
 export * from "./job-search";
 export * from "./job-application";
+export * from "./job-application-autofill";
 export * from "./job-application-search";
 export * from "./job-screening-question";

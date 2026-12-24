@@ -6,12 +6,12 @@ import { useId, useRef } from "react";
 import { Button, Spinner } from "@/components/ui";
 import { Field, FieldError } from "@/components/ui/field";
 
-import { cn } from "@/lib/utils";
+import { cn, hasText } from "@/lib/utils";
 
 interface FileUploadProps {
   label: string;
   description?: string;
-  file?: File;
+  file?: Pick<File, "name">;
   accept?: string;
   required?: boolean;
   disabled?: boolean;
@@ -48,7 +48,7 @@ export function FileUpload({
 
   const handleRemove = () => {
     onFileChange?.(null);
-    if (inputRef.current) {
+    if (inputRef.current !== null) {
       inputRef.current.value = "";
     }
   };
@@ -59,39 +59,22 @@ export function FileUpload({
       aria-busy={loading}
       aria-disabled={disabled}
     >
-      {file ? (
-        <div
-          className={cn(
-            "flex items-center justify-between gap-3 rounded-lg border border-input bg-card px-3 py-2.5",
-            error && "border-destructive",
-          )}
-        >
-          <span className="flex min-w-0 items-center gap-2 truncate text-body-md text-foreground">
-            <FileText className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{file.name}</span>
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`${required ? "Replace" : "Remove"} ${file.name}`}
-            disabled={disabled}
-            loading={loading}
-            onClick={required ? handleReplace : handleRemove}
-          >
-            {loading ? null : required ? (
-              <RefreshCw className="size-4" />
-            ) : (
-              <X className="size-4" />
-            )}
-          </Button>
-        </div>
+      {file != null ? (
+        <SelectedFile
+          name={file.name}
+          required={required}
+          disabled={disabled}
+          loading={loading}
+          hasError={hasText(error)}
+          onReplace={handleReplace}
+          onRemove={handleRemove}
+        />
       ) : (
         <label
           htmlFor={inputId}
           className={cn(
             "flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-input bg-muted px-4 py-8 text-center transition hover:border-primary",
-            error && "border-destructive hover:border-destructive",
+            hasText(error) && "border-destructive hover:border-destructive",
             (loading || disabled) &&
               "pointer-events-none cursor-wait opacity-60",
           )}
@@ -112,7 +95,7 @@ export function FileUpload({
               " (Optional)"
             )}
           </span>
-          {description ? (
+          {hasText(description) ? (
             <span className="text-body-sm text-muted-foreground">
               {description}
             </span>
@@ -128,12 +111,61 @@ export function FileUpload({
         disabled={loading || disabled}
         aria-label={label}
         aria-invalid={Boolean(error) || undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-describedby={hasText(error) ? errorId : undefined}
         className="sr-only"
         onChange={(event) => handleFiles(event.target.files)}
       />
 
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      {hasText(error) && <FieldError id={errorId}>{error}</FieldError>}
     </Field>
+  );
+}
+
+interface SelectedFileProps {
+  name: string;
+  required: boolean;
+  disabled: boolean;
+  loading: boolean;
+  hasError: boolean;
+  onReplace: () => void;
+  onRemove: () => void;
+}
+
+function SelectedFile({
+  name,
+  required,
+  disabled,
+  loading,
+  hasError,
+  onReplace,
+  onRemove,
+}: SelectedFileProps) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between gap-3 rounded-lg border border-input bg-card px-3 py-2.5",
+        hasError && "border-destructive",
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-2 truncate text-body-md text-foreground">
+        <FileText className="size-4 shrink-0 text-muted-foreground" />
+        <span className="truncate">{name}</span>
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`${required ? "Replace" : "Remove"} ${name}`}
+        disabled={disabled}
+        loading={loading}
+        onClick={required ? onReplace : onRemove}
+      >
+        {loading ? null : required ? (
+          <RefreshCw className="size-4" />
+        ) : (
+          <X className="size-4" />
+        )}
+      </Button>
+    </div>
   );
 }

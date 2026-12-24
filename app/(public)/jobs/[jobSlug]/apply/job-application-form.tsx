@@ -13,7 +13,8 @@ import {
   JobApplicationInput,
 } from "@/lib/schemas";
 import { JobApplicationStepEnum } from "@/lib/types/job-application";
-import { getFormArrayError, getJobSubtitle } from "@/lib/utils";
+import { getFormArrayError, getJobSubtitle, hasText } from "@/lib/utils";
+import { ApplicationAlreadyApplied } from "./application-already-applied";
 import { ApplicationConfirmation } from "./application-confirmation";
 import { JobApplicationFormContactDetails } from "./job-application-form-contact-details";
 import { JobApplicationOtherDetails } from "./job-application-form-other-details";
@@ -25,6 +26,7 @@ type JobApplicationFormProps = {
   screeningQuestionsPromise: Promise<
     ApiResponse<ApiApplicantScreeningQuestion[]>
   >;
+  autofillPromise: Promise<ApiResponse<Partial<JobApplicationInput>>> | null;
 };
 
 interface JobApplicationErrorStateProps {
@@ -45,6 +47,7 @@ function JobApplicationErrorState({ message }: JobApplicationErrorStateProps) {
 export function JobApplicationForm({
   jobResponsePromise,
   screeningQuestionsPromise,
+  autofillPromise,
 }: JobApplicationFormProps) {
   const {
     handleResumeUpload,
@@ -60,14 +63,19 @@ export function JobApplicationForm({
     submittedApplication,
     similarJobs,
     screeningQuestions,
-  } = useJobApplicationForm(jobResponsePromise, screeningQuestionsPromise);
+    isAutofilled,
+  } = useJobApplicationForm(
+    jobResponsePromise,
+    screeningQuestionsPromise,
+    autofillPromise,
+  );
   const { step, setStep } = useStepper();
 
   if (!success) {
     return <JobApplicationErrorState message={message} />;
   }
 
-  if (submittedApplication) {
+  if (submittedApplication !== null) {
     return (
       <ApplicationConfirmation
         applicationId={submittedApplication.jobApplicationId}
@@ -75,6 +83,15 @@ export function JobApplicationForm({
         jobTitle={job.title}
         company={job.school?.name}
         similarJobs={similarJobs}
+      />
+    );
+  }
+
+  if (job.isApplied === true) {
+    return (
+      <ApplicationAlreadyApplied
+        jobTitle={job.title}
+        company={job.school?.name}
       />
     );
   }
@@ -114,27 +131,6 @@ export function JobApplicationForm({
   };
 
   const { errors, isSubmitting } = form.formState;
-  const { hasErrors: educationHasErrors, errorMessage: educationError } =
-    getFormArrayError({ error: errors.educations, fallback: "Education" });
-
-  const { hasErrors: employmentHasErrors, errorMessage: employmentError } =
-    getFormArrayError({
-      error: errors.employmentHistories,
-      fallback: "Experience",
-    });
-  const {
-    hasErrors: certificationHasErrors,
-    errorMessage: certificationError,
-  } = getFormArrayError({
-    error: errors.certifications,
-    fallback: "Certification",
-  });
-  const screeningHasErrors =
-    isScreeningStep && Boolean(errors.screeningAnswers);
-  const detailsHaveErrors =
-    !isScreeningStep &&
-    (educationHasErrors || employmentHasErrors || certificationHasErrors);
-  const hasAnyRootErrors = detailsHaveErrors || screeningHasErrors;
 
   return (
     <FormProvider {...form}>
@@ -154,6 +150,7 @@ export function JobApplicationForm({
                 setLocation={setLocation}
                 location={location}
                 isResumeUploading={isResumeUploading}
+                isAutofilled={isAutofilled}
                 handleResumeUpload={handleResumeUpload}
               />
 
@@ -161,36 +158,10 @@ export function JobApplicationForm({
             </>
           )}
 
-          {hasAnyRootErrors && (
-            <Card
-              edge="rounded-flush-lg"
-              padded="sm"
-              tone="destructive-subtle"
-              className="w-full flex gap-2"
-            >
-              <TriangleAlert size={20} className="text-destructive" />
-              <div>
-                <CardHeader className="text-body-lg text-inherit flex items-center gap-2">
-                  These items need your attention before you can continue
-                </CardHeader>
-
-                <ol className="list-disc text-body-sm pl-4">
-                  {detailsHaveErrors && educationHasErrors && (
-                    <li>{educationError}</li>
-                  )}
-                  {detailsHaveErrors && employmentHasErrors && (
-                    <li>{employmentError}</li>
-                  )}
-                  {detailsHaveErrors && certificationHasErrors && (
-                    <li>{certificationError}</li>
-                  )}
-                  {screeningHasErrors && (
-                    <li>Answer the required screening questions</li>
-                  )}
-                </ol>
-              </div>
-            </Card>
-          )}
+          <JobApplicationErrorSummary
+            errors={errors}
+            isScreeningStep={isScreeningStep}
+          />
 
           <div className="flex justify-end gap-2 grow-1 mx-auto w-full my-5">
             {isScreeningStep && (
@@ -235,6 +206,70 @@ export function JobApplicationForm({
   );
 }
 
+interface JobApplicationErrorSummaryProps {
+  errors: FieldErrors<JobApplicationInput>;
+  isScreeningStep: boolean;
+}
+
+function JobApplicationErrorSummary({
+  errors,
+  isScreeningStep,
+}: JobApplicationErrorSummaryProps) {
+  const { hasErrors: educationHasErrors, errorMessage: educationError } =
+    getFormArrayError({ error: errors.educations, fallback: "Education" });
+
+  const { hasErrors: employmentHasErrors, errorMessage: employmentError } =
+    getFormArrayError({
+      error: errors.employmentHistories,
+      fallback: "Experience",
+    });
+  const {
+    hasErrors: certificationHasErrors,
+    errorMessage: certificationError,
+  } = getFormArrayError({
+    error: errors.certifications,
+    fallback: "Certification",
+  });
+  const screeningHasErrors =
+    isScreeningStep && Boolean(errors.screeningAnswers);
+  const detailsHaveErrors =
+    !isScreeningStep &&
+    (educationHasErrors || employmentHasErrors || certificationHasErrors);
+
+  if (!detailsHaveErrors && !screeningHasErrors) {
+    return null;
+  }
+
+  return (
+    <Card
+      edge="rounded-flush-lg"
+      padded="sm"
+      tone="destructive-subtle"
+      className="w-full flex gap-2"
+    >
+      <TriangleAlert size={20} className="text-destructive" />
+      <div>
+        <CardHeader className="text-body-lg text-inherit flex items-center gap-2">
+          These items need your attention before you can continue
+        </CardHeader>
+
+        <ol className="list-disc text-body-sm pl-4">
+          {detailsHaveErrors && educationHasErrors && <li>{educationError}</li>}
+          {detailsHaveErrors && employmentHasErrors && (
+            <li>{employmentError}</li>
+          )}
+          {detailsHaveErrors && certificationHasErrors && (
+            <li>{certificationError}</li>
+          )}
+          {screeningHasErrors && (
+            <li>Answer the required screening questions</li>
+          )}
+        </ol>
+      </div>
+    </Card>
+  );
+}
+
 type JobApplicationHeaderProps = {
   job: ApiJobDetail;
 };
@@ -249,7 +284,9 @@ function JobApplicationFormHeader({ job }: JobApplicationHeaderProps) {
       layout="container"
     >
       <div className="flex items-center gap-5">
-        <Avatar name={job.school?.name || job.title} />
+        <Avatar
+          name={hasText(job.school?.name) ? job.school.name : job.title}
+        />
 
         <div>
           <CardHeader className="text-body-lg">{job.title}</CardHeader>

@@ -47,6 +47,10 @@ export function LocationSearchSelect({
   value,
   onValueChange,
 }: LocationSearchSelectProps) {
+  const changeLocation = (location: LocationSelectOption | null) => {
+    onValueChange(location);
+    onLocationChange?.(location);
+  };
   const {
     useCurrentLocation,
     isLocating,
@@ -54,7 +58,7 @@ export function LocationSearchSelect({
     filter,
     emptyText,
     onInputValueChange,
-  } = useLocationSearch({ value, onValueChange });
+  } = useLocationSearch({ value, onValueChange: changeLocation });
   const {
     showTrigger: _showTrigger,
     className: inputGroupClassName,
@@ -69,10 +73,7 @@ export function LocationSearchSelect({
       disabled={disabled}
       items={items}
       value={value}
-      onValueChange={(value) => {
-        onValueChange?.(value);
-        onLocationChange?.(value);
-      }}
+      onValueChange={changeLocation}
       filter={filter}
       onInputValueChange={onInputValueChange}
       openOnInputClick={false}

@@ -13,7 +13,7 @@ import {
   SCHOOL_RADIUS_OPTIONS,
 } from "@/lib/constants";
 import type { LocationSelectOption, SchoolFilters } from "@/lib/types";
-import { getSchoolLocationFilters } from "@/lib/utils";
+import { getSchoolLocationFilters, hasText } from "@/lib/utils";
 import { useDebounce } from "@/hooks";
 
 interface SchoolSearchBarProps {
@@ -39,7 +39,9 @@ export function SchoolSearchBar({
   const debouncedSearch = useDebounce({ value: searchText });
   const appliedSearch = useRef(debouncedSearch);
   useEffect(() => {
-    if (appliedSearch.current === debouncedSearch) return;
+    if (appliedSearch.current === debouncedSearch) {
+      return;
+    }
 
     appliedSearch.current = debouncedSearch;
     if (debouncedSearch !== filters.search) {
@@ -47,8 +49,6 @@ export function SchoolSearchBar({
     }
   }, [debouncedSearch, filters.search, onFiltersChange]);
 
-  // Passed to LocationSearchSelect's onValueChange, not its onLocationChange:
-  // "Use Current Location" only calls onValueChange.
   const changeLocation = (option: LocationSelectOption | null) => {
     onLocationChange(option);
     onFiltersChange(getSchoolLocationFilters(option));
@@ -93,7 +93,7 @@ export function SchoolSearchBar({
         aria-label="Search radius"
         className="w-full md:w-48"
         options={SCHOOL_RADIUS_OPTIONS}
-        disabled={!filters.coordinates}
+        disabled={!hasText(filters.coordinates)}
         value={String(
           filters.radialDistanceInMiles ?? DEFAULT_SCHOOL_RADIUS_IN_MILES,
         )}

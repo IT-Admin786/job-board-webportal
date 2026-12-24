@@ -31,6 +31,7 @@ import {
 } from "@/lib/schemas";
 import {
   ResumeCertification,
+  ResumeContact,
   ResumeEducation,
   ResumeWorkExperience,
 } from "@/lib/schemas/jobs/contact";
@@ -44,6 +45,7 @@ import {
   getAddressLabel,
   getScreeningAnswerDefaultValues,
   getScreeningAnswerPayloads,
+  hasText,
 } from "@/lib/utils";
 import { useAuth } from "@/hooks";
 
@@ -52,37 +54,45 @@ export function useJobApplicationForm(
   screeningQuestionsPromise: Promise<
     ApiResponse<ApiApplicantScreeningQuestion[]>
   >,
+  autofillPromise: Promise<ApiResponse<Partial<JobApplicationInput>>> | null,
 ) {
-  const response = use(jobResponsePromise);
+  const jobResponse = use(jobResponsePromise);
   const screeningQuestionsResponse = use(screeningQuestionsPromise);
-  const [location, setLocation] = useState<LocationSelectOption | null>(null);
+  const autofillResponse =
+    autofillPromise === null ? null : use(autofillPromise);
+  const { isAuthenticated } = useAuth();
+  // Employers apply as candidates too: the candidate endpoints accept their session.
+  const isCandidate = isAuthenticated();
+  const autofillValues = isCandidate ? autofillResponse?.data : undefined;
+  const [location, setLocation] = useState<LocationSelectOption | null>(() =>
+    getAddressOption(autofillValues?.address),
+  );
   const [submittedApplication, setSubmittedApplication] =
     useState<SavedJobApplication | null>(null);
   const [similarJobs, setSimilarJobs] = useState<ApiJob[]>([]);
   const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
   const savedScreeningAnswerKeys = useRef(new Set<string>());
-  const { isAuthenticated, isEmployer } = useAuth();
-  const isCandidate = isAuthenticated() && !isEmployer();
 
-  const { data: job } = useMemo(() => response, [response]);
+  const { data: job } = useMemo(() => jobResponse, [jobResponse]);
   const screeningQuestions = useMemo(
     () => screeningQuestionsResponse.data ?? [],
     [screeningQuestionsResponse],
   );
-  const { success, message } = response.success
+  const loadResponse = jobResponse.success
     ? screeningQuestionsResponse
-    : response;
+    : jobResponse;
   const form = useForm<JobApplicationInput, unknown, JobApplication>({
     resolver: zodResolver(jobApplicationSchema),
     defaultValues: {
       ...jobApplicationDefaultValues,
+      ...autofillValues,
       screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
     },
   });
   const { reset, trigger, getValues } = form;
 
-  if (!job) {
+  if (job == null) {
     return notFound();
   }
 
@@ -101,7 +111,7 @@ export function useJobApplicationForm(
         !savedScreeningAnswerKeys.current.has(getScreeningAnswerKey(payload)),
     );
 
-    if (!payloads.length) {
+    if (payloads.length === 0) {
       return true;
     }
 
@@ -133,7 +143,7 @@ export function useJobApplicationForm(
     let message: string | string[] = DEFAULT_API_ERROR_MESSAGE;
     let savedApplication: SavedJobApplication | undefined;
 
-    if (!jobApplicationId) {
+    if (!hasText(jobApplicationId)) {
       const response = await saveJobApplication(
         {
           ...data,
@@ -146,7 +156,7 @@ export function useJobApplicationForm(
       message = response.message;
       savedApplication = response.data;
 
-      if (success && savedApplication?.jobApplicationId) {
+      if (success && hasText(savedApplication?.jobApplicationId)) {
         await saveScreeningAnswers(
           savedApplication.jobApplicationId,
           screeningAnswers,
@@ -187,17 +197,20 @@ export function useJobApplicationForm(
     }
   };
 
-  const onLocationChange: OnLocationChangeFunction = (onChange, location) => {
-    const address = location?.address;
+  const onLocationChange: OnLocationChangeFunction = (
+    onChange,
+    selectedLocation,
+  ) => {
+    const { address, latitude = 0, longitude = 0 } = selectedLocation ?? {};
 
     if (
-      address &&
-      address?.city &&
-      address?.state &&
-      address?.country &&
-      address?.zipCode &&
-      location?.latitude &&
-      location?.longitude
+      address != null &&
+      hasText(address.city) &&
+      hasText(address.state) &&
+      hasText(address.country) &&
+      hasText(address.zipCode) &&
+      Boolean(latitude) &&
+      Boolean(longitude)
     ) {
       return onChange({
         city: address.city,
@@ -205,141 +218,72 @@ export function useJobApplicationForm(
         stateCode: address.stateCode,
         country: address.country,
         countryCode: address.countryCode,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        zipCode: Number(address.zipCode),
+        latitude,
+        longitude,
+        zipCode: address.zipCode,
       });
-    } else if (location) {
+    } else if (selectedLocation != null) {
       setLocation(null);
       toast.error("Invalid Address, please select a different one");
     }
     onChange(undefined);
   };
 
+  const applyResumeDetails = async (
+    file: File,
+    candidate: ResumeContact | null | undefined,
+  ) => {
+    const resetFields = candidate == null ? {} : getResumeFields(candidate);
+    const address =
+      candidate == null ? null : await getResumeAddress(candidate);
+
+    if (address !== null) {
+      setLocation(getAddressOption(address));
+      resetFields.address = address;
+    }
+
+    reset({
+      ...getValues(),
+      ...resetFields,
+      resume: file,
+    });
+  };
+
   const handleResumeUpload = async (file: File | null) => {
     const isResumeValid = await trigger("resume");
 
-    if (file && isResumeValid) {
-      setIsResumeUploading(true);
-      const formData = new FormData();
-      formData.append("resume", file);
-      formData.append("jobId", job.jobId);
-      const response = await uploadResume(formData, isCandidate);
+    if (file === null || !isResumeValid) {
+      return;
+    }
 
-      if (response.success) {
-        toast.success(
-          response.message ||
-            "Resume uploaded successfully, fields auto filled",
-        );
-        const responseData = response.data;
+    setIsResumeUploading(true);
+    const formData = new FormData();
+    formData.append("resume", file);
+    formData.append("jobId", job.jobId);
+    const response = await uploadResume(formData, isCandidate);
 
-        // Guests can't update an application, so they finish by creating one
-        // and the upload's application id is only kept for candidates.
-        if (isCandidate && responseData?.applicationId) {
-          setJobApplicationId(responseData.applicationId);
-        }
+    if (response.success) {
+      toast.success(
+        Boolean(response.message)
+          ? response.message
+          : "Resume uploaded successfully, fields auto filled",
+      );
+      const responseData = response.data;
 
-        if (responseData) {
-          const candidate = responseData.candidate;
-
-          const resetFields: Partial<JobApplicationInput> = {};
-
-          if (candidate) {
-            if (candidate.firstName) {
-              resetFields.firstName = candidate.firstName;
-            }
-
-            if (candidate.lastName) {
-              resetFields.lastName = candidate.lastName;
-            }
-            if (candidate.email) {
-              resetFields.email = candidate.email;
-            }
-
-            if (candidate.phone) {
-              resetFields.primaryMobile = candidate.phone.replaceAll(
-                /-|\s/g,
-                "",
-              );
-            }
-
-            if (candidate.linkedinUrl) {
-              resetFields.linkedinUrl = candidate.linkedinUrl;
-            }
-
-            const candidateState = candidate.state;
-            const candidateCountry = candidate.country;
-            const candidateZipCode = candidate.postalCode;
-            const candidateCity = candidate.city;
-
-            if (
-              candidateState &&
-              candidateCountry &&
-              candidateZipCode &&
-              candidateCity
-            ) {
-              const addressResponse = await searchLocationsApi({
-                search: `${candidateState} ${candidateZipCode}`,
-              });
-
-              const generatedAddress: AddressInput = {
-                city: candidateCity,
-                state: candidateState,
-                country: candidateCountry,
-                zipCode: candidateZipCode,
-              };
-
-              if (addressResponse.data?.length) {
-                const firstLocation = addressResponse.data[0];
-
-                if (
-                  firstLocation &&
-                  firstLocation.latitude &&
-                  firstLocation.longitude
-                ) {
-                  generatedAddress.latitude = firstLocation.latitude;
-                  generatedAddress.longitude = firstLocation.longitude;
-                }
-              }
-
-              setLocation({
-                value: candidateZipCode,
-                label: getAddressLabel(generatedAddress),
-              });
-              resetFields.address = generatedAddress;
-            }
-
-            if (candidate.education?.length) {
-              resetFields.educations = candidate.education.map(
-                toJobApplicationEducation,
-              );
-            }
-
-            if (candidate.workExperience?.length) {
-              resetFields.employmentHistories = candidate.workExperience.map(
-                toJobApplicationEmployment,
-              );
-            }
-
-            if (candidate.certifications?.length) {
-              resetFields.certifications = candidate.certifications.map(
-                toJobApplicationCertification,
-              );
-            }
-          }
-
-          reset({
-            ...getValues(),
-            ...resetFields,
-            resume: file,
-          });
-        }
-      } else {
-        toast.error(response.message);
+      // Guests can't update an application, so they finish by creating one
+      // and the upload's application id is only kept for candidates.
+      if (isCandidate && hasText(responseData?.applicationId)) {
+        setJobApplicationId(responseData.applicationId);
       }
 
-      setIsResumeUploading(false);
+      if (responseData != null) {
+        await applyResumeDetails(file, responseData.candidate);
+      }
+    } else {
+      toast.error(response.message);
     }
+
+    setIsResumeUploading(false);
   };
 
   return {
@@ -350,14 +294,101 @@ export function useJobApplicationForm(
     jobApplicationId,
     isResumeUploading,
     form,
-    message,
-    success,
+    message: loadResponse.message,
+    success: loadResponse.success,
     job,
     setLocation,
     submittedApplication,
     similarJobs,
     screeningQuestions,
+    isAutofilled: autofillValues !== undefined,
   };
+}
+
+function getAddressOption(
+  address: AddressInput | null | undefined,
+): LocationSelectOption | null {
+  return address == null
+    ? null
+    : { value: address.zipCode, label: getAddressLabel(address) };
+}
+
+/** The application fields a scanned resume fills in, besides the address. */
+function getResumeFields(
+  candidate: ResumeContact,
+): Partial<JobApplicationInput> {
+  const fields: Partial<JobApplicationInput> = {};
+
+  if (hasText(candidate.firstName)) {
+    fields.firstName = candidate.firstName;
+  }
+
+  if (hasText(candidate.lastName)) {
+    fields.lastName = candidate.lastName;
+  }
+
+  if (hasText(candidate.email)) {
+    fields.email = candidate.email;
+  }
+
+  if (hasText(candidate.phone)) {
+    fields.primaryMobile = candidate.phone.replaceAll(/-|\s/g, "");
+  }
+
+  if (hasText(candidate.linkedinUrl)) {
+    fields.linkedinUrl = candidate.linkedinUrl;
+  }
+
+  if (candidate.education != null && candidate.education.length > 0) {
+    fields.educations = candidate.education.map(toJobApplicationEducation);
+  }
+
+  if (candidate.workExperience != null && candidate.workExperience.length > 0) {
+    fields.employmentHistories = candidate.workExperience.map(
+      toJobApplicationEmployment,
+    );
+  }
+
+  if (candidate.certifications != null && candidate.certifications.length > 0) {
+    fields.certifications = candidate.certifications.map(
+      toJobApplicationCertification,
+    );
+  }
+
+  return fields;
+}
+
+/** The resume's address with its coordinates when found, or null when a part is missing. */
+async function getResumeAddress({
+  city,
+  state,
+  country,
+  postalCode,
+}: ResumeContact): Promise<AddressInput | null> {
+  if (
+    !hasText(state) ||
+    !hasText(country) ||
+    !hasText(postalCode) ||
+    !hasText(city)
+  ) {
+    return null;
+  }
+
+  const address: AddressInput = { city, state, country, zipCode: postalCode };
+  const { data: locations } = await searchLocationsApi({
+    search: `${state} ${postalCode}`,
+  });
+
+  if (locations != null && locations.length > 0) {
+    const [{ latitude, longitude }] = locations;
+
+    if (hasText(latitude) && hasText(longitude)) {
+      address.latitude = latitude;
+      address.longitude = longitude;
+    }
+  }
+
+  return address;
 }
 
 function getScreeningAnswerKey({

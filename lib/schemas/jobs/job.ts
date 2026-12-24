@@ -58,6 +58,8 @@ export const jobDetailApiSchema = jobApiSchema.extend({
   school: schoolApiSchema.nullish(),
   similarJobs: z.array(jobApiSchema),
   applicantsCount: z.number(),
+  /** Whether the signed-in user has applied; drafts don't count. */
+  isApplied: z.boolean().nullish(),
 });
 
 export type ApiJobDetail = z.infer<typeof jobDetailApiSchema>;
@@ -69,7 +71,7 @@ export const jobHomeSearchSchema = z
     address: z.string().nullish(),
   })
   .superRefine(({ coordinates, search }, ctx) => {
-    if (!coordinates && !search) {
+    if ((coordinates ?? "") === "" && (search ?? "") === "") {
       return ctx.addIssue({
         code: "custom",
         message: "Either coordinates or search must be provided",

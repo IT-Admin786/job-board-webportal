@@ -22,12 +22,8 @@ import {
   jobPayByEnumSchema,
   jobSortByEnumSchema,
 } from "@/lib/schemas/jobs/job-search";
-import {
-  AllJobFilters,
-  JobContractTypeEnum,
-  JobLocationTypeEnum,
-} from "@/lib/types";
-import { safeDateFormat, safeDateParse } from "@/lib/utils";
+import { AllJobFilters } from "@/lib/types";
+import { hasText, safeDateFormat, safeDateParse } from "@/lib/utils";
 import { useQueryParams } from "@/hooks";
 
 type JobSearchContextValue = {
@@ -39,6 +35,8 @@ type JobSearchContextValue = {
 };
 
 type JobSearchContextType = JobSearchContextValue & {
+  /** How many times the filters were cleared, so a form can reset with them. */
+  clearCount: number;
   setJobSearchParams: (params: AllJobFilters) => void;
   refetchJobList: () => void;
   clearAllFilters: () => void;
@@ -46,11 +44,41 @@ type JobSearchContextType = JobSearchContextValue & {
 
 const JobSearchContext = createContext<JobSearchContextType>({
   queryParams: {},
+  clearCount: 0,
   isLoading: false,
   setJobSearchParams: () => {},
   refetchJobList: () => {},
   clearAllFilters: () => {},
 });
+
+function getJobSearchParams(searchParams: URLSearchParams) {
+  const contractTypes = searchParams
+    .getAll("contractType")
+    .map((contractType) => jobContractTypeSchema.safeParse(contractType).data)
+    .filter((contractType) => contractType != null);
+  const locationTypes = searchParams
+    .getAll("locationType")
+    .map((locationType) => jobLocationTypeSchema.safeParse(locationType).data)
+    .filter((locationType) => locationType != null);
+
+  return {
+    contractType: contractTypes.length > 0 ? contractTypes : null,
+    locationType: locationTypes.length > 0 ? locationTypes : null,
+    postedDateAfter: searchParams.get("postedDateAfter"),
+    minSalary: numberSchema().nullish().safeParse(searchParams.get("minSalary"))
+      .data,
+    maxSalary: numberSchema().nullish().safeParse(searchParams.get("maxSalary"))
+      .data,
+    payBy: jobPayByEnumSchema.safeParse(searchParams.get("payBy")).data,
+    sortBy: jobSortByEnumSchema.safeParse(searchParams.get("sortBy")).data,
+    radius: searchParams.get("radialDistanceInMiles"),
+    search: searchParams.get("search"),
+    jobCategoryId: searchParams.get("jobCategoryId"),
+    categoryName: searchParams.get("categoryName"),
+    coordinates: searchParams.get("coordinates"),
+    address: searchParams.get("address"),
+  };
+}
 
 type JobSearchProviderProps = {
   children: React.ReactNode;
@@ -72,75 +100,7 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
     categoryName,
     coordinates,
     address,
-  } = useMemo(() => {
-    let contractType: JobContractTypeEnum[] | null = [];
-    let locationType: JobLocationTypeEnum[] | null = [];
-    const contractTypeParam = searchParams.getAll("contractType");
-    const locationTypeParam = searchParams.getAll("locationType");
-    const radius = searchParams.get("radialDistanceInMiles");
-
-    if (contractTypeParam.length) {
-      contractTypeParam.forEach((ct) => {
-        const { success, data } = jobContractTypeSchema.safeParse(ct);
-        if (success && data && contractType) {
-          contractType.push(data);
-        }
-      });
-    }
-
-    if (locationTypeParam.length) {
-      locationTypeParam.forEach((ct) => {
-        const { success, data } = jobLocationTypeSchema.safeParse(ct);
-        if (success && data && locationType) {
-          locationType.push(data);
-        }
-      });
-    }
-
-    if (!contractType.length) {
-      contractType = null;
-    }
-
-    if (!locationType.length) {
-      locationType = null;
-    }
-
-    const postedDateAfter = searchParams.get("postedDateAfter") ?? null;
-    const { data: minSalary } = numberSchema()
-      .nullish()
-      .safeParse(searchParams.get("minSalary"));
-    const { data: maxSalary } = numberSchema()
-      .nullish()
-      .safeParse(searchParams.get("maxSalary"));
-
-    const { data: payBy } = jobPayByEnumSchema.safeParse(
-      searchParams.get("payBy"),
-    );
-    const { data: sortBy } = jobSortByEnumSchema.safeParse(
-      searchParams.get("sortBy"),
-    );
-
-    const search = searchParams.get("search") ?? null;
-    const jobCategoryId = searchParams.get("jobCategoryId") ?? null;
-    const categoryName = searchParams.get("categoryName") ?? null;
-    const coordinates = searchParams.get("coordinates") ?? null;
-    const address = searchParams.get("address") ?? null;
-    return {
-      contractType,
-      locationType,
-      postedDateAfter,
-      minSalary,
-      maxSalary,
-      payBy,
-      sortBy,
-      radius,
-      search,
-      jobCategoryId,
-      categoryName,
-      coordinates,
-      address,
-    };
-  }, [searchParams]);
+  } = useMemo(() => getJobSearchParams(searchParams), [searchParams]);
 
   const [context, setContext] = useState<JobSearchContextValue>({
     queryParams: {
@@ -149,7 +109,7 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
       categoryName,
       coordinates,
       address,
-      radialDistanceInMiles: radius ? Number(radius) : null,
+      radialDistanceInMiles: hasText(radius) ? Number(radius) : null,
       postedDateAfter: safeDateParse(postedDateAfter, DateFormat.DATE_IN_Y_M_D),
       payBy,
       sortBy,
@@ -161,6 +121,8 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
     },
   });
 
+  const [clearCount, setClearCount] = useState(0);
+
   const { data, error, refetch, isLoading, isFetching } = useQuery<
     ApiPaginationResponse<ApiJob[]>
   >({
@@ -170,13 +132,14 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
         ...context.queryParams,
         categoryName: null,
         address: null,
-        postedDateAfter: context.queryParams.postedDateAfter
-          ? safeDateFormat(
-              context.queryParams.postedDateAfter,
-              DateFormat.DATE_IN_Y_M_D,
-              null,
-            )
-          : null,
+        postedDateAfter:
+          context.queryParams.postedDateAfter != null
+            ? safeDateFormat(
+                context.queryParams.postedDateAfter,
+                DateFormat.DATE_IN_Y_M_D,
+                null,
+              )
+            : null,
       });
     },
   });
@@ -187,10 +150,10 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
 
   const setJobSearchParams = useCallback(
     (params: AllJobFilters) => {
-      setContext((context) => ({
-        ...context,
+      setContext((currentContext) => ({
+        ...currentContext,
         queryParams: {
-          ...context.queryParams,
+          ...currentContext.queryParams,
           ...params,
         },
       }));
@@ -201,20 +164,14 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
   );
 
   const clearAllFilters = useCallback(() => {
-    const queryParamsToDelete: Record<string, null> = {};
-    setContext((context) => {
-      for (const key in context.queryParams) {
-        queryParamsToDelete[key] = null;
-      }
+    const queryParamsToDelete = Object.fromEntries(
+      Object.keys(context.queryParams).map((key) => [key, null]),
+    );
 
-      return {
-        ...context,
-        queryParams: {},
-      };
-    });
-
+    setContext((currentContext) => ({ ...currentContext, queryParams: {} }));
+    setClearCount((count) => count + 1);
     setParamsQuietly(queryParamsToDelete);
-  }, [setParamsQuietly]);
+  }, [context.queryParams, setParamsQuietly]);
 
   useEffect(() => {
     refetchJobList();
@@ -223,6 +180,7 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
     <JobSearchContext.Provider
       value={{
         ...context,
+        clearCount,
         setJobSearchParams,
         refetchJobList,
         isLoading,
@@ -238,12 +196,5 @@ export function JobSearchProvider({ children }: JobSearchProviderProps) {
 }
 
 export function useJobSearchContext() {
-  const context = useContext(JobSearchContext);
-  if (!context) {
-    throw new Error(
-      "useJobSearchContext must be used within a JobSearchProvider",
-    );
-  }
-
-  return context;
+  return useContext(JobSearchContext);
 }

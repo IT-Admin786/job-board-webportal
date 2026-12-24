@@ -12,7 +12,11 @@ import {
   JobApplicationQuestionAnswersPayload,
   SavedJobApplication,
 } from "@/lib/types/job-application";
-import { handleApiError, toFormData } from "@/lib/utils";
+import {
+  getJobApplicationDocumentPayload,
+  handleApiError,
+  toFormData,
+} from "@/lib/utils";
 import { api } from "./common/request";
 
 export type SaveJobApplicationPayload = Omit<
@@ -21,6 +25,16 @@ export type SaveJobApplicationPayload = Omit<
 > & {
   jobId: string;
 };
+
+const getJobApplicationFormData = ({
+  resume,
+  coverLetter,
+  ...payload
+}: Partial<SaveJobApplicationPayload>) =>
+  toFormData({
+    ...payload,
+    ...getJobApplicationDocumentPayload({ resume, coverLetter }),
+  });
 
 const getJobApplicationsPath = (isCandidate: boolean) =>
   isCandidate
@@ -35,7 +49,7 @@ export async function saveJobApplication(
     const response = await api<FormData>({
       path: getJobApplicationsPath(isCandidate),
       method: RequestMethod.POST,
-      body: toFormData(payload),
+      body: getJobApplicationFormData(payload),
     });
 
     return response;
@@ -53,7 +67,7 @@ export async function updateJobApplication(
     const response = await api<FormData>({
       path: `${CANDIDATE_JOB_APPLICATIONS_API_PATH}/${jobApplicationId}`,
       method: RequestMethod.PUT,
-      body: toFormData(payload),
+      body: getJobApplicationFormData(payload),
     });
 
     return response;
@@ -75,7 +89,7 @@ export async function uploadResume(
 
     return {
       ...response,
-      data: response?.data
+      data: Boolean(response?.data)
         ? uploadResumeDataSchema.parse(response.data)
         : undefined,
     };

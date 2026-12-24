@@ -10,9 +10,7 @@ import {
   LocationSearchSelect,
   SelectWithLabel,
 } from "@/components/common";
-import { LinkedinIcon } from "@/components/icons";
 import {
-  Button,
   Card,
   CardHeader,
   Field,
@@ -34,6 +32,7 @@ import {
   OnLocationChangeFunction,
   PreferredContactMethodEnum,
 } from "@/lib/types/job-application";
+import { hasText } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation";
 
 interface JobApplicationFormContactDetailsProps {
@@ -41,6 +40,8 @@ interface JobApplicationFormContactDetailsProps {
   location: LocationSelectOption | null;
   onLocationChange: OnLocationChangeFunction;
   isResumeUploading: boolean;
+  /** The details came from the candidate's profile, so a resume scan would replace them. */
+  isAutofilled: boolean;
   handleResumeUpload: (file: File | null) => Promise<void>;
 }
 
@@ -49,6 +50,7 @@ export function JobApplicationFormContactDetails({
   setLocation,
   location,
   isResumeUploading,
+  isAutofilled,
   handleResumeUpload,
 }: JobApplicationFormContactDetailsProps) {
   const {
@@ -58,9 +60,11 @@ export function JobApplicationFormContactDetails({
   } = useFormContext<JobApplicationInput, unknown, JobApplication>();
   const [pendingResume, setPendingResume] = useState<File | null>(null);
   const resume = useWatch({ control, name: "resume" });
-  const hasScannableDetails = Object.keys(dirtyFields).some(
-    (field) => !RESUME_SCAN_KEPT_FIELDS.includes(field),
-  );
+  const hasScannableDetails =
+    isAutofilled ||
+    Object.keys(dirtyFields).some(
+      (field) => !RESUME_SCAN_KEPT_FIELDS.includes(field),
+    );
 
   const onScanConfirm = () => {
     setPendingResume(null);
@@ -73,7 +77,7 @@ export function JobApplicationFormContactDetails({
   ) => {
     onChange(file);
 
-    if ((file && hasScannableDetails) || Boolean(resume)) {
+    if ((file !== null && hasScannableDetails) || Boolean(resume)) {
       setPendingResume(file);
     } else {
       handleResumeUpload(file);
@@ -92,15 +96,6 @@ export function JobApplicationFormContactDetails({
       </div>
 
       <div className="flex flex-col gap-4 w-full">
-        <Button
-          variant="secondary"
-          fullWidth
-          disabled={true || isResumeUploading}
-          leadingIcon={<LinkedinIcon size={16} />}
-        >
-          Apply With LinkedIn (Coming Soon)
-        </Button>
-
         <Controller
           control={control}
           name="resume"
@@ -218,7 +213,6 @@ export function JobApplicationFormContactDetails({
                 render={({ field, fieldState }) => (
                   <InputWithLabel
                     label="Phone Number"
-                    required
                     description="We'll send application updates to this number"
                     containerClassName="col-span-2"
                     error={fieldState.error?.message}
@@ -243,7 +237,7 @@ export function JobApplicationFormContactDetails({
                     error={fieldState.error?.message}
                     inputProps={{
                       ...field,
-                      value: field.value ? String(field.value) : "",
+                      value: field.value == null ? "" : String(field.value),
                       placeholder: "https://",
                       disabled: isSubmitting,
                       invalid: fieldState.invalid,
@@ -259,7 +253,7 @@ export function JobApplicationFormContactDetails({
                   const selectedOption =
                     getGenderOptions().find(
                       (item) => item.value === field.value,
-                    ) || null;
+                    ) ?? null;
                   return (
                     <SelectWithLabel
                       label="Gender"
@@ -286,11 +280,11 @@ export function JobApplicationFormContactDetails({
                     <LocationSearchSelect
                       value={location}
                       onValueChange={setLocation}
-                      onLocationChange={(location) =>
-                        onLocationChange(onChange, location)
+                      onLocationChange={(selectedLocation) =>
+                        onLocationChange(onChange, selectedLocation)
                       }
                     />
-                    {fieldState.error?.message && (
+                    {hasText(fieldState.error?.message) && (
                       <FieldError>{fieldState.error.message}</FieldError>
                     )}
                   </Field>

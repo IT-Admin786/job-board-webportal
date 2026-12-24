@@ -13,6 +13,7 @@ export * from "./employer-applications";
 export * from "./employer-dashboard";
 export * from "./employer-jobs-client";
 export * from "./home";
+export * from "./job-application-autofill-server";
 export * from "./job-categories";
 export * from "./jobs";
 export * from "./jobs-client";

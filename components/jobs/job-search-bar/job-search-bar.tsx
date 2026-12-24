@@ -18,7 +18,11 @@ import {
   jobSearchFiltersSchema,
 } from "@/lib/schemas/jobs/job-search";
 import { LocationSelectOption, type SelectOption } from "@/lib/types";
-import { setLocationAndCoordinates } from "@/lib/utils";
+import {
+  getLocationOption,
+  hasText,
+  setLocationAndCoordinates,
+} from "@/lib/utils";
 import { useApiSelect } from "@/hooks";
 
 const DEFAULT_RADIUS: SelectOption[] = [
@@ -29,19 +33,32 @@ const DEFAULT_RADIUS: SelectOption[] = [
 ];
 
 export function JobSearchBar() {
-  const [locationOption, setLocationOption] =
-    useState<LocationSelectOption | null>(null);
+  const { clearCount } = useJobSearchContext();
+
+  // Remounted when the filters are cleared, so its fields empty with them.
+  return <JobSearchBarForm key={clearCount} />;
+}
+
+function JobSearchBarForm() {
   const { queryParams, setJobSearchParams } = useJobSearchContext();
+  const [locationOption, setLocationOption] =
+    useState<LocationSelectOption | null>(() =>
+      getLocationOption({
+        coordinates: queryParams.coordinates ?? null,
+        address: queryParams.address ?? null,
+      }),
+    );
 
   const { jobCategoryId, categoryName, radialDistanceInMiles, address } =
     useMemo(() => {
-      const { radialDistanceInMiles: radialDistanceInMilesParam } = queryParams;
+      const { radialDistanceInMiles: selectedRadius } = queryParams;
 
-      const radialDistanceInMiles = radialDistanceInMilesParam
-        ? Number(radialDistanceInMilesParam)
-        : DEFAULT_RADIUS[0].value;
-
-      return { ...queryParams, radialDistanceInMiles };
+      return {
+        ...queryParams,
+        radialDistanceInMiles: Boolean(selectedRadius)
+          ? Number(selectedRadius)
+          : DEFAULT_RADIUS[0].value,
+      };
     }, [queryParams]);
 
   const { control, handleSubmit, setValue } = useForm<
@@ -77,7 +94,7 @@ export function JobSearchBar() {
       label: jobCategory.name,
     }),
     defaultOption:
-      jobCategoryId && categoryName
+      hasText(jobCategoryId) && hasText(categoryName)
         ? {
             value: jobCategoryId,
             label: categoryName,
@@ -187,7 +204,7 @@ export function JobSearchBar() {
                   );
                 }}
               />
-              {error?.message ? (
+              {hasText(error?.message) ? (
                 <FieldError className="mt-1">{error.message}</FieldError>
               ) : null}
             </div>

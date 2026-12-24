@@ -49,6 +49,7 @@ export const resumeContactSchema = z.object({
   certifications: z.array(resumeCertificationSchema).nullish(),
 });
 
+export type ResumeContact = z.infer<typeof resumeContactSchema>;
 export type ResumeEducation = z.infer<typeof resumeEducationSchema>;
 export type ResumeWorkExperience = z.infer<typeof resumeWorkExperienceSchema>;
 export type ResumeCertification = z.infer<typeof resumeCertificationSchema>;
