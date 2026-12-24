@@ -1,5 +1,4 @@
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
-import { format, isValid, parseISO } from "date-fns";
 
 import { DetailRow } from "@/components/common";
 import { JobCard } from "@/components/jobs";
@@ -10,11 +9,12 @@ import { ApiJob } from "@/lib/schemas";
 import {
   getCandidateApplicationDetailLink,
   isNonEmptyString,
+  safeDateFormat,
 } from "@/lib/utils";
 
 interface ApplicationConfirmationProps {
   applicationId: string;
-  appliedAt?: string | null;
+  appliedAt?: Date | string | null;
   jobTitle: string;
   company?: string | null;
   similarJobs: ApiJob[];
@@ -27,8 +27,6 @@ export function ApplicationConfirmation({
   company,
   similarJobs,
 }: ApplicationConfirmationProps) {
-  const appliedDate = isNonEmptyString(appliedAt) ? parseISO(appliedAt) : null;
-
   return (
     <main className="flex flex-col lg:flex-row lg:items-stretch justify-center items-center w-full max-w-content mx-auto gap-8 py-8 px-2">
       <Card
@@ -57,11 +55,7 @@ export function ApplicationConfirmation({
             )}
             <DetailRow
               label="Submitted"
-              value={
-                appliedDate !== null && isValid(appliedDate)
-                  ? format(appliedDate, DateFormat.LONG_DATE)
-                  : FALLBACK_VALUE
-              }
+              value={safeDateFormat(appliedAt, DateFormat.LONG_DATE)}
             />
             <DetailRow
               label="Reference"

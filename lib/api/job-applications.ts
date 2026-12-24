@@ -3,13 +3,13 @@ import {
   GUEST_JOB_APPLICATIONS_API_PATH,
 } from "@/lib/constants/job-applications";
 import {
+  guestSavedJobApplicationSchema,
   JobApplication,
   UploadResumeData,
   uploadResumeDataSchema,
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import {
-  GuestSavedJobApplication,
   JobApplicationQuestionAnswersPayload,
   SavedJobApplication,
 } from "@/lib/types/job-application";
@@ -41,14 +41,12 @@ export async function saveJobApplication(
       return response;
     }
 
-    const data: GuestSavedJobApplication | undefined = response?.data;
+    const data = guestSavedJobApplicationSchema.nullish().parse(response?.data);
 
     return {
       ...response,
       data:
-        data !== undefined
-          ? { ...data.application, token: data.token }
-          : undefined,
+        data != null ? { ...data.application, token: data.token } : undefined,
     };
   } catch (e) {
     return handleApiError(e);

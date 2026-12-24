@@ -163,7 +163,7 @@ export function useJobApplicationForm(
     setSavedApplication(null);
     setSubmittedApplication({
       jobApplicationId,
-      appliedAt: appliedAt ?? new Date().toISOString(),
+      appliedAt: appliedAt ?? new Date(),
       status,
     });
     goToStep(JobApplicationStepEnum.SUBMITTED);

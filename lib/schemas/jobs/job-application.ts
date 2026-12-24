@@ -15,6 +15,7 @@ import {
   urlSchema,
   uuidSchema,
 } from "@/lib/schemas/";
+import { JobApplicationStatusEnum } from "@/lib/types/job";
 import {
   EducationLevel,
   ResumeParseStatusEnum,
@@ -213,3 +214,13 @@ export const uploadResumeDataSchema = z.object({
 });
 
 export type UploadResumeData = z.infer<typeof uploadResumeDataSchema>;
+
+/** Response data of the guest POST /job-applications. */
+export const guestSavedJobApplicationSchema = z.object({
+  application: z.object({
+    jobApplicationId: uuidSchema({ name: "Job Application ID" }),
+    appliedAt: dateStringSchema({ name: "Applied At" }).nullish(),
+    status: z.enum(JobApplicationStatusEnum).nullish(),
+  }),
+  token: stringSchema({ name: "Token" }),
+});

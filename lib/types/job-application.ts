@@ -41,17 +41,11 @@ export type OnLocationChangeFunction = (
 
 export interface SavedJobApplication {
   jobApplicationId: string;
-  appliedAt?: string | null;
+  appliedAt?: Date | string | null;
   /** A guest's application stays a draft until it is submitted after OTP login. */
   status?: JobApplicationStatusEnum | null;
   /** Only for guests: required to update the application, valid for 20 minutes. */
   token?: string;
-}
-
-/** Response data of the guest POST /job-applications. */
-export interface GuestSavedJobApplication {
-  application: SavedJobApplication;
-  token: string;
 }
 
 /** Body of POST /job-application-question-answers. A checkbox question takes one per checked option. */
