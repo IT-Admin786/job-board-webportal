@@ -10,16 +10,21 @@ import {
   basicInformationFormSchema,
   type BasicInformationFormValues,
 } from "@/lib/schemas";
-import type { ProfileEditFormProps } from "@/lib/types";
+import type {
+  ProfileEditFormProps,
+  UpdateCandidateProfilePayload,
+} from "@/lib/types";
 import { getCandidateProfilePayload } from "@/lib/utils";
 import { useUpdateProfile } from "@/hooks";
 import { CandidateBasicInformationFields } from "./candidate-basic-information-fields";
 
 interface CandidateBasicInformationFormProps extends ProfileEditFormProps {
+  contactId: string;
   defaultValues: BasicInformationFormValues;
 }
 
 export function CandidateBasicInformationForm({
+  contactId,
   defaultValues,
   isRefreshing,
   onCancel,
@@ -30,7 +35,10 @@ export function CandidateBasicInformationForm({
     mode: "onTouched",
     defaultValues,
   });
-  const updateProfile = useUpdateProfile(updateCandidateProfile);
+  const updateProfile = useUpdateProfile(
+    (payload: UpdateCandidateProfilePayload) =>
+      updateCandidateProfile(contactId, payload),
+  );
 
   return (
     <ProfileSectionForm

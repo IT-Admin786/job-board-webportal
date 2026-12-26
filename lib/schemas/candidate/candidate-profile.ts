@@ -66,6 +66,7 @@ const candidateAddressApiSchema = z.object({
 export const candidateProfileApiSchema = contactSchema
   .pick({ firstName: true, lastName: true, profileUrl: true })
   .extend({
+    contactId: uuidSchema({ name: "Contact ID" }),
     gender: genderSchema({ name: "Gender" }).nullish(),
     dob: stringSchema({ name: "Date of Birth" }).nullish(),
     bio: stringSchema({ name: "Bio" }).nullish(),
