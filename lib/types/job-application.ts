@@ -1,4 +1,4 @@
-import { Address } from "@/lib/schemas";
+import { JobApplicationAddress } from "@/lib/schemas";
 import { LocationSelectOption } from "./common-components";
 import { JobApplicationStatusEnum } from "./job";
 
@@ -35,7 +35,7 @@ export enum VerificationOtpStatusEnum {
 }
 
 export type OnLocationChangeFunction = (
-  onChange: (value: Address | undefined) => void,
+  onChange: (value: JobApplicationAddress | undefined) => void,
   location: LocationSelectOption | null,
 ) => void;
 
@@ -48,25 +48,17 @@ export interface SavedJobApplication {
   token?: string;
 }
 
-/** Body of POST /job-application-question-answers. A checkbox question takes one per checked option. */
-export interface JobApplicationQuestionAnswerPayload extends Record<
-  string,
-  unknown
-> {
-  jobApplicationId: string;
+/** One answer of an application. A checkbox question takes one per checked option. */
+export interface JobApplicationScreeningAnswerPayload {
   jobScreeningQuestionId: string;
   answerLabel: string;
   answerValue: string;
 }
 
-/** Body of POST /job-application-question-answers/bulk. */
-export interface JobApplicationQuestionAnswersPayload extends Record<
+/** Body of POST /candidate/job-applications/:jobApplicationId/screening-answers. */
+export interface JobApplicationScreeningAnswersPayload extends Record<
   string,
   unknown
 > {
-  jobApplicationId: string;
-  answers: Pick<
-    JobApplicationQuestionAnswerPayload,
-    "jobScreeningQuestionId" | "answerLabel" | "answerValue"
-  >[];
+  answers: JobApplicationScreeningAnswerPayload[];
 }

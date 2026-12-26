@@ -7,7 +7,6 @@ import { VerifyOtpForm } from "@/components/common";
 import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { resendCandidateOtp, verifyCandidateOtp } from "@/lib/api";
-import { submitCandidateJobApplication } from "@/lib/api/job-applications";
 import { OTP_LENGTH } from "@/lib/constants";
 import {
   getApiMessage,
@@ -22,6 +21,8 @@ interface ApplicationEmailVerificationProps {
   company?: string | null;
   isCodeSent: boolean;
   onSendCode: () => Promise<void>;
+  /** Needs the candidate's session, so it is called only after the OTP login. */
+  onSubmitApplication: () => Promise<ApiResponse>;
   /** The application is still a draft, submitted once the email is verified. */
   isSubmitPending: boolean;
 }
@@ -33,9 +34,11 @@ export function ApplicationEmailVerification({
   company,
   isCodeSent,
   onSendCode,
+  onSubmitApplication,
   isSubmitPending,
 }: ApplicationEmailVerificationProps) {
   const router = useRouter();
+  const [isSubmitFailed, setIsSubmitFailed] = useState(false);
   const action = isSubmitPending ? "submit" : "track";
 
   const goToApplication = () => {
@@ -43,24 +46,33 @@ export function ApplicationEmailVerification({
     router.refresh();
   };
 
-  // Called only after the OTP login, as the submit endpoint needs the
-  // candidate's session.
   const onVerified = async () => {
     if (isSubmitPending) {
-      const submitResponse = await submitCandidateJobApplication(applicationId);
+      const submitResponse = await onSubmitApplication();
       const message = getApiMessage(submitResponse);
 
-      if (submitResponse.success) {
-        toast.success(message);
-      } else {
+      if (!submitResponse.success) {
         toast.error(message);
+        setIsSubmitFailed(true);
+        return;
       }
+
+      toast.success(message);
     }
 
     goToApplication();
   };
 
   const renderContent = () => {
+    if (isSubmitFailed) {
+      return (
+        <ApplicationSubmitRetry
+          onRetry={onVerified}
+          onViewApplication={goToApplication}
+        />
+      );
+    }
+
     if (!isCodeSent) {
       return (
         <ApplicationEmailVerificationSendCode
@@ -160,6 +172,51 @@ function ApplicationEmailVerificationSendCode({
       <Button fullWidth loading={isSending} onClick={handleSendCode}>
         Send code
       </Button>
+    </>
+  );
+}
+
+interface ApplicationSubmitRetryProps {
+  onRetry: () => Promise<void>;
+  onViewApplication: () => void;
+}
+
+function ApplicationSubmitRetry({
+  onRetry,
+  onViewApplication,
+}: ApplicationSubmitRetryProps) {
+  const [isRetrying, setIsRetrying] = useState(false);
+
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    await onRetry();
+    setIsRetrying(false);
+  };
+
+  return (
+    <>
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
+        <CardTitle size="lg" className="font-bold">
+          We couldn&apos;t submit your application
+        </CardTitle>
+        <p className="text-body-md font-normal text-muted-foreground">
+          Your email is verified and your application is still saved as a draft.
+        </p>
+      </CardHeader>
+
+      <div className="flex flex-col gap-3">
+        <Button fullWidth loading={isRetrying} onClick={handleRetry}>
+          Try again
+        </Button>
+        <Button
+          variant="ghost"
+          fullWidth
+          disabled={isRetrying}
+          onClick={onViewApplication}
+        >
+          View application
+        </Button>
+      </div>
     </>
   );
 }

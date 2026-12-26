@@ -46,6 +46,8 @@ export const jobDetailViewJobSchema = jobCardJobSchema.extend({
   school: jobDetailSchoolSchema.nullish(),
   similarJobs: z.array(jobCardJobSchema),
   applicantsCount: z.number(),
+  /** Whether the signed-in user has applied; drafts don't count. */
+  isApplied: z.boolean().nullish(),
 });
 
 export type JobDetailViewJob = z.infer<typeof jobDetailViewJobSchema>;

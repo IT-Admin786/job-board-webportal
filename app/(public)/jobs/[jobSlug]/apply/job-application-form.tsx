@@ -24,7 +24,8 @@ import {
   SavedJobApplication,
   VerificationOtpStatusEnum,
 } from "@/lib/types/job-application";
-import { getFormArrayError, getJobSubtitle } from "@/lib/utils";
+import { getFormArrayError, getJobSubtitle, hasText } from "@/lib/utils";
+import { ApplicationAlreadyApplied } from "./application-already-applied";
 import { ApplicationConfirmation } from "./application-confirmation";
 import { ApplicationEmailVerification } from "./application-email-verification";
 import { ApplicationEmailVerificationSkeleton } from "./application-email-verification-skeleton";
@@ -41,6 +42,7 @@ type JobApplicationFormProps = {
   screeningQuestionsPromise: Promise<
     ApiResponse<ApiApplicantScreeningQuestion[]>
   >;
+  autofillPromise: Promise<ApiResponse<Partial<JobApplicationInput>>> | null;
 };
 
 interface JobApplicationErrorStateProps {
@@ -61,6 +63,7 @@ function JobApplicationErrorState({ message }: JobApplicationErrorStateProps) {
 export function JobApplicationForm({
   jobResponsePromise,
   screeningQuestionsPromise,
+  autofillPromise,
 }: JobApplicationFormProps) {
   const {
     handleResumeUpload,
@@ -84,10 +87,25 @@ export function JobApplicationForm({
     verificationEmail,
     verificationOtpStatus,
     sendVerificationOtp,
-  } = useJobApplicationForm(jobResponsePromise, screeningQuestionsPromise);
+    submitVerifiedApplication,
+    isAutofilled,
+  } = useJobApplicationForm(
+    jobResponsePromise,
+    screeningQuestionsPromise,
+    autofillPromise,
+  );
 
   if (!success) {
     return <JobApplicationErrorState message={message} />;
+  }
+
+  if (submittedApplication === null && job.isApplied === true) {
+    return (
+      <ApplicationAlreadyApplied
+        jobTitle={job.title}
+        company={job.school?.name}
+      />
+    );
   }
 
   const stepNodes: Record<JobApplicationStepEnum, ReactNode> = {
@@ -100,6 +118,7 @@ export function JobApplicationForm({
         setLocation={setLocation}
         location={location}
         isResumeUploading={isResumeUploading}
+        isAutofilled={isAutofilled}
         handleResumeUpload={handleResumeUpload}
       />
     ),
@@ -118,6 +137,7 @@ export function JobApplicationForm({
         verificationEmail={verificationEmail}
         verificationOtpStatus={verificationOtpStatus}
         onSendVerificationOtp={sendVerificationOtp}
+        onSubmitVerified={submitVerifiedApplication}
         similarJobs={similarJobs}
       />
     ),
@@ -264,7 +284,9 @@ function JobApplicationFormHeader({ job }: JobApplicationHeaderProps) {
       layout="container"
     >
       <div className="flex items-center gap-5">
-        <Avatar name={job.school?.name ?? job.title} />
+        <Avatar
+          name={hasText(job.school?.name) ? job.school.name : job.title}
+        />
 
         <div>
           <CardHeader className="text-body-lg">{job.title}</CardHeader>
@@ -283,6 +305,7 @@ interface JobApplicationSubmittedStateProps {
   verificationEmail: string | null;
   verificationOtpStatus: VerificationOtpStatusEnum;
   onSendVerificationOtp: (email: string) => Promise<void>;
+  onSubmitVerified: (jobApplicationId: string) => Promise<ApiResponse>;
   similarJobs: ApiJob[];
 }
 
@@ -292,6 +315,7 @@ function JobApplicationSubmittedState({
   verificationEmail,
   verificationOtpStatus,
   onSendVerificationOtp,
+  onSubmitVerified,
   similarJobs,
 }: JobApplicationSubmittedStateProps) {
   // Guests always have an email to verify, so they never reach the
@@ -308,6 +332,9 @@ function JobApplicationSubmittedState({
         jobTitle={job.title}
         company={job.school?.name}
         isCodeSent={verificationOtpStatus === VerificationOtpStatusEnum.SENT}
+        onSubmitApplication={() =>
+          onSubmitVerified(submittedApplication.jobApplicationId)
+        }
         onSendCode={() => onSendVerificationOtp(verificationEmail)}
         isSubmitPending={
           submittedApplication.status === JobApplicationStatusEnum.DRAFT

@@ -10,15 +10,29 @@ import {
 } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types";
 import {
-  JobApplicationQuestionAnswersPayload,
+  JobApplicationScreeningAnswersPayload,
   SavedJobApplication,
 } from "@/lib/types/job-application";
-import { handleApiError, toFormData } from "@/lib/utils";
+import {
+  getJobApplicationDocumentPayload,
+  handleApiError,
+  toFormData,
+} from "@/lib/utils";
 import { api } from "./common/request";
 
 export type SaveJobApplicationPayload = JobApplication & {
   jobId: string;
 };
+
+const getJobApplicationFormData = ({
+  resume,
+  coverLetter,
+  ...payload
+}: Partial<SaveJobApplicationPayload> & { token?: string }) =>
+  toFormData({
+    ...payload,
+    ...getJobApplicationDocumentPayload({ resume, coverLetter }),
+  });
 
 const getJobApplicationsPath = (isCandidate: boolean) =>
   isCandidate
@@ -34,7 +48,7 @@ export async function saveJobApplication(
     const response = await api<FormData>({
       path: getJobApplicationsPath(isCandidate),
       method: RequestMethod.POST,
-      body: toFormData(payload),
+      body: getJobApplicationFormData(payload),
     });
 
     if (isCandidate) {
@@ -67,7 +81,9 @@ export async function updateJobApplication(
     const response = await api<FormData>({
       path: `${getJobApplicationsPath(isCandidate)}/${jobApplicationId}`,
       method: RequestMethod.PUT,
-      body: toFormData(isCandidate ? payload : { ...payload, token }),
+      body: getJobApplicationFormData(
+        isCandidate ? payload : { ...payload, token },
+      ),
     });
 
     return response;
@@ -117,13 +133,17 @@ export async function uploadResume(
   }
 }
 
-/** Saves every answer or none of them. */
-export async function saveJobApplicationQuestionAnswers(
-  payload: JobApplicationQuestionAnswersPayload,
+/**
+ * Saves the answers and submits the application, so it needs the candidate's
+ * session. Takes an empty list when every optional question is skipped.
+ */
+export async function submitJobApplicationScreeningAnswers(
+  jobApplicationId: string,
+  payload: JobApplicationScreeningAnswersPayload,
 ): Promise<ApiResponse> {
   try {
-    return await api<JobApplicationQuestionAnswersPayload>({
-      path: "/job-application-question-answers/bulk",
+    return await api<JobApplicationScreeningAnswersPayload>({
+      path: `${CANDIDATE_JOB_APPLICATIONS_API_PATH}/${jobApplicationId}/screening-answers`,
       method: RequestMethod.POST,
       body: payload,
     });

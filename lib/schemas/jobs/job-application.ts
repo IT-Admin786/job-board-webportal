@@ -122,6 +122,18 @@ export const defaultJobApplicationCertification: JobApplicationCertificationInpu
     address: "",
   };
 
+/** A document already on the candidate's profile, sent by reference instead of uploaded. */
+export const savedDocumentSchema = z.object({
+  isSaved: z.literal(true),
+  name: stringSchema({ name: "File name" }),
+  contactDocumentId: uuidSchema({ name: "Document ID" }).optional(),
+});
+
+/** Keeps the zip code as text, as a number would drop its leading zeros. */
+const jobApplicationAddressSchema = addressSchema.extend({
+  zipCode: stringSchema({ name: "Zip code" }),
+});
+
 export const jobApplicationSchema = z.object({
   firstName: nameSchema({ name: "First name" }),
   lastName: nameSchema({ name: "Last name" }),
@@ -137,9 +149,14 @@ export const jobApplicationSchema = z.object({
     )
     .nullish(),
   gender: genderSchema({ name: "Gender" }).nullish(),
-  address: addressSchema.nullish(),
-  resume: documentSchema({ name: "Resume" }),
-  coverLetter: documentSchema({ name: "Cover letter" }).nullish(),
+  address: jobApplicationAddressSchema.nullish(),
+  resume: z.union(
+    [documentSchema({ name: "Resume" }), savedDocumentSchema],
+    "Resume is required.",
+  ),
+  coverLetter: z
+    .union([documentSchema({ name: "Cover letter" }), savedDocumentSchema])
+    .nullish(),
   educations: z.array(jobApplicationEducationSchema).max(10).nullish(),
   employmentHistories: z
     .array(jobApplicationEmploymentSchema)
@@ -173,6 +190,7 @@ export type JobApplicationCertificationInput = z.input<
   typeof jobApplicationCertificationSchema
 >;
 
+export type JobApplicationAddress = z.infer<typeof jobApplicationAddressSchema>;
 export type JobApplicationInput = z.input<typeof jobApplicationSchema>;
 export type JobApplication = z.infer<typeof jobApplicationSchema>;
 
