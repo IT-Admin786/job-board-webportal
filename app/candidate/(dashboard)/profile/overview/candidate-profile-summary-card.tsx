@@ -1,11 +1,11 @@
 import { Mail, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { ProfilePhoto } from "@/components/profile";
 import { Card } from "@/components/ui";
 
 import { hasText } from "@/lib/utils";
 import { CandidateProfileCompletionRing } from "./candidate-profile-completion-ring";
-import { CandidateProfilePhoto } from "./candidate-profile-photo";
 
 interface CandidateProfileSummaryCardProps {
   fullName: string;
@@ -13,6 +13,8 @@ interface CandidateProfileSummaryCardProps {
   email?: string;
   location?: string;
   completionPercent: number;
+  /** The edit button for the photo and name. */
+  action: ReactNode;
   children: ReactNode;
 }
 
@@ -22,6 +24,7 @@ export function CandidateProfileSummaryCard({
   email,
   location,
   completionPercent,
+  action,
   children,
 }: CandidateProfileSummaryCardProps) {
   const completion = Math.min(100, Math.max(0, Math.round(completionPercent)));
@@ -31,10 +34,11 @@ export function CandidateProfileSummaryCard({
   ].filter(({ value }) => hasText(value));
 
   return (
-    <Card as="section" padded="md" className="flex flex-col gap-6">
+    <Card as="section" padded="md" className="relative flex flex-col gap-6">
+      <div className="absolute top-5 right-5">{action}</div>
       <div className="flex flex-col items-center gap-3 text-center">
         <CandidateProfileCompletionRing completion={completion}>
-          <CandidateProfilePhoto fullName={fullName} profileUrl={profileUrl} />
+          <ProfilePhoto fullName={fullName} profileUrl={profileUrl} />
         </CandidateProfileCompletionRing>
         <h2 className="text-heading-sm font-semibold wrap-break-word text-primary">
           {fullName}

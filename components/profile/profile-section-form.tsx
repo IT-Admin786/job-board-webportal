@@ -9,11 +9,11 @@ import {
 
 import { Button } from "@/components/ui";
 
-import type { CandidateProfileEditFormProps } from "@/lib/types";
+import type { ProfileEditFormProps } from "@/lib/types";
 
-interface CandidateProfileSectionFormProps<
+interface ProfileSectionFormProps<
   TValues extends FieldValues,
-> extends CandidateProfileEditFormProps {
+> extends ProfileEditFormProps {
   form: UseFormReturn<TValues>;
   onSave: (
     values: TValues,
@@ -22,14 +22,14 @@ interface CandidateProfileSectionFormProps<
   children: ReactNode;
 }
 
-export function CandidateProfileSectionForm<TValues extends FieldValues>({
+export function ProfileSectionForm<TValues extends FieldValues>({
   form,
   isRefreshing,
   onCancel,
   onSaved,
   onSave,
   children,
-}: CandidateProfileSectionFormProps<TValues>) {
+}: ProfileSectionFormProps<TValues>) {
   const {
     handleSubmit,
     formState: { isDirty, isSubmitting, dirtyFields },
@@ -48,6 +48,7 @@ export function CandidateProfileSectionForm<TValues extends FieldValues>({
     <FormProvider {...form}>
       <form
         noValidate
+        autoComplete="off"
         className="flex flex-col gap-6"
         onSubmit={handleSubmit(saveForm)}
       >

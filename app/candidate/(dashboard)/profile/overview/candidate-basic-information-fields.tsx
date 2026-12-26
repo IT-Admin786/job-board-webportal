@@ -103,7 +103,6 @@ export function CandidateBasicInformationFields() {
                 ...field,
                 type: "tel",
                 inputMode: "numeric",
-                autoComplete: "tel-national",
                 onKeyDown: onlyPositiveInteger,
                 onPaste: onlyPositiveIntegerPaste,
                 disabled: isSubmitting,
@@ -162,7 +161,6 @@ export function CandidateBasicInformationFields() {
               error={fieldState.error?.message}
               inputProps={{
                 ...field,
-                autoComplete: "address-level2",
                 disabled: isSubmitting,
                 invalid: fieldState.invalid,
               }}
@@ -180,7 +178,6 @@ export function CandidateBasicInformationFields() {
               error={fieldState.error?.message}
               inputProps={{
                 ...field,
-                autoComplete: "address-level1",
                 disabled: isSubmitting,
                 invalid: fieldState.invalid,
               }}
@@ -198,7 +195,6 @@ export function CandidateBasicInformationFields() {
               error={fieldState.error?.message}
               inputProps={{
                 ...field,
-                autoComplete: "postal-code",
                 disabled: isSubmitting,
                 invalid: fieldState.invalid,
               }}

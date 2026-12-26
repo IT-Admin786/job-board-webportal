@@ -1,5 +1,3 @@
-import type { z } from "zod";
-
 import {
   CANDIDATE_CERTIFICATIONS_API_PATH,
   CANDIDATE_EDUCATIONS_API_PATH,
@@ -24,37 +22,12 @@ import {
   RequestMethod,
   UpdateCandidateProfilePayload,
 } from "@/lib/types";
-import { handleApiError } from "@/lib/utils";
-import { api } from "./common/request";
-
-/** Sends a profile write and parses the saved record. A JSON PUT keeps its `null`s, which clear fields. */
-async function saveCandidateProfileRecord<TData>(
-  path: string,
-  method: RequestMethod.POST | RequestMethod.PUT,
-  payload: Record<string, unknown> | FormData,
-  schema: z.ZodType<TData>,
-): Promise<ApiResponse<TData>> {
-  try {
-    const response: ApiResponse<unknown> = await api({
-      path,
-      method,
-      body: payload,
-      keepNullValues: method === RequestMethod.PUT,
-    });
-
-    return {
-      ...response,
-      data: response.data == null ? undefined : schema.parse(response.data),
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
+import { saveProfileRecord } from "./common/profile-record";
 
 export function updateCandidateProfile(
   payload: UpdateCandidateProfilePayload,
 ): Promise<ApiResponse<ApiCandidateProfile>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     CANDIDATE_PROFILE_API_PATH,
     RequestMethod.PUT,
     payload,
@@ -68,7 +41,7 @@ export function updateCandidateProfilePhoto(
   const formData = new FormData();
   formData.append(CANDIDATE_PROFILE_PHOTO_FIELD_NAME, photo);
 
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     CANDIDATE_PROFILE_API_PATH,
     RequestMethod.PUT,
     formData,
@@ -79,7 +52,7 @@ export function updateCandidateProfilePhoto(
 export function createCandidateEducation(
   payload: CandidateEducationPayload,
 ): Promise<ApiResponse<ApiCandidateEducation>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     CANDIDATE_EDUCATIONS_API_PATH,
     RequestMethod.POST,
     payload,
@@ -91,7 +64,7 @@ export function updateCandidateEducation(
   contactEducationId: string,
   payload: CandidateEducationPayload,
 ): Promise<ApiResponse<ApiCandidateEducation>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     `${CANDIDATE_EDUCATIONS_API_PATH}/${contactEducationId}`,
     RequestMethod.PUT,
     payload,
@@ -102,7 +75,7 @@ export function updateCandidateEducation(
 export function createCandidateCertification(
   payload: CandidateCertificationPayload,
 ): Promise<ApiResponse<ApiCandidateCertification>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     CANDIDATE_CERTIFICATIONS_API_PATH,
     RequestMethod.POST,
     payload,
@@ -114,7 +87,7 @@ export function updateCandidateCertification(
   contactCertificationId: string,
   payload: CandidateCertificationPayload,
 ): Promise<ApiResponse<ApiCandidateCertification>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     `${CANDIDATE_CERTIFICATIONS_API_PATH}/${contactCertificationId}`,
     RequestMethod.PUT,
     payload,
@@ -125,7 +98,7 @@ export function updateCandidateCertification(
 export function createCandidateExperience(
   payload: CandidateExperiencePayload,
 ): Promise<ApiResponse<ApiApplicantEmploymentHistory>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     CANDIDATE_EXPERIENCES_API_PATH,
     RequestMethod.POST,
     payload,
@@ -137,7 +110,7 @@ export function updateCandidateExperience(
   contactEmploymentHistoryId: string,
   payload: CandidateExperiencePayload,
 ): Promise<ApiResponse<ApiApplicantEmploymentHistory>> {
-  return saveCandidateProfileRecord(
+  return saveProfileRecord(
     `${CANDIDATE_EXPERIENCES_API_PATH}/${contactEmploymentHistoryId}`,
     RequestMethod.PUT,
     payload,

@@ -1,9 +1,11 @@
 import { JobApplicationAddress } from "@/lib/schemas";
 import { LocationSelectOption } from "./common-components";
+import { JobApplicationStatusEnum } from "./job";
 
 export enum JobApplicationStepEnum {
   DETAILS = 1,
   SCREENING = 2,
+  SUBMITTED = 3,
 }
 
 export enum PreferredContactMethodEnum {
@@ -26,6 +28,12 @@ export enum ResumeParseStatusEnum {
   PARSE_FAILED = "parse_failed",
 }
 
+export enum VerificationOtpStatusEnum {
+  SENDING = "sending",
+  SENT = "sent",
+  FAILED = "failed",
+}
+
 export type OnLocationChangeFunction = (
   onChange: (value: JobApplicationAddress | undefined) => void,
   location: LocationSelectOption | null,
@@ -33,28 +41,24 @@ export type OnLocationChangeFunction = (
 
 export interface SavedJobApplication {
   jobApplicationId: string;
-  appliedAt?: string | null;
+  appliedAt?: Date | string | null;
+  /** A guest's application stays a draft until it is submitted after OTP login. */
+  status?: JobApplicationStatusEnum | null;
+  /** Only for guests: required to update the application, valid for 20 minutes. */
+  token?: string;
 }
 
-/** Body of POST /job-application-question-answers. A checkbox question takes one per checked option. */
-export interface JobApplicationQuestionAnswerPayload extends Record<
-  string,
-  unknown
-> {
-  jobApplicationId: string;
+/** One answer of an application. A checkbox question takes one per checked option. */
+export interface JobApplicationScreeningAnswerPayload {
   jobScreeningQuestionId: string;
   answerLabel: string;
   answerValue: string;
 }
 
-/** Body of POST /job-application-question-answers/bulk. */
-export interface JobApplicationQuestionAnswersPayload extends Record<
+/** Body of POST /candidate/job-applications/:jobApplicationId/screening-answers. */
+export interface JobApplicationScreeningAnswersPayload extends Record<
   string,
   unknown
 > {
-  jobApplicationId: string;
-  answers: Pick<
-    JobApplicationQuestionAnswerPayload,
-    "jobScreeningQuestionId" | "answerLabel" | "answerValue"
-  >[];
+  answers: JobApplicationScreeningAnswerPayload[];
 }

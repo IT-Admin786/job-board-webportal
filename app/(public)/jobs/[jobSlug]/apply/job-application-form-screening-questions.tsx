@@ -13,10 +13,11 @@ import {
 import { SCREENING_BOOLEAN_ANSWER_OPTIONS } from "@/lib/constants/job-applications";
 import {
   ApiApplicantScreeningQuestion,
-  JobApplication,
-  JobApplicationInput,
+  JobApplicationScreeningAnswers,
+  JobApplicationScreeningAnswersInput,
 } from "@/lib/schemas";
-import { JobScreeningResponseTypeEnum } from "@/lib/types";
+import { JobScreeningQuestionInputTypeEnum } from "@/lib/types";
+import { isNonEmptyString } from "@/lib/utils";
 import { onlyPositiveFloat } from "@/lib/utils/validation";
 
 interface JobApplicationScreeningQuestionsProps {
@@ -69,7 +70,11 @@ function JobApplicationScreeningQuestion({
   const {
     control,
     formState: { isSubmitting },
-  } = useFormContext<JobApplicationInput, unknown, JobApplication>();
+  } = useFormContext<
+    JobApplicationScreeningAnswersInput,
+    unknown,
+    JobApplicationScreeningAnswers
+  >();
   const questionId = `screening-question-${question.jobScreeningQuestionId}`;
   const questionLabel = `${index + 1}. ${question.question}`;
   const { questionInputType } = question;
@@ -86,12 +91,12 @@ function JobApplicationScreeningQuestion({
         )}
       </p>
 
-      {questionInputType === JobScreeningResponseTypeEnum.CHECKBOX ? (
+      {questionInputType === JobScreeningQuestionInputTypeEnum.CHECKBOX ? (
         <Controller
           control={control}
           name={`screeningAnswers.${index}.values`}
           render={({ field, fieldState }) => {
-            const selected = field.value ?? [];
+            const selected = field.value;
 
             return (
               <>
@@ -115,7 +120,7 @@ function JobApplicationScreeningQuestion({
                     </li>
                   ))}
                 </ul>
-                {fieldState.error?.message && (
+                {isNonEmptyString(fieldState.error?.message) && (
                   <FieldError>{fieldState.error.message}</FieldError>
                 )}
               </>
@@ -128,11 +133,12 @@ function JobApplicationScreeningQuestion({
           name={`screeningAnswers.${index}.value`}
           render={({ field, fieldState }) => (
             <>
-              {questionInputType === JobScreeningResponseTypeEnum.NUMERIC && (
+              {questionInputType ===
+                JobScreeningQuestionInputTypeEnum.NUMERIC && (
                 <Input
                   ref={field.ref}
                   type="number"
-                  value={field.value ?? ""}
+                  value={field.value}
                   onChange={(event) => field.onChange(event.target.value)}
                   onBlur={field.onBlur}
                   onKeyDown={onlyPositiveFloat}
@@ -145,29 +151,47 @@ function JobApplicationScreeningQuestion({
                 />
               )}
 
-              {(questionInputType === JobScreeningResponseTypeEnum.YES_NO ||
-                questionInputType === JobScreeningResponseTypeEnum.RADIO) && (
+              {questionInputType === JobScreeningQuestionInputTypeEnum.DATE && (
+                <Input
+                  ref={field.ref}
+                  type="date"
+                  value={field.value}
+                  onChange={(event) => field.onChange(event.target.value)}
+                  onBlur={field.onBlur}
+                  aria-labelledby={questionId}
+                  disabled={isSubmitting}
+                  invalid={fieldState.invalid}
+                  className="max-w-48"
+                />
+              )}
+
+              {(questionInputType ===
+                JobScreeningQuestionInputTypeEnum.BOOLEAN ||
+                questionInputType ===
+                  JobScreeningQuestionInputTypeEnum.RADIO) && (
                 <RadioGroup
                   name={questionId}
                   legend={questionLabel}
                   hideLegend
                   orientation={
-                    questionInputType === JobScreeningResponseTypeEnum.YES_NO
+                    questionInputType ===
+                    JobScreeningQuestionInputTypeEnum.BOOLEAN
                       ? "horizontal"
                       : "vertical"
                   }
                   options={
-                    questionInputType === JobScreeningResponseTypeEnum.YES_NO
+                    questionInputType ===
+                    JobScreeningQuestionInputTypeEnum.BOOLEAN
                       ? SCREENING_BOOLEAN_ANSWER_OPTIONS
                       : question.options
                   }
-                  value={field.value ?? ""}
+                  value={field.value}
                   disabled={isSubmitting}
                   onValueChange={field.onChange}
                 />
               )}
 
-              {fieldState.error?.message && (
+              {isNonEmptyString(fieldState.error?.message) && (
                 <FieldError>{fieldState.error.message}</FieldError>
               )}
             </>

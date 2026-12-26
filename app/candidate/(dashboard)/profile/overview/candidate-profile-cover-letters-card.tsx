@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { CandidateDeleteDocumentModal } from "@/components/candidate";
 import { FileUploadInput } from "@/components/common";
+import { ProfileSectionCard } from "@/components/profile";
 import { Button } from "@/components/ui";
 
 import {
@@ -18,7 +19,6 @@ import {
 import type { ApiContactDocument } from "@/lib/schemas";
 import { useContactDocumentActions } from "@/hooks";
 import { CandidateProfileDocumentItem } from "./candidate-profile-document-item";
-import { CandidateProfileSectionCard } from "./candidate-profile-section-card";
 
 interface CandidateProfileCoverLettersCardProps {
   documents: ApiContactDocument[];
@@ -47,7 +47,7 @@ export function CandidateProfileCoverLettersCard({
     });
 
   return (
-    <CandidateProfileSectionCard
+    <ProfileSectionCard
       title={COVER_LETTER_DOCUMENT_SECTION.title}
       action={
         <FileUploadInput
@@ -116,6 +116,6 @@ export function CandidateProfileCoverLettersCard({
         onClose={() => setPendingDelete(undefined)}
         onConfirm={deleteCoverLetter}
       />
-    </CandidateProfileSectionCard>
+    </ProfileSectionCard>
   );
 }

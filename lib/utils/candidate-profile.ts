@@ -18,10 +18,7 @@ import type {
   CandidateExperienceFormValues,
   CandidateProfileFormValues,
 } from "@/lib/schemas";
-import type {
-  CandidateProfileFact,
-  CandidateProfilePayload,
-} from "@/lib/types";
+import type { ProfileFact, ProfilePayload } from "@/lib/types";
 import { EducationLevel } from "@/lib/types/job-application";
 import {
   formatMonthYear,
@@ -59,7 +56,7 @@ export function getCandidateLocationLabel(
 
 export function getCandidateBasicInformationFacts(
   profile: ApiCandidateProfile,
-): CandidateProfileFact[] {
+): ProfileFact[] {
   const mobile = getCandidateProfileMobile(profile);
   const linkedinUrl = getExternalUrl(profile.linkedinUrl);
 
@@ -139,7 +136,7 @@ export function getChangedFieldsPayload<TValues extends object>(
   values: TValues,
   dirtyFields: Partial<Record<string, unknown>>,
   linkedFields: readonly string[] = [],
-): CandidateProfilePayload<TValues> {
+): ProfilePayload<TValues> {
   const isLinkedFieldChanged = linkedFields.some(
     (field) => dirtyFields[field] === true,
   );
@@ -152,7 +149,7 @@ export function getChangedFieldsPayload<TValues extends object>(
           (isLinkedFieldChanged && linkedFields.includes(field)),
       )
       .map(([field, value]) => [field, value === "" ? null : value]),
-  ) as CandidateProfilePayload<TValues>;
+  ) as ProfilePayload<TValues>;
 }
 
 /** PUT /candidate/profile body; the location is always sent whole. */

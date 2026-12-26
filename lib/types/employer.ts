@@ -3,6 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import type {
   ApiEmployerDashboardSummary,
   ApiJobPerformance,
+  EmployerProfileFormValues,
+  EmployerSchoolFormValues,
 } from "@/lib/schemas";
 import type { SelectOption } from "./common-components";
 import type {
@@ -13,6 +15,7 @@ import type {
   JobStatusEnum,
   SortOrderEnum,
 } from "./job";
+import type { ProfilePayload } from "./profile";
 
 /** A headline count on the employer dashboard, read from the summary API. */
 export interface EmployerDashboardStat {
@@ -238,3 +241,18 @@ export interface ApplicantFilterSection {
   label: string;
   fields: ApplicantFilterField[];
 }
+
+export enum EmployerProfileEditSectionEnum {
+  INTRO = "intro",
+  ABOUT = "about",
+  BASIC_INFORMATION = "basic-information",
+  SCHOOL = "school",
+}
+
+/** PUT /employer body: only the changed fields, an emptied one sent as `null`. */
+export type UpdateEmployerAccountPayload =
+  ProfilePayload<EmployerProfileFormValues>;
+
+/** PUT employer school body: only the changed fields. */
+export type UpdateEmployerSchoolPayload =
+  ProfilePayload<EmployerSchoolFormValues>;

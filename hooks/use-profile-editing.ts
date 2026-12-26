@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
  * What a profile section is editing, if anything. After a save, the form stays
  * open and locked until the page has reloaded the saved profile.
  */
-export function useCandidateProfileEditing<TTarget>() {
+export function useProfileEditing<TTarget>() {
   const router = useRouter();
   const [editingTarget, setEditingTarget] = useState<TTarget | null>(null);
   const [isRefreshing, startRefresh] = useTransition();

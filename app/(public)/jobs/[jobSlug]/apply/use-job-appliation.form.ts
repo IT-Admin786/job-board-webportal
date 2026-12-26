@@ -1,17 +1,23 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notFound } from "next/navigation";
-import { use, useMemo, useRef, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { getSimilarJobs, searchLocationsApi } from "@/lib/api";
+import { useStepper } from "@/components/context";
+
+import {
+  getSimilarJobs,
+  searchLocationsApi,
+  sendCandidateOtp,
+} from "@/lib/api";
 import {
   saveJobApplication,
-  saveJobApplicationQuestionAnswers,
+  submitCandidateJobApplication,
+  submitJobApplicationScreeningAnswers,
   updateJobApplication,
   uploadResume,
 } from "@/lib/api/job-applications";
-import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   AddressInput,
   ApiApplicantScreeningQuestion,
@@ -21,13 +27,16 @@ import {
   defaultJobApplicationEducation,
   defaultJobApplicationEmployment,
   JobApplication,
+  JobApplicationAddress,
   JobApplicationCertificationInput,
   jobApplicationDefaultValues,
   JobApplicationEducationInput,
   JobApplicationEmploymentInput,
   JobApplicationInput,
   jobApplicationSchema,
-  JobApplicationScreeningAnswer,
+  JobApplicationScreeningAnswers,
+  JobApplicationScreeningAnswersInput,
+  jobApplicationScreeningAnswersSchema,
 } from "@/lib/schemas";
 import {
   ResumeCertification,
@@ -35,17 +44,20 @@ import {
   ResumeEducation,
   ResumeWorkExperience,
 } from "@/lib/schemas/jobs/contact";
-import { LocationSelectOption } from "@/lib/types";
+import { JobApplicationStatusEnum, LocationSelectOption } from "@/lib/types";
 import {
-  JobApplicationQuestionAnswerPayload,
+  JobApplicationScreeningAnswerPayload,
+  JobApplicationStepEnum,
   OnLocationChangeFunction,
   SavedJobApplication,
+  VerificationOtpStatusEnum,
 } from "@/lib/types/job-application";
 import {
   getAddressLabel,
+  getApiMessage,
   getScreeningAnswerDefaultValues,
   getScreeningAnswerPayloads,
-  hasText,
+  isNonEmptyString,
 } from "@/lib/utils";
 import { useAuth } from "@/hooks";
 
@@ -60,6 +72,7 @@ export function useJobApplicationForm(
   const screeningQuestionsResponse = use(screeningQuestionsPromise);
   const autofillResponse =
     autofillPromise === null ? null : use(autofillPromise);
+  const { step, setStep } = useStepper();
   const { isAuthenticated } = useAuth();
   // Employers apply as candidates too: the candidate endpoints accept their session.
   const isCandidate = isAuthenticated();
@@ -70,9 +83,22 @@ export function useJobApplicationForm(
   const [submittedApplication, setSubmittedApplication] =
     useState<SavedJobApplication | null>(null);
   const [similarJobs, setSimilarJobs] = useState<ApiJob[]>([]);
-  const [jobApplicationId, setJobApplicationId] = useState<string | null>(null);
+  /**
+   * The application the details are saved to: the resume upload's draft, or
+   * the one created by the first details save. Guests also keep its token.
+   */
+  const [savedApplication, setSavedApplication] =
+    useState<SavedJobApplication | null>(null);
+  const [pendingAnswers, setPendingAnswers] = useState<
+    JobApplicationScreeningAnswerPayload[]
+  >([]);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(
+    null,
+  );
+  const [verificationOtpStatus, setVerificationOtpStatus] = useState(
+    VerificationOtpStatusEnum.SENDING,
+  );
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
-  const savedScreeningAnswerKeys = useRef(new Set<string>());
 
   const { data: job } = useMemo(() => jobResponse, [jobResponse]);
   const screeningQuestions = useMemo(
@@ -82,164 +108,220 @@ export function useJobApplicationForm(
   const loadResponse = jobResponse.success
     ? screeningQuestionsResponse
     : jobResponse;
-  const form = useForm<JobApplicationInput, unknown, JobApplication>({
+  const detailsForm = useForm<JobApplicationInput, unknown, JobApplication>({
     resolver: zodResolver(jobApplicationSchema),
+    defaultValues: { ...jobApplicationDefaultValues, ...autofillValues },
+  });
+  const screeningForm = useForm<
+    JobApplicationScreeningAnswersInput,
+    unknown,
+    JobApplicationScreeningAnswers
+  >({
+    resolver: zodResolver(jobApplicationScreeningAnswersSchema),
     defaultValues: {
-      ...jobApplicationDefaultValues,
-      ...autofillValues,
       screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
     },
   });
-  const { reset, trigger, getValues } = form;
+  const { reset, trigger, getValues } = detailsForm;
+  const hasScreeningStep = screeningQuestions.length > 0;
+  const applicationSteps = getApplicationSteps(hasScreeningStep);
+  const isStepAvailable = getIsStepAvailable(applicationSteps[step - 1], {
+    hasSavedApplication: savedApplication !== null,
+    hasSubmittedApplication: submittedApplication !== null,
+  });
+
+  // The stepper outlives this form, so it can point at a step whose data is
+  // gone, such as the screening step without a saved application.
+  useEffect(() => {
+    if (!isStepAvailable) {
+      setStep(1);
+    }
+  }, [isStepAvailable, setStep]);
 
   if (job == null) {
     return notFound();
   }
 
-  // The answers API has no update, so answers already saved on an earlier
-  // attempt are skipped instead of being sent again and rejected.
-  const saveScreeningAnswers = async (
-    applicationId: string,
-    answers: JobApplicationScreeningAnswer[] | null | undefined,
-  ) => {
-    const payloads = getScreeningAnswerPayloads(
-      applicationId,
-      screeningQuestions,
-      answers ?? [],
-    ).filter(
-      (payload) =>
-        !savedScreeningAnswerKeys.current.has(getScreeningAnswerKey(payload)),
-    );
-
-    if (payloads.length === 0) {
-      return true;
-    }
-
-    const response = await saveJobApplicationQuestionAnswers({
-      jobApplicationId: applicationId,
-      answers: payloads.map(
-        ({ jobScreeningQuestionId, answerLabel, answerValue }) => ({
-          jobScreeningQuestionId,
-          answerLabel,
-          answerValue,
-        }),
-      ),
-    });
-
-    if (!response.success) {
-      toast.error(response.message);
-      return false;
-    }
-
-    payloads.forEach((payload) =>
-      savedScreeningAnswerKeys.current.add(getScreeningAnswerKey(payload)),
-    );
-
-    return true;
+  const goToStep = (nextStep: JobApplicationStepEnum) => {
+    setStep(applicationSteps.indexOf(nextStep) + 1);
+    window.scrollTo({ top: 0 });
   };
 
-  const onSubmit = async ({ screeningAnswers, ...data }: JobApplication) => {
-    let success = false;
-    let message: string | string[] = DEFAULT_API_ERROR_MESSAGE;
-    let savedApplication: SavedJobApplication | undefined;
+  // Only sends the code, so a retry after a failed send never resubmits
+  // the application.
+  const sendVerificationOtp = async (email: string) => {
+    const otpResponse = await sendCandidateOtp({ email });
 
-    if (!hasText(jobApplicationId)) {
-      const response = await saveJobApplication(
-        {
-          ...data,
-          jobId: job.jobId,
-        },
-        isCandidate,
-      );
-
-      success = response.success;
-      message = response.message;
-      savedApplication = response.data;
-
-      if (success && hasText(savedApplication?.jobApplicationId)) {
-        await saveScreeningAnswers(
-          savedApplication.jobApplicationId,
-          screeningAnswers,
-        );
-      }
-    } else {
-      const areScreeningAnswersSaved = await saveScreeningAnswers(
-        jobApplicationId,
-        screeningAnswers,
-      );
-
-      if (!areScreeningAnswersSaved) {
-        return;
-      }
-
-      const response = await updateJobApplication(jobApplicationId, data);
-
-      success = response.success;
-      message = response.message;
-      savedApplication = response.data;
+    if (otpResponse.success) {
+      setVerificationOtpStatus(VerificationOtpStatusEnum.SENT);
+      return;
     }
 
-    if (success) {
-      toast.success(message);
-      reset(jobApplicationDefaultValues);
-      setLocation(null);
-      setSubmittedApplication({
-        jobApplicationId:
-          savedApplication?.jobApplicationId ?? jobApplicationId ?? "",
-        appliedAt: savedApplication?.appliedAt ?? new Date().toISOString(),
-      });
-      window.scrollTo({ top: 0 });
-      getSimilarJobs(job.slug).then((response) =>
-        setSimilarJobs(response.data ?? []),
-      );
-    } else {
-      toast.error(message);
+    setVerificationOtpStatus(VerificationOtpStatusEnum.FAILED);
+    toast.error(otpResponse.message);
+  };
+
+  const completeApplication = (
+    { jobApplicationId, appliedAt, status }: SavedJobApplication,
+    email: string,
+  ) => {
+    reset(jobApplicationDefaultValues);
+    screeningForm.reset({
+      screeningAnswers: getScreeningAnswerDefaultValues(screeningQuestions),
+    });
+    setLocation(null);
+    setSavedApplication(null);
+    setSubmittedApplication({
+      jobApplicationId,
+      appliedAt: appliedAt ?? new Date(),
+      status,
+    });
+    goToStep(JobApplicationStepEnum.SUBMITTED);
+
+    if (!isCandidate) {
+      setVerificationEmail(email);
+      setVerificationOtpStatus(VerificationOtpStatusEnum.SENDING);
+      void sendVerificationOtp(email);
     }
+
+    void getSimilarJobs(job.slug).then((similarJobsResponse) =>
+      setSimilarJobs(similarJobsResponse.data ?? []),
+    );
+  };
+
+  // Saving the answers also submits the application, so a job with screening
+  // questions has its own endpoint.
+  const submitApplication = (
+    jobApplicationId: string,
+    answers: JobApplicationScreeningAnswerPayload[],
+  ) =>
+    hasScreeningStep
+      ? submitJobApplicationScreeningAnswers(jobApplicationId, { answers })
+      : submitCandidateJobApplication(jobApplicationId);
+
+  const submitAndComplete = async (
+    application: SavedJobApplication,
+    email: string,
+    answers: JobApplicationScreeningAnswerPayload[] = [],
+  ) => {
+    const submitResponse = await submitApplication(
+      application.jobApplicationId,
+      answers,
+    );
+
+    if (!submitResponse.success) {
+      toast.error(submitResponse.message);
+      return;
+    }
+
+    toast.success(getApiMessage(submitResponse));
+    completeApplication(
+      { ...application, status: JobApplicationStatusEnum.APPLIED },
+      email,
+    );
+  };
+
+  // Creates the application, or updates the draft it already has, so going
+  // back and continuing again never creates a duplicate.
+  const saveDetails = async (data: JobApplication) => {
+    const saveResponse =
+      savedApplication === null
+        ? await saveJobApplication({ ...data, jobId: job.jobId }, isCandidate)
+        : await updateJobApplication(
+            savedApplication.jobApplicationId,
+            data,
+            isCandidate,
+            savedApplication.token,
+          );
+    const jobApplicationId =
+      saveResponse.data?.jobApplicationId ?? savedApplication?.jobApplicationId;
+
+    if (!saveResponse.success || jobApplicationId === undefined) {
+      toast.error(saveResponse.message);
+      return;
+    }
+
+    const application: SavedJobApplication = {
+      jobApplicationId,
+      appliedAt: saveResponse.data?.appliedAt,
+      status: saveResponse.data?.status,
+      token: saveResponse.data?.token ?? savedApplication?.token,
+    };
+
+    setSavedApplication(application);
+
+    if (hasScreeningStep) {
+      goToStep(JobApplicationStepEnum.SCREENING);
+      return;
+    }
+
+    // Creating an application only saves a draft, while updating a complete
+    // one already submits it.
+    if (isCandidate && application.status === JobApplicationStatusEnum.DRAFT) {
+      await submitAndComplete(application, data.email);
+      return;
+    }
+
+    toast.success(getApiMessage(saveResponse));
+    completeApplication(application, data.email);
+  };
+
+  const submitScreeningAnswers = async ({
+    screeningAnswers,
+  }: JobApplicationScreeningAnswers) => {
+    if (savedApplication === null) {
+      goToStep(JobApplicationStepEnum.DETAILS);
+      return;
+    }
+
+    const answers = getScreeningAnswerPayloads(
+      screeningQuestions,
+      screeningAnswers,
+    );
+
+    // The answers need the candidate's session, so a guest's are kept until
+    // their email is verified.
+    if (!isCandidate) {
+      setPendingAnswers(answers);
+      completeApplication(
+        { ...savedApplication, status: JobApplicationStatusEnum.DRAFT },
+        getValues("email"),
+      );
+      return;
+    }
+
+    await submitAndComplete(savedApplication, getValues("email"), answers);
   };
 
   const onLocationChange: OnLocationChangeFunction = (
     onChange,
     selectedLocation,
   ) => {
-    const { address, latitude = 0, longitude = 0 } = selectedLocation ?? {};
+    const address = getAddressFromLocation(selectedLocation);
 
-    if (
-      address != null &&
-      hasText(address.city) &&
-      hasText(address.state) &&
-      hasText(address.country) &&
-      hasText(address.zipCode) &&
-      Boolean(latitude) &&
-      Boolean(longitude)
-    ) {
-      return onChange({
-        city: address.city,
-        state: address.state,
-        stateCode: address.stateCode,
-        country: address.country,
-        countryCode: address.countryCode,
-        latitude,
-        longitude,
-        zipCode: address.zipCode,
-      });
-    } else if (selectedLocation != null) {
+    if (address !== null) {
+      return onChange(address);
+    }
+
+    if (selectedLocation !== null) {
       setLocation(null);
       toast.error("Invalid Address, please select a different one");
     }
     onChange(undefined);
   };
 
-  const applyResumeDetails = async (
+  const fillFieldsFromResume = async (
     file: File,
     candidate: ResumeContact | null | undefined,
   ) => {
-    const resetFields = candidate == null ? {} : getResumeFields(candidate);
-    const address =
-      candidate == null ? null : await getResumeAddress(candidate);
+    const resetFields =
+      candidate == null ? {} : getResumeResetFields(candidate);
+    const candidateAddress =
+      candidate == null ? null : await getCandidateAddress(candidate);
 
-    if (address !== null) {
-      setLocation(getAddressOption(address));
-      resetFields.address = address;
+    if (candidateAddress !== null) {
+      setLocation(getAddressOption(candidateAddress));
+      resetFields.address = candidateAddress;
     }
 
     reset({
@@ -260,27 +342,36 @@ export function useJobApplicationForm(
     const formData = new FormData();
     formData.append("resume", file);
     formData.append("jobId", job.jobId);
-    const response = await uploadResume(formData, isCandidate);
+    const uploadResponse = await uploadResume(formData, isCandidate);
+    const responseData = uploadResponse.data;
 
-    if (response.success) {
+    if (!uploadResponse.success) {
+      toast.error(uploadResponse.message);
+    } else {
       toast.success(
-        Boolean(response.message)
-          ? response.message
+        uploadResponse.message.length > 0
+          ? uploadResponse.message
           : "Resume uploaded successfully, fields auto filled",
       );
-      const responseData = response.data;
 
-      // Guests can't update an application, so they finish by creating one
-      // and the upload's application id is only kept for candidates.
-      if (isCandidate && hasText(responseData?.applicationId)) {
-        setJobApplicationId(responseData.applicationId);
+      const uploadedApplicationId = responseData?.applicationId;
+      const uploadToken = responseData?.token;
+
+      // Guests can update the upload's draft only with its token, so
+      // without one they finish by creating an application.
+      if (
+        isNonEmptyString(uploadedApplicationId) &&
+        (isCandidate || isNonEmptyString(uploadToken))
+      ) {
+        setSavedApplication({
+          jobApplicationId: uploadedApplicationId,
+          token: uploadToken ?? undefined,
+        });
       }
 
       if (responseData != null) {
-        await applyResumeDetails(file, responseData.candidate);
+        await fillFieldsFromResume(file, responseData.candidate);
       }
-    } else {
-      toast.error(response.message);
     }
 
     setIsResumeUploading(false);
@@ -288,12 +379,16 @@ export function useJobApplicationForm(
 
   return {
     handleResumeUpload,
-    onSubmit,
+    saveDetails,
+    submitScreeningAnswers,
+    goToStep,
     onLocationChange,
     location,
-    jobApplicationId,
     isResumeUploading,
-    form,
+    detailsForm,
+    screeningForm,
+    hasScreeningStep,
+    applicationSteps,
     message: loadResponse.message,
     success: loadResponse.success,
     job,
@@ -301,6 +396,11 @@ export function useJobApplicationForm(
     submittedApplication,
     similarJobs,
     screeningQuestions,
+    verificationEmail,
+    verificationOtpStatus,
+    sendVerificationOtp,
+    submitVerifiedApplication: (jobApplicationId: string) =>
+      submitApplication(jobApplicationId, pendingAnswers),
     isAutofilled: autofillValues !== undefined,
   };
 }
@@ -313,89 +413,157 @@ function getAddressOption(
     : { value: address.zipCode, label: getAddressLabel(address) };
 }
 
-/** The application fields a scanned resume fills in, besides the address. */
-function getResumeFields(
-  candidate: ResumeContact,
-): Partial<JobApplicationInput> {
-  const fields: Partial<JobApplicationInput> = {};
-
-  if (hasText(candidate.firstName)) {
-    fields.firstName = candidate.firstName;
-  }
-
-  if (hasText(candidate.lastName)) {
-    fields.lastName = candidate.lastName;
-  }
-
-  if (hasText(candidate.email)) {
-    fields.email = candidate.email;
-  }
-
-  if (hasText(candidate.phone)) {
-    fields.primaryMobile = candidate.phone.replaceAll(/-|\s/g, "");
-  }
-
-  if (hasText(candidate.linkedinUrl)) {
-    fields.linkedinUrl = candidate.linkedinUrl;
-  }
-
-  if (candidate.education != null && candidate.education.length > 0) {
-    fields.educations = candidate.education.map(toJobApplicationEducation);
-  }
-
-  if (candidate.workExperience != null && candidate.workExperience.length > 0) {
-    fields.employmentHistories = candidate.workExperience.map(
-      toJobApplicationEmployment,
-    );
-  }
-
-  if (candidate.certifications != null && candidate.certifications.length > 0) {
-    fields.certifications = candidate.certifications.map(
-      toJobApplicationCertification,
-    );
-  }
-
-  return fields;
+function getApplicationSteps(hasScreeningStep: boolean) {
+  return hasScreeningStep
+    ? [
+        JobApplicationStepEnum.DETAILS,
+        JobApplicationStepEnum.SCREENING,
+        JobApplicationStepEnum.SUBMITTED,
+      ]
+    : [JobApplicationStepEnum.DETAILS, JobApplicationStepEnum.SUBMITTED];
 }
 
-/** The resume's address with its coordinates when found, or null when a part is missing. */
-async function getResumeAddress({
-  city,
-  state,
-  country,
-  postalCode,
-}: ResumeContact): Promise<AddressInput | null> {
+interface StepAvailability {
+  hasSavedApplication: boolean;
+  hasSubmittedApplication: boolean;
+}
+
+function getIsStepAvailable(
+  applicationStep: JobApplicationStepEnum | undefined,
+  { hasSavedApplication, hasSubmittedApplication }: StepAvailability,
+) {
+  switch (applicationStep) {
+    case JobApplicationStepEnum.DETAILS:
+      return true;
+    case JobApplicationStepEnum.SCREENING:
+      return hasSavedApplication;
+    case JobApplicationStepEnum.SUBMITTED:
+      return hasSubmittedApplication;
+    case undefined:
+      return false;
+  }
+}
+
+function getAddressFromLocation(
+  selectedLocation: LocationSelectOption | null,
+): JobApplicationAddress | null {
+  const address = selectedLocation?.address;
+
   if (
-    !hasText(state) ||
-    !hasText(country) ||
-    !hasText(postalCode) ||
-    !hasText(city)
+    selectedLocation == null ||
+    address == null ||
+    !isNonEmptyString(address.city) ||
+    !isNonEmptyString(address.state) ||
+    !isNonEmptyString(address.country) ||
+    !isNonEmptyString(address.zipCode) ||
+    selectedLocation.latitude == null ||
+    selectedLocation.longitude == null
   ) {
     return null;
   }
 
-  const address: AddressInput = { city, state, country, zipCode: postalCode };
-  const { data: locations } = await searchLocationsApi({
-    search: `${state} ${postalCode}`,
-  });
-
-  if (locations != null && locations.length > 0) {
-    const [{ latitude, longitude }] = locations;
-
-    if (hasText(latitude) && hasText(longitude)) {
-      address.latitude = latitude;
-      address.longitude = longitude;
-    }
-  }
-
-  return address;
+  return {
+    city: address.city,
+    state: address.state,
+    stateCode: address.stateCode,
+    country: address.country,
+    countryCode: address.countryCode,
+    latitude: selectedLocation.latitude,
+    longitude: selectedLocation.longitude,
+    zipCode: address.zipCode,
+  };
 }
 
-function getScreeningAnswerKey({
-  jobScreeningQuestionId,
-  answerValue,
-}: JobApplicationQuestionAnswerPayload) {
-  return `${jobScreeningQuestionId}:${answerValue}`;
+function getResumeResetFields(
+  candidate: ResumeContact,
+): Partial<JobApplicationInput> {
+  const resetFields: Partial<JobApplicationInput> = {};
+
+  if (isNonEmptyString(candidate.firstName)) {
+    resetFields.firstName = candidate.firstName;
+  }
+
+  if (isNonEmptyString(candidate.lastName)) {
+    resetFields.lastName = candidate.lastName;
+  }
+
+  if (isNonEmptyString(candidate.email)) {
+    resetFields.email = candidate.email;
+  }
+
+  if (isNonEmptyString(candidate.phone)) {
+    resetFields.primaryMobile = candidate.phone.replaceAll(/-|\s/g, "");
+  }
+
+  if (isNonEmptyString(candidate.linkedinUrl)) {
+    resetFields.linkedinUrl = candidate.linkedinUrl;
+  }
+
+  return {
+    ...resetFields,
+    ...getResumeHistoryResetFields(candidate),
+  };
+}
+
+function getResumeHistoryResetFields({
+  education,
+  workExperience,
+  certifications,
+}: ResumeContact): Partial<JobApplicationInput> {
+  const resetFields: Partial<JobApplicationInput> = {};
+
+  if (education != null && education.length > 0) {
+    resetFields.educations = education.map(toJobApplicationEducation);
+  }
+
+  if (workExperience != null && workExperience.length > 0) {
+    resetFields.employmentHistories = workExperience.map(
+      toJobApplicationEmployment,
+    );
+  }
+
+  if (certifications != null && certifications.length > 0) {
+    resetFields.certifications = certifications.map(
+      toJobApplicationCertification,
+    );
+  }
+
+  return resetFields;
+}
+
+async function getCandidateAddress({
+  state,
+  country,
+  postalCode,
+  city,
+}: ResumeContact): Promise<AddressInput | null> {
+  if (
+    !isNonEmptyString(state) ||
+    !isNonEmptyString(country) ||
+    !isNonEmptyString(postalCode) ||
+    !isNonEmptyString(city)
+  ) {
+    return null;
+  }
+
+  const addressResponse = await searchLocationsApi({
+    search: `${state} ${postalCode}`,
+  });
+  const firstLocation = addressResponse.data?.[0];
+
+  const generatedAddress: AddressInput = {
+    city,
+    state,
+    country,
+    zipCode: postalCode,
+  };
+
+  if (firstLocation?.latitude != null && firstLocation.longitude != null) {
+    generatedAddress.latitude = firstLocation.latitude;
+    generatedAddress.longitude = firstLocation.longitude;
+  }
+
+  return generatedAddress;
 }
 
 function toJobApplicationEducation(

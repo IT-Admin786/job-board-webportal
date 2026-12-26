@@ -32,10 +32,11 @@ import {
   OnLocationChangeFunction,
   PreferredContactMethodEnum,
 } from "@/lib/types/job-application";
-import { hasText } from "@/lib/utils";
+import { isNonEmptyString } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation";
+import { useAuth } from "@/hooks";
 
-interface JobApplicationFormContactDetailsProps {
+export interface JobApplicationFormContactDetailsProps {
   setLocation: (value: LocationSelectOption | null) => void;
   location: LocationSelectOption | null;
   onLocationChange: OnLocationChangeFunction;
@@ -59,6 +60,7 @@ export function JobApplicationFormContactDetails({
     formState: { isSubmitting, dirtyFields },
   } = useFormContext<JobApplicationInput, unknown, JobApplication>();
   const [pendingResume, setPendingResume] = useState<File | null>(null);
+  const isAuthenticated = useAuth({ key: "isAuthenticated" });
   const resume = useWatch({ control, name: "resume" });
   const hasScannableDetails =
     isAutofilled ||
@@ -88,10 +90,10 @@ export function JobApplicationFormContactDetails({
     <Card className="space-y-8 w-full">
       <div className="mb-4">
         <CardHeader className="flex items-center gap-2">
-          <Form size={20} /> Apply with resume or Linkedin
+          <Form size={20} /> Apply with resume
         </CardHeader>
         <h3 className="text-muted-foreground">
-          Upload your resume or apply with LinkedIn to auto fill.
+          Upload {isAuthenticated() && "or select"} your resume to auto fill.
         </h3>
       </div>
 
@@ -213,6 +215,7 @@ export function JobApplicationFormContactDetails({
                 render={({ field, fieldState }) => (
                   <InputWithLabel
                     label="Phone Number"
+                    required
                     description="We'll send application updates to this number"
                     containerClassName="col-span-2"
                     error={fieldState.error?.message}
@@ -237,7 +240,7 @@ export function JobApplicationFormContactDetails({
                     error={fieldState.error?.message}
                     inputProps={{
                       ...field,
-                      value: field.value == null ? "" : String(field.value),
+                      value: field.value != null ? String(field.value) : "",
                       placeholder: "https://",
                       disabled: isSubmitting,
                       invalid: fieldState.invalid,
@@ -284,7 +287,7 @@ export function JobApplicationFormContactDetails({
                         onLocationChange(onChange, selectedLocation)
                       }
                     />
-                    {hasText(fieldState.error?.message) && (
+                    {isNonEmptyString(fieldState.error?.message) && (
                       <FieldError>{fieldState.error.message}</FieldError>
                     )}
                   </Field>

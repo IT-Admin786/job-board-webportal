@@ -29,7 +29,7 @@ export function Checkbox({
     <div
       data-slot="checkbox"
       className={cn(
-        "relative inline-flex min-h-11 items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+        "relative inline-flex min-h-11 w-fit items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
         className,
       )}
     >

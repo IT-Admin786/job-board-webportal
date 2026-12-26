@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   Undo2,
   UserCheck,
+  UserRound,
   Users,
 } from "lucide-react";
 
@@ -46,17 +47,15 @@ import {
 } from "@/lib/types";
 import { PATHS } from "./common";
 
-export const EMPLOYER_SIGN_UP_STATS = [
-  "50K+ Active Candidates",
-  "12K+ Companies",
-  "95% Satisfaction",
-];
-
-export const EMPLOYER_TESTIMONIAL = {
-  quote:
-    "Rolenaro helped us fill 12 teaching roles in just 6 weeks. The verified employer badge made a real difference in candidate trust.",
-  author: "Sarah Chen, Director of Talent",
-  organization: "Northstar Academy",
+export const EMPLOYER_SIGN_UP_PROMO = {
+  title: "Hire the right educators, faster",
+  description:
+    "Create your employer account to post openings, review applicants, and manage your hiring in one place.",
+  highlights: [
+    "Post job openings in minutes",
+    "Review and shortlist candidates easily",
+    "Reach educators in your community",
+  ],
 };
 
 export const EMPLOYER_ROLE = "employer";
@@ -84,6 +83,11 @@ export const EMPLOYER_NAV_ITEMS: DashboardNavItem[] = [
     label: "Applications",
     href: PATHS.EMPLOYER.APPLICATIONS,
     icon: FileUser,
+  },
+  {
+    label: "Profile Overview",
+    href: PATHS.EMPLOYER.PROFILE_OVERVIEW,
+    icon: UserRound,
   },
   {
     label: "Notifications",
@@ -543,3 +547,18 @@ export const APPLICANT_FILTER_SECTIONS: ApplicantFilterSection[] = [
     ],
   },
 ];
+
+/** Active jobs listed on the employer profile; the rest are on the Jobs page. */
+export const EMPLOYER_PROFILE_ACTIVE_JOBS_LIMIT = 2;
+
+export const EMPLOYER_ACCOUNT_API_PATH = "/employer";
+
+export const EMPLOYER_PROFILE_API_PATH = "/employer/profile";
+
+export const EMPLOYER_RECRUITING_OVERVIEW_API_PATH =
+  "/employer/jobs/recruiting-overview";
+
+export const EMPLOYER_SCHOOL_API_PATH = "/employer/schools/me";
+
+/** Form field of the photo in PUT /employer. */
+export const EMPLOYER_PROFILE_PHOTO_FIELD_NAME = "profileImage";

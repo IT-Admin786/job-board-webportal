@@ -12,6 +12,7 @@ export * from "./job";
 export * from "./notification";
 export * from "./settings";
 export * from "./post-job";
+export * from "./profile";
 export * from "./school";
 export * from "./site-header";
 
