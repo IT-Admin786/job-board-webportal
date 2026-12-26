@@ -69,10 +69,18 @@ export function useLocationSearch(options: UseLocationSearchOptions) {
     );
   };
 
+  const getEmptyText = () => {
+    if (isLocating) {
+      return "Getting your current location…";
+    }
+
+    return isLoading ? "Searching…" : "No locations found";
+  };
+
   return {
     items: selectOptions,
     filter: null,
-    emptyText: isLoading ? "Searching…" : "No locations found",
+    emptyText: getEmptyText(),
     onInputValueChange: (text: string) => setSearch(text),
     useCurrentLocation,
     isLocating,
