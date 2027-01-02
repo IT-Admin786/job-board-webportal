@@ -50,6 +50,7 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
       { label: "About", href: PATHS.ABOUT },
       { label: "Blog", href: PATHS.BLOG.LIST },
       { label: "Contact", href: PATHS.CONTACT },
+      { label: "Terms and Conditions", href: PATHS.TERMS },
     ],
   },
 ];

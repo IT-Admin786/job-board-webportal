@@ -49,6 +49,7 @@ export const PATH_LABELS = {
   HOME: "Home",
   ABOUT: "About",
   CONTACT: "Contact",
+  TERMS: "Terms and Conditions",
   JOBS: "Jobs",
   LIST: "Find Jobs",
   FEATURED: "Featured Jobs",
@@ -83,6 +84,7 @@ export const PATHS = {
   HOME: "/",
   ABOUT: "/about-us",
   CONTACT: "/contact-us",
+  TERMS: "/terms-and-conditions",
   JOBS: {
     LIST: "/jobs",
     FEATURED: "/jobs/featured",

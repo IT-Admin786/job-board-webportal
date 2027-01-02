@@ -15,3 +15,4 @@ export * from "./school";
 export * from "./regex";
 export * from "./site-header";
 export * from "./slice";
+export * from "./terms";

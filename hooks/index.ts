@@ -1,3 +1,4 @@
+export * from "./use-active-section";
 export * from "./use-blog-like";
 export * from "./use-debounce";
 export * from "./use-api-select";
