@@ -15,5 +15,6 @@ export * from "./post-job";
 export * from "./profile";
 export * from "./school";
 export * from "./site-header";
+export * from "./terms";
 
 export * from "./table";

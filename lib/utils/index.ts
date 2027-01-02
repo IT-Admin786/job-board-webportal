@@ -16,3 +16,4 @@ export * from "./school";
 export * from "./string";
 export * from "./notification";
 export * from "./dashboard";
+export * from "./terms";
