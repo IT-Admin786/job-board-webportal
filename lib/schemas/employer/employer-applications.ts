@@ -12,6 +12,7 @@ import { contactSchema } from "@/lib/schemas/contact/contact";
 import {
   ApplicationDateFilterEnum,
   JobApplicationActivityTypeEnum,
+  JobApplicationStatusEnum,
   PreferredContactMethodEnum,
 } from "@/lib/types/job";
 import {
@@ -167,6 +168,7 @@ const applicantNoteContactApiSchema = z.object({
 export const applicantActivityApiSchema = z.object({
   jobApplicationActivityId: uuidSchema({ name: "Activity ID" }),
   activityType: z.enum(JobApplicationActivityTypeEnum),
+  status: z.enum(JobApplicationStatusEnum).nullish(),
   description: stringSchema({ name: "Description" }),
   createdAt: dateStringSchema({ name: "Activity Time" }),
   performer: applicantNoteContactApiSchema.nullish(),

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Dot, TriangleAlert } from "lucide-react";
 
 import {
+  Badge,
   Card,
   CardContent,
   CardHeader,
@@ -12,12 +13,12 @@ import {
 } from "@/components/ui";
 
 import { getEmployerApplicantActivities } from "@/lib/api";
+import { APPLICANT_ACTIVITIES_PAGE_LIMIT, DateFormat } from "@/lib/constants";
 import {
-  APPLICANT_ACTIVITIES_PAGE_LIMIT,
-  APPLICANT_ACTIVITY_ICONS,
-  DateFormat,
-} from "@/lib/constants";
-import { getFullName, safeDateFormat } from "@/lib/utils";
+  getApplicantActivityDisplay,
+  getFullName,
+  safeDateFormat,
+} from "@/lib/utils";
 
 interface ApplicationActivityHistoryProps {
   jobApplicationId: string;
@@ -36,10 +37,10 @@ export function ApplicationActivityHistory({
       }),
   });
 
-  const activities = response?.success ? response.data : undefined;
+  const activities = response?.success === true ? response.data : undefined;
 
   const errorMessage =
-    response && !response.success
+    response !== undefined && !response.success
       ? "Activity history couldn't be loaded. Refresh the page to try again."
       : undefined;
 
@@ -58,7 +59,7 @@ export function ApplicationActivityHistory({
       <CardContent>
         {isPending && <Skeleton className="h-24 w-full rounded-lg" />}
 
-        {errorMessage && (
+        {errorMessage !== undefined && (
           <p
             role="alert"
             className="flex items-center justify-center gap-2 text-body-md"
@@ -74,28 +75,30 @@ export function ApplicationActivityHistory({
           </p>
         )}
 
-        {activities && activities.length > 0 && (
+        {activities !== undefined && activities.length > 0 && (
           <ol className="flex flex-col" role="list">
             {activities.map((activity) => {
-              const Icon = APPLICANT_ACTIVITY_ICONS[activity.activityType];
-              const performerName = activity.performer
-                ? getFullName(
-                    activity.performer.firstName,
-                    activity.performer.lastName,
-                  )
-                : SYSTEM_PERFORMER_LABEL;
+              const { icon: Icon, tone } =
+                getApplicantActivityDisplay(activity);
+              const performerName =
+                activity.performer != null
+                  ? getFullName(
+                      activity.performer.firstName,
+                      activity.performer.lastName,
+                    )
+                  : SYSTEM_PERFORMER_LABEL;
 
               return (
                 <li
                   key={activity.jobApplicationActivityId}
                   className="relative border-l border-border pb-5 pl-6 last:border-transparent last:pb-0"
                 >
-                  <span
-                    className="absolute top-0 -left-2.5 flex size-5 items-center justify-center rounded-full bg-primary-subtle text-primary"
-                    aria-hidden="true"
+                  <Badge
+                    tone={tone}
+                    className="absolute top-0 -left-2.5 size-5 justify-center rounded-full p-0"
                   >
-                    <Icon className="size-3" />
-                  </span>
+                    <Icon className="size-3" aria-hidden="true" />
+                  </Badge>
                   <p className="text-body-sm font-medium text-foreground">
                     {activity.description}
                   </p>

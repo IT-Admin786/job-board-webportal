@@ -189,7 +189,7 @@ export function ApplicantReview({ jobApplicationId }: ApplicantReviewProps) {
       return null;
     }
 
-    if (review.isReviewComplete) {
+    if (review.isReviewComplete && applicants.length > 0) {
       return (
         <ReviewEmptyState
           eyebrow="Review complete"

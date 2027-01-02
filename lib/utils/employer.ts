@@ -3,8 +3,10 @@ import type { Route } from "next";
 import {
   ANY_FILTER_LABEL,
   ANY_FILTER_OPTION,
+  APPLICANT_ACTIVITY_DISPLAY,
   APPLICANT_EXPERIENCE_BOUNDS,
   APPLICANT_NAME_FALLBACK,
+  APPLICANT_STATUS_CHANGE_DISPLAY,
   CUSTOM_DATE_RANGE_OPTION,
   DateFormat,
   DEFAULT_EMPLOYER_JOB_FILTERS,
@@ -16,6 +18,7 @@ import {
 } from "@/lib/constants";
 import {
   ApiApplicant,
+  ApiApplicantActivity,
   ApiApplicantCertification,
   ApiApplicantFilterCounts,
   ApiApplicantLocation,
@@ -24,6 +27,7 @@ import {
   jobStatusSchema,
 } from "@/lib/schemas";
 import {
+  ApplicantActivityDisplay,
   ApplicantFilterDraft,
   ApplicantFilterOptionCounts,
   ApplicantsQueryParams,
@@ -31,6 +35,7 @@ import {
   ApplicationFilters,
   BooleanQueryParam,
   EmployerJobsSearchState,
+  JobApplicationActivityTypeEnum,
   JobPerformanceSortByEnum,
   JobScreeningResponseTypeEnum,
   JobStatusEnum,
@@ -179,6 +184,23 @@ export function getApplicantName({
     trimToUndefined(getFullName(firstName ?? "", lastName)) ??
     APPLICANT_NAME_FALLBACK
   );
+}
+
+/** A status change is marked by its new stage; any other activity by its type. */
+export function getApplicantActivityDisplay({
+  activityType,
+  status,
+}: Pick<
+  ApiApplicantActivity,
+  "activityType" | "status"
+>): ApplicantActivityDisplay {
+  const statusDisplay =
+    activityType === JobApplicationActivityTypeEnum.STATUS_CHANGED &&
+    status != null
+      ? APPLICANT_STATUS_CHANGE_DISPLAY[status]
+      : undefined;
+
+  return statusDisplay ?? APPLICANT_ACTIVITY_DISPLAY[activityType];
 }
 
 /** The "Applied within" option: a window, Custom range for dates from the URL, or Any. */

@@ -58,7 +58,7 @@ export function ReviewCandidatePanel({
         onViewActivity={() => scrollToSection("activity-history-heading")}
       />
       <CandidateRecord application={application} />
-      {status != null && (
+      {status != null && status !== JobApplicationStatusEnum.HIRED && (
         <ReviewDispositionBar
           applicantName={applicantName}
           status={status}
