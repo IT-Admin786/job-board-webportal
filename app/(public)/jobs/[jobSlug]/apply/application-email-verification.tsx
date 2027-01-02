@@ -8,6 +8,7 @@ import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { resendCandidateOtp, verifyCandidateOtp } from "@/lib/api";
 import { OTP_LENGTH } from "@/lib/constants";
+import { JOB_APPLICATION_SUBMITTED_MESSAGE } from "@/lib/constants/job-applications";
 import {
   getApiMessage,
   getCandidateApplicationDetailLink,
@@ -49,15 +50,14 @@ export function ApplicationEmailVerification({
   const onVerified = async () => {
     if (isSubmitPending) {
       const submitResponse = await onSubmitApplication();
-      const message = getApiMessage(submitResponse);
 
       if (!submitResponse.success) {
-        toast.error(message);
+        toast.error(getApiMessage(submitResponse));
         setIsSubmitFailed(true);
         return;
       }
 
-      toast.success(message);
+      toast.success(JOB_APPLICATION_SUBMITTED_MESSAGE);
     }
 
     goToApplication();
@@ -100,6 +100,7 @@ export function ApplicationEmailVerification({
         verifyOtp={verifyCandidateOtp}
         resendOtp={resendCandidateOtp}
         onVerified={onVerified}
+        hideSuccessToast={isSubmitPending}
       />
     );
   };

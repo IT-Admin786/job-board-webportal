@@ -45,3 +45,5 @@ export const SCREENING_BOOLEAN_ANSWER_OPTIONS: RadioOption[] = [
 
 /** Form fields a resume scan never overwrites, so editing them alone doesn't call for the rescan warning. */
 export const RESUME_SCAN_KEPT_FIELDS: string[] = ["resume"];
+
+export const JOB_APPLICATION_SUBMITTED_MESSAGE = "Job application submitted";
