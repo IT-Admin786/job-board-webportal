@@ -113,22 +113,34 @@ export function TermsAndConditions() {
         <div className="flex min-w-0 flex-1 flex-col gap-6 xl:flex-row-reverse xl:items-start">
           <TermsQuickSummary />
 
-          <Card padded="md" className="flex min-w-0 flex-1 flex-col md:p-8">
-            {visibleSections.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 py-8 text-center">
-                <p className="text-body-md text-muted-foreground">
-                  No sections match &ldquo;{query.trim()}&rdquo;.
-                </p>
-                <Button variant="secondary" onClick={() => setQuery("")}>
-                  Clear search
-                </Button>
-              </div>
-            ) : (
-              visibleSections.map((section) => (
-                <TermsSectionContent key={section.id} section={section} />
-              ))
-            )}
-          </Card>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div
+              aria-hidden="true"
+              className="sticky top-header z-10 -mt-6 print:hidden"
+            >
+              <div className="h-6 bg-background" />
+              <div className="h-5 rounded-t-xl border-x border-t border-border bg-card md:h-8" />
+            </div>
+            <Card
+              padded="md"
+              className="flex min-w-0 flex-1 flex-col rounded-t-none border-t-0 pt-0 md:p-8 md:pt-0"
+            >
+              {visibleSections.length === 0 ? (
+                <div className="flex flex-col items-center gap-3 py-8 text-center">
+                  <p className="text-body-md text-muted-foreground">
+                    No sections match &ldquo;{query.trim()}&rdquo;.
+                  </p>
+                  <Button variant="secondary" onClick={() => setQuery("")}>
+                    Clear search
+                  </Button>
+                </div>
+              ) : (
+                visibleSections.map((section) => (
+                  <TermsSectionContent key={section.id} section={section} />
+                ))
+              )}
+            </Card>
+          </div>
         </div>
       </div>
     </>

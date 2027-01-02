@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-const ACTIVE_SECTION_ROOT_MARGIN = "0px 0px -70% 0px";
+const READING_LINE_ROOT_MARGIN = "-20% 0px -79% 0px";
 
-/** The id of the section nearest the top of the viewport, for scroll-spy navigation. */
+/** The id of the section crossing a line 20% down the viewport, for scroll-spy navigation. */
 export function useActiveSection(sectionIds: string[]): string | undefined {
   const [activeId, setActiveId] = useState<string>();
 
@@ -17,21 +17,31 @@ export function useActiveSection(sectionIds: string[]): string | undefined {
       return;
     }
 
+    const intersectingSections = new Set<Element>();
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const topEntry = entries
-          .filter((entry) => entry.isIntersecting)
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            intersectingSections.add(entry.target);
+          } else {
+            intersectingSections.delete(entry.target);
+          }
+        });
+
+        const topSection = [...intersectingSections]
           .sort(
             (first, second) =>
-              first.boundingClientRect.top - second.boundingClientRect.top,
+              first.getBoundingClientRect().top -
+              second.getBoundingClientRect().top,
           )
           .at(0);
 
-        if (topEntry !== undefined) {
-          setActiveId(topEntry.target.id);
+        if (topSection !== undefined) {
+          setActiveId(topSection.id);
         }
       },
-      { rootMargin: ACTIVE_SECTION_ROOT_MARGIN },
+      { rootMargin: READING_LINE_ROOT_MARGIN },
     );
 
     const lastSectionId = sections[sections.length - 1].id;

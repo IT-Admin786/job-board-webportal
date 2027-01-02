@@ -14,7 +14,7 @@ export const TERMS_QUICK_SUMMARY: TermsQuickSummaryItem[] = [
   {
     label: "Notifications",
     description:
-      "Application updates are always sent; recommendations and promotions can be turned off.",
+      "Application updates are always sent; you can opt out of recommendations and promotions.",
   },
   {
     label: "Your data",
@@ -102,7 +102,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
       {
         title: "Job recommendation notifications",
         description:
-          "Suggestions for jobs that may match your profile, preferences, location, and activity. You can turn these off at any time in your Notification Settings.",
+          "Suggestions for jobs that may match your profile, preferences, location, and activity. You can ask us to stop sending them at any time through our Contact page.",
       },
       {
         title: "Data collection for employer and internal use",
@@ -112,7 +112,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
       {
         title: "Promotional notifications",
         description:
-          "Newsletters, product updates, offers, and other marketing messages. These are optional and you can opt out at any time through your Notification Settings or the unsubscribe link in every promotional email. We honor email opt-out requests within 10 business days, as required by the CAN-SPAM Act. Opting out of promotional notifications does not stop application notifications.",
+          "Newsletters, product updates, offers, and other marketing messages. These are optional and you can opt out at any time through the unsubscribe link in every promotional email or through our Contact page. We honor email opt-out requests within 10 business days, as required by the CAN-SPAM Act. Opting out of promotional notifications does not stop application notifications.",
       },
     ],
   },

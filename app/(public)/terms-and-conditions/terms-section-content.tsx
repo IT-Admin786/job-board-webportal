@@ -15,7 +15,7 @@ export function TermsSectionContent({ section }: TermsSectionContentProps) {
     <section
       id={section.id}
       aria-labelledby={titleId}
-      className="flex scroll-mt-sticky-offset flex-col gap-3 border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0"
+      className="flex scroll-mt-sticky-content flex-col gap-3 border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0"
     >
       <CardTitle as="h2" id={titleId}>
         {section.number}. {section.title}
