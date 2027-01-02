@@ -6,7 +6,7 @@ import type {
   EmployerProfileFormValues,
   EmployerSchoolFormValues,
 } from "@/lib/schemas";
-import type { SelectOption } from "./common-components";
+import type { BadgeTone, SelectOption } from "./common-components";
 import type {
   ApplicantSortByEnum,
   ApplicationDateFilterEnum,
@@ -133,6 +133,12 @@ export interface JobStatusTransition {
   status: JobStatusEnum;
   /** Destructive transitions are confirmed before they run. */
   isDestructive?: boolean;
+}
+
+/** How an entry in the applicant's activity history is marked. */
+export interface ApplicantActivityDisplay {
+  icon: LucideIcon;
+  tone: BadgeTone;
 }
 
 /** The fields of a job the employer job row actions need. */

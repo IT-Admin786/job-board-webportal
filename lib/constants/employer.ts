@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import {
+  ApplicantActivityDisplay,
   ApplicantFilterDraft,
   ApplicantFilterFieldKindEnum,
   ApplicantFilterSection,
@@ -309,16 +310,34 @@ export const APPLICATION_REMARK_MAX_LENGTH = 255;
 
 export const REJECTION_REMARK_SEPARATOR = " — ";
 
-export const APPLICANT_ACTIVITY_ICONS: Record<
+export const APPLICANT_ACTIVITY_DISPLAY: Record<
   JobApplicationActivityTypeEnum,
-  LucideIcon
+  ApplicantActivityDisplay
 > = {
-  [JobApplicationActivityTypeEnum.APPLIED]: FileUser,
-  [JobApplicationActivityTypeEnum.STATUS_CHANGED]: ArrowRight,
-  [JobApplicationActivityTypeEnum.REVIEWED]: Eye,
-  [JobApplicationActivityTypeEnum.NOTE_ADDED]: StickyNote,
-  [JobApplicationActivityTypeEnum.NOTE_UPDATED]: StickyNote,
-  [JobApplicationActivityTypeEnum.NOTE_DELETED]: StickyNote,
+  [JobApplicationActivityTypeEnum.APPLIED]: {
+    icon: FileUser,
+    tone: "neutral",
+  },
+  [JobApplicationActivityTypeEnum.STATUS_CHANGED]: {
+    icon: ArrowRight,
+    tone: "primary",
+  },
+  [JobApplicationActivityTypeEnum.REVIEWED]: {
+    icon: Eye,
+    tone: "accent",
+  },
+  [JobApplicationActivityTypeEnum.NOTE_ADDED]: {
+    icon: StickyNote,
+    tone: "primary",
+  },
+  [JobApplicationActivityTypeEnum.NOTE_UPDATED]: {
+    icon: StickyNote,
+    tone: "primary",
+  },
+  [JobApplicationActivityTypeEnum.NOTE_DELETED]: {
+    icon: StickyNote,
+    tone: "primary",
+  },
 };
 
 /** Employer-only API routes; a 401 from these means the employer's session has ended. */
@@ -407,6 +426,28 @@ export const APPLICANT_STAGE_ACTION_ICONS: Record<
   [JobApplicationStatusEnum.SHORTLISTED]: Check,
   [JobApplicationStatusEnum.HIRED]: UserCheck,
   [JobApplicationStatusEnum.REJECTED]: CircleX,
+};
+
+/** Marks a status change by the stage the applicant moved to. */
+export const APPLICANT_STATUS_CHANGE_DISPLAY: Partial<
+  Record<JobApplicationStatusEnum, ApplicantActivityDisplay>
+> = {
+  [JobApplicationStatusEnum.APPLIED]: {
+    icon: APPLICANT_STAGE_ACTION_ICONS[JobApplicationStatusEnum.APPLIED],
+    tone: "warning",
+  },
+  [JobApplicationStatusEnum.SHORTLISTED]: {
+    icon: APPLICANT_STAGE_ACTION_ICONS[JobApplicationStatusEnum.SHORTLISTED],
+    tone: "info",
+  },
+  [JobApplicationStatusEnum.HIRED]: {
+    icon: APPLICANT_STAGE_ACTION_ICONS[JobApplicationStatusEnum.HIRED],
+    tone: "success",
+  },
+  [JobApplicationStatusEnum.REJECTED]: {
+    icon: APPLICANT_STAGE_ACTION_ICONS[JobApplicationStatusEnum.REJECTED],
+    tone: "danger",
+  },
 };
 
 export const OTHER_REJECTION_REASON = "Other";
