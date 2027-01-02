@@ -3,8 +3,8 @@ import {
   ApiApplicantScreeningQuestion,
   JobApplicationScreeningAnswer,
 } from "@/lib/schemas";
-import { JobScreeningResponseTypeEnum } from "@/lib/types";
-import { JobApplicationQuestionAnswerPayload } from "@/lib/types/job-application";
+import { JobScreeningQuestionInputTypeEnum } from "@/lib/types";
+import { JobApplicationScreeningAnswerPayload } from "@/lib/types/job-application";
 
 export function getScreeningAnswerDefaultValues(
   questions: ApiApplicantScreeningQuestion[],
@@ -25,7 +25,7 @@ function getScreeningAnswerLabel(
   value: string,
 ) {
   const options =
-    question.questionInputType === JobScreeningResponseTypeEnum.YES_NO
+    question.questionInputType === JobScreeningQuestionInputTypeEnum.BOOLEAN
       ? SCREENING_BOOLEAN_ANSWER_OPTIONS
       : question.options;
 
@@ -34,27 +34,25 @@ function getScreeningAnswerLabel(
 
 /** One payload per answered question, and one per checked option of a checkbox question. */
 export function getScreeningAnswerPayloads(
-  jobApplicationId: string,
   questions: ApiApplicantScreeningQuestion[],
   answers: JobApplicationScreeningAnswer[],
-): JobApplicationQuestionAnswerPayload[] {
+): JobApplicationScreeningAnswerPayload[] {
   return answers.flatMap((answer) => {
     const question = questions.find(
       ({ jobScreeningQuestionId }) =>
         jobScreeningQuestionId === answer.jobScreeningQuestionId,
     );
 
-    if (!question) {
+    if (question === undefined) {
       return [];
     }
 
     const values =
-      answer.questionInputType === JobScreeningResponseTypeEnum.CHECKBOX
+      answer.questionInputType === JobScreeningQuestionInputTypeEnum.CHECKBOX
         ? answer.values
         : [answer.value.trim()].filter(Boolean);
 
     return values.map((value) => ({
-      jobApplicationId,
       jobScreeningQuestionId: question.jobScreeningQuestionId,
       answerLabel: getScreeningAnswerLabel(question, value),
       answerValue: value,

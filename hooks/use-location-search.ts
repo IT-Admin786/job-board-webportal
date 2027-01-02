@@ -5,6 +5,7 @@ import { useState } from "react";
 import { reverseGeocodeApi, searchLocationsApi } from "@/lib/api";
 import type { ApiLocationAutocomplete } from "@/lib/schemas/home";
 import type { LocationSelectOption } from "@/lib/types";
+import { hasText } from "@/lib/utils";
 import { useApiSelect } from "@/hooks/use-api-select";
 
 type UseLocationSearchOptions = {
@@ -31,7 +32,9 @@ export function useLocationSearch(options: UseLocationSearchOptions) {
   });
 
   const useCurrentLocation = () => {
-    if (!navigator.geolocation) return;
+    if (!("geolocation" in navigator)) {
+      return;
+    }
 
     setIsLocating(true);
 
@@ -47,11 +50,14 @@ export function useLocationSearch(options: UseLocationSearchOptions) {
           coords.longitude,
         );
 
+        const displayName = currentLocationResult.data?.displayName;
+
         options.onValueChange({
           value: "current-location",
-          label: currentLocationResult.data?.displayName || "Current location",
+          label: hasText(displayName) ? displayName : "Current location",
           latitude: coords.latitude,
           longitude: coords.longitude,
+          address: currentLocationResult.data?.address,
         });
 
         setIsLocating(false);
@@ -63,10 +69,18 @@ export function useLocationSearch(options: UseLocationSearchOptions) {
     );
   };
 
+  const getEmptyText = () => {
+    if (isLocating) {
+      return "Getting your current location…";
+    }
+
+    return isLoading ? "Searching…" : "No locations found";
+  };
+
   return {
     items: selectOptions,
     filter: null,
-    emptyText: isLoading ? "Searching…" : "No locations found",
+    emptyText: getEmptyText(),
     onInputValueChange: (text: string) => setSearch(text),
     useCurrentLocation,
     isLocating,

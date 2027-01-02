@@ -16,7 +16,7 @@ import {
   JobApplicationScreeningAnswers,
   JobApplicationScreeningAnswersInput,
 } from "@/lib/schemas";
-import { JobScreeningResponseTypeEnum } from "@/lib/types";
+import { JobScreeningQuestionInputTypeEnum } from "@/lib/types";
 import { isNonEmptyString } from "@/lib/utils";
 import { onlyPositiveFloat } from "@/lib/utils/validation";
 
@@ -91,7 +91,7 @@ function JobApplicationScreeningQuestion({
         )}
       </p>
 
-      {questionInputType === JobScreeningResponseTypeEnum.CHECKBOX ? (
+      {questionInputType === JobScreeningQuestionInputTypeEnum.CHECKBOX ? (
         <Controller
           control={control}
           name={`screeningAnswers.${index}.values`}
@@ -133,7 +133,8 @@ function JobApplicationScreeningQuestion({
           name={`screeningAnswers.${index}.value`}
           render={({ field, fieldState }) => (
             <>
-              {questionInputType === JobScreeningResponseTypeEnum.NUMERIC && (
+              {questionInputType ===
+                JobScreeningQuestionInputTypeEnum.NUMERIC && (
                 <Input
                   ref={field.ref}
                   type="number"
@@ -150,19 +151,37 @@ function JobApplicationScreeningQuestion({
                 />
               )}
 
-              {(questionInputType === JobScreeningResponseTypeEnum.YES_NO ||
-                questionInputType === JobScreeningResponseTypeEnum.RADIO) && (
+              {questionInputType === JobScreeningQuestionInputTypeEnum.DATE && (
+                <Input
+                  ref={field.ref}
+                  type="date"
+                  value={field.value}
+                  onChange={(event) => field.onChange(event.target.value)}
+                  onBlur={field.onBlur}
+                  aria-labelledby={questionId}
+                  disabled={isSubmitting}
+                  invalid={fieldState.invalid}
+                  className="max-w-48"
+                />
+              )}
+
+              {(questionInputType ===
+                JobScreeningQuestionInputTypeEnum.BOOLEAN ||
+                questionInputType ===
+                  JobScreeningQuestionInputTypeEnum.RADIO) && (
                 <RadioGroup
                   name={questionId}
                   legend={questionLabel}
                   hideLegend
                   orientation={
-                    questionInputType === JobScreeningResponseTypeEnum.YES_NO
+                    questionInputType ===
+                    JobScreeningQuestionInputTypeEnum.BOOLEAN
                       ? "horizontal"
                       : "vertical"
                   }
                   options={
-                    questionInputType === JobScreeningResponseTypeEnum.YES_NO
+                    questionInputType ===
+                    JobScreeningQuestionInputTypeEnum.BOOLEAN
                       ? SCREENING_BOOLEAN_ANSWER_OPTIONS
                       : question.options
                   }

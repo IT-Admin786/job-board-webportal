@@ -15,8 +15,8 @@ import {
 import {
   formatStudentCount,
   getActiveSchoolFilterCount,
+  getLocationOption,
   getSchoolFiltersFromSearchParams,
-  getSchoolLocationOption,
   getSchoolSearchParams,
   isEnumValue,
   pluralize,
@@ -39,7 +39,7 @@ export function SchoolDirectory() {
   );
   const [searchText, setSearchText] = useState(filters.search);
   const [location, setLocation] = useState<LocationSelectOption | null>(() =>
-    getSchoolLocationOption(filters),
+    getLocationOption(filters),
   );
 
   const { schools, total, isLoading, isFetching, isError } = useSchools({
@@ -71,7 +71,7 @@ export function SchoolDirectory() {
             <h1 className="text-heading-lg font-bold text-foreground">
               Explore Schools
             </h1>
-            {summary ? (
+            {summary != null ? (
               <p className="text-body-md text-muted-foreground">
                 Discover {formatStudentCount(summary.totalSchools)} schools with{" "}
                 <strong className="font-semibold text-success-600">

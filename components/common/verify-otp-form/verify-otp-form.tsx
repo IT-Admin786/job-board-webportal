@@ -31,6 +31,8 @@ interface VerifyOtpFormProps {
   verifyOtp: (payload: EmailOtpRequest & VerifyOtp) => Promise<ApiResponse>;
   resendOtp: (payload: EmailOtpRequest) => Promise<ApiResponse>;
   onVerified: () => void | Promise<void>;
+  /** For when `onVerified` shows its own success message. */
+  hideSuccessToast?: boolean;
 }
 
 export function VerifyOtpForm({
@@ -42,6 +44,7 @@ export function VerifyOtpForm({
   verifyOtp,
   resendOtp,
   onVerified,
+  hideSuccessToast = false,
 }: VerifyOtpFormProps) {
   const { canResend, countdown, restartCooldown } = useResendCooldown();
   const [isResending, setIsResending] = useState(false);
@@ -60,7 +63,10 @@ export function VerifyOtpForm({
     const response = await verifyOtp({ email, otp });
 
     if (response.success) {
-      toast.success(getApiMessage(response));
+      if (!hideSuccessToast) {
+        toast.success(getApiMessage(response));
+      }
+
       await onVerified();
     } else {
       toast.error(getApiMessage(response));

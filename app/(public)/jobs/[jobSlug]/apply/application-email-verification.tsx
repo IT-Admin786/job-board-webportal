@@ -7,8 +7,8 @@ import { VerifyOtpForm } from "@/components/common";
 import { Button, Card, CardHeader, CardTitle } from "@/components/ui";
 
 import { resendCandidateOtp, verifyCandidateOtp } from "@/lib/api";
-import { submitCandidateJobApplication } from "@/lib/api/job-applications";
 import { OTP_LENGTH } from "@/lib/constants";
+import { JOB_APPLICATION_SUBMITTED_MESSAGE } from "@/lib/constants/job-applications";
 import {
   getApiMessage,
   getCandidateApplicationDetailLink,
@@ -22,6 +22,8 @@ interface ApplicationEmailVerificationProps {
   company?: string | null;
   isCodeSent: boolean;
   onSendCode: () => Promise<void>;
+  /** Needs the candidate's session, so it is called only after the OTP login. */
+  onSubmitApplication: () => Promise<ApiResponse>;
   /** The application is still a draft, submitted once the email is verified. */
   isSubmitPending: boolean;
 }
@@ -33,9 +35,11 @@ export function ApplicationEmailVerification({
   company,
   isCodeSent,
   onSendCode,
+  onSubmitApplication,
   isSubmitPending,
 }: ApplicationEmailVerificationProps) {
   const router = useRouter();
+  const [isSubmitUnconfirmed, setIsSubmitUnconfirmed] = useState(false);
   const action = isSubmitPending ? "submit" : "track";
 
   const goToApplication = () => {
@@ -43,24 +47,32 @@ export function ApplicationEmailVerification({
     router.refresh();
   };
 
-  // Called only after the OTP login, as the submit endpoint needs the
-  // candidate's session.
   const onVerified = async () => {
     if (isSubmitPending) {
-      const submitResponse = await submitCandidateJobApplication(applicationId);
-      const message = getApiMessage(submitResponse);
+      const submitResponse = await onSubmitApplication();
 
-      if (submitResponse.success) {
-        toast.success(message);
-      } else {
-        toast.error(message);
+      if (!submitResponse.success) {
+        toast.error(getApiMessage(submitResponse));
+        setIsSubmitUnconfirmed(true);
+        return;
       }
+
+      toast.success(JOB_APPLICATION_SUBMITTED_MESSAGE);
     }
 
     goToApplication();
   };
 
   const renderContent = () => {
+    if (isSubmitUnconfirmed) {
+      return (
+        <ApplicationSubmitRetry
+          onRetry={onVerified}
+          onViewApplication={goToApplication}
+        />
+      );
+    }
+
     if (!isCodeSent) {
       return (
         <ApplicationEmailVerificationSendCode
@@ -88,6 +100,7 @@ export function ApplicationEmailVerification({
         verifyOtp={verifyCandidateOtp}
         resendOtp={resendCandidateOtp}
         onVerified={onVerified}
+        hideSuccessToast={isSubmitPending}
       />
     );
   };
@@ -95,23 +108,25 @@ export function ApplicationEmailVerification({
   return (
     <main className="flex w-full justify-center py-8 px-2">
       <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
-        <Card
-          role="status"
-          padded="sm"
-          edge="rounded-flush-lg"
-          className="flex flex-row items-center gap-3 bg-success-50 text-success-700"
-        >
-          <CircleCheck
-            className="size-5 shrink-0 text-success-600"
-            aria-hidden
-          />
-          <p className="text-body-sm">
-            Your application for{" "}
-            <span className="font-semibold">{jobTitle}</span>
-            {isNonEmptyString(company) && ` at ${company}`} has been{" "}
-            {isSubmitPending ? "saved as a draft" : "submitted"}.
-          </p>
-        </Card>
+        {!isSubmitUnconfirmed && (
+          <Card
+            role="status"
+            padded="sm"
+            edge="rounded-flush-lg"
+            className="flex flex-row items-center gap-3 bg-success-50 text-success-700"
+          >
+            <CircleCheck
+              className="size-5 shrink-0 text-success-600"
+              aria-hidden
+            />
+            <p className="text-body-sm">
+              Your application for{" "}
+              <span className="font-semibold">{jobTitle}</span>
+              {isNonEmptyString(company) && ` at ${company}`} has been{" "}
+              {isSubmitPending ? "saved as a draft" : "submitted"}.
+            </p>
+          </Card>
+        )}
 
         {renderContent()}
       </Card>
@@ -160,6 +175,52 @@ function ApplicationEmailVerificationSendCode({
       <Button fullWidth loading={isSending} onClick={handleSendCode}>
         Send code
       </Button>
+    </>
+  );
+}
+
+interface ApplicationSubmitRetryProps {
+  onRetry: () => Promise<void>;
+  onViewApplication: () => void;
+}
+
+function ApplicationSubmitRetry({
+  onRetry,
+  onViewApplication,
+}: ApplicationSubmitRetryProps) {
+  const [isRetrying, setIsRetrying] = useState(false);
+
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    await onRetry();
+    setIsRetrying(false);
+  };
+
+  return (
+    <>
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
+        <CardTitle size="lg" className="font-bold">
+          We couldn&apos;t confirm your submission
+        </CardTitle>
+        <p className="text-body-md font-normal text-muted-foreground">
+          Your email is verified, but your application may or may not have been
+          submitted. View it to check its status, or try again.
+        </p>
+      </CardHeader>
+
+      <div className="flex flex-col gap-3">
+        <Button fullWidth loading={isRetrying} onClick={handleRetry}>
+          Try again
+        </Button>
+        <Button
+          variant="ghost"
+          fullWidth
+          disabled={isRetrying}
+          onClick={onViewApplication}
+        >
+          View application
+        </Button>
+      </div>
     </>
   );
 }
