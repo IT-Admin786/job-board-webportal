@@ -32,8 +32,8 @@ export const jobApplicationScreeningAnswerSchema = z
     jobScreeningQuestionId: uuidSchema({ name: "Question ID" }),
     questionInputType: z.enum(JobScreeningQuestionInputTypeEnum),
     isRequired: z.boolean(),
-    value: z.string(),
-    values: z.array(z.string()),
+    value: stringSchema({ name: "Answer" }),
+    values: z.array(stringSchema()),
   })
   .superRefine((data, ctx) => {
     if (data.questionInputType === JobScreeningQuestionInputTypeEnum.CHECKBOX) {

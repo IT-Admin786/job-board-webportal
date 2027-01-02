@@ -39,7 +39,7 @@ export function ApplicationEmailVerification({
   isSubmitPending,
 }: ApplicationEmailVerificationProps) {
   const router = useRouter();
-  const [isSubmitFailed, setIsSubmitFailed] = useState(false);
+  const [isSubmitUnconfirmed, setIsSubmitUnconfirmed] = useState(false);
   const action = isSubmitPending ? "submit" : "track";
 
   const goToApplication = () => {
@@ -53,7 +53,7 @@ export function ApplicationEmailVerification({
 
       if (!submitResponse.success) {
         toast.error(getApiMessage(submitResponse));
-        setIsSubmitFailed(true);
+        setIsSubmitUnconfirmed(true);
         return;
       }
 
@@ -64,7 +64,7 @@ export function ApplicationEmailVerification({
   };
 
   const renderContent = () => {
-    if (isSubmitFailed) {
+    if (isSubmitUnconfirmed) {
       return (
         <ApplicationSubmitRetry
           onRetry={onVerified}
@@ -108,23 +108,25 @@ export function ApplicationEmailVerification({
   return (
     <main className="flex w-full justify-center py-8 px-2">
       <Card padded="md" className="flex w-full max-w-md flex-col gap-5">
-        <Card
-          role="status"
-          padded="sm"
-          edge="rounded-flush-lg"
-          className="flex flex-row items-center gap-3 bg-success-50 text-success-700"
-        >
-          <CircleCheck
-            className="size-5 shrink-0 text-success-600"
-            aria-hidden
-          />
-          <p className="text-body-sm">
-            Your application for{" "}
-            <span className="font-semibold">{jobTitle}</span>
-            {isNonEmptyString(company) && ` at ${company}`} has been{" "}
-            {isSubmitPending ? "saved as a draft" : "submitted"}.
-          </p>
-        </Card>
+        {!isSubmitUnconfirmed && (
+          <Card
+            role="status"
+            padded="sm"
+            edge="rounded-flush-lg"
+            className="flex flex-row items-center gap-3 bg-success-50 text-success-700"
+          >
+            <CircleCheck
+              className="size-5 shrink-0 text-success-600"
+              aria-hidden
+            />
+            <p className="text-body-sm">
+              Your application for{" "}
+              <span className="font-semibold">{jobTitle}</span>
+              {isNonEmptyString(company) && ` at ${company}`} has been{" "}
+              {isSubmitPending ? "saved as a draft" : "submitted"}.
+            </p>
+          </Card>
+        )}
 
         {renderContent()}
       </Card>
@@ -198,10 +200,11 @@ function ApplicationSubmitRetry({
     <>
       <CardHeader className="flex flex-col items-center gap-2 text-center">
         <CardTitle size="lg" className="font-bold">
-          We couldn&apos;t submit your application
+          We couldn&apos;t confirm your submission
         </CardTitle>
         <p className="text-body-md font-normal text-muted-foreground">
-          Your email is verified and your application is still saved as a draft.
+          Your email is verified, but your application may or may not have been
+          submitted. View it to check its status, or try again.
         </p>
       </CardHeader>
 

@@ -76,7 +76,7 @@ export function JobApplicationForm({
     applicationSteps,
     isResumeUploading,
     message,
-    success,
+    jobResponseSuccess,
     job,
     onLocationChange,
     setLocation,
@@ -95,7 +95,7 @@ export function JobApplicationForm({
     autofillPromise,
   );
 
-  if (!success) {
+  if (!jobResponseSuccess) {
     return <JobApplicationErrorState message={message} />;
   }
 

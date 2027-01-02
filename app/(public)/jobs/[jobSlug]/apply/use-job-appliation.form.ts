@@ -390,7 +390,7 @@ export function useJobApplicationForm(
     hasScreeningStep,
     applicationSteps,
     message: loadResponse.message,
-    success: loadResponse.success,
+    jobResponseSuccess: loadResponse.success,
     job,
     setLocation,
     submittedApplication,
