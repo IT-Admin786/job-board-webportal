@@ -41,6 +41,8 @@ export interface JobApplicationFormContactDetailsProps {
   location: LocationSelectOption | null;
   onLocationChange: OnLocationChangeFunction;
   isResumeUploading: boolean;
+  /** The details came from the candidate's profile, so a resume scan would replace them. */
+  isAutofilled: boolean;
   handleResumeUpload: (file: File | null) => Promise<void>;
 }
 
@@ -49,6 +51,7 @@ export function JobApplicationFormContactDetails({
   setLocation,
   location,
   isResumeUploading,
+  isAutofilled,
   handleResumeUpload,
 }: JobApplicationFormContactDetailsProps) {
   const {
@@ -59,9 +62,11 @@ export function JobApplicationFormContactDetails({
   const [pendingResume, setPendingResume] = useState<File | null>(null);
   const isAuthenticated = useAuth({ key: "isAuthenticated" });
   const resume = useWatch({ control, name: "resume" });
-  const hasScannableDetails = Object.keys(dirtyFields).some(
-    (field) => !RESUME_SCAN_KEPT_FIELDS.includes(field),
-  );
+  const hasScannableDetails =
+    isAutofilled ||
+    Object.keys(dirtyFields).some(
+      (field) => !RESUME_SCAN_KEPT_FIELDS.includes(field),
+    );
 
   const onScanConfirm = () => {
     setPendingResume(null);

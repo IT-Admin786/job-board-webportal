@@ -19,6 +19,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 
 import {
   LOCATIONIQ_ATTRIBUTION_URL,
@@ -47,6 +48,10 @@ export function LocationSearchSelect({
   value,
   onValueChange,
 }: LocationSearchSelectProps) {
+  const changeLocation = (location: LocationSelectOption | null) => {
+    onValueChange(location);
+    onLocationChange?.(location);
+  };
   const {
     useCurrentLocation,
     isLocating,
@@ -54,7 +59,7 @@ export function LocationSearchSelect({
     filter,
     emptyText,
     onInputValueChange,
-  } = useLocationSearch({ value, onValueChange });
+  } = useLocationSearch({ value, onValueChange: changeLocation });
   const {
     showTrigger: _showTrigger,
     className: inputGroupClassName,
@@ -69,10 +74,7 @@ export function LocationSearchSelect({
       disabled={disabled}
       items={items}
       value={value}
-      onValueChange={(value) => {
-        onValueChange?.(value);
-        onLocationChange?.(value);
-      }}
+      onValueChange={changeLocation}
       filter={filter}
       onInputValueChange={onInputValueChange}
       openOnInputClick={false}
@@ -89,14 +91,14 @@ export function LocationSearchSelect({
         <ComboboxPrimitive.Input
           render={<InputGroupInput />}
           placeholder={placeholder}
-          disabled={disabled}
+          disabled={disabled || isLocating}
           title={ariaLabel}
           aria-label={ariaLabel}
           {...restInputProps}
         />
         {!disabled && (
           <InputGroupAddon align="inline-end">
-            <ComboboxClear />
+            {isLocating ? <Spinner /> : <ComboboxClear />}
           </InputGroupAddon>
         )}
       </ComboboxPrimitive.InputGroup>
@@ -108,7 +110,11 @@ export function LocationSearchSelect({
         <ComboboxEmpty>{emptyText}</ComboboxEmpty>
         <ComboboxList className="scrollbar-hidden max-h-72 mt-1">
           {(option: LocationSelectOption) => (
-            <ComboboxItem key={option.value} value={option}>
+            <ComboboxItem
+              key={option.value}
+              value={option}
+              disabled={isLocating}
+            >
               {option.label}
             </ComboboxItem>
           )}
