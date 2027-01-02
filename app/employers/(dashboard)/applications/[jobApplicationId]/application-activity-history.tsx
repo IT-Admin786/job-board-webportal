@@ -40,7 +40,7 @@ export function ApplicationActivityHistory({
   const activities = response?.success === true ? response.data : undefined;
 
   const errorMessage =
-    response?.success === false
+    response !== undefined && !response.success
       ? "Activity history couldn't be loaded. Refresh the page to try again."
       : undefined;
 
